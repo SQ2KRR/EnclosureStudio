@@ -45,6 +45,16 @@ Enclosure Studio pozwala rozmieścić rzeczywiste podzespoły elektroniczne i na
 
 **Eksport:** STEP (gładka bryła), STL, 3MF oraz DXF dla wzorników. Dodatek działa bez internetu i nie wymaga pozostałych dodatków Studio.
 
+## Przykładowe projekty TRAWIATOR RTK / Example projects
+
+Dwa edytowalne projekty obudów pochodzące z paczki 0.6.1 (schemat 5), udostępnione za zgodą autora. Po zainstalowaniu dodatku są dostępne jako gotowe projekty w menu Enclosure Studio.
+
+- [Odbiornik terenowy EA — projekt JSON](EnclosureStudio/szablony/trawiator_rtk_terenowy.json): OLED, ESP32-S3, LC29H-EA, dławik PG11 i pierścień SMA.
+- [Stacja bazowa BS — projekt JSON](EnclosureStudio/szablony/trawiator_rtk_baza.json): ESP32-S3, LC29H-BS, dławik PG11, bez wyświetlacza.
+- [Odbiornik terenowy — model FreeCAD FCStd](EnclosureStudio/przyklady/TRAWIATOR_RTK_terenowy.FCStd): gotowa geometria przykładowego projektu.
+
+Modele są przykładami rozwojowymi, a nie dokładną kopią pierwszego fizycznego wydruku autora. Przed drukiem potwierdź wymiary, pasowanie i szczelność. Zdjęcia podzespołów z pełnej prywatnej paczki nie są publikowane.
+
 ## Próba terenowa — TRAWIATOR RTK
 
 **26.12.2026 — działający złożony prototyp.** Odbiornik EA w obudowie wydrukowanej z projektu Enclosure Studio, z ramką wyświetlacza, uszczelką obwodową, złączem SMA i przewodem zasilającym przeprowadzonym przez dławik PG11. Z anteną QFH odbiornik uzyskał RTK FIX; na zdjęciach widać wskazania 1,6–2,4 cm i 38–40 satelitów.
@@ -113,7 +123,7 @@ Rozpakuj ZIP i uruchom `zainstaluj_windows.bat`. Alternatywnie użyj makra. Inst
 
 ## Stan wydania
 
-Wersja 0.6.1 zawiera aktualną instrukcję PDF (40 stron, wariant publiczny). Podczas publikacji niezależnie zaliczono 237/237 testów rdzenia na pełnej przekazanej paczce oraz sprawdzono składnię 81 plików Python i makr w wariancie publicznym. Raport dostarczony z paczką deklaruje 237/237 testów rdzenia, 94/94 prób brył, 71/71 testów okna, 40/40 macierzy mocowań i 27/27 macierzy krawędzi w FreeCAD 1.1.3 i 26.3.0. Nie powtarzano testów brył i GUI w tych wersjach FreeCAD ani prób Windows i szczelności. Wymiary szacunkowe podzespołów trzeba potwierdzić przed drukiem. W repozytorium pokazano wybrane fotografie prototypu za zgodą autora. Prywatne modele i pozostałe materiały nie są częścią wydania; biblioteka korzysta z rysunków zastępczych.
+Wersja 0.6.1 zawiera aktualną instrukcję PDF (40 stron, wariant publiczny). Podczas publikacji niezależnie zaliczono 237/237 testów rdzenia na pełnej przekazanej paczce oraz sprawdzono składnię 81 plików Python i makr w wariancie publicznym. Raport dostarczony z paczką deklaruje 237/237 testów rdzenia, 94/94 prób brył, 71/71 testów okna, 40/40 macierzy mocowań i 27/27 macierzy krawędzi w FreeCAD 1.1.3 i 26.3.0. Nie powtarzano testów brył i GUI w tych wersjach FreeCAD ani prób Windows i szczelności. Wymiary szacunkowe podzespołów trzeba potwierdzić przed drukiem. W repozytorium pokazano wybrane fotografie prototypu za zgodą autora. Za zgodą autora dołączono aktualne modele przykładowe TRAWIATOR EA i BS. Pozostałe prywatne materiały nie są częścią wydania; biblioteka korzysta z rysunków zastępczych.
 
 - [Stan projektu i testy](STAN_PROJEKTU.md)
 - [Zmiany wersji 0.6.1](CHANGELOG.md)

@@ -14,6 +14,8 @@ Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druk
 
 Na początek możesz też otworzyć z menu dodatku gotowy projekt **ESP32 z akumulatorem 18650**.
 
+Dostępne są również dwa przykłady TRAWIATOR RTK: odbiornik terenowy EA i stacja bazowa BS; wybierz je w menu dodatku. Wymiary i szczelność wymagają potwierdzenia przed drukiem.
+
 Gotowy projekt zapiszesz jako własny szablon. Pojawi się w menu dodatku.
 
 ## Dokumentacja

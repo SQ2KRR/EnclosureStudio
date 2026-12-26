@@ -1,6 +1,6 @@
 # Stan projektu — 0.6.1 (26.12.2026)
 
-Wersja publiczna przygotowana z przekazanej paczki. Skrypt publikacyjny wyklucza prywatne modele, szablony, zdjęcia oraz związane z nimi testy i dokumentację. Publiczna instrukcja PDF ma 40 stron. Pełny załączony PDF (42 strony) jest identyczny z instrukcją prywatną w ZIP; nie publikowano go.
+Wersja publiczna przygotowana z przekazanej paczki. Skrypt publikacyjny wyklucza prywatne materiały, zdjęcia i związane z nimi testy. Na wyraźne wskazanie autora przywrócono dwa aktualne szablony TRAWIATOR EA i BS oraz przykładowy model FCStd EA; inne materiały pozostają wyłączone. Publiczna instrukcja PDF ma 40 stron. Pełny załączony PDF (42 strony) jest identyczny z instrukcją prywatną w ZIP; nie publikowano go.
 
 - CRC ZIP poprawne; składnia 81 plików Python i makr w wariancie publicznym oraz Bash poprawna.
 - Niezależne testy rdzenia pełnej paczki: **237/237 OK**.
