@@ -6,6 +6,10 @@ W wersji 0.5.0 autor wykonał pierwszy wydruk, potwierdzając wstępnie pasowani
 
 Prywatną instrukcję 38-stronicową i fotografie pominięto. Publiczny PDF 37 stron pochodzi z wariantu publicznego w paczce 0.5.1; poprawiono stronę instalacyjną, zachowując pozostałą treść.
 
+## Próba terenowa złożonego prototypu — 26.12.2026
+
+[Galeria rzeczywistych zdjęć](README.md#próba-terenowa--trawiator-rtk). Odbiornik EA w obudowie z projektu Enclosure Studio uzyskał RTK FIX z anteną QFH; ekran wskazywał między innymi 1,6 cm i 40 satelitów. Odczyty są estymatami odbiornika. Zdjęcia udostępniono za zgodą autora po kadrowaniu i korekcie kontrastu. Nie wykonano niezależnego pomiaru dokładności ani próby szczelności. Nie zmieniano kodu wydania 0.5.1.
+
 ## Historia 0.5.0
 
 

@@ -4,9 +4,9 @@
 
 **FreeCAD workbench for designing electronics enclosures for 3D printing.**
 
-![Enclosure Studio — montaż elektroniki TRAWIATOR RTK na ciemnym marmurze](grafiki/prototyp/montaz/montaz_marmur.webp)
+![Enclosure Studio — działający prototyp TRAWIATOR RTK podczas próby terenowej](grafiki/prototyp/proba_fix/01_zestaw_fix.webp)
 
-*Grafika prezentacyjna opracowana generatywnie na podstawie zdjęcia montażu. Może różnić się drobnymi detalami od rzeczywistego wydruku. / AI-assisted presentation artwork based on the actual prototype.*
+*Rzeczywista fotografia autora: złożony odbiornik EA, antena QFH, stan RTK FIX. Jedynie kadrowanie i delikatna korekta kontrastu. / Actual working prototype, cropped and contrast-adjusted only.*
 
 **0.5.1 — publiczna wersja testowa / public preview**
 
@@ -28,6 +28,20 @@ Enclosure Studio pozwala rozmieścić rzeczywiste podzespoły elektroniczne i na
 | Uszczelki TPU, konstrukcja terenowa | Koszyki 18650, kontrola przewodów i kolizji |
 
 **Eksport:** STEP (gładka bryła), STL, 3MF oraz DXF dla wzorników. Dodatek działa bez internetu i nie wymaga pozostałych dodatków Studio.
+
+## Próba terenowa — TRAWIATOR RTK
+
+**26.12.2026 — działający złożony prototyp.** Odbiornik EA w obudowie wydrukowanej z projektu Enclosure Studio, z ramką wyświetlacza, uszczelką obwodową, złączem SMA i przewodem zasilającym przeprowadzonym przez dławik PG11. Z anteną QFH odbiornik uzyskał RTK FIX; na zdjęciach widać wskazania 1,6–2,4 cm i 38–40 satelitów.
+
+| Zestaw — FIX, 1,6 cm | Widok przestrzenny — FIX, 2,4 cm |
+|---|---|
+| ![Antena QFH i odbiornik](grafiki/prototyp/proba_fix/02_fix_16mm.webp) | ![Obudowa z anteną, dławikiem i przewodami](grafiki/prototyp/proba_fix/03_widok_przestrzenny.webp) |
+
+![Zbliżenie odbiornika EA — FIX, 2,2 cm](grafiki/prototyp/proba_fix/04_wyswietlacz.webp)
+
+Fotografie autora zostały wyłącznie wykadrowane i poddane niewielkiej korekcie kontrastu. Nie zmieniano tła, geometrii obudowy, anteny, przewodów ani wskazań wyświetlacza. Wartości w centymetrach to szacunki odbiornika, nie niezależny pomiar dokładności. Mokra powierzchnia nie potwierdza klasy szczelności IP.
+
+*Actual test photographs: the assembled EA receiver achieved RTK FIX with a QFH antenna. Displayed values are receiver estimates; no independent accuracy or ingress protection rating has been established.*
 
 ## Montaż elektroniki i uszczelek — TRAWIATOR RTK
 
