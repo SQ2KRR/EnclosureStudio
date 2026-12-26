@@ -62,6 +62,13 @@ def _uszczelka():
     OknoUszczelki(Styl(srodowisko.ustawienia().GetString("Motyw", "ciemny")), Gui.getMainWindow()).exec()
 
 
+def _pierscien():
+    from .okno_pierscieni import OknoPierscieni
+    from .styl import Styl
+    from ..dokument import srodowisko
+    OknoPierscieni(Styl(srodowisko.ustawienia().GetString("Motyw", "ciemny")), Gui.getMainWindow()).exec()
+
+
 def _powierzchnie():
     from .powierzchnie import przekaz
     przekaz()
@@ -77,14 +84,15 @@ POLECENIA = {
     "ES_Surface": Polecenie("Kopia do Surface Studio", "Przekazuje kopię zaznaczonej części do fakturowania", "kopia", _powierzchnie, True),
     "ES_Studio": Polecenie("Otwórz edytor", "Otwiera edytor obudowy dla bieżącego dokumentu", "obudowa", lambda: _studio().otworz()),
     "ES_Uszczelka": Polecenie("Uszczelka TPU", "Uszczelka z wymiarów albo z zaznaczonego szkicu", "uszczelka", _uszczelka),
+    "ES_Pierscien": Polecenie("Uszczelka złącza panelowego", "Pierścień TPU do SMA, RP-SMA, N, BNC i innych gniazd: średnica wewnętrzna, zewnętrzna i grubość", "pierscien", _pierscien),
     "ES_Probniki": Polecenie("Próbniki", "Próbniki otworów, szyn, zatrzasków, uszczelki i faktur", "probnik", _w_studiu("probniki")),
     "ES_Eksport": Polecenie("Eksport", "Zapisuje części do STEP, STL, 3MF i DXF", "eksport", _w_studiu("eksportuj"), True),
     "ES_OtworzJSON": Polecenie("Otwórz projekt JSON", "Wczytuje przenośny projekt obudowy", "wczytaj", _w_studiu("otworz_json")),
     "ES_ZapiszJSON": Polecenie("Zapisz projekt JSON", "Zapisuje przenośny projekt obudowy", "zapisz", _w_studiu("zapisz_json"), True),
     "ES_Instrukcja": Polecenie("Instrukcja (PDF)", "Otwiera instrukcję: pierwsza obudowa krok po kroku i opis każdej zakładki", "instrukcja", lambda: _studio().otworz_instrukcje()),
 }
-PASEK = ["ES_Studio", "Separator", "ES_Uszczelka", "ES_Probniki", "ES_Faktura", "ES_Eksport"]
-_MENU = ["ES_Studio", "Separator", "ES_Faktura", "ES_Surface", "ES_Uszczelka", "ES_Probniki", "Separator", "ES_OtworzJSON", "ES_ZapiszJSON", "ES_Eksport", "Separator", "ES_Instrukcja"]
+PASEK = ["ES_Studio", "Separator", "ES_Uszczelka", "ES_Pierscien", "ES_Probniki", "ES_Faktura", "ES_Eksport"]
+_MENU = ["ES_Studio", "Separator", "ES_Faktura", "ES_Surface", "ES_Uszczelka", "ES_Pierscien", "ES_Probniki", "Separator", "ES_OtworzJSON", "ES_ZapiszJSON", "ES_Eksport", "Separator", "ES_Instrukcja"]
 
 
 def menu():

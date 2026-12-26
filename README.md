@@ -8,13 +8,22 @@
 
 *Rzeczywista fotografia autora: złożony odbiornik EA, antena QFH, stan RTK FIX. Jedynie kadrowanie i delikatna korekta kontrastu. / Actual working prototype, cropped and contrast-adjusted only.*
 
-**0.5.1 — publiczna wersja testowa / public preview**
+**0.6.0 — publiczna wersja testowa / public preview**
 
 FreeCAD 1.1+ · Linux / Windows (testy w toku) · offline · LGPL-2.1-or-later
 
-[**Pobierz / Download ZIP**](https://github.com/SQ2KRR/EnclosureStudio/archive/refs/tags/v0.5.1.zip) · [Instalacja](INSTALACJA.md) · [Instrukcja](EnclosureStudio/dokumentacja/INSTRUKCJA.pdf) · [Ograniczenia](EnclosureStudio/dokumentacja/OGRANICZENIA.md)
+[**Pobierz / Download ZIP**](https://github.com/SQ2KRR/EnclosureStudio/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Instrukcja](EnclosureStudio/dokumentacja/INSTRUKCJA.pdf) · [Ograniczenia](EnclosureStudio/dokumentacja/OGRANICZENIA.md)
 
 ---
+
+## Nowości w 0.6.0 / What's new
+
+- Generator uszczelek złączy panelowych: SMA, RP-SMA, BNC, N, GX, M oraz własne wymiary.
+- Wnęka i pierścień TPU przy gnieździe SMA; pogrubianie uszczelek bez zmiany już wydrukowanego rowka.
+- Automatyczne ustawienie USB płytki na osi dławika, kontrola współosiowości.
+- Poprawki pokrywy, położenia zaślepionego gniazda i okien dialogowych.
+
+Poprawki wynikają z rzeczywistego montażu wcześniejszego prototypu. Wersja 0.6.0 wymaga jeszcze wydruku kontrolnego i próby szczelności.
 
 ## Projektuj obudowy, nie tylko pudełka
 
@@ -97,20 +106,20 @@ Rozpakuj ZIP i uruchom `zainstaluj_windows.bat`. Alternatywnie użyj makra. Inst
 
 ## Stan wydania
 
-Wersja 0.5.1 zawiera instrukcję PDF (37 stron, wariant publiczny) oraz poprawki przekroju gwintu i interfejsu. W poprzedniej wersji 0.5.0 autor potwierdził na pierwszym wydruku pasowanie dławika PG11 oraz pokrywy i pióra–wpustu. Nie oznacza to potwierdzenia szczelności ani wszystkich wariantów. Załączony raport rozwojowy podaje wyniki testów na FreeCAD 1.1.3 i 26.3.0. Nie są to testy wydruku, szczelności ani certyfikacja. Wymiary szacunkowe podzespołów trzeba potwierdzić przed drukiem. W repozytorium pokazano wybrane fotografie prototypu za zgodą autora. Prywatne modele i pozostałe materiały nie są częścią wydania; biblioteka korzysta z rysunków zastępczych.
+Wersja 0.6.0 zawiera instrukcję PDF (40 stron, wariant publiczny), nowe uszczelki i poprawki ustawiania gniazd. Raport dostarczony z paczką deklaruje 236/236 testów rdzenia, 94/94 prób brył, 67/67 testów okna, 40/40 macierzy mocowań i 27/27 macierzy krawędzi w FreeCAD 1.1.3 i 26.3.0. Nie powtarzano testów FreeCAD w tej publikacji. W poprzedniej wersji 0.5.0 autor potwierdził na pierwszym wydruku pasowanie dławika PG11 oraz pokrywy i pióra–wpustu. Nie oznacza to potwierdzenia szczelności ani wszystkich wariantów. Załączony raport rozwojowy podaje wyniki testów na FreeCAD 1.1.3 i 26.3.0. Nie są to testy wydruku, szczelności ani certyfikacja. Wymiary szacunkowe podzespołów trzeba potwierdzić przed drukiem. W repozytorium pokazano wybrane fotografie prototypu za zgodą autora. Prywatne modele i pozostałe materiały nie są częścią wydania; biblioteka korzysta z rysunków zastępczych.
 
 - [Stan projektu i testy](STAN_PROJEKTU.md)
-- [Zmiany wersji 0.5.1](CHANGELOG.md)
+- [Zmiany wersji 0.6.0](CHANGELOG.md)
 - [Biblioteka podzespołów](EnclosureStudio/dokumentacja/BIBLIOTEKA.md)
 - [Dokumentacja techniczna](EnclosureStudio/dokumentacja/DOKUMENTACJA_TECHNICZNA.md)
 
 ## English
 
-Enclosure Studio is an offline FreeCAD workbench for creating 3D-printable electronics enclosures. Place components manually or automatically, generate the enclosure, lid, mounts, openings, textures and TPU seals, then export the parts. This is a public preview; the current interface and detailed documentation are in Polish. The first enclosure has been physically assembled; SMA sealing, ingress protection and Windows installation are still unverified. Download and extract the ZIP, close FreeCAD, then run the Linux or Windows installer above.
+Enclosure Studio is an offline FreeCAD workbench for creating 3D-printable electronics enclosures. Place components manually or automatically, generate the enclosure, lid, mounts, openings, textures and TPU seals, then export the parts. This is a public preview; the current interface and detailed documentation are in Polish. Version 0.6.0 adds panel-connector gaskets, TPU gasket adjustments, and USB-to-cable-gland alignment. The earlier enclosure has been physically assembled; the new seals, ingress protection and Windows installation are still unverified. Download and extract the ZIP, close FreeCAD, then run the Linux or Windows installer above.
 
 ## Studio family
 
-[Surface Studio](https://github.com/SQ2KRR/SurfaceStudio) · [Thread Studio](https://github.com/SQ2KRR/ThreadStudio) · [TechDraw Studio](https://github.com/SQ2KRR/TechDrawStudio)
+[Antenna Studio](https://github.com/SQ2KRR/AntennaStudio) · [Surface Studio](https://github.com/SQ2KRR/SurfaceStudio) · [Thread Studio](https://github.com/SQ2KRR/ThreadStudio) · [TechDraw Studio](https://github.com/SQ2KRR/TechDrawStudio)
 
 ## Licencja / License
 

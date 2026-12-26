@@ -1,6 +1,6 @@
 """Drukowany koszyk na jedno lub dwa ogniwa 18650: łoże V i obejmy na wkręty Ø2×10.
 
-Przeniesiony z projektu dla CadQuery. Budujemy go tutaj, zamiast
+Przeniesiony z projektu Stefana dla CadQuery. Budujemy go tutaj, zamiast
 dołączać gotowe pliki, bo długość ogniwa jest wymiarem projektu: gotowy
 koszyk na 65 albo 70 mm nie trafiłby uszami w słupki dla ogniwa 68,5 mm.
 

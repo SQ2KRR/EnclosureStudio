@@ -7,7 +7,7 @@ import FreeCAD as App
 import Part
 
 from .. import WERSJA
-from ..bryly import zespol as zs
+from ..bryly import uszczelki, zespol as zs
 from ..bryly.prymitywy import polozenie
 from ..rdzen import montaz, styk, walidacja
 from ..rdzen import projekt as pr
@@ -41,7 +41,7 @@ def orientacja_pokrywy(plan, z_faktura):
 
 def obrot_druku(klucz, bryla, plan=None, z_faktura=False):
     """Obrót części do położenia na stole drukarki."""
-    if klucz.startswith(("zatyczka", "podkladka")):
+    if klucz.startswith(("zatyczka", "podkladka", "uszczelka_zlacza")):
         # Największa płaska ściana (kołnierz) ląduje na stole.
         f = max((x for x in bryla.Faces if isinstance(x.Surface, Part.Plane)), key=lambda x: x.Area)
         return App.Rotation(f.normalAt(0, 0), W(0, 0, -1))
@@ -149,6 +149,15 @@ def _zapisz_czesc(klucz, bryla, nazwa, formaty, gotowy):
     if "dxf" in formaty and klucz.startswith(("uszczelka", "szybka", "wkladka")):
         pliki.append(zapisz_dxf(ulozona, nazwa + ".dxf"))
     return pliki
+
+
+def zapisz_pierscienie(pierscien, sztuk, sciezka):
+    """Uszczelki złączy z generatora; format wynika z rozszerzenia, bez niego powstaje 3MF."""
+    rdzen, rozszerzenie = os.path.splitext(sciezka)
+    if rozszerzenie.lower() not in (".3mf", ".stl", ".step"):
+        rdzen, rozszerzenie = sciezka, ".3mf"
+    bryla = uszczelki.pierscienie(pierscien, sztuk)
+    return _zapisz_step(bryla, rdzen + ".step") if rozszerzenie.lower() == ".step" else _zapisz_siatke(_siatka(bryla), rdzen + rozszerzenie.lower())
 
 
 def _zapisz_step(bryla, sciezka):

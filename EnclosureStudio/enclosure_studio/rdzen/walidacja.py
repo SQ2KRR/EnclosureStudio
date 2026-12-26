@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, replace
 from itertools import combinations
 
-from . import biblioteka, montaz, przewody, styk, wyprowadzenia, zasilanie
+from . import biblioteka, montaz, na_wprost, przewody, styk, uszczelka_zlacza, wyprowadzenia, zasilanie
 from .ksztalty import DODAJ, NA_ZEWNATRZ
 from .przestrzen import NAZWY_SCIAN, iloczyn, obejmij, pudlo_swiata, suma, zderzenie
 from .wnetrze import BOCZNE, LISTWA_GR, LUZ_LISTWY, nad_soba, sciany_zderzenia
@@ -73,7 +73,7 @@ def braki(projekt):
 def sprawdz(plan):
     uwagi = [Uwaga(poziom, ident, _z_nazwa(plan, ident, tresc)) for poziom, ident, tresc in plan.uwagi]
     for kontrola in (_niepotwierdzone, _zakresy, _zderzenia_elementow, _przy_sciankach, _mocowania_z_elementami, _wkrety,
-                     _strefy_anten, _przewody, _montaz, _wkladanie, _kolejnosc, _wtyczki, _zasilanie, _gabaryty, _faktury):
+                     _strefy_anten, _przewody, _montaz, _wkladanie, _kolejnosc, _wtyczki, _przez_dlawik, _zasilanie, _gabaryty, _faktury):
         uwagi += kontrola(plan)
     return Raport(uwagi)
 
@@ -103,14 +103,20 @@ def _zakresy(plan):
                 yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: „{w['opis']}” = {u.postac.w[nazwa]:g} mm, a może być od {od:g} do {do:g} mm", "zakres")
 
 
+def _polaczone_przez_dlawik(plan):
+    """{(płytka, dławik)} z osiami na wprost: tam przewód dławika ma wchodzić w gniazdo, więc to nie zderzenie."""
+    return {(g.element, d.element) for g, d in na_wprost.pary(plan.zlacza()) if na_wprost.na_osi(g, d)}
+
+
 def _zderzenia_elementow(plan):
-    odstep = plan.p["odstep_elementow"]
+    odstep, polaczone = plan.p["odstep_elementow"], _polaczone_przez_dlawik(plan)
     for a, b in combinations(plan.umieszczone.values(), 2):
         sztywne = _pierwsze_zderzenie(a.sztywne(), b.sztywne(), 0.0)
         if sztywne:
             yield Uwaga(BLAD, a.id, f"zderzenie: {a.e['nazwa']} ({sztywne[0].nazwa}) i {b.e['nazwa']} ({sztywne[1].nazwa})", "zderzenie")
             continue
-        przewody_ = _pierwsze_zderzenie(a.wewnetrzne(), b.wewnetrzne(), 0.0)
+        razem = (a.id, b.id) in polaczone or (b.id, a.id) in polaczone
+        przewody_ = None if razem else _pierwsze_zderzenie(a.wewnetrzne(), b.wewnetrzne(), 0.0)
         if przewody_:
             miekkie = all(x.rola == "przewody" for x in przewody_)
             poziom = INFORMACJA if miekkie else OSTRZEZENIE
@@ -163,13 +169,13 @@ def _przy_listwie(plan, u):
 def _mocowania_z_elementami(plan):
     bryly = [b for u in plan.umieszczone.values() for b in u.wewnetrzne()]
     konstrukcja = [k for k in plan.ksztalty if k.dzialanie == DODAJ
-                   and k.opis not in (*NA_ZEWNATRZ, "szybka", "ramka szybki", "uszczelka szybki", "korek", "kołnierz zatyczki", "podkładka dławika")]
-    widziane = set()
+                   and k.opis not in (*NA_ZEWNATRZ, "szybka", "ramka szybki", "uszczelka szybki", "korek", "kołnierz zatyczki", "podkładka dławika", "pierścień złącza")]
+    widziane, polaczone = set(), _polaczone_przez_dlawik(plan)
     for k in konstrukcja:
         kb = k.bryla().powiekszona(-0.05)
         for b in bryly:
             klucz = (k.opis, k.wlasciciel, b.wlasciciel)
-            if klucz in widziane or not zderzenie(kb, b) or _zamierzone(k, b) or _obok_walca(k, b):
+            if klucz in widziane or not zderzenie(kb, b) or _zamierzone(k, b) or _obok_walca(k, b) or b.rola == "przewody" and (k.wlasciciel, b.wlasciciel) in polaczone:
                 continue
             widziane.add(klucz)
             miekkie = b.rola == "przewody"
@@ -191,11 +197,13 @@ def _obok_walca(k, b):
 
 def _zamierzone(k, b):
     """Zaczep celowo zachodzi nad płytkę, a słupek podcięty przy ramce jej nie dotyka."""
+    if b.rola == "rezerwa" and k.opis == "stopka":
+        return True      # tuleja dławika i stopka słupka zrastają się w jeden korpus, a gwint i tak wycina się na końcu
     if k.wlasciciel != b.wlasciciel:
         return False
     if b.rola == "przewody":
         return k.opis in ("ramka", "półka", "zaczep", "zatrzask")      # własne przewody wychodzą przez okno w ramce i leżą pod płytką, a nosek zaczepu nad nią
-    return k.opis in ("zaczep", "zatrzask", "słupek", "prowadnica pionowa", "światłowód", "tulejka", "tuleja dławika")
+    return k.opis in ("zaczep", "zatrzask", "słupek", "prowadnica pionowa", "światłowód", "tulejka", "tuleja dławika", uszczelka_zlacza.OPIS_WNEKI)
 
 
 def _wsporniki(plan):
@@ -343,6 +351,15 @@ def _wtyczki(plan):
         dol = b.dol[2] + plan.p["dno"]
         if iloczyn(z.os, (0, 0, 1)) == 0 and dol < 0:
             yield Uwaga(INFORMACJA, z.element, f"{z.nazwa}: wtyczka wystaje {-dol:.1f} mm poniżej dna obudowy", "wtyczki")
+
+
+def _przez_dlawik(plan):
+    """Wtyczka przełożona przez dławik jest sztywna, więc gniazdo musi leżeć na jego osi."""
+    for gniazdo, dlawik in na_wprost.pary(plan.zlacza()):
+        if not na_wprost.na_osi(gniazdo, dlawik):
+            nazwy = [plan.umieszczone[z.element].e["nazwa"] for z in (gniazdo, dlawik)]
+            yield Uwaga(OSTRZEZENIE, gniazdo.element, f"{nazwy[0]}: {gniazdo.nazwa} jest {na_wprost.opis_odchylki(gniazdo, dlawik)} dławika {nazwy[1]}, więc wtyczka wejdzie skosem; "
+                                                      "użyj „Na wprost dławika” w zakładce Element", "dlawik")
 
 
 def _zasilanie(plan):

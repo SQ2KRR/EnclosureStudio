@@ -360,6 +360,11 @@
     "ksztalt": "okrag",
     "srednica": "sma_nakretka",
     "dlugosc": "wtyk_kabel"
+   },
+   "uszczelka": {
+    "gwint": "sma_gwint",
+    "kolnierz": "sma_kolnierz_bok*1.4142",
+    "kolnierz_od_czola": "-(dlugosc_z_sma - pcb_dl - sma_kolnierz)"
    }
   }
  ],

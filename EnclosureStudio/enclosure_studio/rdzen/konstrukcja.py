@@ -7,7 +7,7 @@ dla każdej części do wydruku. Generator brył tylko go wykonuje.
 import math
 from dataclasses import dataclass, field
 
-from . import dioda, dlawik, krawedzie, mocowania, oprawa, pancerz, pismo, przycisk, styk, uszczelka, wkrety, wnetrze, wyprowadzenia
+from . import dioda, dlawik, krawedzie, mocowania, na_wprost, oprawa, pancerz, pismo, przycisk, styk, uszczelka, uszczelka_zlacza, wkrety, wnetrze, wyprowadzenia
 from .ksztalty import DODAJ, OTWOR, otoczka, pryzmat, pudlo, walec
 from .przestrzen import NAZWY_SCIAN, SCIANY, SWIAT, Uklad, pudlo_swiata, zderzenie
 from .umieszczenie import umiesc_wszystkie
@@ -133,7 +133,16 @@ def _ustal_wnetrze(projekt):
         if nowe == bryly and not brak:
             break
         bryly, podniesienie = nowe, podniesienie + brak
+    _zwolnij_droge_wtyczek(umieszczone, moc)
     return w, umieszczone, moc, uwagi
+
+
+def _zwolnij_droge_wtyczek(umieszczone, moc):
+    """Zaczep tuż obok gniazda nie wpuściłby do końca wtyczki idącej przez dławik. Ten koniec płytki trzymają pozostałe zaczepy."""
+    for gniazdo, dlawik in na_wprost.pary([z for u in umieszczone.values() for z in u.zlacza]):
+        if na_wprost.na_osi(gniazdo, dlawik):
+            droga, m = na_wprost.droga_wtyczki(gniazdo), moc[gniazdo.element]
+            m.ksztalty = [k for k in m.ksztalty if k.opis not in ("zaczep", "opór") or not zderzenie(k.bryla(), droga)]
 
 
 def _brak_wysokosci(umieszczone, moc):
@@ -237,7 +246,7 @@ def _wyprowadzenia(plan):
         if z.tryb == "zatyczka" and z.sciana in BOCZNE:
             plan.ksztalty += wyprowadzenia.zatyczka(p, z, granice)
         if p["uszczelnienie"] and z.rodzaj != "okno":
-            plan.uwagi.append(_uwaga_szczelnosci(z))
+            plan.uwagi.append(_uwaga_szczelnosci(p, z))
 
 
 def _ramki_szybek(plan):
@@ -271,7 +280,11 @@ def _ramka_na_pokrywie(plan, z, o):
         yield "blad", z.element, f"{z.nazwa}: ramka szybki wystaje {brak:.1f} mm poza pokrywę; odsuń wyświetlacz od ścianki"
 
 
-def _uwaga_szczelnosci(z):
+def _uwaga_szczelnosci(p, z):
+    if uszczelka_zlacza.wystepuje(p, z):
+        return "informacja", z.element, f"{z.nazwa}: szczelność zależy od pierścienia TPU na gwincie; sprawdź go próbą wodną"
+    if z.uszczelka and z.tryb == "auto":
+        return "ostrzezenie", z.element, f"{z.nazwa}: wokół gwintu zostaje szczelina; włącz „Uszczelki gniazd SMA” w zakładce Uszczelka"
     if z.panelowe:
         return "informacja", z.element, f"{z.nazwa}: szczelność zależy od uszczelki pod nakrętką"
     if z.tryb == "zatyczka":

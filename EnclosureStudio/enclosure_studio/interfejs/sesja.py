@@ -9,7 +9,7 @@ import copy
 from ..bryly import zespol as zs
 from ..dokument import srodowisko, zapis
 from ..rdzen import biblioteka as bib
-from ..rdzen import konstrukcja, projekt as pr, trasowanie, uklad_auto, umieszczenie, walidacja
+from ..rdzen import konstrukcja, na_wprost, projekt as pr, trasowanie, uklad_auto, umieszczenie, walidacja
 from ..rdzen.przestrzen import obejmij
 from .qt import QtCore, Signal
 
@@ -186,6 +186,12 @@ class Sesja(QtCore.QObject):
         pr.usun_elementy(bez, [ident])
         cel = self._sciana_bez(bez, z)
         self.zmien(lambda p: umieszczenie.dosun_do_sciany(p, ident, zlacze, cel))
+
+    def na_wprost_dlawika(self, ident, zlacze):
+        """Zgrywa oś gniazda z osią dławika, przez który przejdzie wtyczka."""
+        z = next(q for q in self.plan.umieszczone[ident].zlacza if q.ident == zlacze)
+        dlawik = na_wprost.dlawik_dla(z, self.plan.zlacza())
+        self.zmien(lambda p: na_wprost.ustaw(p, z, dlawik))
 
     def _sciana_bez(self, bez, z):
         i = "x" if z.sciana[0] == "x" else "y"

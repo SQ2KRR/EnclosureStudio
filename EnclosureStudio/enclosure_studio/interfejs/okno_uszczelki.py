@@ -7,7 +7,7 @@ from ..dokument import uszczelka_obiekt as uo
 from ..rdzen import uszczelka as obl
 from .kontrolki import Komunikat, Lista, PoleParametru, Wybor, etykieta, guzik, oproznij, pion, pl, poziom
 from .panel_elementu import wiersz
-from .qt import QtWidgets
+from .qt import QtCore, QtWidgets
 
 
 def zaznaczony_szkic():
@@ -19,17 +19,40 @@ def zaznaczony_szkic():
     return None
 
 
-class OknoUszczelki(QtWidgets.QDialog):
+class Okno(QtWidgets.QDialog):
+    """Okno z zawijanym tekstem, które samo rośnie do potrzebnej wysokości."""
+
+    def __init__(self, styl, rodzic, tytul):
+        super().__init__(rodzic)
+        self.styl = styl
+        self.setWindowTitle(tytul)
+        self.setMinimumWidth(420)
+        self.setStyleSheet(styl.arkusz())
+
+    def showEvent(self, zdarzenie):
+        super().showEvent(zdarzenie)
+        self._dopasuj_wysokosc()
+
+    def event(self, zdarzenie):
+        """Komunikaty przybywają też w otwartym oknie, a każda zmiana układu przychodzi jako LayoutRequest."""
+        wynik = super().event(zdarzenie)
+        if zdarzenie.type() == QtCore.QEvent.LayoutRequest and self.isVisible():
+            self._dopasuj_wysokosc()
+        return wynik
+
+    def _dopasuj_wysokosc(self):
+        """Qt nie dolicza zawiniętych wierszy tekstu, a adjustSize obcina okno do 2/3 ekranu: przyciski nachodziły na siebie."""
+        self.setMinimumHeight(self.layout().totalHeightForWidth(self.width()))
+
+
+class OknoUszczelki(Okno):
     POLA = (("Dlugosc", "Długość osi", 10, 400, 80), ("Szerokosc", "Szerokość osi", 10, 400, 50), ("Promien", "Promień naroży", 0, 100, 6),
             ("SzerokoscPrzekroju", "Szerokość przekroju", 1, 10, 2.4), ("WysokoscPrzekroju", "Wysokość przekroju", 0.6, 10, 2.5))
     PROCENTY = (("Scisk", "Nominalny ścisk", 5, 40, 20), ("WypelnienieRowka", "Wypełnienie rowka", 70, 98, 90), ("UdzialMaterialu", "Udział materiału", 15, 100, 40))
 
     def __init__(self, styl, rodzic):
-        super().__init__(rodzic)
-        self.styl, self.szkic = styl, zaznaczony_szkic()
-        self.setWindowTitle("Uszczelka TPU")
-        self.setMinimumWidth(420)
-        self.setStyleSheet(styl.arkusz())
+        super().__init__(styl, rodzic, "Uszczelka TPU")
+        self.szkic = zaznaczony_szkic()
         self.pola, uklad = {}, pion(odstep=6, margines=14)
         zrodlo = f"Kontur ze szkicu: {self.szkic.Label}" if self.szkic else "Kontur prostokątny. Żeby użyć własnego, zaznacz najpierw zamknięty szkic."
         uklad.addWidget(etykieta(zrodlo, "drugi", True))
@@ -53,11 +76,6 @@ class OknoUszczelki(QtWidgets.QDialog):
         uklad.addLayout(poziom(None, guzik("Zamknij", self.reject), guzik("Utwórz uszczelkę", self._utworz, "glowny")))
         self.setLayout(uklad)
         self._policz()
-
-    def showEvent(self, zdarzenie):
-        """Qt nie dolicza zawiniętych wierszy tekstu, a adjustSize obcina okno do 2/3 ekranu: przyciski nachodziły na siebie."""
-        super().showEvent(zdarzenie)
-        self.setMinimumHeight(self.layout().totalHeightForWidth(self.width()))
 
     def _w(self, nazwa):
         return self.pola[nazwa].pole.value()

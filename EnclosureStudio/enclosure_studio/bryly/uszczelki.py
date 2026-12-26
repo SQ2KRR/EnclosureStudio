@@ -8,9 +8,10 @@ import math
 
 import Part
 
-from ..rdzen.oprawa import USZCZELKA_SZER, USZCZELKA_WYS
 from ..rdzen.uszczelka import GRZBIET_DASZKA, PODSTAWA_DASZKA
 from .prymitywy import BLAD_JADRA, BladBryly, W, drut_prostokata, oczysc, polozenie, utrwal_polozenie
+
+ODSTEP_NA_STOLE = 4.0
 
 
 def _profil(rodzaj, szer, wys, punkt, styczna):
@@ -128,16 +129,28 @@ def obwodowa(plan, os_uszczelki):
     x0, y0, x1, y1, r = os_uszczelki
     r = max(r, p["promien"] - p["sciana"] + plan.os_rowka)
     z = plan.wnetrze.h - plan.szczelina - plan.ocena_uszczelki.rowek.glebokosc
-    return prostokatna(x0, y0, x1, y1, r, p["uszczelka_przekroj"], p["uszczelka_szer"], p["uszczelka_wys"], z)
+    q = plan.ocena_uszczelki.przekroj
+    return prostokatna(x0, y0, x1, y1, r, q.rodzaj, q.szer, q.wys, z)
 
 
 def szybki(oprawa, uklad):
     """Uszczelka pod szybkę dociskaną ramką, ułożona na dnie rowka w pokrywie."""
     d = oprawa.os_uszczelki
     x0, y0, x1, y1 = oprawa.prostokat(d)
-    s = prostokatna(x0, y0, x1, y1, oprawa.promien(d), "daszkowy", USZCZELKA_SZER, USZCZELKA_WYS, oprawa.siedzisko - oprawa.rowek.glebokosc)
+    s = prostokatna(x0, y0, x1, y1, oprawa.promien(d), oprawa.uszczelka.rodzaj, oprawa.uszczelka.szer, oprawa.uszczelka.wys, oprawa.siedzisko - oprawa.rowek.glebokosc)
     s.Placement = polozenie(uklad)
     return utrwal_polozenie(s)
+
+
+def pierscienie(q, sztuk=1):
+    """Pierścienie pod złącza panelowe, ułożone na stole w kwadratowej siatce."""
+    if q.szerokosc <= 0.4:
+        raise BladBryly("średnica zewnętrzna musi być większa od wewnętrznej o co najmniej 0,8 mm")
+    w_rzedzie, krok, wynik = math.ceil(math.sqrt(sztuk)), q.zew + ODSTEP_NA_STOLE, []
+    for i in range(sztuk):
+        srodek = W(krok * (i % w_rzedzie), krok * (i // w_rzedzie), 0)
+        wynik.append(Part.makeCylinder(q.zew / 2, q.gr, srodek).cut(Part.makeCylinder(q.wew / 2, q.gr + 2, srodek - W(0, 0, 1))))
+    return wynik[0] if sztuk == 1 else Part.makeCompound(wynik)
 
 
 def rowek_narzedzie(drut, szer, gleb):

@@ -1,7 +1,7 @@
 """Zakładka „Element”: położenie, montaż, złącza, blokady i wymiary zaznaczonego podzespołu."""
 
 from ..rdzen import biblioteka as bib
-from ..rdzen import mocowania, podpowiedzi, projekt as pr, przewody, przycisk, zasilanie
+from ..rdzen import mocowania, na_wprost, podpowiedzi, projekt as pr, przewody, przycisk, uszczelka_zlacza, zasilanie
 from ..rdzen.przestrzen import NAZWY_POSTAW, NAZWY_SCIAN
 from ..rdzen.wnetrze import BOCZNE
 from ..rdzen.wkrety import do_wyboru
@@ -287,7 +287,8 @@ class PanelElementu(QtWidgets.QWidget):
     def _zlacza(self, e, zlacza):
         s = Sekcja("Złącza")
         plan = self.sesja.plan
-        sciany = {z.ident: z.sciana for z in plan.umieszczone[e["id"]].zlacza} if plan else {}
+        ustawione = {z.ident: z for z in plan.umieszczone[e["id"]].zlacza} if plan else {}
+        sciany = {k: z.sciana for k, z in ustawione.items()}
         for z in zlacza:
             tryb = Lista(NAZWY_TRYBOW.get(z["rodzaj"]) or TRYBY_BOCZNE.get(z["rodzaj"]) or tryby(z["rodzaj"], bool(z.get("wtyczka"))), e["zlacza"].get(z["id"], {}).get("tryb", z.get("domyslnie", "auto")))
             tryb.wybrano.connect(lambda v, k=z["id"]: self.sesja.zmien(lambda _: e["zlacza"].setdefault(k, {}).update(tryb=v)))
@@ -305,7 +306,30 @@ class PanelElementu(QtWidgets.QWidget):
             dosun = guzik("Dosuń do ścianki", lambda k=z["id"]: self.sesja.dosun_do_sciany(e["id"], k), podpowiedz="Ustawia płytkę tak, żeby wtyczka sięgała do gniazda")
             dosun.setEnabled(sciany.get(z["id"]) in BOCZNE and not e["blokady"].get("pozycja"))
             s.dodaj(wiersz("Ścianka", sciana, "sciana_zlacza"), dosun)
+            if z["id"] in ustawione:
+                self._na_wprost(s, e, ustawione[z["id"]])
+                self._pierscien(s, e, ustawione[z["id"]])
         self.tresc.addWidget(s)
+
+    def _na_wprost(self, s, e, z):
+        """Przy gnieździe, które patrzy w dławik: wtyczka przejdzie prosto tylko wtedy, gdy osie się zgadzają."""
+        dlawik = na_wprost.dlawik_dla(z, self.sesja.plan.zlacza())
+        if not dlawik:
+            return
+        opis = na_wprost.opis_odchylki(z, dlawik)
+        s.dodaj(guzik("Na wprost dławika", lambda: self.sesja.na_wprost_dlawika(e["id"], z.ident), podpowiedz=podpowiedzi.tekst("na_wprost_dlawika")),
+                etykieta(f"Gniazdo jest {opis} dławika.".replace(".", ",", opis.count(".")) if opis else "Gniazdo leży na osi dławika.", "trzeci", True))
+
+    def _pierscien(self, s, e, z):
+        """Wymiary pierścienia TPU na gwint; puste ustawienie znaczy „dobierz do gwintu i kołnierza”."""
+        if not uszczelka_zlacza.wystepuje(self.sesja.projekt["parametry"], z):
+            return
+        q = uszczelka_zlacza.dla_zlacza(z)
+        s.dodaj(etykieta("Uszczelka TPU na gwint", "drugi"))
+        for pole, opis in (("wew", "Średnica wewnętrzna"), ("zew", "Średnica zewnętrzna"), ("gr", "Grubość")):
+            liczba = Liczba(*uszczelka_zlacza.ZAKRESY[pole], getattr(q, pole))
+            liczba.valueChanged.connect(lambda v, k=pole: self.sesja.zmien(lambda _: e["zlacza"].setdefault(z.ident, {}).setdefault("uszczelka", {}).update({k: v})))
+            s.dodaj(wiersz(opis, liczba, f"pierscien_{pole}"))
 
     def _margines_okna(self, s, e, z):
         wartosc = e["zlacza"].get(z["id"], {}).get("margines", z.get("margines", self.sesja.projekt["parametry"]["okno_margines"]))

@@ -9,6 +9,7 @@ from ..rdzen import biblioteka as bib
 from . import okna
 from .biblioteka_panel import OknoWymiarow, PanelBiblioteki
 from .kontrolki import Komunikat, Wybor, etykieta, guzik, linia, oproznij, pion, pl, poziom
+from .okno_pierscieni import OknoPierscieni
 from .okno_uszczelki import OknoUszczelki
 from .panel_elementu import PanelElementu
 from .panel_faktury import PanelFaktury, PasekPodgladu
@@ -283,6 +284,9 @@ class Studio(QtCore.QObject):
     def uszczelka(self):
         OknoUszczelki(self.styl, Gui.getMainWindow()).exec()
 
+    def pierscienie(self):
+        OknoPierscieni(self.styl, Gui.getMainWindow()).exec()
+
     def zapisz_json(self):
         plik, _ = QtWidgets.QFileDialog.getSaveFileName(self.panel, "Zapisz projekt", eksport.bezpieczna_nazwa(self.sesja.projekt["nazwa"]) + ".json", "Projekt Enclosure Studio (*.json)")
         if plik:
@@ -507,7 +511,7 @@ class PanelBoczny(QtWidgets.QWidget):
         self.liczy, self.przerwane, self.biezaca = False, False, "element"
         self.faktury = PanelFaktury(sesja, styl)
         for strona in (PanelElementu(sesja, styl), PanelObudowy(sesja, styl), self.faktury, PanelUkladu(sesja, styl),
-                       PanelUszczelki(sesja, styl, studio.uszczelka), PanelRaportu(sesja, styl)):
+                       PanelUszczelki(sesja, styl, studio.uszczelka, studio.pierscienie), PanelRaportu(sesja, styl)):
             self.strony.addWidget(strona)
         self.zakladki = Wybor(self.STRONY, "element", 3)
         for g in self.zakladki.przyciski.values():

@@ -4,7 +4,7 @@ Otwór wynika z położenia złącza, nie z osobnych współrzędnych: przesuni�
 płytki zawsze przesuwa też jej wyprowadzenie.
 """
 
-from . import dioda, oprawa, pancerz, przycisk, sterowanie
+from . import dioda, oprawa, pancerz, przycisk, sterowanie, uszczelka_zlacza
 from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
 from .przestrzen import SCIANY, Uklad, iloczyn, uklad_osi, wektorowy
 
@@ -79,6 +79,8 @@ def _zlacze(p, z, granice):
     if z.tryb == "przelot" and z.wtyczka:
         return [_profil(czesc, OTWOR, z.wtyczka, LUZ_WTYCZKI, wew - 1, zew + WYJSCIE, u, f"{z.nazwa}: przelot", z.element)], uwagi
     ksztalty = [_profil(czesc, OTWOR, z.gniazdo, luz, wew - 1, zew + WYJSCIE, u, f"{z.nazwa}: gniazdo", z.element)]
+    if uszczelka_zlacza.wystepuje(p, z):
+        return _z_pierscieniem(z, ksztalty, uwagi, wew, zew, u)
     if not z.wtyczka or z.wtyk_od_czola >= zew - 0.05:
         return ksztalty, uwagi
     przegroda = z.wtyk_od_czola - wew
@@ -86,6 +88,19 @@ def _zlacze(p, z, granice):
         uwagi.append(("ostrzezenie", f"{z.nazwa}: zostaje tylko {max(przegroda, 0):.1f} mm ścianki wokół gniazda"))
     ksztalty.append(_profil(czesc, OTWOR, z.wtyczka, LUZ_WTYCZKI, max(z.wtyk_od_czola, wew - 1), zew + WYJSCIE, u,
                             f"{z.nazwa}: kieszeń wtyczki", z.element))
+    return ksztalty, uwagi
+
+
+def _z_pierscieniem(z, ksztalty, uwagi, wew, zew, u):
+    """Od środka wnęka na pierścień TPU, od zewnątrz kieszeń nakrętki; przegroda między nimi przenosi docisk."""
+    q = uszczelka_zlacza.dla_zlacza(z)
+    ksztalty += uszczelka_zlacza.ksztalty(z, q, wew, u)
+    kieszen = z.wtyk_od_czola + LUZ_WTYCZKI - uszczelka_zlacza.LUZ_NAKRETKI if z.wtyczka else zew
+    if kieszen < zew - 0.05:
+        ksztalty.append(_profil("korpus", OTWOR, z.wtyczka, LUZ_WTYCZKI, kieszen, zew + WYJSCIE, u, f"{z.nazwa}: kieszeń wtyczki", z.element))
+    przegroda = min(kieszen, zew) - uszczelka_zlacza.dno_wneki(z, q)
+    uwagi += uszczelka_zlacza.za_gruba(z, q, przegroda, MIN_PRZEGRODA)
+    uwagi += [(poziom, f"{z.nazwa}: {tresc}") for poziom, tresc in uszczelka_zlacza.uwagi(q, z.uszczelka["gwint"])]
     return ksztalty, uwagi
 
 

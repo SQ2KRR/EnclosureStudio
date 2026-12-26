@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from . import styk, uszczelka, wkrety
 from .ksztalty import DODAJ, OTWOR, obrecz, pudlo, slup, walec
 
-USZCZELKA_SZER, USZCZELKA_WYS, USZCZELKA_SCISK = 2.2, 1.6, 20.0
+WYPELNIENIE_ROWKA = 90.0
 PRZY_OKNIE, PRZY_BRZEGU = 0.9, 0.8      # gładkie pasy pod szybką po obu stronach rowka
 POD_ROWKIEM = 1.2
 LUZ_SZYBKI = 0.3                         # na stronę
@@ -41,6 +41,7 @@ class Oprawa:
     podstawa: float         # wierzch pokrywy albo podestu
     wysokosc: float         # wierzch ramki ponad podstawą
     podest: float
+    uszczelka: uszczelka.Przekroj
 
     def prostokat(self, d):
         s, w, r = self.pole
@@ -93,7 +94,8 @@ def uzywana(p):
 
 def policz(p, z, wkret, margines, wew, nad_grzbietem=False):
     """Wymiary ramki dla okna `z`; `nad_grzbietem` skraca wkręty tam, gdzie pokrywa ma od spodu rowek grzbietu."""
-    rowek = uszczelka.rowek("daszkowy", USZCZELKA_SZER, USZCZELKA_WYS, USZCZELKA_SCISK, 90.0)
+    wymiary = "daszkowy", p["szybka_usz_szer"], p["szybka_usz_wys"], p["szybka_usz_scisk"]
+    rowek = uszczelka.rowek(*wymiary, WYPELNIENIE_ROWKA)
     siedzisko = wew + math.ceil((POD_ROWKIEM + rowek.glebokosc) * 10 - 1e-6) / 10
     ubytek = styk.WPUST_WYS + 0.3 if nad_grzbietem else 0.0
     podest = 0.0
@@ -105,7 +107,7 @@ def policz(p, z, wkret, margines, wew, nad_grzbietem=False):
     wysokosc = max(pod_lbem + wkret["wysokosc_lba"] + 0.3, p["ramka_okna_wys"])
     pole = z.gniazdo["szer"] / 2, z.gniazdo["wys"] / 2, z.gniazdo.get("r", 0.0)
     return Oprawa(pole, margines, rowek, wkrety.dobierz(wkret, pod_lbem, material), siedzisko, p["szybka_gr"],
-                  wew + p["pokrywa"] + podest, wysokosc, podest)
+                  wew + p["pokrywa"] + podest, wysokosc, podest, uszczelka.do_rowka(*wymiary, rowek, p["szybka_usz_dodatek"]))
 
 
 def polowy_w_swiecie(z, o):
@@ -183,5 +185,22 @@ def uwagi(p, z, o):
                        f"{p['pokrywa'] + pogrub:.1f} mm albo wybierz styk „Grzbiet i płaska pokrywa”, który dodaje podest")
     if o.podstawa - o.siedzisko < 0.3:
         yield "blad", f"{z.nazwa}: pokrywa jest za cienka na rowek uszczelki szybki; pogrub ją"
+    if o.uszczelka.szer < uszczelka.NAJWEZSZA:
+        yield "ostrzezenie", f"{z.nazwa}: pogrubiona uszczelka szybki ma tylko {o.uszczelka.szer:.1f} mm szerokości, żeby zmieścić się w rowku; dodaj mniej wysokości"
+    na_wkret = nacisk(p, o) * _obwod(o) / len(o.wkrety)
+    if na_wkret > uszczelka.SILA_WKRETA.get(o.polaczenie.wkret["srednica"], 90.0):
+        yield "ostrzezenie", f"{z.nazwa}: uszczelka szybki odpycha ramkę z siłą ok. {na_wkret:.0f} N na wkręt; zmniejsz jej ścisk albo szerokość"
     if p["szybka_gr"] < 0.8:
-        yield "informacja", f"{z.nazwa}: szybkę {p['szybka_gr']:.2f} mm wytnij z płaskiego miejsca według wzornika z eksportu; ramka wyprostuje ją na całym obwodzie"
+        yield "informacja", (f"{z.nazwa}: szybkę {p['szybka_gr']:.2f} mm wytnij według wzornika z eksportu, z gładkiego miejsca: "
+                             "przetłoczenie butelki biegnące nad uszczelką będzie przeciekać")
+
+
+def nacisk(p, o):
+    """Szacowana siła uszczelki na milimetr obwodu."""
+    q = o.uszczelka
+    return uszczelka.nacisk_liniowy(q.rodzaj, q.szer, q.wys, q.scisk, p["uszczelka_material"], p["uszczelka_gestosc"])
+
+
+def _obwod(o):
+    x0, y0, x1, y1 = o.prostokat(o.os_uszczelki)
+    return uszczelka.obwod_zaokraglony(x1 - x0, y1 - y0, o.promien(o.os_uszczelki))

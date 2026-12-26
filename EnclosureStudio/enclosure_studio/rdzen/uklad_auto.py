@@ -14,7 +14,7 @@ import math
 import time
 from dataclasses import dataclass, field, replace
 
-from . import konstrukcja, mocowania, trasowanie, walidacja
+from . import konstrukcja, mocowania, na_wprost, trasowanie, walidacja
 from .ksztalty import DODAJ
 from .przestrzen import NAZWY_SCIAN, obejmij
 from .projekt import element as _element
@@ -107,6 +107,9 @@ class Wariant:
         self.anteny = [_krotka(b) for b in u.strefy if b.rola == "antena"]
         self.sciany = [(z, z.plaszczyzna()) for z in u.zlacza if z.otwarte and z.sciana in BOCZNE]
         self.zlacza = u.zlacza
+        # Zaślepione gniazdo USB z narzuconą ścianką czeka na wtyczkę przełożoną przez dławik w tej samej ściance.
+        self.do_dlawika = [z for z in u.zlacza if na_wprost.zaslepione_usb(z) and zadanie.sciany.get((e["id"], z.ident)) == z.sciana][:1]
+        self.dlawiki = [z for z in u.zlacza if z.rodzaj == "dlawik" and z.otwarte]
         self.obrys = _obrys(zadanie.projekt, u, ruchome)
         # Sąsiad staje obok szyn i słupków, a nie obok samej płytki.
         self.zasieg = tuple(f([b[i] for b in self.twarde] + [self.obrys[k]]) for k, (f, i) in enumerate(((min, 0), (min, 1), (max, 3), (max, 4))))
@@ -168,11 +171,21 @@ def _warianty(zadanie, e, ostroznie):
         ekran = any(z.rodzaj == "okno" for z in w.zlacza)
         if ekran and kat != e["kat"] and not zadanie.obracaj_ekran:
             continue
-        if all(_sciana_pasuje(zadanie, e, z, biezace) for z in w.zlacza if z.otwarte and z.rodzaj not in W_POKRYWIE):
+        if all(_sciana_pasuje(zadanie, e, z, biezace) for z in w.zlacza if z.rodzaj not in W_POKRYWIE and (z.otwarte or (e["id"], z.ident) in zadanie.sciany)):
             wynik.append(w)
     if not wynik:
         raise BrakRozwiazania(f"{e['nazwa']}: żaden dozwolony obrót nie kieruje złączy na wybrane ścianki")
     return wynik
+
+
+def _wspolna_os(w, b):
+    """(złącze w, złącze b, ściana, czy `w` to płytka), gdy jeden z wariantów ma gniazdo USB dla dławika drugiego."""
+    for gniazda, dlawiki, plytka in ((w.do_dlawika, b.dlawiki, True), (b.do_dlawika, w.dlawiki, False)):
+        for g in gniazda:
+            for d in dlawiki:
+                if g.sciana == d.sciana:
+                    return (g, d, g.sciana, True) if plytka else (d, g, g.sciana, False)
+    return None
 
 
 def _sciana_pasuje(zadanie, e, z, biezace):
@@ -182,12 +195,13 @@ def _sciana_pasuje(zadanie, e, z, biezace):
     return z.sciana is not None if narzucona is None else z.sciana == narzucona
 
 
-def _kolejnosc(e, warianty):
-    """Najpierw elementy najmniej swobodne: zablokowane, z ekranem, ze złączami; potem od największych."""
+def _kolejnosc(e, warianty, przez_dlawik=False):
+    """Najpierw elementy najmniej swobodne: zablokowane, z ekranem, dławik z płytką na swojej osi, ze złączami; potem od największych."""
     w = warianty[0]
     ekran = any(z.rodzaj == "okno" for z in w.zlacza)
     pole = (w.obrys[2] - w.obrys[0]) * (w.obrys[3] - w.obrys[1])
-    return (not e["blokady"].get("pozycja"), not ekran, not w.sciany, -pole, e["id"])
+    para = przez_dlawik and (w.dlawiki or w.do_dlawika)
+    return (not e["blokady"].get("pozycja"), not ekran, not para, not w.sciany, -pole, e["id"])
 
 
 # ------------------------------------------------------------------ stan przeszukiwania
@@ -222,7 +236,8 @@ class Szukacz:
         self.pas = pas_sruby(zadanie.projekt) if self.p["rodzaj_pokrywy"] == "wkrety" and self.p["polozenie_srub"] == "wewnatrz" else 0.0
         self.odstep = max(self.p["odstep_elementow"], ODSTEPY.get(zadanie.cel, 0.0))
         pary = [(e, _warianty(zadanie, e, ostroznie)) for e in zadanie.projekt["elementy"]]
-        self.elementy = sorted(pary, key=lambda para: _kolejnosc(*para))
+        przez_dlawik = any(w.do_dlawika for _, warianty in pary for w in warianty)
+        self.elementy = sorted(pary, key=lambda para: _kolejnosc(*para, przez_dlawik))
         self.koniec = time.monotonic() + zadanie.limit_czasu
         self.wynik = Wynik()
 
@@ -290,7 +305,26 @@ class Szukacz:
                 for v in (b0 - a0, b1 - a1, *obok, (b0 + b1 - a0 - a1) / 2):
                     zbior.update((math.floor(v / g) * g, math.ceil(v / g) * g))
         self._miejsca_przy_scianach(stan, w, xs, ys)
+        self._miejsca_na_osi(stan, w, xs, ys)
         return [(x, y) for x in sorted(xs) for y in sorted(ys)]
+
+    def _miejsca_na_osi(self, stan, w, xs, ys):
+        """Gniazdo USB i dławik, przez który idzie wtyczka, stoją tuż przy sobie na jednej osi."""
+        for j, nr, px, py in stan.miejsca:
+            b = self.elementy[j][1][nr]
+            osie = _wspolna_os(w, b)
+            if not osie:
+                continue
+            swoje, cudze, sciana, w_glab = osie
+            k, na_zewnatrz = (1 if sciana[0] == "x" else 0), (sciana[1] == "+")
+            wzdluz, glab = ((ys, xs) if k else (xs, ys))
+            wzdluz.clear()
+            wzdluz.add(cudze.punkt[k] + (px, py)[k] - swoje.punkt[k])
+            if w_glab:
+                g, p = 1 - k, (px, py)[1 - k]
+                glab.clear()      # liczą się twarde części: zapas na zgięcie przewodu dławika jest tu niepotrzebny
+                glab.add(min(q[g] for q in b.twarde) + p - self.odstep - max(q[g + 3] for q in w.twarde) if na_zewnatrz else
+                         max(q[g + 3] for q in b.twarde) + p + self.odstep - min(q[g] for q in w.twarde))
 
     def _miejsca_przy_scianach(self, stan, w, xs, ys):
         """Złącze wyznacza położenie dokładnie, poza siatką: ścianka jest jedna dla wszystkich."""
@@ -340,6 +374,9 @@ class Szukacz:
                     h, kara = max(h, nakrycie), kara + KARA_NAKRYCIA.get(self.z.cel, 0.0)
             elif w.na_pokrywie and (_zderza(w.czolo, b.twarde + b.czolo, dx, dy, 0) or _zderza(w.twarde, b.czolo, dx, dy, 0)):
                 return None
+            elif _wspolna_os(w, b):
+                if _zderza(w.twarde, b.twarde, dx, dy, 0):      # przewód dławika ma sięgać gniazda, więc liczą się tylko twarde części
+                    return None
             elif (_zderza(w.twarde, b.twarde, dx, dy, self.odstep) or _zderza(w.twarde, b.miekkie, dx, dy, 0)
                   or _zderza(w.miekkie, b.twarde, dx, dy, 0) or _zderza(w.miekkie, b.miekkie, dx, dy, 0)):
                 return None
@@ -488,8 +525,7 @@ def _dokoncz(s, stany):
         if n >= najpierw and s.z.cel != "przewody" and any(not q.raport.bledy for q in propozycje):
             break
         yield Postep(0.8 + 0.2 * n / len(stany), "sprawdzam konstrukcję")
-        projekt = _zastosuj(s, stan)
-        plan = konstrukcja.zbuduj(projekt)
+        projekt, plan = _na_wprost_dlawikow(_zastosuj(s, stan))
         # Płytki się przesunęły, więc stare załamania przewodów straciły sens.
         trasowanie.popraw(plan, tylko_automatyczne=False)
         raport = walidacja.sprawdz(plan)
@@ -508,6 +544,20 @@ def _dokoncz(s, stany):
     poprawne = [q for q in propozycje if not q.raport.bledy] or propozycje
     s.wynik.propozycje = sorted(poprawne, key=lambda p: p.ocena)[:s.z.ile]
     yield Postep(1.0, "gotowe")
+
+
+def _na_wprost_dlawikow(projekt):
+    """Szukanie stawia gniazdo USB najwyżej w pobliżu dławika. Osie zgrywamy na koniec, o ile nie dokłada to błędów."""
+    plan = konstrukcja.zbuduj(projekt)
+    pary = na_wprost.pary(plan.zlacza())
+    if not pary:
+        return projekt, plan
+    nowy = copy.deepcopy(projekt)
+    for gniazdo, dlawik in pary:
+        na_wprost.ustaw(nowy, gniazdo, dlawik)
+    nowy_plan = konstrukcja.zbuduj(nowy)
+    gorszy = len(walidacja.sprawdz(nowy_plan).bledy) > len(walidacja.sprawdz(plan).bledy)
+    return (projekt, plan) if gorszy else (nowy, nowy_plan)
 
 
 def _oceniona(s, stan, projekt, plan, raport):

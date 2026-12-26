@@ -11,8 +11,8 @@ from . import biblioteka as bib
 from . import styk
 
 FORMAT = "EnclosureStudio"
-# 3: słupy, dławiki, ramka szybki i przyciski; 4: światła diod i koszyki. Starsza wersja by ich nie narysowała.
-SCHEMAT = 4
+# 3: słupy, dławiki, ramka szybki i przyciski; 4: światła diod i koszyki; 5: wnęki uszczelek złączy. Starsza wersja by ich nie narysowała.
+SCHEMAT = 5
 
 PARAMETRY = {
     "sciana": 2.4, "dno": 2.4, "pokrywa": 3.0, "promien": 4.0,
@@ -23,12 +23,14 @@ PARAMETRY = {
     "uszczelnienie": False, "styk_pokrywy": "listwa",
     "uszczelka_przekroj": "prostokatny", "uszczelka_szer": 2.4, "uszczelka_wys": 2.5, "uszczelka_scisk": 20.0,
     "uszczelka_wypelnienie_rowka": 90.0, "uszczelka_material": "tpu95a", "uszczelka_gestosc": 40.0, "rowek_brzeg": 1.4,
+    "uszczelka_dodatek": 0.0, "uszczelki_zlaczy": False,
+    "szybka_usz_szer": 2.2, "szybka_usz_wys": 1.6, "szybka_usz_scisk": 20.0, "szybka_usz_dodatek": 0.0,
     "szybka": False, "szybka_gr": 2.0, "szybka_zakladka": 3.0, "szybka_uszczelka": 1.0, "okno_margines": 0.8, "mocowanie_szybki": "klejona", "wkret_ramki": "wkret_2x10",
     "wentylacja": "brak", "szczelina_szer": 1.8, "szczelina_dl": 14.0, "szczelina_odstep": 2.4,
     "zebra": False, "zebro_wys": 1.4, "zebro_szer": 2.4, "zebro_rozstaw": 12.0,
     "zebra_pelne": False, "naroza": "okragle", "cokol": False, "cokol_wys": 5.0,
     "ramka_okna": False, "ramka_okna_wys": 1.6, "ramka_okna_szer": 3.0,
-    "luz_gwintu": 0.15, "podkladki_dlawikow": True, "luz_prowadnicy": 0.25, "luz_swiatlowodu": 0.1, "barwa_pokrywy": "nieznana",
+    "luz_gwintu": 0.15, "podkladki_dlawikow": True, "podkladka_gr": 1.5, "luz_prowadnicy": 0.25, "luz_swiatlowodu": 0.1, "barwa_pokrywy": "nieznana",
     "oslony_zlaczy": False, "oslona_wys": 5.0, "narozniki_tpu": False, "naroznik_gr": 2.0,
     "uszy": "brak", "ucho_otwor": 4.5,
     "stopki_slupkow": False, "stopka_wym": 1.5, "pachwiny_dna": False, "pachwina_wym": 1.6, "kolnierze_zlaczy": False, "kolnierz_wys": 1.0,
@@ -52,6 +54,9 @@ OPISY = {
     "uszczelka_wypelnienie_rowka": ("Największe wypełnienie rowka", "%", 70.0, 98.0),
     "uszczelka_gestosc": ("Udział materiału w przekroju", "%", 15.0, 100.0),
     "rowek_brzeg": ("Ścianka przy rowku", "mm", 0.8, 4.0),
+    "uszczelka_dodatek": ("Pogrub uszczelkę, rowek bez zmian", "mm", 0.0, 1.5),
+    "szybka_usz_szer": ("Szerokość uszczelki szybki", "mm", 1.6, 4.0), "szybka_usz_wys": ("Wysokość uszczelki szybki", "mm", 1.2, 4.0),
+    "szybka_usz_scisk": ("Ścisk uszczelki szybki", "%", 10.0, 40.0), "szybka_usz_dodatek": ("Pogrub uszczelkę, rowek bez zmian", "mm", 0.0, 1.5),
     "szybka_gr": ("Grubość szybki", "mm", 0.1, 5.0), "szybka_zakladka": ("Zakładka szybki", "mm", 1.5, 8.0),
     "szybka_uszczelka": ("Uszczelka szybki", "mm", 0.4, 2.0), "okno_margines": ("Margines okna", "mm", 0.0, 4.0),
     "szczelina_szer": ("Szerokość szczelin", "mm", 0.8, 5.0), "szczelina_dl": ("Długość szczelin", "mm", 4.0, 60.0),
@@ -60,7 +65,7 @@ OPISY = {
     "zebro_rozstaw": ("Rozstaw żeber", "mm", 5.0, 40.0),
     "cokol_wys": ("Wysokość cokołu", "mm", 2.0, 20.0),
     "ramka_okna_wys": ("Wysokość ramki ekranu", "mm", 0.6, 4.0), "ramka_okna_szer": ("Szerokość ramki ekranu", "mm", 1.5, 8.0),
-    "luz_gwintu": ("Luz gwintu dławika na stronę", "mm", 0.0, 0.5), "luz_prowadnicy": ("Luz drukowanych przycisków na stronę", "mm", 0.1, 0.6),
+    "luz_gwintu": ("Luz gwintu dławika na stronę", "mm", 0.0, 0.5), "podkladka_gr": ("Grubość podkładki dławika", "mm", 0.8, 4.0), "luz_prowadnicy": ("Luz drukowanych przycisków na stronę", "mm", 0.1, 0.6),
     "luz_swiatlowodu": ("Luz światłowodów na stronę", "mm", 0.0, 0.4),
     "oslona_wys": ("Wysunięcie osłon złączy", "mm", 2.0, 15.0), "naroznik_gr": ("Grubość narożników TPU", "mm", 1.2, 4.0),
     "ucho_otwor": ("Otwór w uchu", "mm", 2.0, 8.0),
@@ -94,7 +99,7 @@ TOLERANCJE = {
 }
 CECHY = {
     "uszczelnienie": {"uszczelnienie": True, "polozenie_srub": "na_zewnatrz", "rozstaw_srub": 55.0, "pokrywa": 4.0,
-                      "wentylacja": "brak", "rodzaj_pokrywy": "wkrety", "szybka": True},
+                      "wentylacja": "brak", "rodzaj_pokrywy": "wkrety", "szybka": True, "uszczelki_zlaczy": True},
     "wzmocnienie": {"zebra": True, "oslony_zlaczy": True, "narozniki_tpu": True, "sciana": 3.2, "dno": 3.2, "promien": 6.0,
                     "stopki_slupkow": True, "pachwiny_dna": True, "kolnierze_zlaczy": True},
     # Styl terenowy zawsze jest uszczelniany: jego słupy śrub stoją na zewnątrz obwodu uszczelki.
@@ -105,13 +110,17 @@ CECHY = {
 }
 
 
+# Nowe projekty dostają grubszą uszczelkę szybki; 1,6 mm zostaje domyślne, żeby otwarty stary projekt się nie zmienił.
+STARTOWE = {"napis_auto": True, "szybka_usz_szer": 2.4, "szybka_usz_wys": 2.4, "szybka_usz_scisk": 25.0}
+
+
 class BladProjektu(ValueError):
     pass
 
 
 def nowy(nazwa="Nowa obudowa"):
     return {"format": FORMAT, "schemat": SCHEMAT, "nazwa": nazwa, "profil": "standardowa",
-            "parametry": {**PARAMETRY, "napis_auto": True}, "elementy": [], "przewody": [], "definicje": {}, "wkrety": {},
+            "parametry": {**PARAMETRY, **STARTOWE}, "elementy": [], "przewody": [], "definicje": {}, "wkrety": {},
             "faktury": {}, "nastepny_numer": 1}
 
 
@@ -120,7 +129,7 @@ def zastosuj_profil(projekt, profil, uszczelnienie=False, wzmocnienie=False):
         raise BladProjektu(f"nieznany profil: {profil}")
     p = projekt["parametry"]
     cechy = ("uszczelnienie", "zebra", "oslony_zlaczy", "narozniki_tpu", "szybka", "polozenie_srub", "rozstaw_srub",
-             "odstep_elementow", "luz_pokrywy", "rodzaj_pokrywy", "stopki_slupkow", "pachwiny_dna", "kolnierze_zlaczy", *CECHY["teren"])
+             "odstep_elementow", "luz_pokrywy", "rodzaj_pokrywy", "uszczelki_zlaczy", "stopki_slupkow", "pachwiny_dna", "kolnierze_zlaczy", *CECHY["teren"])
     p.update({k: PARAMETRY[k] for k in cechy})
     p.update(PROFILE[profil][1])
     if wzmocnienie or profil == "wzmocniona":
@@ -254,6 +263,7 @@ def przenies(dane):
             raise BladProjektu(f"projekt nie zawiera definicji podzespołu „{e['typ']}”")
     for definicja in wynik["definicje"].values():
         bib.sprawdz_podzespol(definicja)
+        bib.uzupelnij_uszczelki(definicja)
     wynik["schemat"] = SCHEMAT
     return wynik
 

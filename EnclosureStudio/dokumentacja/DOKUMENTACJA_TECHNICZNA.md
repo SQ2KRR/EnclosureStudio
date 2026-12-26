@@ -42,6 +42,14 @@ Zależności biegną tylko w dół: `interfejs → dokument → bryly → rdzen`
 |---|---|
 | `rdzen/zasilanie.py` | Napięcie przetwornicy, krok montażu z jego ustawieniem, ochrona ogniwa, zgodność napięć na przewodach |
 
+### Moduły dodane w 0.6.0
+
+| Moduł | Odpowiada za |
+|---|---|
+| `rdzen/uszczelka_zlacza.py` | Pierścień TPU na gwint złącza: gotowe rozmiary, wnęka w ściance, ocena wymiarów |
+| `rdzen/na_wprost.py` | Odległość gniazda USB od osi dławika i zgranie osi |
+| `interfejs/okno_pierscieni.py` | Generator uszczelek złączy panelowych |
+
 ## Droga od projektu do pliku
 
 1. **Projekt** to słownik zapisywany jako JSON. Jest jedynym źródłem prawdy, także w pliku FCStd.
@@ -81,7 +89,7 @@ Oczko siatki to podziałka podzielona przez `probki` wzoru, razy dokładność. 
 
 JSON z polami `format`, `schemat`, `nazwa`, `profil`, `parametry`, `elementy`, `definicje`, `wkrety`, `przewody`, `faktury`. Definicje podzespołów i wkrętów są wewnątrz projektu, więc plik otworzy się także na komputerze bez Twojej biblioteki.
 
-- Aktualny schemat to **4**. Migracja jest w `projekt.py`. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
+- Aktualny schemat to **5**. Migracja jest w `projekt.py`. Schemat 5 dodaje wymiary uszczelki szybki i pierścienie złączy; stare projekty dostają dawny przekrój 2,2 × 1,6 mm i wyłączone pierścienie. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
 - Nieznane pola są zachowywane przy odczycie i zapisie.
 - Projekt o nowszym schemacie jest odrzucany z komunikatem.
 
@@ -94,6 +102,16 @@ Zwoje powstają w pełnym materiale, a rdzeń wierci się dopiero potem. Odwrotn
 ## Ramka szybki
 
 Kieszeń w pokrywie nie zależy od grubości szybki. Zmienia się tylko długość docisku ramki, a ramka opiera się na szybce 0,2 mm przed pokrywą. Test pilnuje, że pokrywa dla szybki 0,3, 2 i 5 mm jest tą samą bryłą.
+
+## Uszczelka złącza i pogrubianie uszczelek
+
+Kołnierz SMA jest mały, a nakrętka anteny potrzebuje z drugiej strony cienkiej przegrody. Pierścień leży więc we wnęce od środka, a kołnierz obudowy trzyma go na obwodzie, żeby TPU nie uciekało na boki. `uszczelka_zlacza.za_gruba` pilnuje, żeby przegroda miała co najmniej 0,8 mm.
+
+Pogrubienie (`uszczelka_dodatek`, `szybka_usz_dodatek`) nie rusza rowka. `uszczelka.do_rowka` zwęża przy tym przekrój tak, żeby materiał wypełnił najwyżej 95% rowka: TPU jest prawie nieściśliwe i bez tego rozepchnęłoby pokrywę.
+
+## Wtyczka przez dławik
+
+`na_wprost.pary` wiąże dławik z najbliższym zaślepionym gniazdem USB w tej samej ściance. Szukanie automatyczne pracuje na siatce i na osie nie patrzy, dlatego `_na_wprost_dlawikow` zgrywa je dopiero w gotowej propozycji i tylko wtedy, gdy nie przybywa błędów.
 
 ## Światła diod
 
@@ -124,7 +142,7 @@ Przeszukiwanie wiązkowe: element po elemencie, na siatce, w czterech obrotach, 
 ## Testy
 
 ```bash
-python3 -m unittest testy.test_rdzen testy.test_konstrukcja testy.test_terenowe testy.test_faktury
+python3 -m unittest testy.test_rdzen testy.test_konstrukcja testy.test_terenowe testy.test_faktury testy.test_swiatla testy.test_uszczelki
 freecadcmd testy/uruchom_w_freecad.py
 freecad testy/uruchom_w_oknie.py
 freecadcmd testy/macierz_polaczen.py

@@ -169,6 +169,7 @@ class PoleParametru(QtWidgets.QWidget):
     def __init__(self, styl, opis, jednostka, od, do, wartosc, podpowiedz="", suwak=True):
         super().__init__()
         self.pole = Liczba(od, do, wartosc, jednostka)
+        self.pole.setMinimumWidth(92)      # szerokość własna zależy od zakresu, a pola pod sobą mają się równać
         self.pole.valueChanged.connect(self._z_pola)
         self.suwak = SuwakSkali(styl, od, do, wartosc, 1.0 if do - od > 60 else 0.1) if suwak else None
         nazwa = etykieta(opis, zawijaj=True)

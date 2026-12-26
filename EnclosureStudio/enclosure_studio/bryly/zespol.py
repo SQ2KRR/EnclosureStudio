@@ -7,9 +7,9 @@ from . import elementy, koszyk, obudowa, uszczelki
 
 NAZWY = {"korpus": "Korpus", "pokrywa": "Pokrywa", "uszczelka": "Uszczelka TPU", "narozniki": "Narożniki TPU"}
 PREFIKSY = {"oprawa": "Ramka szybki", "polka": "Półka", "ramka": "Ramka", "listwa": "Listwy dociskowe", "zatyczka": "Zatyczka TPU", "galka": "Gałka", "swiatlowod": "Światłowód", "popychacz": "Przycisk", "pierscien": "Pierścień",
-            "szybka": "Szybka", "uszczelka_szybki": "Uszczelka szybki TPU", "podkladka": "Podkładka dławika TPU",
+            "szybka": "Szybka", "uszczelka_szybki": "Uszczelka szybki TPU", "uszczelka_zlacza": "Uszczelka złącza TPU", "podkladka": "Podkładka dławika TPU",
             "wkladka": "Wkładka okienka", "koszyk": "Podstawa", "obejma": "Obejma"}
-ELASTYCZNE = ("uszczelka", "narozniki", "zatyczka", "uszczelka_szybki", "podkladka")
+ELASTYCZNE = ("uszczelka", "narozniki", "zatyczka", "podkladka")
 DOPUSZCZALNE_PRZENIKANIE = 0.02   # mm³: szum numeryczny brył stykających się licem
 
 

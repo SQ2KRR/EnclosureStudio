@@ -15,7 +15,6 @@ MIN_WYSUNIECIE = 3.0
 SCIANKA_TULEI = 2.6
 MIN_ZWOJOW = 4.0
 FAZA = 0.5
-PODKLADKA_GR = 1.5
 
 
 def zarys_gwintu(skok, r_rdzen, r_szczyt, kat=KAT_PG):
@@ -72,8 +71,8 @@ def ksztalty(p, pas, z, wew, u):
     ]
     if p["podkladki_dlawikow"]:
         nazwa = f"podkladka_{e}"
-        wynik += [walec(nazwa, DODAJ, 0, 0, promien_czola(q) - 0.6, czolo, czolo + PODKLADKA_GR, u, "podkładka dławika", e),
-                  walec(nazwa, OTWOR, 0, 0, q["gwint_sr"] / 2 + 0.1, czolo - 1, czolo + PODKLADKA_GR + 1, u, "otwór podkładki", e)]
+        wynik += [walec(nazwa, DODAJ, 0, 0, promien_czola(q) - 0.6, czolo, czolo + p["podkladka_gr"], u, "podkładka dławika", e),
+                  walec(nazwa, OTWOR, 0, 0, q["gwint_sr"] / 2 + 0.1, czolo - 1, czolo + p["podkladka_gr"] + 1, u, "otwór podkładki", e)]
     return wynik, _uwagi(p, pas, z, czolo - tyl)
 
 
@@ -82,6 +81,9 @@ def _uwagi(p, pas, z, dlugosc):
     zwoje = min(dlugosc, q["gwint_dl"]) / q["gwint_skok"]
     if zwoje < MIN_ZWOJOW:
         uwagi.append(("ostrzezenie", f"{z.nazwa}: gwint ma tylko {zwoje:.1f} zwoju"))
+    trzyma = (q["gwint_dl"] - p["podkladka_gr"]) / q["gwint_skok"]
+    if p["podkladki_dlawikow"] and trzyma < MIN_ZWOJOW:
+        uwagi.append(("ostrzezenie", f"{z.nazwa}: podkładka {p['podkladka_gr']:.1f} mm zostawia w ściance {trzyma:.1f} zwoju; daj cieńszą"))
     dol = z.punkt[2] - zasieg(p, pas, q) + p["dno"]
     if dol < -0.05:
         uwagi.append(("blad", f"{z.nazwa}: kołnierz wychodzi {-dol:.1f} mm poniżej dna; podnieś dławik"))

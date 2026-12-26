@@ -101,6 +101,11 @@
     "ksztalt": "okrag",
     "srednica": 9.3,
     "dlugosc": 39
+   },
+   "uszczelka": {
+    "gwint": "gwint",
+    "kolnierz": "kolnierz*1.1547",
+    "kolnierz_od_czola": "-dlugosc_gwintu"
    }
   }
  ],

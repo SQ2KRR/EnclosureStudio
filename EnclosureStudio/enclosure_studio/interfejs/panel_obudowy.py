@@ -26,6 +26,7 @@ ZALEZNE = {"krawedz_dna_wym": ("krawedz_dna", "brak"), "krawedz_pokrywy_wym": ("
            "oslona_wys": ("oslony_zlaczy", False), "naroznik_gr": ("narozniki_tpu", False), "ucho_otwor": ("uszy", "brak"),
            "szczelina_szer": ("wentylacja", "brak"), "szczelina_dl": ("wentylacja", "brak"), "szczelina_odstep": ("wentylacja", "brak"),
            "szybka_gr": ("szybka", False), "szybka_zakladka": ("szybka", False), "szybka_uszczelka": ("szybka", False)}
+USZCZELKA_SZYBKI = ("szybka_usz_szer", "szybka_usz_wys", "szybka_usz_scisk", "szybka_usz_dodatek")
 MATERIALY = {m: m for m in ("PETG", "PLA", "ASA", "ABS")}
 
 
@@ -131,7 +132,7 @@ class PanelObudowy(StronaParametrow):
         t.addWidget(Sekcja("Styl terenowy", False).dodaj(etykieta("Naroża", "drugi"), self.wybor("naroza", NAROZA), self.pstryczek("cokol", "Cokół ze skosem"), self.pole("cokol_wys"),
                                                          self.pstryczek("ramka_okna", "Ramka ochronna wokół ekranu"), self.pole("ramka_okna_wys"), self.pole("ramka_okna_szer"),
                                                          etykieta("Cały zestaw włącza profil „Terenowa”.", "trzeci", True)))
-        t.addWidget(Sekcja("Dławiki kablowe", False).dodaj(self.pole("luz_gwintu"), self.pstryczek("podkladki_dlawikow", "Podkładka TPU pod kołnierz"),
+        t.addWidget(Sekcja("Dławiki kablowe", False).dodaj(self.pole("luz_gwintu"), self.pstryczek("podkladki_dlawikow", "Podkładka TPU pod kołnierz"), self.pole("podkladka_gr"),
                                                            etykieta("Dławik dodasz z biblioteki, z grupy „Złącza panelowe”. Rozmiar wybierzesz w zakładce Element.", "trzeci", True)))
         t.addWidget(Sekcja("Uszy do przykręcenia", False).dodaj(self.wybor("uszy", USZY), self.pole("ucho_otwor")))
         t.addWidget(Sekcja("Wymiary narzucone", False).dodaj(*(self.pole(n, suwak=False) for n in ("min_dx", "min_dy", "min_dz", "max_dx", "max_dy", "max_dz"))))
@@ -202,7 +203,7 @@ class PanelObudowy(StronaParametrow):
 
 
 class PanelUszczelki(StronaParametrow):
-    def __init__(self, sesja, styl, otworz_generator):
+    def __init__(self, sesja, styl, otworz_generator, otworz_pierscienie):
         super().__init__(sesja, styl)
         t = self.tresc
         self.wlacz = QtWidgets.QCheckBox("Uszczelka między korpusem a pokrywą")
@@ -217,6 +218,8 @@ class PanelUszczelki(StronaParametrow):
                                              self.pole("uszczelka_gestosc")))
         t.addWidget(Sekcja("Rowek", False).dodaj(self.pole("uszczelka_wypelnienie_rowka"), self.pole("rowek_brzeg")))
         t.addWidget(self._szybka())
+        t.addWidget(Sekcja("Złącza").dodaj(self.pstryczek("uszczelki_zlaczy", "Uszczelki gniazd SMA od środka"),
+                                           guzik("Uszczelka złącza na wymiar…", otworz_pierscienie, podpowiedz="SMA, RP-SMA, N, BNC i inne: średnica wewnętrzna, zewnętrzna i grubość")))
         t.addWidget(guzik("Uszczelka niezależna od obudowy…", otworz_generator))
         t.addWidget(Komunikat(styl, "informacja", "Szczelności nie da się obliczyć. Przed włożeniem elektroniki zrób próbę wodną pustej obudowy."))
         t.addStretch(1)
@@ -233,8 +236,9 @@ class PanelUszczelki(StronaParametrow):
         self.tylko_ramka = QtWidgets.QWidget()
         self.tylko_ramka.setLayout(pion(poziom(etykieta("Wkręt ramki"), wkret),
                                         etykieta("Po zmianie grubości szybki drukujesz od nowa tylko ramkę. Pokrywa i uszczelka zostają.", "trzeci", True), odstep=4))
+        self.opis_uszczelki_szybki = etykieta("", "drugi", True)
         return Sekcja("Szybka wyświetlacza").dodaj(self.pstryczek("szybka", "Szybka z własną uszczelką"), mocowanie, self.szybki, self.pole("szybka_gr", suwak=False), self.tylko_ramka,
-                                                   *(self.pole(n) for n in ("szybka_zakladka", "szybka_uszczelka", "okno_margines")))
+                                                   *(self.pole(n) for n in ("szybka_zakladka", "szybka_uszczelka", *USZCZELKA_SZYBKI)), self.opis_uszczelki_szybki, self.pole("okno_margines"))
 
     def _pokaz_zalezne(self):
         super()._pokaz_zalezne()
@@ -244,12 +248,22 @@ class PanelUszczelki(StronaParametrow):
         self.tylko_ramka.setVisible(szybka and ramka)
         for n in ("szybka_zakladka", "szybka_uszczelka"):
             self.pola[n].setVisible(szybka and not ramka)
+        for w in (*(self.pola[n] for n in USZCZELKA_SZYBKI), self.opis_uszczelki_szybki):
+            w.setVisible(szybka and ramka)
+        self.opis_uszczelki_szybki.setText(self._opis_uszczelki_szybki())
         self.szybki.ustaw(next((k for k, (_, gr) in SZYBKI.items() if abs(gr - self.p["szybka_gr"]) < 1e-6), None))
+
+    def _opis_uszczelki_szybki(self):
+        oprawy = list(self.sesja.plan.oprawy.values()) if self.sesja.plan else []
+        if not oprawy:
+            return "Wymiary uszczelki pojawią się po dodaniu wyświetlacza."
+        q, r = oprawy[0].uszczelka, oprawy[0].rowek
+        return f"Uszczelka {pl(q.szer, 2)} × {pl(q.wys, 2)} mm wystaje z rowka {pl(q.wys - r.glebokosc, 2)} mm. Ścisk {q.scisk:.0f}%."
 
     def _druk_tpu(self):
         self.zapisz_tpu = guzik("Zapisz same części z TPU (3MF)…", self._zapisz_tpu, "glowny", podpowiedzi.tekst("zapisz_tpu"))
         self.wynik_tpu = pion(odstep=4)
-        return Sekcja("Druk uszczelki").dodaj(self.zapisz_tpu, self.wynik_tpu)
+        return Sekcja("Druk uszczelki").dodaj(self.pole("uszczelka_dodatek"), self.zapisz_tpu, self.wynik_tpu)
 
     def _zapisz_tpu(self):
         ustawienia = srodowisko.ustawienia()
@@ -284,7 +298,7 @@ class PanelUszczelki(StronaParametrow):
         if not o:
             self.wynik.addWidget(etykieta("Włącz uszczelkę, żeby zobaczyć rowek, siłę docisku i ugięcie pokrywy.", "drugi", True))
             return
-        wiersze = (("Rowek", f"{o.rowek.szerokosc:.2f} × {o.rowek.glebokosc:.2f} mm"), ("Wysokość po ścisku", f"{o.rowek.wysokosc_po:.2f} mm"),
+        wiersze = (("Uszczelka", f"{o.przekroj.szer:.2f} × {o.przekroj.wys:.2f} mm"), ("Ścisk", f"{o.przekroj.scisk:.0f}%"), ("Rowek", f"{o.rowek.szerokosc:.2f} × {o.rowek.glebokosc:.2f} mm"), ("Wysokość po ścisku", f"{o.rowek.wysokosc_po:.2f} mm"),
                    ("Wypełnienie rowka", f"{o.rowek.wypelnienie:.0f}%"), ("Obwód", f"{o.obwod:.0f} mm"),
                    ("Docisk, szacunek", f"{o.sila:.0f} N"), ("Na jeden wkręt", f"{o.sila_na_srube:.0f} N"), ("Ugięcie pokrywy, szacunek", f"{o.ugiecie:.2f} mm"))
         for opis, wartosc in wiersze:

@@ -9,7 +9,7 @@ import math
 from dataclasses import dataclass, field, replace
 from itertools import product
 
-from . import dioda, dlawik, krawedzie, oprawa, pancerz, sterowanie, styk, wkrety
+from . import dioda, dlawik, krawedzie, oprawa, pancerz, sterowanie, styk, uszczelka_zlacza, wkrety
 from .przestrzen import BOCZNE, pudlo_swiata, zderzenie
 from .umieszczenie import umiesc_wszystkie
 
@@ -73,7 +73,12 @@ def _nad_zlaczem(p, z):
     # Element obrócony w ściance ma w pionie szerokość zamiast wysokości.
     polowy = [k["srednica"] / 2 if "srednica" in k else abs(z.szerokosc[2]) * k["szer"] / 2 + abs(z.wysokosc[2]) * k["wys"] / 2
               for k in (z.gniazdo, z.wtyczka) if k]
-    return z.punkt[2] + max(polowy) + p["zakladka"] + 0.8
+    nad_osia = max(polowy) + p["zakladka"] + 0.8
+    if uszczelka_zlacza.wystepuje(p, z):
+        rowek = styk.rowek(p).glebokosc if p["uszczelnienie"] else 0.0
+        listwa = 0.0 if styk.z_wpustem(p) else p["zakladka"] + p["luz_zakladki"]
+        nad_osia = max(nad_osia, uszczelka_zlacza.miejsce_nad_osia(z, rowek, listwa))
+    return z.punkt[2] + nad_osia
 
 
 def _wysokosc_na_wkret(projekt):

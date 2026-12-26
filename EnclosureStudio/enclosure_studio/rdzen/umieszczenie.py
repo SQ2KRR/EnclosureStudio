@@ -35,6 +35,7 @@ class Zlacze:
     ustawienia: dict = field(default_factory=dict)      # wybory użytkownika: margines okna, rozmiar przycisku…
     szklo: dict = None          # widoczna szybka wyświetlacza, której okno nie powinno przekraczać
     sygnal: str = ""            # "dioda": świeci do pokrywy zamiast być naciskana
+    uszczelka: dict = None      # gwint i kołnierz, na które wchodzi pierścień TPU
 
     @property
     def otwarte(self):
@@ -123,7 +124,8 @@ def _zlacze(e, p, uklad, z):
                   uklad.wektor(szer), uklad.wektor(wys), sciana_dla_osi(os), tryb,
                   _policz(p, z["gniazdo"]), _policz(p, z.get("wtyczka")),
                   p.liczba(z["sciana_od_czola"]), p.liczba(z.get("wtyk_od_czola", 0)), bool(z.get("panelowe")),
-                  _policz(p, z.get("panel")), {**({"margines": z["margines"]} if "margines" in z else {}), **e["zlacza"].get(z["id"], {})}, _policz(p, z.get("szklo")), z.get("sygnal", ""))
+                  _policz(p, z.get("panel")), {**({"margines": z["margines"]} if "margines" in z else {}), **e["zlacza"].get(z["id"], {})}, _policz(p, z.get("szklo")), z.get("sygnal", ""),
+                  _policz(p, z.get("uszczelka")))
 
 
 def _policz(p, opis):

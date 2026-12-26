@@ -104,6 +104,16 @@ def sprawdz_podzespol(d):
             raise BladBiblioteki("pierwsza bryła musi mieć rolę „plytka”")
 
 
+def uzupelnij_uszczelki(d):
+    """Gniazdom SMA w projektach sprzed 0.6.0 dopisuje opis kołnierza, żeby pierścień TPU działał bez odświeżania podzespołu."""
+    znane = (({"sma_gwint", "sma_kolnierz", "sma_kolnierz_bok"}, {"gwint": "sma_gwint", "kolnierz": "sma_kolnierz_bok*1.4142", "kolnierz_od_czola": "-(dlugosc_z_sma - pcb_dl - sma_kolnierz)"}),
+             ({"gwint", "kolnierz", "dlugosc_gwintu"}, {"gwint": "gwint", "kolnierz": "kolnierz*1.1547", "kolnierz_od_czola": "-dlugosc_gwintu"}))
+    for z in d.get("zlacza", []):
+        opis = next((o for nazwy, o in znane if nazwy <= set(d["wymiary"])), None)
+        if z["rodzaj"] == "sma" and opis:
+            z.setdefault("uszczelka", dict(opis))
+
+
 def sprawdz_wkret(d):
     for klucz in ("id", "nazwa", "srednica", "dlugosc", "srednica_lba", "wysokosc_lba", "przelot", "otwor", "slupek"):
         if klucz not in d:

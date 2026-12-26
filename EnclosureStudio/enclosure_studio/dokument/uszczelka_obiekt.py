@@ -10,6 +10,7 @@ import Part
 from ..bryly import uszczelki
 from ..bryly.prymitywy import drut_prostokata
 from ..rdzen import uszczelka as obl
+from ..rdzen import uszczelka_zlacza
 from .obiekty import BARWY, WidokStudia, _Bezstanowy
 
 GRUPA = "Uszczelka"
@@ -73,6 +74,21 @@ class RowekUszczelki(_Bezstanowy):
         obj.Placement = u.Placement
 
 
+class PierscienTPU(_Bezstanowy):
+    """Uszczelka pod okrągłe złącze panelowe; wymiary zmienisz w panelu danych."""
+
+    def __init__(self, obj):
+        obj.Proxy = self
+        for nazwa, opis in (("SrednicaWewnetrzna", "Otwór na gwint złącza; o ok. 5% mniejszy od gwintu"), ("SrednicaZewnetrzna", "Średnica zewnętrzna, większa od kołnierza"),
+                            ("Grubosc", "Grubość przed dociśnięciem")):
+            obj.addProperty("App::PropertyLength", nazwa, GRUPA, opis)
+        obj.addProperty("App::PropertyInteger", "Sztuk", GRUPA, "Ile sztuk ułożyć na stole")
+
+    def execute(self, obj):
+        q = uszczelka_zlacza.Pierscien(obj.SrednicaWewnetrzna.Value, obj.SrednicaZewnetrzna.Value, obj.Grubosc.Value)
+        obj.Shape = uszczelki.pierscienie(q, max(obj.Sztuk, 1))
+
+
 def _procent(wartosc, od, do):
     return min(max(float(wartosc), od), do)
 
@@ -118,6 +134,23 @@ def utworz(doc, szkic=None, z_rowkiem=True, **wartosci):
     doc.commitTransaction()
     _ubierz(u, rowek)
     return u, rowek
+
+
+def utworz_pierscien(doc, q, sztuk, nazwa):
+    doc.openTransaction("Enclosure Studio: uszczelka złącza")
+    try:
+        u = doc.addObject("Part::FeaturePython", "UszczelkaZlacza")
+        PierscienTPU(u)
+        u.Label, u.SrednicaWewnetrzna, u.SrednicaZewnetrzna, u.Grubosc, u.Sztuk = nazwa, q.wew, q.zew, q.gr, sztuk
+        doc.recompute()
+        if "Invalid" in u.State or u.Shape.isNull():
+            raise RuntimeError("średnica zewnętrzna musi być większa od wewnętrznej")
+    except Exception:
+        doc.abortTransaction()
+        raise
+    doc.commitTransaction()
+    _ubierz(u, None)
+    return u
 
 
 def _dodaj_rowek(doc, u):

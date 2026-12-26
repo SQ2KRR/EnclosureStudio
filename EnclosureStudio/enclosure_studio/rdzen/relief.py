@@ -47,6 +47,17 @@ class Tabliczka:
     klasa: str
 
 
+@dataclass(frozen=True)
+class Ramy:
+    """Prostokąt, poza którym nie ma faktury, choć ściana sięga dalej, np. na ucha śrub."""
+
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    klasa: str
+
+
 @dataclass
 class Siatka:
     x: np.ndarray
@@ -150,6 +161,8 @@ def _do_przeszkody(siatka, q):
     x, y = siatka.x[None, :], siatka.y[:, None]
     if isinstance(q, Przeszkoda):
         return np.hypot(x - q.x, y - q.y) - q.promien
+    if isinstance(q, Ramy):
+        return np.minimum(np.minimum(x - q.x0, q.x1 - x), np.minimum(y - q.y0, q.y1 - y))
     dx, dy = np.maximum(q.x0 - x, x - q.x1), np.maximum(q.y0 - y, y - q.y1)
     return np.hypot(np.maximum(dx, 0.0), np.maximum(dy, 0.0)) + np.minimum(np.maximum(dx, dy), 0.0)
 

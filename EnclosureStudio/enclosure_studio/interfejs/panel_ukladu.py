@@ -88,6 +88,8 @@ class PanelUkladu(QtWidgets.QWidget):
             self.sciany.addLayout(wiersz(f"{nazwa}: {zl}", lista))
         if not zlacza:
             self.sciany.addWidget(etykieta("Żaden element nie ma złączy bocznych.", "trzeci"))
+        if any(e["typ"] == "dlawik_pg" for e in self.sesja.projekt["elementy"]):
+            self.sciany.addWidget(etykieta("Wybierz dla dławika i zaślepionego gniazda USB tę samą ściankę, a staną na jednej osi i wtyczka wejdzie prosto.", "trzeci", True))
 
     def _narzuc(self, klucz, sciana):
         if sciana:

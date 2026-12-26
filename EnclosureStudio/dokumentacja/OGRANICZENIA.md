@@ -1,4 +1,4 @@
-# Zakres i ograniczenia wersji 0.5.1
+# Zakres i ograniczenia wersji 0.6.0
 
 ## Czego ta wersja nie robi
 
@@ -14,10 +14,11 @@
 | Główka przycisku przesunięta względem trzpienia | Brak. Przy krawędzi pokrywy zmieści się tylko mniejsza główka; program podaje największą |
 | Światło diody w ściance bocznej | Brak. Prześwit, światłowód i okienko działają tylko w pokrywie |
 | Koszyk 2×18650 szeregowy | Brak. Podwójny jest równoległy, bo ładowarka TP4056 obsługuje jedno ogniwo |
-| Uszczelka ze sznura | Brak w tej wersji. |
+| Uszczelka ze sznura | Brak, zgodnie z decyzją. Obliczenia są w `pomysly/USZCZELKA_ZE_SZNURA.md` |
 | Płytka ochronna do ogniwa w bibliotece | Brak wymiarów. Wstaw „Płytkę własną” i wpisz je |
+| Wnęka na uszczelkę innych gniazd niż SMA | Brak. Do N, BNC, GX i M8–M16 generator robi sam pierścień, a wnęka w ściance powstaje tylko przy gniazdach SMA z biblioteki |
 | Szczelny drukowany przycisk | Brak. W obudowie z uszczelką program ostrzega |
-| Kreator krok po kroku | Brak. Planowane w kolejnych wydaniach. Pierwszą obudowę prowadzi krok po kroku instrukcja PDF |
+| Kreator krok po kroku | Brak. Plan jest w `PLAN_WERSJI_PUBLICZNEJ.md`. Pierwszą obudowę prowadzi krok po kroku instrukcja PDF |
 | Instrukcja w programie | Brak. PDF otwiera się w przeglądarce dokumentów systemu |
 | Uchwyty na przewody | Brak. Trasa, długość, łuki i kolizje są liczone |
 | Automatyczne piętrowanie na półkach | Brak. Automat wykorzystuje miejsce pod wyświetlaczem, a półkę wybierasz ręcznie |
@@ -41,17 +42,19 @@
 
 ## Czego nie sprawdzono
 
-- Żadna część nie została wydrukowana ani przymierzona do Twoich płytek.
+- Wydrukowano i złożono jeden odbiornik, z wcześniejszej wersji dodatku. Poprawek z 0.6.0 (uszczelka SMA, wyższe gniazdo USB, grubsze uszczelki) jeszcze nie wydrukowano.
+- Wymiary kołnierza i gwintu SMA na płytce RTK pochodzą ze zdjęcia. Przed drukiem korpusu wydrukuj wycinek ścianki i załóż na niego płytkę z pierścieniem.
+- Średnice kołnierzy N, BNC, GX i M8–M16 to wartości typowe. Zmierz swoje gniazdo.
 - Nie wiadomo, jak Twoja drukarka odda najdrobniejsze wzory. Do tego służy wieża faktur.
 - Otwór 2,7 mm pod M3×10 bez wkładki to przeliczenie z Twojej praktyki z Ø2, a nie pomiar.
 - Szczelności nie badano. Projekt nie ma stopnia IP. Dotyczy to uszczelki, ramki szybki i dławika.
-- Gwintu PG nie wkręcano w wydruk. Luz 0,15 mm na stronę to punkt startowy do próbnika.
+- Dławik PG11 wkręca się w wydruk (zdjęcia pierwszego odbiornika). Pozostałych rozmiarów nie próbowano.
 - Drukowanych przycisków nie sprawdzono na prawdziwym mikroprzycisku. Skok 0,25 mm to wartość typowa.
 - Świateł diod nie sprawdzono na wydruku: ani jasności, ani tego, czy kolory się nie mieszają. Grubość 0,6 mm to punkt startowy do próbnika.
 - Koszyka 18650 nie wydrukowano. Siła docisku pianki i wysokość sprężyny na blaszkach są nieznane.
 - Ładowarki TP4056 i przetwornic nie sprawdzano elektrycznie. Ustawienie zworek podano według nadruku, dlatego zawsze zmierz wyjście.
 - Kontrola napięcia porównuje tylko dwa końce przewodu narysowanego wprost od wyjścia przetwornicy do wejścia płytki. Nie zna prądu, spadków ani połączeń przez przełącznik.
 - Otworów USB nie sprawdzono z prawdziwą wtyczką. Do tego służy próbnik z wycinkiem ścianki.
-- Szybki z butelki nie próbowano. Nie wiadomo, czy wygięty PET ułoży się równo na uszczelce.
+- Szybka z butelki z przetłoczeniem nie przylegała do uszczelki 1,6 mm. Grubszej uszczelki z gładkim kawałkiem PET jeszcze nie próbowano.
 - Dodatku nie uruchamiano w prawdziwym Flatpaku, AppImage, Linux Mint ani Windows.
 - Wpływu obudowy na zasięg WiFi i odbiór GNSS nie mierzono.

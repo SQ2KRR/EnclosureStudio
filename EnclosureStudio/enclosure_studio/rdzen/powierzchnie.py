@@ -233,6 +233,10 @@ def przeszkody(plan, nazwa, zarysy=(), tabliczka=True):
     if tabliczka and litery:
         (x0, y0), (x1, y1) = np.vstack(litery).min(axis=0), np.vstack(litery).max(axis=0)
         wynik.append(relief.Tabliczka(x0, y0, x1, y1, "napis"))
+    if nazwa in ("pokrywa", "dno"):
+        # Bez ram pole wchodziłoby na ucha śrub i zostawiało tam pojedyncze, krótkie rzędy wzoru.
+        (x0, y0), (x1, y1) = (f(_obrys(plan, nazwa).punkty, axis=0) for f in (np.min, np.max))
+        wynik.append(relief.Ramy(x0, y0, x1, y1, "krawedzie"))
     if nazwa == "pokrywa":
         # Ramka szybki leży na pokrywie, więc wzór musi się skończyć przed nią także wtedy, gdy nie ma podestu.
         for k in (k for k in plan.ksztalty if k.opis == "ramka szybki" and k.dzialanie == DODAJ):

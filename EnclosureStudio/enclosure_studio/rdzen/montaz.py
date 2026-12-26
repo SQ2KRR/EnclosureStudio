@@ -7,7 +7,7 @@ a wkrętak potrzebuje wolnego słupa nad łbem wkręta.
 from collections import Counter
 from dataclasses import dataclass
 
-from . import dioda, wkrety, zasilanie
+from . import dioda, uszczelka_zlacza, wkrety, zasilanie
 from .przestrzen import BOCZNE, Bryla, pudlo_swiata, zderzenie
 
 DLUGOSC_WKRETAKA = 60.0
@@ -71,7 +71,7 @@ def kroki(plan):
         for p in [q for q in wiazki if ident in (q["od"][0], q["do"][0]) and gotowe & {q["od"][0], q["do"][0]}]:
             wynik.append(Krok(f"Podłącz przewód: {p['nazwa']}", "Zrób to, zanim kolejna płytka zasłoni przyłącza."))
             wiazki.remove(p)
-        wynik.append(_krok_elementu(plan, plan.umieszczone[ident]))
+        wynik += _kroki_pierscieni(plan, plan.umieszczone[ident]) + [_krok_elementu(plan, plan.umieszczone[ident])]
         wynik += [Krok(tytul, opis, ident) for tytul, opis in _zestaw(plan.umieszczone[ident]).get("kroki", [])]
         gotowe.add(ident)
     for u in plan.umieszczone.values():
@@ -82,8 +82,13 @@ def kroki(plan):
     wynik += [Krok(tytul, opis, u.id) for u in plan.umieszczone.values() for tytul, opis in _zestaw(u).get("kroki_koncowe", [])]
     wynik += _kroki_przyciskow(plan) + _kroki_diod(plan) + _kroki_szybek(plan)
     if plan.p["uszczelnienie"]:
-        wynik.append(Krok("Ułóż uszczelkę TPU w rowku", "Bez naciągania; łączenie wypada na prostym odcinku."))
+        wynik.append(Krok("Ułóż uszczelkę TPU w rowku", "Bez naciągania, płaskim spodem do dna rowka."))
     return wynik + [_krok_pokrywy(plan)]
+
+
+def _kroki_pierscieni(plan, u):
+    return [Krok(f"Wciśnij pierścień TPU: {z.nazwa}", "Od środka, równo do dna wnęki w ściance. Gwint złącza przejdzie przez niego z oporem; tak ma być.", u.id)
+            for z in u.zlacza if uszczelka_zlacza.wystepuje(plan.p, z)]
 
 
 def _kroki_przyciskow(plan):

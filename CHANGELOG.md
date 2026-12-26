@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.6.0 — 26.12.2026
+
+- Uszczelki panelowe SMA, RP-SMA, BNC, N, GX, M i własne; pierścień TPU oraz wnęka gniazda SMA od środka.
+- Pogrubienie uszczelek szybki i pokrywy bez zmiany wydrukowanego rowka, regulowana podkładka dławika.
+- Ustawienie USB na osi dławika, kontrola współosiowości i poprawione rozmieszczanie automatyczne.
+- Poprawki faktury przy uchach, ścianki zaślepionego gniazda i okna uszczelek.
+- Publiczna instrukcja 40 stron. Wersja testowa; nowe rozwiązania wymagają fizycznej próby.
+
 ## 0.5.1 — 26.12.2026
 
 - Instrukcja PDF (37 stron w wydaniu publicznym), otwierana z menu dodatku.
