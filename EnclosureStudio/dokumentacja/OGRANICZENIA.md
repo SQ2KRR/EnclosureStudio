@@ -1,4 +1,4 @@
-# Zakres i ograniczenia wersji 0.6.0
+# Zakres i ograniczenia wersji 0.6.1
 
 ## Czego ta wersja nie robi
 

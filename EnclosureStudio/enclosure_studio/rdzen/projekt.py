@@ -7,6 +7,7 @@ przez nowszą wersję dodatku przetrwały odczyt i zapis w starszej.
 import copy
 import json
 
+from .. import WERSJA
 from . import biblioteka as bib
 from . import styk
 
@@ -244,7 +245,10 @@ def do_json(projekt, wciecie=1):
 
 
 def z_json(tekst):
-    dane = json.loads(tekst)
+    try:
+        dane = json.loads(tekst)
+    except ValueError:
+        raise BladProjektu("to nie jest poprawny plik JSON") from None
     if not isinstance(dane, dict) or dane.get("format") != FORMAT:
         raise BladProjektu("to nie jest projekt Enclosure Studio")
     return przenies(dane)
@@ -253,7 +257,8 @@ def z_json(tekst):
 def przenies(dane):
     """Dostosowuje dane do bieżącego schematu, nie gubiąc pól nieznanych."""
     if dane.get("schemat", 0) > SCHEMAT:
-        raise BladProjektu(f"projekt zapisano nowszą wersją dodatku (schemat {dane['schemat']})")
+        potrzebna = f"wersję {dane['wersja_dodatku']}" if "wersja_dodatku" in dane else "nowszą"
+        raise BladProjektu(f"zapisała go nowsza wersja dodatku niż ta, która teraz działa ({WERSJA}). Zainstaluj {potrzebna} i uruchom FreeCAD ponownie")
     wynik = {**nowy(), **_przenies_schemat(copy.deepcopy(dane))}
     wynik["parametry"] = {**PARAMETRY, **wynik["parametry"]}
     for e in wynik["elementy"]:

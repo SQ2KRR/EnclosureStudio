@@ -1,4 +1,4 @@
-# Enclosure Studio 0.6.0
+# Enclosure Studio 0.6.1
 
 Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druku 3D. Rozstawiasz płytki na planszy, a dodatek buduje korpus, pokrywę, mocowania, otwory złączy, faktury powierzchni i uszczelki TPU. Działa bez internetu i bez innych dodatków.
 

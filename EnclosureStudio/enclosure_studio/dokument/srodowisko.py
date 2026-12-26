@@ -13,6 +13,7 @@ from .. import sciezka
 from ..rdzen.biblioteka import Biblioteka
 
 USTAWIENIA = "User parameter:BaseApp/Preferences/Mod/EnclosureStudio"
+ILE_OSTATNICH = 8
 _biblioteka = None
 
 
@@ -75,6 +76,39 @@ def stan_okna():
 
 def zapisz_stan_okna(stan):
     ustawienia().SetString("StanOkna", json.dumps(stan))
+
+
+def ostatnie_projekty():
+    """Pliki ostatnio otwarte lub zapisane, od najnowszego. Usuniętych nie pokazujemy."""
+    return [p for p in _z_ustawien("OstatnieProjekty").get("pliki", []) if os.path.isfile(p)]
+
+
+def zapamietaj_projekt(plik):
+    plik = os.path.abspath(plik)
+    pliki = [plik] + [p for p in _z_ustawien("OstatnieProjekty").get("pliki", []) if p != plik]
+    ustawienia().SetString("OstatnieProjekty", json.dumps({"pliki": pliki[:ILE_OSTATNICH]}))
+
+
+def katalog_projektow():
+    """Tu otwiera się okno wyboru projektu; bez żadnego projektu tam, gdzie ostatnio trafił eksport, bo on też zapisuje JSON."""
+    pliki = _z_ustawien("OstatnieProjekty").get("pliki", [])
+    return _istniejacy(os.path.dirname(pliki[0])) if pliki else katalog_eksportu()
+
+
+def katalog_eksportu():
+    return _istniejacy(ustawienia().GetString("KatalogEksportu", ""))
+
+
+def zapamietaj_katalog_eksportu(katalog):
+    ustawienia().SetString("KatalogEksportu", katalog)
+
+
+def _istniejacy(katalog):
+    """Katalog albo najbliższy, który po nim został: rozpakowane archiwa z „Pobranych” szybko znikają."""
+    while katalog and not os.path.isdir(katalog):
+        wyzej = os.path.dirname(katalog)
+        katalog = wyzej if wyzej != katalog else ""
+    return katalog or os.path.expanduser("~")
 
 
 # ------------------------------------------------------------------ profile drukarki

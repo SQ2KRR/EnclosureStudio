@@ -67,7 +67,7 @@ Uruchom instalator nowej wersji. Poprzednia trafi do `EnclosureStudio/kopie_doda
 
 Własne podzespoły i profile drukarki leżą w katalogu danych, w folderze `EnclosureStudio`. Instalator ich nie rusza.
 
-Projekty z wersji 0.1.x otwierają się z tymi samymi wymiarami. Zmienia się tylko skos pod zewnętrznymi uszami śrub, bo stary dawał wadliwą siatkę. Stara faza jest zamieniana na dwie niezależne krawędzie, podstawy i pokrywy. Projekty z 0.2.0 dają te same bryły; wyjątkiem jest drukowany przycisk BOOT lub RST, który ma nową budowę. Projekty z 0.3.0, 0.4.0 i 0.5.0 można otworzyć w nowszej wersji. Przed zmianą ustawień uszczelek w wersji 0.6.0 zachowaj kopię projektu. Projekt z 0.4.0 lub nowszej nie otworzy się w wersji starszej niż 0.4.0, więc przed aktualizacją zachowaj kopię ważnych plików.
+Projekty z wersji 0.1.x otwierają się z tymi samymi wymiarami. Zmienia się tylko skos pod zewnętrznymi uszami śrub, bo stary dawał wadliwą siatkę. Stara faza jest zamieniana na dwie niezależne krawędzie, podstawy i pokrywy. Projekty z 0.2.0 dają te same bryły; wyjątkiem jest drukowany przycisk BOOT lub RST, który ma nową budowę. Projekty z 0.3.0, 0.4.0 i 0.5.0 można otworzyć w nowszej wersji. Projekty 0.6.0 i 0.6.1 używają schematu 5 i nie otworzą się w 0.5.1 ani starszej (schemat 4 lub niższy). Wersja 0.6.1 pokazuje komunikat o wymaganej wersji dodatku. Przed aktualizacją zachowaj kopię ważnych plików.
 
 ## Odinstalowanie
 

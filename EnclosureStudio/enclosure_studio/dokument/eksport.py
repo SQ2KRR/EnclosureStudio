@@ -130,7 +130,7 @@ def eksportuj(projekt, gotowy, katalog, formaty=("step", "stl", "3mf"), koncowy=
         pliki.append(_zapisz_step(Part.makeCompound(list(gotowy.czesci.values())), os.path.join(katalog, f"{rdzen}_zlozenie.step")))
     if "fcstd" in formaty:
         pliki.append(_zapisz_fcstd(projekt, gotowy, os.path.join(katalog, f"{rdzen}_bryly.FCStd")))
-    pliki.append(_zapisz_tekst(os.path.join(katalog, f"{rdzen}_projekt.json"), pr.do_json(projekt)))
+    pliki.append(zapisz_projekt(projekt, os.path.join(katalog, f"{rdzen}_projekt.json")))
     pliki.append(_zapisz_tekst(os.path.join(katalog, f"{rdzen}_raport.txt"), raport_tekstowy(projekt, gotowy, koncowy)))
     return pliki
 
@@ -283,7 +283,8 @@ def _wiersze_uszczelki(plan):
 
 
 def zapisz_projekt(projekt, sciezka):
-    return _zapisz_tekst(sciezka, pr.do_json(projekt))
+    """Numer wersji jest w pliku po to, żeby starszy dodatek umiał powiedzieć, którą trzeba zainstalować."""
+    return _zapisz_tekst(sciezka, pr.do_json({**projekt, "wersja_dodatku": WERSJA}))
 
 
 def wczytaj_projekt(sciezka):

@@ -87,10 +87,10 @@ class OknoPierscieni(Okno):
         return f"Uszczelka {zlacze} {pl(q.wew)}x{pl(q.zew)}x{pl(q.gr)}"
 
     def _zapisz(self):
-        ustawienia = srodowisko.ustawienia()
-        start = os.path.join(ustawienia.GetString("KatalogEksportu", ""), eksport.bezpieczna_nazwa(self._nazwa()) + ".3mf")
+        start = os.path.join(srodowisko.katalog_eksportu(), eksport.bezpieczna_nazwa(self._nazwa()) + ".3mf")
         plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Zapisz uszczelkę", start, "3MF (*.3mf);;STL (*.stl);;STEP (*.step)")
         if plik:
+            srodowisko.zapamietaj_katalog_eksportu(os.path.dirname(plik))
             self.zapisz_w(plik)
 
     def zapisz_w(self, plik):

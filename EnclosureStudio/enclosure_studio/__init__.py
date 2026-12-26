@@ -2,7 +2,7 @@
 
 import os
 
-WERSJA = "0.6.0"
+WERSJA = "0.6.1"
 KATALOG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 

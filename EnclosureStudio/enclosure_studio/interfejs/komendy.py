@@ -5,6 +5,7 @@ import FreeCADGui as Gui
 
 from .. import sciezka
 from ..dokument import eksport, szablony
+from ..rdzen.projekt import BladProjektu
 
 
 def _studio():
@@ -29,7 +30,12 @@ class Polecenie:
         return {"MenuText": self.tekst, "ToolTip": self.opis, "Pixmap": sciezka("zasoby", "ikony", self.ikona + ".svg")}
 
     def Activated(self):
-        self.akcja()
+        """Plik FCStd z nowszej wersji dodatku też bywa odrzucany; wyjątek trafiłby tylko do okna raportu FreeCAD."""
+        try:
+            self.akcja()
+        except BladProjektu as blad:
+            from .qt import QtWidgets
+            QtWidgets.QMessageBox.warning(Gui.getMainWindow(), "Nie otwarto projektu", f"Projekt w tym dokumencie: {blad}.")
 
     def IsActive(self):
         return not self.wymaga or App.ActiveDocument is not None

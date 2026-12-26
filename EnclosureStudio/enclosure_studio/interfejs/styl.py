@@ -79,7 +79,8 @@ class Styl:
         return f
 
     def arkusz(self):
-        return ARKUSZ % self.barwy
+        # Qt oczekuje ukośników „/” także w Windows.
+        return ARKUSZ % {**self.barwy, "strzalka": sciezka("zasoby", "ikony", "rozwin.svg").replace("\\", "/")}
 
 
 ARKUSZ = """
@@ -126,6 +127,8 @@ QToolTip { background: %(powierzchnia)s; color: %(tekst)s; border: 1px solid %(l
 QMenu { background: %(powierzchnia)s; border: 1px solid %(linia_pola)s; padding: 4px; }
 QMenu::item { padding: 5px 18px; border-radius: 3px; }
 QMenu::item:selected { background: %(akcent)s; color: %(na_akcencie)s; }
+QMenu::item:disabled { color: %(tekst_trzeci)s; background: none; }
+QMenu::right-arrow { image: url("%(strzalka)s"); width: 12px; height: 12px; }
 """
 
 

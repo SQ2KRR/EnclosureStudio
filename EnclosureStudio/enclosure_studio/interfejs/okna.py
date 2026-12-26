@@ -22,8 +22,7 @@ class OknoEksportu(QtWidgets.QDialog):
         for k, c in self.formaty.items():
             c.setChecked(k in ostatnie)
         self.formaty["dxf"].setEnabled(any(k.startswith(("uszczelka", "szybka")) for k in sesja.zespol.czesci))
-        ostatni = srodowisko.ustawienia().GetString("KatalogEksportu", os.path.expanduser("~"))
-        self.katalog = QtWidgets.QLineEdit(ostatni)
+        self.katalog = QtWidgets.QLineEdit(srodowisko.katalog_eksportu())
         r = sesja.zespol.raport
         uklad = pion(etykieta("Każda część trafia do osobnego pliku, ułożona do druku. STEP zachowuje położenie w złożeniu.", "drugi", True), odstep=8, margines=14)
         for c in self.formaty.values():
@@ -60,7 +59,7 @@ class OknoEksportu(QtWidgets.QDialog):
         except (OSError, RuntimeError, ValueError) as blad:
             self.wynik.addWidget(Komunikat(self.styl, "blad", f"Nie zapisano: {blad}"))
             return
-        srodowisko.ustawienia().SetString("KatalogEksportu", katalog)
+        srodowisko.zapamietaj_katalog_eksportu(katalog)
         srodowisko.ustawienia().SetString("FormatyEksportu", ",".join(formaty))
         self.wynik.addWidget(Komunikat(self.styl, "gotowe", f"Zapisano pliki: {len(pliki)}, w katalogu {katalog}"))
 

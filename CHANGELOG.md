@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.6.1 — 26.12.2026
+
+- Czytelne błędy otwierania JSON i FCStd, w tym komunikat o wymaganej wersji.
+- Osiem ostatnich projektów i zapamiętywanie katalogów zapisu/otwierania.
+- Zapamiętywanie katalogu eksportu pierścieni; komunikat przy nieudanym zapisie JSON.
+- Zaktualizowana publiczna instrukcja PDF (40 stron) i utrzymane poprawki instalacji Flatpak.
+- Niezależnie 237/237 testów rdzenia; status Public Preview.
+
 ## 0.6.0 — 26.12.2026
 
 - Uszczelki panelowe SMA, RP-SMA, BNC, N, GX, M i własne; pierścień TPU oraz wnęka gniazda SMA od środka.

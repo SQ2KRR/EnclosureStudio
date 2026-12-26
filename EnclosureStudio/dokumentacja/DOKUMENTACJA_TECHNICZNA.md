@@ -91,7 +91,7 @@ JSON z polami `format`, `schemat`, `nazwa`, `profil`, `parametry`, `elementy`, `
 
 - Aktualny schemat to **5**. Migracja jest w `projekt.py`. Schemat 5 dodaje wymiary uszczelki szybki i pierścienie złączy; stare projekty dostają dawny przekrój 2,2 × 1,6 mm i wyłączone pierścienie. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
 - Nieznane pola są zachowywane przy odczycie i zapisie.
-- Projekt o nowszym schemacie jest odrzucany z komunikatem.
+- Projekt o nowszym schemacie jest odrzucany, a okno podaje działającą wersję i tę, którą trzeba zainstalować. Numer bierze z pola `wersja_dodatku`, które dopisuje `eksport.zapisz_projekt`.
 
 Zmieniasz format? Podnieś `SCHEMAT`, dopisz krok migracji i dodaj stary plik do `testy/dane`.
 

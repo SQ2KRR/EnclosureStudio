@@ -266,10 +266,9 @@ class PanelUszczelki(StronaParametrow):
         return Sekcja("Druk uszczelki").dodaj(self.pole("uszczelka_dodatek"), self.zapisz_tpu, self.wynik_tpu)
 
     def _zapisz_tpu(self):
-        ustawienia = srodowisko.ustawienia()
-        katalog = QtWidgets.QFileDialog.getExistingDirectory(self, "Gdzie zapisać uszczelki", ustawienia.GetString("KatalogEksportu", ""))
+        katalog = QtWidgets.QFileDialog.getExistingDirectory(self, "Gdzie zapisać uszczelki", srodowisko.katalog_eksportu())
         if katalog:
-            ustawienia.SetString("KatalogEksportu", katalog)
+            srodowisko.zapamietaj_katalog_eksportu(katalog)
             self.zapisz_tpu_w(katalog)
 
     def zapisz_tpu_w(self, katalog):

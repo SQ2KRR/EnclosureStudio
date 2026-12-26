@@ -1,4 +1,14 @@
-# Stan projektu — 0.6.0 (26.12.2026)
+# Stan projektu — 0.6.1 (26.12.2026)
+
+Wersja publiczna przygotowana z przekazanej paczki. Skrypt publikacyjny wyklucza prywatne modele, szablony, zdjęcia oraz związane z nimi testy i dokumentację. Publiczna instrukcja PDF ma 40 stron. Pełny załączony PDF (42 strony) jest identyczny z instrukcją prywatną w ZIP; nie publikowano go.
+
+- CRC ZIP poprawne; składnia 81 plików Python i makr w wariancie publicznym oraz Bash poprawna.
+- Niezależne testy rdzenia pełnej paczki: **237/237 OK**.
+- Dostarczony raport deklaruje również 94/94 testów brył, 71/71 okna, 40/40 macierzy mocowań i 27/27 macierzy krawędzi dla każdej z wersji FreeCAD 1.1.3 i 26.3.0; nie odtworzono ich niezależnie (środowisko kontrolne ma FreeCAD 1.0).
+- Instalatory niezmienione względem 0.6.0; zachowano udokumentowaną ręczną instalację Flatpak 26.3 i poprawiono informację o schemacie projektu (5).
+- Brak nowych prób fizycznych i deklaracji szczelności IP; wydanie rozwojowe.
+
+## Historia 0.6.0
 
 Wariant publiczny z dostarczonej paczki `EnclosureStudio(4).zip`, bez prywatnych modeli TRAWIATORA, zdjęć płytek, szablonów i testów zależnych od nich; instrukcja publiczna 40 stron. Zachowano poprawioną instrukcję instalacji z 0.5.1. Składnia 82 plików Python/makr poprawna, skrypty Bash poprawne. Niezależnie zaliczono 28/28 testów uszczelek na pełnym pakiecie. Raport dostarczony deklaruje 236/236 testów rdzenia, 94/94 prób brył, 67/67 okna, 40/40 macierzy mocowań i 27/27 macierzy krawędzi w FreeCAD 1.1.3 i 26.3.0. Nie powtarzano prób FreeCAD, GUI, Windows ani szczelności; poprawki 0.6.0 czekają na wydruk.
 

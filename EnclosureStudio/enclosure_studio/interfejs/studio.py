@@ -1,5 +1,7 @@
 """Główne okno edytora: plansza jako karta obok widoku 3D i panel po prawej stronie."""
 
+import os
+
 import FreeCAD as App
 import FreeCADGui as Gui
 
@@ -26,6 +28,7 @@ from .styl import Styl, ikona_studia
 WIDOKI = {"gora": "Góra", "dol": "Dół", "przod": "Przód", "tyl": "Tył", "lewo": "Lewo", "prawo": "Prawo", "izo": "Szkic 3D"}
 TRYBY = {"rysunek": "Rysunek", "zdjecie": "Zdjęcie", "bryla": "Bryła"}
 SIATKI = {"0.5": "0,5", "1.0": "1", "5.0": "5"}
+FILTR_PROJEKTU = "Projekt Enclosure Studio (*.json)"
 _studio = None
 
 
@@ -288,10 +291,19 @@ class Studio(QtCore.QObject):
         OknoPierscieni(self.styl, Gui.getMainWindow()).exec()
 
     def zapisz_json(self):
-        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self.panel, "Zapisz projekt", eksport.bezpieczna_nazwa(self.sesja.projekt["nazwa"]) + ".json", "Projekt Enclosure Studio (*.json)")
+        start = os.path.join(srodowisko.katalog_projektow(), eksport.bezpieczna_nazwa(self.sesja.projekt["nazwa"]) + ".json")
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self.panel, "Zapisz projekt", start, FILTR_PROJEKTU)
         if plik:
-            eksport.zapisz_projekt(self.sesja.projekt, plik if plik.endswith(".json") else plik + ".json")
-            self.panel.komunikat("gotowe", f"Zapisano: {plik}")
+            self.zapisz_json_w(plik if plik.endswith(".json") else plik + ".json")
+
+    def zapisz_json_w(self, plik):
+        try:
+            eksport.zapisz_projekt(self.sesja.projekt, plik)
+        except OSError as blad:
+            self._ostrzez("Nie zapisano projektu", f"{plik}\n\n{blad}")
+            return
+        srodowisko.zapamietaj_projekt(plik)
+        self.panel.komunikat("gotowe", f"Zapisano: {plik}")
 
     def zapisz_szablon(self):
         nazwa, tak = QtWidgets.QInputDialog.getText(self.panel, "Zapisz jako szablon", "Nazwa szablonu:", text=self.sesja.projekt["nazwa"])
@@ -300,17 +312,25 @@ class Studio(QtCore.QObject):
             self.panel.komunikat("gotowe", f"Szablon „{nazwa.strip()}” pojawi się w menu Enclosure Studio po ponownym uruchomieniu FreeCAD.")
 
     def otworz_json(self):
-        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self.panel, "Otwórz projekt", "", "Projekt Enclosure Studio (*.json)")
+        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self.panel, "Otwórz projekt", srodowisko.katalog_projektow(), FILTR_PROJEKTU)
         if plik:
             self.wczytaj_json(plik)
 
     def wczytaj_json(self, plik):
+        """Odmowę pokazuje osobne okno: komunikat na dole panelu ginął poza ekranem i wyglądało to, jakby nic się nie stało."""
         try:
-            self.sesja.podmien(eksport.wczytaj_projekt(plik))
-        except (OSError, ValueError, KeyError) as blad:
-            self.panel.komunikat("blad", f"Nie wczytano projektu: {blad}")
+            projekt = eksport.wczytaj_projekt(plik)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as blad:
+            powod = str(blad) if isinstance(blad, (OSError, ValueError)) else "plik jest uszkodzony albo niekompletny"
+            self._ostrzez("Nie otwarto projektu", f"{os.path.basename(plik)}\n\n{powod[:1].upper()}{powod[1:]}.")
             return
+        self.sesja.podmien(projekt)
+        srodowisko.zapamietaj_projekt(plik)
         self.okno.plansza.dopasuj()
+        self.panel.komunikat("gotowe", f"Otwarto: {projekt['nazwa']}. Naciśnij „Przelicz bryły”, żeby zbudować części.")
+
+    def _ostrzez(self, tytul, tresc):
+        QtWidgets.QMessageBox.warning(self.panel, tytul, tresc)
 
     def zmien_motyw(self):
         nowy = "jasny" if self.styl.nazwa == "ciemny" else "ciemny"
@@ -552,7 +572,21 @@ class PanelBoczny(QtWidgets.QWidget):
                             ("Zapisz parametry jako domyślne", self._zapisz_domyslne), ("Próbniki i próbki faktur…", self.studio.probniki), ("Niezależna kopia brył", self._kopia), ("Zmień motyw", self.studio.zmien_motyw),
                             ("Instrukcja (PDF)", otworz_instrukcje)):
             m.addAction(opis).triggered.connect(lambda *_, a=akcja: a())
+        self.ostatnie = QtWidgets.QMenu("Ostatnie projekty", m)
+        self.ostatnie.setToolTipsVisible(True)
+        m.insertMenu(m.actions()[1], self.ostatnie)
+        m.aboutToShow.connect(self._pokaz_ostatnie)
         return m
+
+    def _pokaz_ostatnie(self):
+        """Eksport nazywa pliki tak samo, więc odróżnia je dopiero katalog."""
+        self.ostatnie.clear()
+        for plik in srodowisko.ostatnie_projekty():
+            katalog, nazwa = os.path.split(plik)
+            a = self.ostatnie.addAction(f"{nazwa}   ({os.path.basename(katalog)})".replace("&", "&&"))
+            a.setToolTip(plik)
+            a.triggered.connect(lambda *_, p=plik: self.studio.wczytaj_json(p))
+        self.ostatnie.setEnabled(not self.ostatnie.isEmpty())
 
     def _zapisz_domyslne(self):
         srodowisko.zapisz_domyslne_parametry(self.studio.sesja.projekt["parametry"])
