@@ -3,7 +3,7 @@
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from .. import WERSJA
+from .. import WERSJA, sciezka
 from ..dokument import eksport, srodowisko, szablony, zapis
 from ..rdzen import biblioteka as bib
 from . import okna
@@ -17,7 +17,7 @@ from .panel_raportu import PanelRaportu
 from .panel_ukladu import PanelUkladu
 from .plansza import Plansza
 from .przekroj import Przekroj
-from .qt import Qt, QtCore, QtWidgets
+from .qt import Qt, QtCore, QtGui, QtWidgets
 from .rysunek_planszy import WARSTWY
 from .sesja import Sesja
 from .styl import Styl, ikona_studia
@@ -40,6 +40,13 @@ def otworz(doc=None, projekt=None):
     _studio = Studio(doc, projekt)
     _studio.pokaz()
     return _studio
+
+
+def otworz_instrukcje():
+    """Otwiera instrukcję PDF w programie, którego użytkownik używa do takich plików."""
+    plik = sciezka("dokumentacja", "INSTRUKCJA.pdf")
+    if not QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(plik)):
+        QtWidgets.QMessageBox.information(Gui.getMainWindow(), "Enclosure Studio", f"Nie udało się otworzyć instrukcji. Plik jest tutaj:\n{plik}")
 
 
 def biezace():
@@ -538,7 +545,8 @@ class PanelBoczny(QtWidgets.QWidget):
     def _menu(self):
         m = QtWidgets.QMenu(self)
         for opis, akcja in (("Otwórz projekt JSON…", self.studio.otworz_json), ("Zapisz projekt JSON…", self.studio.zapisz_json), ("Zapisz jako szablon…", self.studio.zapisz_szablon),
-                            ("Zapisz parametry jako domyślne", self._zapisz_domyslne), ("Próbniki i próbki faktur…", self.studio.probniki), ("Niezależna kopia brył", self._kopia), ("Zmień motyw", self.studio.zmien_motyw)):
+                            ("Zapisz parametry jako domyślne", self._zapisz_domyslne), ("Próbniki i próbki faktur…", self.studio.probniki), ("Niezależna kopia brył", self._kopia), ("Zmień motyw", self.studio.zmien_motyw),
+                            ("Instrukcja (PDF)", otworz_instrukcje)):
             m.addAction(opis).triggered.connect(lambda *_, a=akcja: a())
         return m
 

@@ -1,4 +1,4 @@
-# Zakres i ograniczenia wersji 0.5.0
+# Zakres i ograniczenia wersji 0.5.1
 
 ## Czego ta wersja nie robi
 
@@ -17,7 +17,8 @@
 | Uszczelka ze sznura | Brak w tej wersji. |
 | Płytka ochronna do ogniwa w bibliotece | Brak wymiarów. Wstaw „Płytkę własną” i wpisz je |
 | Szczelny drukowany przycisk | Brak. W obudowie z uszczelką program ostrzega |
-| Kreator krok po kroku i instrukcja PDF | Brak. Planowane w kolejnych wydaniach. |
+| Kreator krok po kroku | Brak. Planowane w kolejnych wydaniach. Pierwszą obudowę prowadzi krok po kroku instrukcja PDF |
+| Instrukcja w programie | Brak. PDF otwiera się w przeglądarce dokumentów systemu |
 | Uchwyty na przewody | Brak. Trasa, długość, łuki i kolizje są liczone |
 | Automatyczne piętrowanie na półkach | Brak. Automat wykorzystuje miejsce pod wyświetlaczem, a półkę wybierasz ręcznie |
 | Obliczenia cieplne | Brak. Cel „Lepsze chłodzenie” tylko zwiększa odstępy i odsuwa elementy spod innych |

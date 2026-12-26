@@ -1,6 +1,7 @@
 """Przekrój prawdziwych brył na planszy: płaszczyzna równoległa do ekranu, przesuwana suwakiem."""
 
 import FreeCAD as App
+import MeshPart
 
 from ..bryly import elementy, zespol as zs
 from .qt import QtCore, QtGui
@@ -92,8 +93,17 @@ def _przetnij(bryla, n, d, rzut):
     rogi = [b.getPoint(i).dot(n) for i in range(8)]
     if not min(rogi) < d < max(rogi):
         return []
-    lamane = [_lamana(drut) for drut in bryla.slice(n, d)]
+    druty = bryla.slice(n, d)
+    # Płaszczyzna przecina spójną bryłę, więc brak konturów albo kontur w kawałkach to porażka jądra; zdarza się przy zwojach gwintu.
+    udane = druty and all(len(drut.OrderedEdges) == len(drut.Edges) for drut in druty)
+    lamane = [_lamana(drut) for drut in druty] if udane else _z_siatki(bryla, n, d)
     return [[rzut.punkt((q.x, q.y, q.z)) for q in punkty] for punkty in lamane if len(punkty) > 2]
+
+
+def _z_siatki(bryla, n, d):
+    siatka = MeshPart.meshFromShape(Shape=bryla, LinearDeflection=ODCHYLKA, AngularDeflection=0.5)
+    # Małe odsunięcie, bo na płaszczyźnie leżącej dokładnie na ścianach siatka daje niedomknięte linie.
+    return siatka.crossSections([(n * (d + 0.004), n)], 1e-3)[0]
 
 
 def _lamana(drut):

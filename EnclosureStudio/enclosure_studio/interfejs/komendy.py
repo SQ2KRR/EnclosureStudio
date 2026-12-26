@@ -81,9 +81,10 @@ POLECENIA = {
     "ES_Eksport": Polecenie("Eksport", "Zapisuje części do STEP, STL, 3MF i DXF", "eksport", _w_studiu("eksportuj"), True),
     "ES_OtworzJSON": Polecenie("Otwórz projekt JSON", "Wczytuje przenośny projekt obudowy", "wczytaj", _w_studiu("otworz_json")),
     "ES_ZapiszJSON": Polecenie("Zapisz projekt JSON", "Zapisuje przenośny projekt obudowy", "zapisz", _w_studiu("zapisz_json"), True),
+    "ES_Instrukcja": Polecenie("Instrukcja (PDF)", "Otwiera instrukcję: pierwsza obudowa krok po kroku i opis każdej zakładki", "instrukcja", lambda: _studio().otworz_instrukcje()),
 }
 PASEK = ["ES_Studio", "Separator", "ES_Uszczelka", "ES_Probniki", "ES_Faktura", "ES_Eksport"]
-_MENU = ["ES_Studio", "Separator", "ES_Faktura", "ES_Surface", "ES_Uszczelka", "ES_Probniki", "Separator", "ES_OtworzJSON", "ES_ZapiszJSON", "ES_Eksport"]
+_MENU = ["ES_Studio", "Separator", "ES_Faktura", "ES_Surface", "ES_Uszczelka", "ES_Probniki", "Separator", "ES_OtworzJSON", "ES_ZapiszJSON", "ES_Eksport", "Separator", "ES_Instrukcja"]
 
 
 def menu():

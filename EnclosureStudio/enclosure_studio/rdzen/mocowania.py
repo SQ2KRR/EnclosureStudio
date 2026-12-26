@@ -276,6 +276,10 @@ def _bryly_wspornika(k, x, y, promien, wysokosc, glebiej=0.0):
     przod, spod = k.granice[sciana] - odstepy[sciana] - promien, gora - wysokosc
     blok = [(przod, spod), (tyl, spod), (tyl, gora), (przod, gora)]
     skos = [(przod, spod), (tyl, spod - (tyl - przod)), (tyl, spod)]
+    do_dna = spod + ZAGLEBIENIE
+    if tyl - przod > do_dna:
+        # W niskiej obudowie skos kończy się na dnie. Bryła i tak byłaby przycięta, ale plansza pokazałaby go na zewnątrz.
+        skos[1:2] = [(przod + do_dna, -ZAGLEBIENIE), (tyl, -ZAGLEBIENIE)]
     return [pryzmat(r.czesc, DODAJ, p, od, do, uklad, "wspornik", r.e["id"]) for p in (blok, skos)]
 
 

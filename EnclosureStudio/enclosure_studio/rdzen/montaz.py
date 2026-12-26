@@ -103,7 +103,7 @@ def _kroki_diod(plan):
         elif g.tryb == "swiatlowod" and g.q["pret"] == "drukowany":
             wynik.append(Krok(f"Włóż światłowód: {g.nazwa}", "Od zewnątrz, aż głowa oprze się w zagłębieniu. Zabezpiecz kroplą kleju.", g.element))
         elif g.tryb == "swiatlowod" and g.q["pret"] == "filament":
-            opis = f"Utnij {len(g.a)} × {dioda.dlugosc_preta(g):.1f} mm przezroczystego filamentu, końce równo i gładko. "
+            opis = f"Utnij {len(g.a)} × {dioda.dlugosc_preta(g):.1f} mm przezroczystego filamentu, końce równo i gładko. ".replace(".", ",", 1)
             opis += "Wsuń od zewnątrz do oporu." if g.tulejka else "Połóż pokrywę licem na stole i wsuń od środka, aż oprze się o stół."
             wynik.append(Krok(f"Włóż światłowód: {g.nazwa}", opis + " Zabezpiecz kroplą kleju.", g.element))
     return wynik

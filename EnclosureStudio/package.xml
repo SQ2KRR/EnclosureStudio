@@ -2,7 +2,7 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>Enclosure Studio</name>
   <description>Obudowy elektroniki do druku 3D: graficzne rozmieszczanie płytek, mocowania, elementy sterujące, faktury powierzchni i uszczelki TPU.</description>
-  <version>0.5.0</version>
+  <version>0.5.1</version>
   <date>2026-12-26</date>
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <icon>zasoby/ikony/obudowa.svg</icon>

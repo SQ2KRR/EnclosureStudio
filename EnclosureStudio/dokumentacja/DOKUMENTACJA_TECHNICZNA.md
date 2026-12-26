@@ -133,6 +133,19 @@ python3 testy/losowe_uklady.py 80 2
 
 Pierwsze polecenie trwa minutę i nie wymaga FreeCAD. Drugie obejmuje także bryły i trwa kilkanaście minut. Trzecie samo zamyka FreeCAD, więc zapisz wcześniej swoją pracę.
 
+## Instrukcja PDF
+
+Treść jest w `narzedzia/instrukcja/tresc.md`, wygląd w `wyglad.css`. Zakresy ustawień i opisy makro `[[parametry: …]]` bierze wprost z `rdzen/projekt.py` i `rdzen/podpowiedzi.py`, więc nie rozjadą się z programem.
+
+```bash
+ES_ZRZUTY=zrzuty QT_SCALE_FACTOR=2 freecad narzedzia/instrukcja/zrzuty.py
+python3 narzedzia/instrukcja/zrob_pdf.py zrzuty dokumentacja/INSTRUKCJA.pdf
+```
+
+Pierwsze polecenie otwiera program, robi zrzuty i samo go zamyka; potrzebuje ekranu 3200 × 2000 i polskiego języka FreeCAD. Drugie wymaga Chrome oraz pakietów `playwright`, `markdown`, `pypdf` i `pillow`. Fragmenty między `<!-- tylko:prywatna -->` a `<!-- /tylko -->` znikają po dodaniu `--publiczna`.
+
+Instrukcję publiczną składa się ze zrzutów zrobionych w paczce publicznej, bo zwykłe pokazują zdjęcia prywatnych płytek. Gotowy plik leży w `narzedzia/instrukcja/INSTRUKCJA_PUBLICZNA.pdf`; bierze go `paczka_publiczna.sh`. Po zmianie numeru wersji odtwórz oba pliki PDF.
+
 ## Styl kodu
 
 Polskie identyfikatory bez znaków diakrytycznych, komentarze po polsku wyjaśniające powód. Jedna funkcja robi jedną rzecz. Komunikaty dla użytkownika mówią, co przeszkadza i co można zmienić.

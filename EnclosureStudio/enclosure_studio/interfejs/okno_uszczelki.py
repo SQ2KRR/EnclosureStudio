@@ -54,6 +54,11 @@ class OknoUszczelki(QtWidgets.QDialog):
         self.setLayout(uklad)
         self._policz()
 
+    def showEvent(self, zdarzenie):
+        """Qt nie dolicza zawiniętych wierszy tekstu, a adjustSize obcina okno do 2/3 ekranu: przyciski nachodziły na siebie."""
+        super().showEvent(zdarzenie)
+        self.setMinimumHeight(self.layout().totalHeightForWidth(self.width()))
+
     def _w(self, nazwa):
         return self.pola[nazwa].pole.value()
 

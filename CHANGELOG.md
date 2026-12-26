@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.5.1 — 26.12.2026
+
+- Instrukcja PDF (37 stron w wydaniu publicznym), otwierana z menu dodatku.
+- Poprawiony przekrój gwintu dławika oraz rysunek wspornika wyświetlacza.
+- Poprawiony układ przycisków uszczelki TPU i zapis liczb w raporcie montażu.
+- Uzupełniona instrukcja instalacji: ręczna metoda dla Flatpaka 26.3 i ścieżki z odstępami.
+
 ## 0.5.0 — 26.12.2026
 
 Pierwsze publiczne wydanie testowe.

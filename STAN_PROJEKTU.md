@@ -1,4 +1,13 @@
-# Stan projektu — 0.5.0 (26.12.2026)
+# Stan projektu — 0.5.1 (26.12.2026)
+
+Wersja testowa z instrukcją PDF. Kontrola podczas publikacji: **208/208 testów rdzenia OK** (pełna przekazana paczka, Python, bez FreeCAD). Sprawdzono składnię Pythona i Bash. Dostarczony raport deklaruje także 83/83 testów brył, 59/59 testów okna, 40/40 macierzy mocowań, 27/27 macierzy krawędzi w każdej z wersji FreeCAD 1.1.3 i 26.3.0; nie powtórzono ich niezależnie.
+
+W wersji 0.5.0 autor wykonał pierwszy wydruk, potwierdzając wstępnie pasowanie dławika PG11, pokrywy oraz pióra–wpustu. To nie jest próba szczelności ani test nowej wersji 0.5.1. Windows oraz automatyczne instalatory w rzeczywistym Flatpaku i AppImage nadal wymagają osobnych prób.
+
+Prywatną instrukcję 38-stronicową i fotografie pominięto. Publiczny PDF 37 stron pochodzi z wariantu publicznego w paczce 0.5.1; poprawiono stronę instalacyjną, zachowując pozostałą treść.
+
+## Historia 0.5.0
+
 
 Pierwsze publiczne wydanie testowe. Program i instalatory pochodzą z przekazanej paczki 0.5.0. Prywatne zdjęcia, modele i szablony wyłączono zgodnie z przygotowanym skryptem publikacyjnym.
 
