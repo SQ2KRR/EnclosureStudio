@@ -4,11 +4,15 @@
 
 **FreeCAD workbench for designing electronics enclosures for 3D printing.**
 
+![Enclosure Studio — obudowa TRAWIATOR RTK na ciemnym marmurze](grafiki/baner-enclosure-studio.webp)
+
+*Grafika prezentacyjna opracowana na podstawie zdjęć prototypu / Presentation artwork based on actual prototype photographs.*
+
 **0.5.1 — publiczna wersja testowa / public preview**
 
 FreeCAD 1.1+ · Linux / Windows (testy w toku) · offline · LGPL-2.1-or-later
 
-[**Pobierz / Download ZIP**](https://github.com/SQ2KRR/EnclosureStudio/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Instrukcja](EnclosureStudio/dokumentacja/INSTRUKCJA.pdf) · [Ograniczenia](EnclosureStudio/dokumentacja/OGRANICZENIA.md)
+[**Pobierz / Download ZIP**](https://github.com/SQ2KRR/EnclosureStudio/archive/refs/tags/v0.5.1.zip) · [Instalacja](INSTALACJA.md) · [Instrukcja](EnclosureStudio/dokumentacja/INSTRUKCJA.pdf) · [Ograniczenia](EnclosureStudio/dokumentacja/OGRANICZENIA.md)
 
 ---
 
@@ -24,6 +28,22 @@ Enclosure Studio pozwala rozmieścić rzeczywiste podzespoły elektroniczne i na
 | Uszczelki TPU, konstrukcja terenowa | Koszyki 18650, kontrola przewodów i kolizji |
 
 **Eksport:** STEP (gładka bryła), STL, 3MF oraz DXF dla wzorników. Dodatek działa bez internetu i nie wymaga pozostałych dodatków Studio.
+
+## Od projektu do wydruku — TRAWIATOR RTK
+
+Pierwszy fizyczny prototyp wykonany z projektu Enclosure Studio 0.5.0 (26.12.2026). Zdjęcia autora, jedynie wykadrowane; elementy nie zostały retuszowane.
+
+![Korpus i pokrywa — rzeczywisty wydruk](grafiki/prototyp/prototyp-korpus-i-pokrywa.webp)
+
+*Rozłożona obudowa: mocowania płytek, rowek uszczelki, obwodowe pióro–wpust i dławik PG11.*
+
+| Pokrywa i dławik | Wzmocnienia i faktura boczna |
+|---|---|
+| ![Widok z góry](grafiki/prototyp/prototyp-widok-z-gory.webp) | ![Widok z boku](grafiki/prototyp/prototyp-bok-i-faktury.webp) |
+
+Wstępnie potwierdzono pasowanie dławika PG11, pokrywy i połączenia pióro–wpust. Próby szczelności, montażu elektroniki i trwałości pozostają otwarte.
+
+*Actual FDM-printed prototype. PG11 gland, lid and tongue-and-groove fit confirmed preliminarily; sealing and durability have not been tested.*
 
 ## Instalacja — Linux
 
@@ -41,7 +61,7 @@ Rozpakuj ZIP i uruchom `zainstaluj_windows.bat`. Alternatywnie użyj makra. Inst
 
 ## Stan wydania
 
-Wersja 0.5.1 zawiera instrukcję PDF (37 stron, wariant publiczny) oraz poprawki przekroju gwintu i interfejsu. W poprzedniej wersji 0.5.0 autor potwierdził na pierwszym wydruku pasowanie dławika PG11 oraz pokrywy i pióra–wpustu. Nie oznacza to potwierdzenia szczelności ani wszystkich wariantów. Załączony raport rozwojowy podaje wyniki testów na FreeCAD 1.1.3 i 26.3.0. Nie są to testy wydruku, szczelności ani certyfikacja. Wymiary szacunkowe podzespołów trzeba potwierdzić przed drukiem. Wariant publiczny nie zawiera prywatnych zdjęć ani projektów; biblioteka korzysta z rysunków zastępczych.
+Wersja 0.5.1 zawiera instrukcję PDF (37 stron, wariant publiczny) oraz poprawki przekroju gwintu i interfejsu. W poprzedniej wersji 0.5.0 autor potwierdził na pierwszym wydruku pasowanie dławika PG11 oraz pokrywy i pióra–wpustu. Nie oznacza to potwierdzenia szczelności ani wszystkich wariantów. Załączony raport rozwojowy podaje wyniki testów na FreeCAD 1.1.3 i 26.3.0. Nie są to testy wydruku, szczelności ani certyfikacja. Wymiary szacunkowe podzespołów trzeba potwierdzić przed drukiem. W repozytorium pokazano wybrane fotografie prototypu za zgodą autora. Prywatne modele i pozostałe materiały nie są częścią wydania; biblioteka korzysta z rysunków zastępczych.
 
 - [Stan projektu i testy](STAN_PROJEKTU.md)
 - [Zmiany wersji 0.5.1](CHANGELOG.md)
