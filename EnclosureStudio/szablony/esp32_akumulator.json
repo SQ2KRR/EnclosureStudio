@@ -1,0 +1,2591 @@
+{
+ "format": "EnclosureStudio",
+ "schemat": 4,
+ "nazwa": "ESP32 z akumulatorem 18650",
+ "profil": "standardowa",
+ "parametry": {
+  "sciana": 2.4,
+  "dno": 2.4,
+  "pokrywa": 3.0,
+  "promien": 4.0,
+  "krawedz_dna": "faza",
+  "krawedz_dna_wym": 1.0,
+  "krawedz_pokrywy": "faza",
+  "krawedz_pokrywy_wym": 1.0,
+  "krawedz_styku": 0.3,
+  "luz_plytki": 0.3,
+  "odstep_elementow": 1.0,
+  "luz_pokrywy": 0.5,
+  "zakladka": 2.4,
+  "luz_zakladki": 0.2,
+  "rodzaj_pokrywy": "wkrety",
+  "wkret_pokrywy": "sruba_m3x10",
+  "polozenie_srub": "wewnatrz",
+  "rozstaw_srub": 110.0,
+  "uszczelnienie": false,
+  "styk_pokrywy": "listwa",
+  "uszczelka_przekroj": "prostokatny",
+  "uszczelka_szer": 2.4,
+  "uszczelka_wys": 2.5,
+  "uszczelka_scisk": 20.0,
+  "uszczelka_wypelnienie_rowka": 90.0,
+  "uszczelka_material": "tpu95a",
+  "uszczelka_gestosc": 40.0,
+  "rowek_brzeg": 1.4,
+  "szybka": false,
+  "szybka_gr": 2.0,
+  "szybka_zakladka": 3.0,
+  "szybka_uszczelka": 1.0,
+  "okno_margines": 0.8,
+  "mocowanie_szybki": "klejona",
+  "wkret_ramki": "wkret_2x10",
+  "wentylacja": "brak",
+  "szczelina_szer": 1.8,
+  "szczelina_dl": 14.0,
+  "szczelina_odstep": 2.4,
+  "zebra": false,
+  "zebro_wys": 1.4,
+  "zebro_szer": 2.4,
+  "zebro_rozstaw": 12.0,
+  "zebra_pelne": false,
+  "naroza": "okragle",
+  "cokol": false,
+  "cokol_wys": 5.0,
+  "ramka_okna": false,
+  "ramka_okna_wys": 1.6,
+  "ramka_okna_szer": 3.0,
+  "luz_gwintu": 0.15,
+  "podkladki_dlawikow": true,
+  "luz_prowadnicy": 0.25,
+  "luz_swiatlowodu": 0.1,
+  "barwa_pokrywy": "nieznana",
+  "oslony_zlaczy": false,
+  "oslona_wys": 5.0,
+  "narozniki_tpu": false,
+  "naroznik_gr": 2.0,
+  "uszy": "brak",
+  "ucho_otwor": 4.5,
+  "stopki_slupkow": false,
+  "stopka_wym": 1.5,
+  "pachwiny_dna": false,
+  "pachwina_wym": 1.6,
+  "kolnierze_zlaczy": false,
+  "kolnierz_wys": 1.0,
+  "napis": "ESP32",
+  "napis_wys": 7.0,
+  "napis_gleb": 0.6,
+  "napis_x": 0.0,
+  "napis_y": 0.0,
+  "napis_auto": true,
+  "napis_czcionka": "plex",
+  "min_dx": 0.0,
+  "min_dy": 0.0,
+  "min_dz": 0.0,
+  "max_dx": 0.0,
+  "max_dy": 0.0,
+  "max_dz": 0.0,
+  "kompensacja_otworow": 0.0,
+  "material": "PETG",
+  "dysza": 0.4,
+  "orientacja_pokrywy": "auto",
+  "limit_trojkatow": 800.0,
+  "dokladnosc_faktur": "normalna"
+ },
+ "elementy": [
+  {
+   "id": "e1",
+   "typ": "esp32_devkit_v1_30",
+   "nazwa": "ESP32 DevKit",
+   "x": 0.0,
+   "y": 0.0,
+   "z": 9.5,
+   "kat": 90,
+   "postawa": "lezy",
+   "montaz": "dno",
+   "mocowanie": {},
+   "zlacza": {},
+   "wymiary": {},
+   "blokady": {}
+  },
+  {
+   "id": "e2",
+   "typ": "koszyk_18650_1",
+   "nazwa": "Koszyk 1×18650",
+   "x": -57.0,
+   "y": 18.0,
+   "z": 3.5,
+   "kat": 0,
+   "postawa": "lezy",
+   "montaz": "dno",
+   "mocowanie": {},
+   "zlacza": {},
+   "wymiary": {},
+   "blokady": {}
+  },
+  {
+   "id": "e3",
+   "typ": "ladowarka_tp4056_mini_usb",
+   "nazwa": "TP4056",
+   "x": -26.0,
+   "y": -14.9,
+   "z": 7.5,
+   "kat": 90,
+   "postawa": "lezy",
+   "montaz": "dno",
+   "mocowanie": {},
+   "zlacza": {
+    "dioda_1": {
+     "tryb": "swiatlowod",
+     "dioda": {
+      "pret": "filament",
+      "znak": "bateria"
+     }
+    },
+    "dioda_2": {
+     "tryb": "swiatlowod",
+     "dioda": {
+      "pret": "filament",
+      "znak": "bateria"
+     }
+    }
+   },
+   "wymiary": {},
+   "blokady": {}
+  },
+  {
+   "id": "e4",
+   "typ": "stepup_bs01",
+   "nazwa": "Step-up BS01",
+   "x": -85.0,
+   "y": -20.0,
+   "z": 7.5,
+   "kat": 0,
+   "postawa": "lezy",
+   "montaz": "dno",
+   "mocowanie": {},
+   "zlacza": {},
+   "wymiary": {},
+   "blokady": {}
+  }
+ ],
+ "przewody": [
+  {
+   "id": "p5",
+   "nazwa": "Ładowarka + ogniwo",
+   "od": [
+    "e3",
+    "bat_plus"
+   ],
+   "do": [
+    "e2",
+    "plus"
+   ],
+   "punkty": [
+    [
+     -21.8,
+     -2.5,
+     13.7
+    ],
+    [
+     -81.8,
+     -2.5,
+     13.7
+    ],
+    [
+     -96.8,
+     5.0,
+     13.7
+    ],
+    [
+     -99.3,
+     7.5,
+     16.2
+    ]
+   ],
+   "srednica": 1.6,
+   "promien": 2.0,
+   "zapas": 15.0,
+   "auto": true
+  },
+  {
+   "id": "p6",
+   "nazwa": "Ładowarka − ogniwo",
+   "od": [
+    "e3",
+    "bat_minus"
+   ],
+   "do": [
+    "e2",
+    "minus"
+   ],
+   "punkty": [
+    [
+     -31.8,
+     -2.5,
+     8.7
+    ],
+    [
+     -24.3,
+     5.0,
+     13.7
+    ],
+    [
+     -16.8,
+     5.0,
+     13.7
+    ],
+    [
+     -14.3,
+     17.5,
+     16.2
+    ]
+   ],
+   "srednica": 1.6,
+   "promien": 2.0,
+   "zapas": 15.0,
+   "auto": true
+  },
+  {
+   "id": "p7",
+   "nazwa": "Ogniwo + przetwornica",
+   "od": [
+    "e2",
+    "plus"
+   ],
+   "do": [
+    "e4",
+    "in_plus"
+   ],
+   "punkty": [
+    [
+     -99.3,
+     5.0,
+     16.2
+    ],
+    [
+     -96.8,
+     -12.5,
+     8.7
+    ],
+    [
+     -94.3,
+     -15.0,
+     6.2
+    ],
+    [
+     -94.3,
+     -25.0,
+     6.2
+    ]
+   ],
+   "srednica": 1.6,
+   "promien": 2.0,
+   "zapas": 15.0,
+   "auto": true
+  },
+  {
+   "id": "p8",
+   "nazwa": "Ogniwo − przetwornica",
+   "od": [
+    "e2",
+    "minus"
+   ],
+   "do": [
+    "e4",
+    "in_minus"
+   ],
+   "punkty": [
+    [
+     -14.3,
+     7.5,
+     16.2
+    ],
+    [
+     -16.8,
+     5.0,
+     16.2
+    ],
+    [
+     -34.3,
+     -2.5,
+     16.2
+    ],
+    [
+     -71.8,
+     -12.5,
+     8.7
+    ],
+    [
+     -74.3,
+     -15.0,
+     6.2
+    ],
+    [
+     -76.8,
+     -17.5,
+     6.2
+    ],
+    [
+     -79.3,
+     -20.0,
+     6.2
+    ],
+    [
+     -94.3,
+     -20.0,
+     6.2
+    ]
+   ],
+   "srednica": 1.6,
+   "promien": 2.0,
+   "zapas": 15.0,
+   "auto": true
+  },
+  {
+   "id": "p9",
+   "nazwa": "Przetwornica + ESP32",
+   "od": [
+    "e4",
+    "out_plus"
+   ],
+   "do": [
+    "e1",
+    "vin"
+   ],
+   "punkty": [
+    [
+     -29.3,
+     0.0,
+     1.2
+    ],
+    [
+     -21.8,
+     0.0,
+     1.2
+    ],
+    [
+     -19.3,
+     -2.5,
+     1.2
+    ],
+    [
+     -19.3,
+     -12.5,
+     1.2
+    ],
+    [
+     -16.8,
+     -15.0,
+     1.2
+    ]
+   ],
+   "srednica": 1.6,
+   "promien": 2.0,
+   "zapas": 15.0,
+   "auto": true
+  },
+  {
+   "id": "p10",
+   "nazwa": "Przetwornica − ESP32",
+   "od": [
+    "e4",
+    "out_minus"
+   ],
+   "do": [
+    "e1",
+    "gnd"
+   ],
+   "punkty": [
+    [
+     -29.3,
+     0.0,
+     1.2
+    ],
+    [
+     -21.8,
+     0.0,
+     1.2
+    ],
+    [
+     -16.8,
+     -5.0,
+     1.2
+    ],
+    [
+     -14.3,
+     -7.5,
+     1.2
+    ],
+    [
+     -14.3,
+     -15.0,
+     1.2
+    ]
+   ],
+   "srednica": 1.6,
+   "promien": 2.0,
+   "zapas": 15.0,
+   "auto": true
+  }
+ ],
+ "definicje": {
+  "esp32_devkit_v1_30": {
+   "schemat": 2,
+   "id": "esp32_devkit_v1_30",
+   "nazwa": "ESP32 DevKit V1, 30 pinów, USB-C",
+   "skrot": "ESP32 DevKit",
+   "kategoria": "Mikrokontrolery",
+   "opis": "Płytka z modułem ESP-32 i anteną na laminacie, 30 goldpinów w dół, cztery otwory montażowe.",
+   "wymiary": {
+    "pcb_dl": {
+     "wartosc": 51.8,
+     "zrodlo": "pomiar",
+     "opis": "Długość płytki",
+     "tolerancja": 0.2
+    },
+    "pcb_szer": {
+     "wartosc": 28.6,
+     "zrodlo": "pomiar",
+     "opis": "Szerokość płytki",
+     "tolerancja": 0.2
+    },
+    "otwor_sr": {
+     "wartosc": 3,
+     "zrodlo": "pomiar",
+     "opis": "Średnica otworów",
+     "tolerancja": 0.1
+    },
+    "otwor_rozstaw_x": {
+     "wartosc": 47,
+     "zrodlo": "zdjecie",
+     "opis": "Rozstaw otworów wzdłuż",
+     "tolerancja": 0.3,
+     "uwaga": "Zdjęcia z góry i od spodu dają 46,9–47,1 mm."
+    },
+    "otwor_rozstaw_y": {
+     "wartosc": 23.5,
+     "zrodlo": "zdjecie",
+     "opis": "Rozstaw otworów w poprzek",
+     "tolerancja": 0.3,
+     "uwaga": "Zdjęcia z góry i od spodu dają 23,4–23,7 mm."
+    },
+    "wys_z_goldpinami": {
+     "wartosc": 11.2,
+     "zrodlo": "pomiar",
+     "opis": "Wysokość od lutów na płytce do czubków goldpinów",
+     "tolerancja": 0.2
+    },
+    "wys_lutow": {
+     "wartosc": 1.1,
+     "zrodlo": "zdjecie",
+     "opis": "Wysokość lutów goldpinów nad laminatem",
+     "tolerancja": 0.2
+    },
+    "pcb_gr": {
+     "wartosc": 1.6,
+     "zrodlo": "zdjecie",
+     "opis": "Grubość laminatu",
+     "tolerancja": 0.2,
+     "uwaga": "Zdjęcie boku daje 1,5 mm."
+    },
+    "wys_pinow": {
+     "wartosc": "wys_z_goldpinami - wys_lutow - pcb_gr",
+     "zrodlo": "wyliczenie",
+     "opis": "Goldpiny pod spodem laminatu"
+    },
+    "wys_listwy": {
+     "wartosc": 2.5,
+     "zrodlo": "zdjecie",
+     "opis": "Wysokość plastiku listew pod płytką",
+     "tolerancja": 0.2
+    },
+    "pin_od_usb": {
+     "wartosc": 9.6,
+     "zrodlo": "zdjecie",
+     "opis": "Oś pierwszych pinów od krawędzi z USB",
+     "tolerancja": 0.2
+    },
+    "pin_od_boku": {
+     "wartosc": 1.6,
+     "zrodlo": "zdjecie",
+     "opis": "Oś rzędów pinów od boku płytki",
+     "tolerancja": 0.2,
+     "uwaga": "Rzędy są rozstawione co 25,4 mm."
+    },
+    "wys_modulu": {
+     "wartosc": 3.2,
+     "zrodlo": "zalozenie",
+     "opis": "Wysokość modułu ESP-32 nad laminatem",
+     "tolerancja": 0.2,
+     "uwaga": "Typowa dla modułów tej wielkości."
+    },
+    "modul_od": {
+     "wartosc": 26,
+     "zrodlo": "zdjecie",
+     "opis": "Początek modułu od krawędzi z USB",
+     "tolerancja": 0.3
+    },
+    "antena_od": {
+     "wartosc": 45.2,
+     "zrodlo": "zdjecie",
+     "opis": "Początek anteny od krawędzi z USB",
+     "tolerancja": 0.3
+    },
+    "strefa_anteny": {
+     "wartosc": 8,
+     "zrodlo": "zalozenie",
+     "opis": "Zasięg strefy wolnej od metalu wokół anteny",
+     "uwaga": "Im więcej miejsca, tym lepiej."
+    },
+    "przycisk_wys": {
+     "wartosc": 2,
+     "zrodlo": "pomiar",
+     "opis": "Czubek mikroprzycisku nad laminatem",
+     "tolerancja": 0.1,
+     "uwaga": "Korpus 1,5 mm, przycisk wystaje 0,5 mm ponad niego."
+    },
+    "przyciski_x": {
+     "wartosc": 3.4,
+     "zrodlo": "zdjecie",
+     "opis": "Przyciski BOOT i EN od krawędzi z USB",
+     "tolerancja": 0.3
+    },
+    "boot_y": {
+     "wartosc": 6.5,
+     "zrodlo": "zdjecie",
+     "opis": "Przycisk BOOT od boku D23–3V3",
+     "tolerancja": 0.3
+    },
+    "en_y": {
+     "wartosc": 22.0,
+     "zrodlo": "zdjecie",
+     "opis": "Przycisk EN od boku D23–3V3",
+     "tolerancja": 0.3
+    },
+    "usb_wysuniecie": {
+     "wartosc": 1.6,
+     "zrodlo": "pomiar",
+     "opis": "Wysunięcie gniazda USB-C poza płytkę",
+     "tolerancja": 0.1,
+     "krytyczny": true
+    },
+    "usb_gniazdo_szer": {
+     "wartosc": 9,
+     "zrodlo": "pomiar",
+     "opis": "Szerokość gniazda USB-C",
+     "tolerancja": 0.1
+    },
+    "usb_gniazdo_wys": {
+     "wartosc": 3.2,
+     "zrodlo": "pomiar",
+     "opis": "Wysokość gniazda USB-C",
+     "tolerancja": 0.1
+    },
+    "usb_os_y": {
+     "wartosc": "pcb_szer/2",
+     "zrodlo": "zdjecie",
+     "opis": "Oś USB-C od boku D23–3V3",
+     "tolerancja": 0.3,
+     "uwaga": "Zdjęcia dają 14,2 mm, czyli środek płytki."
+    },
+    "usb_gora": {
+     "wartosc": "pcb_gr + usb_gniazdo_wys",
+     "zrodlo": "zdjecie",
+     "opis": "Górna krawędź gniazda USB-C od spodu laminatu",
+     "tolerancja": 0.2,
+     "uwaga": "Zmierzone gniazdo 3,2 mm i laminat 1,6 mm ze zdjęcia.",
+     "krytyczny": true
+    },
+    "usb_os_z": {
+     "wartosc": "usb_gora - usb_gniazdo_wys/2",
+     "zrodlo": "wyliczenie",
+     "opis": "Wysokość osi USB od spodu laminatu"
+    },
+    "usb_wtyczka_szer": {
+     "wartosc": 12.35,
+     "zrodlo": "norma",
+     "opis": "Szerokość obudowy wtyczki USB-C",
+     "uwaga": "Największa dopuszczona przez normę: USB Type-C R2.0, rysunek 3-3, 12,35 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+     "krytyczny": true
+    },
+    "usb_wtyczka_wys": {
+     "wartosc": 6.5,
+     "zrodlo": "norma",
+     "opis": "Wysokość obudowy wtyczki USB-C",
+     "uwaga": "Największa dopuszczona przez normę: USB Type-C R2.0, rysunek 3-3, 6,5 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+     "krytyczny": true
+    },
+    "usb_wtyczka_dl": {
+     "wartosc": 35,
+     "zrodlo": "norma",
+     "opis": "Długość obudowy wtyczki USB-C",
+     "uwaga": "USB Type-C R2.0, rysunek 3-3 podaje 35 mm jako wymiar orientacyjny, bez odgiętki. Zwykłe wtyczki są krótsze."
+    },
+    "usb_luz_pcb": {
+     "wartosc": 0.3,
+     "zrodlo": "zalozenie",
+     "opis": "Szczelina między płytką a ścianką z gniazdem"
+    },
+    "usb_szczelina": {
+     "wartosc": 0.4,
+     "zrodlo": "wyliczenie",
+     "opis": "Dopuszczalne niedosunięcie wtyczki do gniazda",
+     "uwaga": "Z normy USB Type-C R2.0: wtyk 6,65 mm − gniazdo 6,20 mm − zalecany luz 0,05 mm (rysunki 3-1, 3-3 i 3-80)."
+    },
+    "diody_x": {
+     "wartosc": 22.8,
+     "zrodlo": "zdjecie",
+     "opis": "Diody PWR i D2 od krawędzi z USB",
+     "tolerancja": 0.3
+    },
+    "dioda_pwr_y": {
+     "wartosc": 15.0,
+     "zrodlo": "zdjecie",
+     "opis": "Dioda PWR od boku D23–3V3",
+     "tolerancja": 0.3
+    },
+    "dioda_d2_y": {
+     "wartosc": 9.0,
+     "zrodlo": "zdjecie",
+     "opis": "Dioda D2 od boku D23–3V3",
+     "tolerancja": 0.3
+    },
+    "diody_wys": {
+     "wartosc": 0.8,
+     "zrodlo": "zalozenie",
+     "opis": "Wierzch diod nad laminatem",
+     "tolerancja": 0.2
+    }
+   },
+   "bryly": [
+    {
+     "nazwa": "płytka",
+     "rola": "plytka",
+     "od": [
+      0,
+      0,
+      0
+     ],
+     "do": [
+      "pcb_dl",
+      "pcb_szer",
+      "pcb_gr"
+     ],
+     "barwa": "#14181D"
+    },
+    {
+     "nazwa": "listwa D23–3V3",
+     "rola": "twarde",
+     "od": [
+      "pin_od_usb + 0*2.54 - 1.27",
+      "pin_od_boku - 1.25",
+      "-wys_listwy"
+     ],
+     "do": [
+      "pin_od_usb + 14*2.54 + 1.27",
+      "pin_od_boku + 1.25",
+      0
+     ],
+     "barwa": "#23272C"
+    },
+    {
+     "nazwa": "listwa EN–VIN",
+     "rola": "twarde",
+     "od": [
+      "pin_od_usb + 0*2.54 - 1.27",
+      "pcb_szer - pin_od_boku - 1.25",
+      "-wys_listwy"
+     ],
+     "do": [
+      "pin_od_usb + 14*2.54 + 1.27",
+      "pcb_szer - pin_od_boku + 1.25",
+      0
+     ],
+     "barwa": "#23272C"
+    },
+    {
+     "nazwa": "piny D23–3V3",
+     "rola": "twarde",
+     "od": [
+      "pin_od_usb + 0*2.54 - 0.32",
+      "pin_od_boku - 0.32",
+      "-wys_pinow"
+     ],
+     "do": [
+      "pin_od_usb + 14*2.54 + 0.32",
+      "pin_od_boku + 0.32",
+      "-wys_listwy"
+     ],
+     "barwa": "#C9CDD2"
+    },
+    {
+     "nazwa": "piny EN–VIN",
+     "rola": "twarde",
+     "od": [
+      "pin_od_usb + 0*2.54 - 0.32",
+      "pcb_szer - pin_od_boku - 0.32",
+      "-wys_pinow"
+     ],
+     "do": [
+      "pin_od_usb + 14*2.54 + 0.32",
+      "pcb_szer - pin_od_boku + 0.32",
+      "-wys_listwy"
+     ],
+     "barwa": "#C9CDD2"
+    },
+    {
+     "nazwa": "luty D23–3V3",
+     "rola": "twarde",
+     "od": [
+      "pin_od_usb + 0*2.54 - 0.9",
+      "pin_od_boku - 0.9",
+      "pcb_gr"
+     ],
+     "do": [
+      "pin_od_usb + 14*2.54 + 0.9",
+      "pin_od_boku + 0.9",
+      "pcb_gr + wys_lutow"
+     ],
+     "barwa": "#B9BDC2"
+    },
+    {
+     "nazwa": "luty EN–VIN",
+     "rola": "twarde",
+     "od": [
+      "pin_od_usb + 0*2.54 - 0.9",
+      "pcb_szer - pin_od_boku - 0.9",
+      "pcb_gr"
+     ],
+     "do": [
+      "pin_od_usb + 14*2.54 + 0.9",
+      "pcb_szer - pin_od_boku + 0.9",
+      "pcb_gr + wys_lutow"
+     ],
+     "barwa": "#B9BDC2"
+    },
+    {
+     "nazwa": "moduł ESP-32",
+     "rola": "twarde",
+     "od": [
+      "modul_od",
+      5.2,
+      "pcb_gr"
+     ],
+     "do": [
+      "antena_od",
+      23.4,
+      "pcb_gr + wys_modulu"
+     ],
+     "barwa": "#C8CCD0"
+    },
+    {
+     "nazwa": "antena",
+     "rola": "twarde",
+     "od": [
+      "antena_od",
+      5.2,
+      "pcb_gr"
+     ],
+     "do": [
+      "pcb_dl",
+      23.4,
+      "pcb_gr + 0.9"
+     ],
+     "barwa": "#23272C"
+    },
+    {
+     "nazwa": "elementy",
+     "rola": "twarde",
+     "od": [
+      7.0,
+      4.4,
+      "pcb_gr"
+     ],
+     "do": [
+      20.8,
+      24.4,
+      "pcb_gr + 2.2"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "kondensatory",
+     "rola": "twarde",
+     "od": [
+      20.8,
+      18.6,
+      "pcb_gr"
+     ],
+     "do": [
+      "modul_od - 0.3",
+      24.4,
+      "pcb_gr + 2.2"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "diody i rezystory",
+     "rola": "twarde",
+     "od": [
+      20.8,
+      4.4,
+      "pcb_gr"
+     ],
+     "do": [
+      "modul_od - 0.3",
+      18.6,
+      "pcb_gr + diody_wys + 0.1"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "przycisk BOOT",
+     "rola": "twarde",
+     "od": [
+      0.7,
+      5,
+      "pcb_gr"
+     ],
+     "do": [
+      6.4,
+      8.3,
+      "pcb_gr + przycisk_wys"
+     ],
+     "barwa": "#6B7178"
+    },
+    {
+     "nazwa": "przycisk EN",
+     "rola": "twarde",
+     "od": [
+      0.7,
+      20.4,
+      "pcb_gr"
+     ],
+     "do": [
+      6.4,
+      23.6,
+      "pcb_gr + przycisk_wys"
+     ],
+     "barwa": "#6B7178"
+    },
+    {
+     "nazwa": "kotwy USB",
+     "rola": "twarde",
+     "od": [
+      0,
+      9.2,
+      -0.8
+     ],
+     "do": [
+      6.6,
+      "pcb_szer - 9.2",
+      0
+     ],
+     "barwa": "#B9BDC2"
+    },
+    {
+     "nazwa": "gniazdo USB-C",
+     "rola": "przelotowe",
+     "od": [
+      "-usb_wysuniecie",
+      "usb_os_y - usb_gniazdo_szer/2",
+      "usb_gora - usb_gniazdo_wys"
+     ],
+     "do": [
+      6.6,
+      "usb_os_y + usb_gniazdo_szer/2",
+      "usb_gora"
+     ],
+     "barwa": "#D5D8DB",
+     "os": 0,
+     "r": 1.4
+    }
+   ],
+   "otwory": [
+    {
+     "x": "pcb_dl/2 - otwor_rozstaw_x/2",
+     "y": "pcb_szer/2 - otwor_rozstaw_y/2",
+     "srednica": "otwor_sr"
+    },
+    {
+     "x": "pcb_dl/2 - otwor_rozstaw_x/2",
+     "y": "pcb_szer/2 + otwor_rozstaw_y/2",
+     "srednica": "otwor_sr"
+    },
+    {
+     "x": "pcb_dl/2 + otwor_rozstaw_x/2",
+     "y": "pcb_szer/2 - otwor_rozstaw_y/2",
+     "srednica": "otwor_sr"
+    },
+    {
+     "x": "pcb_dl/2 + otwor_rozstaw_x/2",
+     "y": "pcb_szer/2 + otwor_rozstaw_y/2",
+     "srednica": "otwor_sr"
+    }
+   ],
+   "zlacza": [
+    {
+     "id": "usb",
+     "nazwa": "USB-C",
+     "rodzaj": "usb_c",
+     "punkt": [
+      "-usb_wysuniecie",
+      "usb_os_y",
+      "usb_os_z"
+     ],
+     "os": [
+      -1,
+      0,
+      0
+     ],
+     "sciana_od_czola": "-(usb_wysuniecie - usb_luz_pcb)",
+     "wtyk_od_czola": "usb_szczelina",
+     "gniazdo": {
+      "ksztalt": "prostokat",
+      "szer": "usb_gniazdo_szer",
+      "wys": "usb_gniazdo_wys",
+      "r": 1.4
+     },
+     "wtyczka": {
+      "ksztalt": "prostokat",
+      "szer": "usb_wtyczka_szer",
+      "wys": "usb_wtyczka_wys",
+      "r": 2.0,
+      "dlugosc": "usb_wtyczka_dl"
+     }
+    },
+    {
+     "id": "boot",
+     "nazwa": "przycisk BOOT",
+     "rodzaj": "dostep",
+     "domyslnie": "brak",
+     "punkt": [
+      "przyciski_x",
+      "boot_y",
+      "pcb_gr + przycisk_wys"
+     ],
+     "os": [
+      0,
+      0,
+      1
+     ],
+     "sciana_od_czola": 0,
+     "gniazdo": {
+      "ksztalt": "okrag",
+      "srednica": 2.6
+     }
+    },
+    {
+     "id": "en",
+     "nazwa": "przycisk EN",
+     "rodzaj": "dostep",
+     "domyslnie": "brak",
+     "punkt": [
+      "przyciski_x",
+      "en_y",
+      "pcb_gr + przycisk_wys"
+     ],
+     "os": [
+      0,
+      0,
+      1
+     ],
+     "sciana_od_czola": 0,
+     "gniazdo": {
+      "ksztalt": "okrag",
+      "srednica": 2.6
+     }
+    },
+    {
+     "id": "dioda_pwr",
+     "nazwa": "dioda PWR",
+     "rodzaj": "dostep",
+     "sygnal": "dioda",
+     "domyslnie": "brak",
+     "punkt": [
+      "diody_x",
+      "dioda_pwr_y",
+      "pcb_gr + diody_wys"
+     ],
+     "os": [
+      0,
+      0,
+      1
+     ],
+     "sciana_od_czola": 0,
+     "gniazdo": {
+      "ksztalt": "okrag",
+      "srednica": 2
+     }
+    },
+    {
+     "id": "dioda_d2",
+     "nazwa": "dioda D2",
+     "rodzaj": "dostep",
+     "sygnal": "dioda",
+     "domyslnie": "brak",
+     "punkt": [
+      "diody_x",
+      "dioda_d2_y",
+      "pcb_gr + diody_wys"
+     ],
+     "os": [
+      0,
+      0,
+      1
+     ],
+     "sciana_od_czola": 0,
+     "gniazdo": {
+      "ksztalt": "okrag",
+      "srednica": 2
+     }
+    }
+   ],
+   "strefy": [
+    {
+     "rodzaj": "antena",
+     "nazwa": "strefa anteny WiFi",
+     "od": [
+      "antena_od",
+      "5.2 - strefa_anteny",
+      "pcb_gr - strefa_anteny"
+     ],
+     "do": [
+      "pcb_dl + strefa_anteny",
+      "23.4 + strefa_anteny",
+      "pcb_gr + strefa_anteny"
+     ]
+    }
+   ],
+   "przylacza": [
+    {
+     "id": "vin",
+     "nazwa": "VIN",
+     "punkt": [
+      "pin_od_usb + 0*2.54",
+      "pcb_szer - pin_od_boku",
+      "-wys_pinow"
+     ],
+     "napiecie": 5
+    },
+    {
+     "id": "gnd",
+     "nazwa": "GND",
+     "punkt": [
+      "pin_od_usb + 1*2.54",
+      "pcb_szer - pin_od_boku",
+      "-wys_pinow"
+     ]
+    },
+    {
+     "id": "3v3",
+     "nazwa": "3V3",
+     "punkt": [
+      "pin_od_usb + 0*2.54",
+      "pin_od_boku",
+      "-wys_pinow"
+     ],
+     "napiecie": 3.3
+    },
+    {
+     "id": "d16",
+     "nazwa": "D16",
+     "punkt": [
+      "pin_od_usb + 5*2.54",
+      "pin_od_boku",
+      "-wys_pinow"
+     ]
+    },
+    {
+     "id": "d17",
+     "nazwa": "D17",
+     "punkt": [
+      "pin_od_usb + 6*2.54",
+      "pin_od_boku",
+      "-wys_pinow"
+     ]
+    },
+    {
+     "id": "d21",
+     "nazwa": "D21",
+     "punkt": [
+      "pin_od_usb + 10*2.54",
+      "pin_od_boku",
+      "-wys_pinow"
+     ]
+    },
+    {
+     "id": "d22",
+     "nazwa": "D22",
+     "punkt": [
+      "pin_od_usb + 13*2.54",
+      "pin_od_boku",
+      "-wys_pinow"
+     ]
+    }
+   ],
+   "mocowanie": {
+    "rodzaj": "slupki",
+    "mozliwe": [
+     "slupki",
+     "polka",
+     "brak"
+    ],
+    "odstep": 9.5,
+    "wkret": "wkret_2x10",
+    "podpory": []
+   },
+   "nakladki": {
+    "gora": {
+     "plik": "esp32_devkit_gora.jpg",
+     "od": [
+      -1.8,
+      0
+     ],
+     "do": [
+      51.8,
+      28.6
+     ]
+    },
+    "dol": {
+     "plik": "esp32_devkit_dol.jpg",
+     "od": [
+      -1.8,
+      0
+     ],
+     "do": [
+      51.8,
+      28.6
+     ]
+    }
+   },
+   "zdjecia": [
+    "1741.jpg",
+    "1742.jpg",
+    "1743.jpg",
+    "1744.jpg"
+   ],
+   "uwagi": [
+    "Oś X biegnie od krawędzi z USB-C, Y od boku D23–3V3.",
+    "Odstęp 9,5 mm mieści same goldpiny. Z żeńskimi wtykami przewodów zwiększ go do ok. 19 mm, bo wtyk schodzi ok. 14 mm poniżej plastiku listwy.",
+    "Dwa wkręty stoją obok anteny WiFi. Jeśli zasięg będzie słaby, zostaw tam same słupki albo daj wkręty z tworzywa."
+   ]
+  },
+  "koszyk_18650_1": {
+   "schemat": 2,
+   "id": "koszyk_18650_1",
+   "nazwa": "Koszyk 1×18650 drukowany, obejmy na wkręty",
+   "skrot": "Koszyk 1×18650",
+   "kategoria": "Zasilanie",
+   "opis": "Drukowany koszyk z łożem V i dwiema skręcanymi obejmami. Dodatek buduje go sam, na długość Twojego ogniwa.",
+   "warianty_nazwa": "Ogniwo",
+   "wariant": "Bez zabezpieczenia, 65 mm",
+   "warianty": [
+    {
+     "nazwa": "Bez zabezpieczenia, 65 mm",
+     "ochrona": false,
+     "wymiary": {
+      "ogniwo_dl": 65.2
+     }
+    },
+    {
+     "nazwa": "Z zabezpieczeniem, 70 mm",
+     "ochrona": true,
+     "wymiary": {
+      "ogniwo_dl": {
+       "wartosc": 70,
+       "zrodlo": "zalozenie"
+      }
+     },
+     "uwaga": "Ogniwa z zabezpieczeniem mają różną długość, zwykle 68–70 mm. Zmierz swoje i popraw „Długość ogniwa”."
+    }
+   ],
+   "wymiary": {
+    "ogniwo_dl": {
+     "wartosc": 65.2,
+     "zrodlo": "karta",
+     "opis": "Długość ogniwa",
+     "uwaga": "Karty ogniw bez zabezpieczenia: Molicel P28A do 65,2 mm, Panasonic NCR18650B do 65,3 mm, Samsung ICR18650-26J do 65,0 mm. Taką różnicę przejmuje sprężyna. Koszyk i jego słupki zmienią się razem z tą wartością.",
+     "zakres": [
+      60,
+      70
+     ]
+    },
+    "ogniwo_sr": {
+     "wartosc": 18.6,
+     "zrodlo": "karta",
+     "opis": "Średnica ogniwa",
+     "uwaga": "Karty ogniw: od 18,4 do 18,6 mm najwyżej. Łoże V przyjmuje od 18,2 do 18,9 mm bez zmiany modelu.",
+     "zakres": [
+      18.2,
+      18.9
+     ]
+    },
+    "zapas_styku": {
+     "wartosc": 5.0,
+     "zrodlo": "zalozenie",
+     "opis": "Miejsce na ugiętą sprężynę i wypukłość bieguna +",
+     "tolerancja": 1,
+     "uwaga": "Sprawdź na swoich blaszkach stykowych."
+    },
+    "koniec": {
+     "wartosc": 4.0,
+     "zrodlo": "wyliczenie",
+     "opis": "Grubość ścianki czołowej z kieszenią na blaszkę"
+    },
+    "dl": {
+     "wartosc": "ogniwo_dl + zapas_styku + 2*koniec",
+     "zrodlo": "wyliczenie",
+     "opis": "Długość koszyka"
+    },
+    "szer": {
+     "wartosc": 34.2,
+     "zrodlo": "wyliczenie",
+     "opis": "Szerokość z uszami"
+    },
+    "wys": {
+     "wartosc": 24.5,
+     "zrodlo": "wyliczenie",
+     "opis": "Wysokość z obejmą"
+    },
+    "ucho_gr": {
+     "wartosc": 5.5,
+     "zrodlo": "wyliczenie",
+     "opis": "Grubość ucha mocującego"
+    },
+    "z_osi": {
+     "wartosc": 11.45,
+     "zrodlo": "wyliczenie",
+     "opis": "Oś najgrubszego ogniwa i wierzch słupków obejmy"
+    },
+    "wys_czola": {
+     "wartosc": 18.1,
+     "zrodlo": "wyliczenie",
+     "opis": "Wysokość ścianek czołowych"
+    },
+    "skraj": {
+     "wartosc": 11.2,
+     "zrodlo": "wyliczenie",
+     "opis": "Połowa szerokości korpusu bez uszu"
+    },
+    "obejma_dl": {
+     "wartosc": 10.0,
+     "zrodlo": "wyliczenie",
+     "opis": "Długość obejmy wzdłuż ogniwa"
+    },
+    "ucho_od_konca": {
+     "wartosc": 3.5,
+     "zrodlo": "wyliczenie",
+     "opis": "Oś wkręta mocującego od końca"
+    },
+    "ucho_od_boku": {
+     "wartosc": 3.5,
+     "zrodlo": "wyliczenie",
+     "opis": "Oś wkręta mocującego od boku"
+    },
+    "przelot": {
+     "wartosc": 2.4,
+     "zrodlo": "wyliczenie",
+     "opis": "Otwór przelotowy pod wkręt Ø2"
+    }
+   },
+   "bryly": [
+    {
+     "nazwa": "uszy i dno",
+     "rola": "plytka",
+     "od": [
+      0,
+      0,
+      0
+     ],
+     "do": [
+      "dl",
+      "szer",
+      "ucho_gr"
+     ],
+     "barwa": "#D9DDE2",
+     "drukowana": true
+    },
+    {
+     "nazwa": "łoże",
+     "rola": "twarde",
+     "od": [
+      0,
+      "szer/2 - skraj",
+      "ucho_gr"
+     ],
+     "do": [
+      "dl",
+      "szer/2 + skraj",
+      "z_osi"
+     ],
+     "barwa": "#D9DDE2",
+     "drukowana": true
+    },
+    {
+     "nazwa": "czoło +",
+     "rola": "twarde",
+     "od": [
+      0,
+      "szer/2 - skraj",
+      "z_osi"
+     ],
+     "do": [
+      "koniec",
+      "szer/2 + skraj",
+      "wys_czola"
+     ],
+     "barwa": "#D9DDE2",
+     "drukowana": true
+    },
+    {
+     "nazwa": "czoło −",
+     "rola": "twarde",
+     "od": [
+      "dl - koniec",
+      "szer/2 - skraj",
+      "z_osi"
+     ],
+     "do": [
+      "dl",
+      "szer/2 + skraj",
+      "wys_czola"
+     ],
+     "barwa": "#D9DDE2",
+     "drukowana": true
+    },
+    {
+     "nazwa": "ogniwo 1",
+     "rola": "twarde",
+     "od": [
+      "koniec + 1.5",
+      "szer/2 - ogniwo_sr/2",
+      "z_osi - ogniwo_sr/2"
+     ],
+     "do": [
+      "koniec + 1.5 + ogniwo_dl",
+      "szer/2 + ogniwo_sr/2",
+      "z_osi + ogniwo_sr/2"
+     ],
+     "barwa": "#3F7FBF",
+     "ksztalt": "walec",
+     "os": 0
+    },
+    {
+     "nazwa": "obejma 1",
+     "rola": "twarde",
+     "od": [
+      "koniec + (ogniwo_dl + zapas_styku)*0.2 - obejma_dl/2",
+      0,
+      "ucho_gr"
+     ],
+     "do": [
+      "koniec + (ogniwo_dl + zapas_styku)*0.2 + obejma_dl/2",
+      "szer",
+      "wys"
+     ],
+     "barwa": "#F08A24",
+     "drukowana": true
+    },
+    {
+     "nazwa": "obejma 2",
+     "rola": "twarde",
+     "od": [
+      "koniec + (ogniwo_dl + zapas_styku)*0.8 - obejma_dl/2",
+      0,
+      "ucho_gr"
+     ],
+     "do": [
+      "koniec + (ogniwo_dl + zapas_styku)*0.8 + obejma_dl/2",
+      "szer",
+      "wys"
+     ],
+     "barwa": "#F08A24",
+     "drukowana": true
+    }
+   ],
+   "otwory": [
+    {
+     "x": "ucho_od_konca",
+     "y": "ucho_od_boku",
+     "srednica": "przelot"
+    },
+    {
+     "x": "ucho_od_konca",
+     "y": "szer - ucho_od_boku",
+     "srednica": "przelot"
+    },
+    {
+     "x": "dl - ucho_od_konca",
+     "y": "ucho_od_boku",
+     "srednica": "przelot"
+    },
+    {
+     "x": "dl - ucho_od_konca",
+     "y": "szer - ucho_od_boku",
+     "srednica": "przelot"
+    }
+   ],
+   "zlacza": [],
+   "strefy": [],
+   "przylacza": [
+    {
+     "id": "plus",
+     "nazwa": "+",
+     "punkt": [
+      0,
+      "szer/2",
+      "z_osi"
+     ]
+    },
+    {
+     "id": "minus",
+     "nazwa": "−",
+     "punkt": [
+      "dl",
+      "szer/2",
+      "z_osi"
+     ]
+    }
+   ],
+   "mocowanie": {
+    "rodzaj": "slupki",
+    "mozliwe": [
+     "slupki",
+     "brak"
+    ],
+    "odstep": 3.5,
+    "wkret": "wkret_2x10",
+    "podpory": []
+   },
+   "nakladki": {},
+   "zdjecia": [],
+   "uwagi": [
+    "Drukuj korpus dnem w dół, obejmy na boku, bez podpór. PETG albo ABS, 4 obrysy.",
+    "Pod każdą obejmę naklej piankę 2 mm (EVA lub neopren) na całą szerokość łuku: bez niej ogniwo będzie luźne.",
+    "Na koszyk idzie 8 wkrętów Ø2×10: 4 mocują go do obudowy, 4 trzymają obejmy. Przykręć koszyk przed włożeniem ogniw.",
+    "Styki: blaszki 16,5×16 albo 18,5×16 mm, grubość 0,3 mm. Przy ogniwie z płaskim biegunem + blaszka musi mieć wypukłość ponad 0,8 mm.",
+    "Ogniwo litowe musi mieć układ ochrony: w samym ogniwie albo na osobnej płytce. Obudowa ani koszyk go nie zastępują.",
+    "Nie używaj ogniwa z uszkodzoną koszulką i nie prowadź przewodów po ostrych krawędziach."
+   ],
+   "wydruk": {
+    "rodzaj": "koszyk_18650",
+    "ogniwa": 1
+   },
+   "zestaw": {
+    "wkrety": {
+     "wkret_2x10": 4
+    },
+    "inne": [
+     [
+      2,
+      "pasek pianki samoprzylepnej 2 mm (EVA lub neopren), 10 × 33 mm, pod łuk obejmy"
+     ],
+     [
+      2,
+      "blaszka stykowa 18650, 16,5 × 16 lub 18,5 × 16 mm, 0,3 mm; na biegun − ze sprężyną"
+     ]
+    ],
+    "kroki": [
+     [
+      "Włóż blaszki w kieszenie koszyka",
+      "Przylutuj do nich przewody, zanim włożysz ogniwo. Biegun + po stronie znaku +."
+     ]
+    ],
+    "kroki_koncowe": [
+     [
+      "Włóż ogniwo i załóż obejmy",
+      "Dopiero teraz, gdy wszystko jest przylutowane i sprawdzone miernikiem. Pod łuk obejmy przyklej piankę. Obejmy: 4× Wkręt Ø2×10, do oporu na słupkach."
+     ]
+    ]
+   }
+  },
+  "ladowarka_tp4056_mini_usb": {
+   "schemat": 2,
+   "id": "ladowarka_tp4056_mini_usb",
+   "nazwa": "Ładowarka Li-ion TP4056, mini-USB, bez ochrony",
+   "skrot": "TP4056",
+   "kategoria": "Zasilanie",
+   "opis": "Ładowarka jednego ogniwa Li-ion z gniazdem mini-USB. Tylko pady IN i BAT, bez układu ochrony akumulatora i bez otworów montażowych.",
+   "wymiary": {
+    "pcb_dl": {
+     "wartosc": 22,
+     "zrodlo": "pomiar",
+     "opis": "Długość płytki bez wystającego gniazda",
+     "tolerancja": 0.2
+    },
+    "pcb_szer": {
+     "wartosc": 17.2,
+     "zrodlo": "pomiar",
+     "opis": "Szerokość płytki",
+     "tolerancja": 0.2
+    },
+    "wys_calkowita": {
+     "wartosc": 5.2,
+     "zrodlo": "pomiar",
+     "opis": "Wysokość od spodu laminatu do wierzchu gniazda USB",
+     "tolerancja": 0.1
+    },
+    "usb_wysuniecie": {
+     "wartosc": 1,
+     "zrodlo": "pomiar",
+     "opis": "Wysunięcie gniazda mini-USB poza płytkę",
+     "tolerancja": 0.1,
+     "krytyczny": true
+    },
+    "usb_gniazdo_szer": {
+     "wartosc": 7.5,
+     "zrodlo": "pomiar",
+     "opis": "Szerokość gniazda mini-USB",
+     "tolerancja": 0.1
+    },
+    "usb_gniazdo_wys": {
+     "wartosc": 3.6,
+     "zrodlo": "pomiar",
+     "opis": "Wysokość gniazda mini-USB",
+     "tolerancja": 0.1
+    },
+    "pcb_gr": {
+     "wartosc": "wys_calkowita - usb_gniazdo_wys",
+     "zrodlo": "wyliczenie",
+     "opis": "Grubość laminatu ze szczeliną pod gniazdem"
+    },
+    "usb_os_y": {
+     "wartosc": "pcb_szer/2",
+     "zrodlo": "zdjecie",
+     "opis": "Oś gniazda USB od boku IN−/BAT+",
+     "tolerancja": 0.4,
+     "uwaga": "Pola lutownicze gniazda leżą symetrycznie: 8,4–8,8 mm."
+    },
+    "usb_os_z": {
+     "wartosc": "wys_calkowita - usb_gniazdo_wys/2",
+     "zrodlo": "wyliczenie",
+     "opis": "Oś gniazda USB od spodu laminatu"
+    },
+    "usb_wtyczka_szer": {
+     "wartosc": 11.0,
+     "zrodlo": "norma",
+     "opis": "Szerokość obudowy wtyczki mini-USB",
+     "uwaga": "Największa dopuszczona przez normę: USB 2.0 ECN Mini-B, rysunek 6-8, 11,0 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+     "krytyczny": true
+    },
+    "usb_wtyczka_wys": {
+     "wartosc": 8.5,
+     "zrodlo": "norma",
+     "opis": "Wysokość obudowy wtyczki mini-USB",
+     "uwaga": "Największa dopuszczona przez normę: USB 2.0 ECN Mini-B, rysunek 6-8, 8,5 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+     "krytyczny": true
+    },
+    "usb_wtyczka_dl": {
+     "wartosc": 27,
+     "zrodlo": "norma",
+     "opis": "Długość obudowy wtyczki mini-USB",
+     "uwaga": "USB 2.0 ECN Mini-B, rysunek 6-8: wymiar orientacyjny razem z odgiętką."
+    },
+    "diody_y": {
+     "wartosc": 15.2,
+     "zrodlo": "zdjecie",
+     "opis": "Diody sygnalizacyjne od boku IN−/BAT+",
+     "tolerancja": 0.3
+    },
+    "dioda_1_x": {
+     "wartosc": 14.5,
+     "zrodlo": "zdjecie",
+     "opis": "Pierwsza dioda od krawędzi z USB",
+     "tolerancja": 0.3
+    },
+    "dioda_2_x": {
+     "wartosc": 17.1,
+     "zrodlo": "zdjecie",
+     "opis": "Druga dioda od krawędzi z USB",
+     "tolerancja": 0.3,
+     "uwaga": "Diody są tylko 2,6 mm od siebie."
+    },
+    "diody_wys": {
+     "wartosc": 0.8,
+     "zrodlo": "zalozenie",
+     "opis": "Wierzch diod nad laminatem",
+     "tolerancja": 0.2
+    },
+    "usb_luz_pcb": {
+     "wartosc": 0.3,
+     "zrodlo": "zalozenie",
+     "opis": "Szczelina między płytką a ścianką z gniazdem"
+    },
+    "usb_szczelina": {
+     "wartosc": 0.4,
+     "zrodlo": "zalozenie",
+     "opis": "Dopuszczalne niedosunięcie wtyczki do gniazda",
+     "tolerancja": 0.1,
+     "uwaga": "Bezpiecznie mniej niż 1,2 mm, które zostawia norma (USB 2.0 ECN Mini-B, rysunek 6-11)."
+    }
+   },
+   "bryly": [
+    {
+     "nazwa": "płytka",
+     "rola": "plytka",
+     "od": [
+      0,
+      0,
+      0
+     ],
+     "do": [
+      "pcb_dl",
+      "pcb_szer",
+      "pcb_gr"
+     ],
+     "barwa": "#14507F"
+    },
+    {
+     "nazwa": "rezystory i kondensator",
+     "rola": "twarde",
+     "od": [
+      8.8,
+      0.5,
+      "pcb_gr"
+     ],
+     "do": [
+      12.4,
+      16.3,
+      "pcb_gr + 1.7"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "układ TP4056",
+     "rola": "twarde",
+     "od": [
+      13,
+      1.6,
+      "pcb_gr"
+     ],
+     "do": [
+      18,
+      9.6,
+      "pcb_gr + 1.7"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "diody LED i rezystory",
+     "rola": "twarde",
+     "od": [
+      13.6,
+      9.8,
+      "pcb_gr"
+     ],
+     "do": [
+      18,
+      16.6,
+      "pcb_gr + 0.9"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "kondensator",
+     "rola": "twarde",
+     "od": [
+      18.9,
+      5.1,
+      "pcb_gr"
+     ],
+     "do": [
+      20.8,
+      10.4,
+      "pcb_gr + 1.7"
+     ],
+     "barwa": "#A8865A"
+    },
+    {
+     "nazwa": "lut BAT+",
+     "rola": "twarde",
+     "od": [
+      18.6,
+      0.1,
+      "pcb_gr"
+     ],
+     "do": [
+      21.6,
+      3.1,
+      "pcb_gr + 2.4"
+     ],
+     "barwa": "#B9BDC2"
+    },
+    {
+     "nazwa": "lut BAT−",
+     "rola": "twarde",
+     "od": [
+      18.6,
+      14,
+      "pcb_gr"
+     ],
+     "do": [
+      21.6,
+      17.1,
+      "pcb_gr + 2.4"
+     ],
+     "barwa": "#B9BDC2"
+    },
+    {
+     "nazwa": "gniazdo mini-USB",
+     "rola": "przelotowe",
+     "od": [
+      "-usb_wysuniecie",
+      "usb_os_y - usb_gniazdo_szer/2",
+      "wys_calkowita - usb_gniazdo_wys"
+     ],
+     "do": [
+      8.5,
+      "usb_os_y + usb_gniazdo_szer/2",
+      "wys_calkowita"
+     ],
+     "barwa": "#D5D8DB"
+    },
+    {
+     "nazwa": "przewód BAT+ (czerwony)",
+     "rola": "przewody",
+     "od": [
+      "pcb_dl - 2.5",
+      "1.6 - 1.2",
+      "pcb_gr"
+     ],
+     "do": [
+      "pcb_dl + 4",
+      "1.6 + 1.2",
+      "pcb_gr + 3"
+     ],
+     "barwa": "#C23B3B"
+    },
+    {
+     "nazwa": "przewód BAT− (czarny)",
+     "rola": "przewody",
+     "od": [
+      "pcb_dl - 2.5",
+      "15.6 - 1.2",
+      "pcb_gr"
+     ],
+     "do": [
+      "pcb_dl + 4",
+      "15.6 + 1.2",
+      "pcb_gr + 3"
+     ],
+     "barwa": "#23272C"
+    }
+   ],
+   "otwory": [],
+   "zlacza": [
+    {
+     "id": "usb",
+     "nazwa": "mini-USB",
+     "rodzaj": "usb_mini",
+     "punkt": [
+      "-usb_wysuniecie",
+      "usb_os_y",
+      "usb_os_z"
+     ],
+     "os": [
+      -1,
+      0,
+      0
+     ],
+     "sciana_od_czola": "-(usb_wysuniecie - usb_luz_pcb)",
+     "wtyk_od_czola": "usb_szczelina",
+     "gniazdo": {
+      "ksztalt": "prostokat",
+      "szer": "usb_gniazdo_szer",
+      "wys": "usb_gniazdo_wys",
+      "r": 0.6
+     },
+     "wtyczka": {
+      "ksztalt": "prostokat",
+      "szer": "usb_wtyczka_szer",
+      "wys": "usb_wtyczka_wys",
+      "r": 1.5,
+      "dlugosc": "usb_wtyczka_dl"
+     }
+    },
+    {
+     "id": "dioda_1",
+     "nazwa": "dioda ładowania 1",
+     "rodzaj": "dostep",
+     "sygnal": "dioda",
+     "domyslnie": "brak",
+     "punkt": [
+      "dioda_1_x",
+      "diody_y",
+      "pcb_gr + diody_wys"
+     ],
+     "os": [
+      0,
+      0,
+      1
+     ],
+     "sciana_od_czola": 0,
+     "gniazdo": {
+      "ksztalt": "okrag",
+      "srednica": 2
+     }
+    },
+    {
+     "id": "dioda_2",
+     "nazwa": "dioda ładowania 2",
+     "rodzaj": "dostep",
+     "sygnal": "dioda",
+     "domyslnie": "brak",
+     "punkt": [
+      "dioda_2_x",
+      "diody_y",
+      "pcb_gr + diody_wys"
+     ],
+     "os": [
+      0,
+      0,
+      1
+     ],
+     "sciana_od_czola": 0,
+     "gniazdo": {
+      "ksztalt": "okrag",
+      "srednica": 2
+     }
+    }
+   ],
+   "strefy": [],
+   "przylacza": [
+    {
+     "id": "bat_plus",
+     "nazwa": "BAT+",
+     "punkt": [
+      20,
+      1.6,
+      "pcb_gr"
+     ]
+    },
+    {
+     "id": "bat_minus",
+     "nazwa": "BAT−",
+     "punkt": [
+      20,
+      15.6,
+      "pcb_gr"
+     ]
+    },
+    {
+     "id": "in_plus",
+     "nazwa": "IN+",
+     "punkt": [
+      2.2,
+      15.7,
+      "pcb_gr"
+     ],
+     "napiecie": 5
+    },
+    {
+     "id": "in_minus",
+     "nazwa": "IN−",
+     "punkt": [
+      2.2,
+      1.8,
+      "pcb_gr"
+     ]
+    }
+   ],
+   "mocowanie": {
+    "rodzaj": "szyny",
+    "mozliwe": [
+     "szyny",
+     "brak"
+    ],
+    "odstep": 7.5,
+    "podparcie_od_boku": 3.6,
+    "podparcie_szer": 1.6,
+    "podparcie_od": 3,
+    "podparcie_do": "pcb_dl - 3.8",
+    "wys_zaczepu": "pcb_gr + 0.2",
+    "strefy_ogranicznika": [
+     [
+      4.5,
+      12
+     ]
+    ]
+   },
+   "nakladki": {
+    "gora": {
+     "plik": "tp4056_mini_gora.jpg",
+     "od": [
+      -1.4,
+      0
+     ],
+     "do": [
+      22,
+      17.2
+     ]
+    },
+    "dol": {
+     "plik": "tp4056_mini_dol.jpg",
+     "od": [
+      -1.4,
+      0
+     ],
+     "do": [
+      22,
+      17.2
+     ]
+    }
+   },
+   "zdjecia": [
+    "1756.jpg",
+    "1757.jpg",
+    "1758.jpg"
+   ],
+   "uwagi": [
+    "Brak układu ochrony: ta wersja nie odłączy akumulatora przy nadmiernym rozładowaniu ani zwarciu. Użyj ogniwa z zabezpieczeniem albo osobnej płytki ochronnej.",
+    "Tylko jedno ogniwo albo koszyk równoległy. Nie podłączaj do koszyka szeregowego 7,4 V.",
+    "Rezystor 122 (1,2 kΩ) ustawia prąd ładowania ok. 1 A; sprawdź, czy ogniwo go dopuszcza. Układ się wtedy mocno grzeje, zostaw wokół niego miejsce.",
+    "Diody pokazują stan ładowania. Domyślnie są zasłonięte; sposób ich wyprowadzenia wybierz przy złączach dioda 1 i 2.",
+    "Oś X biegnie od krawędzi z USB, Y od boku IN−/BAT+. Pady z otworami służą do przewodów, nie do wkrętów."
+   ]
+  },
+  "stepup_bs01": {
+   "schemat": 2,
+   "id": "stepup_bs01",
+   "nazwa": "Przetwornica step-up CKCS BS01, 5/8/9/12 V",
+   "skrot": "Step-up BS01",
+   "kategoria": "Zasilanie",
+   "opis": "Przetwornica podwyższająca z wyborem napięcia zworkami A i B, elementy po jednej stronie, spód płaski, bez otworów montażowych.",
+   "napiecie": {
+    "domyslne": 5,
+    "nastawy": [
+     [
+      5,
+      "Zworki A i B otwarte, bez cyny."
+     ],
+     [
+      8,
+      "Zworka A otwarta, zworka B zwarta cyną."
+     ],
+     [
+      9,
+      "Zworka A zwarta cyną, zworka B otwarta."
+     ],
+     [
+      12,
+      "Zworki A i B zwarte cyną."
+     ]
+    ]
+   },
+   "wymiary": {
+    "pcb_dl": {
+     "wartosc": 22,
+     "zrodlo": "pomiar",
+     "opis": "Długość płytki, od strony IN do OUT",
+     "tolerancja": 0.1
+    },
+    "pcb_szer": {
+     "wartosc": 10.6,
+     "zrodlo": "pomiar",
+     "opis": "Szerokość płytki",
+     "tolerancja": 0.1
+    },
+    "wys_calkowita": {
+     "wartosc": 3.7,
+     "zrodlo": "pomiar",
+     "opis": "Grubość całości z elementami",
+     "tolerancja": 0.1,
+     "uwaga": "Zdjęcie z boku daje 3,7 mm."
+    },
+    "pcb_gr": {
+     "wartosc": 1.5,
+     "zrodlo": "zdjecie",
+     "opis": "Grubość laminatu",
+     "tolerancja": 0.1
+    },
+    "wys_przewodow": {
+     "wartosc": 3,
+     "zrodlo": "zalozenie",
+     "opis": "Luty i przewody pod padami",
+     "tolerancja": 1.5
+    },
+    "dioda_x": {
+     "wartosc": 20.8,
+     "zrodlo": "zdjecie",
+     "opis": "Dioda zasilania od krawędzi z IN",
+     "tolerancja": 0.3
+    },
+    "dioda_y": {
+     "wartosc": 6.0,
+     "zrodlo": "zdjecie",
+     "opis": "Dioda zasilania od boku z IN+ i OUT−",
+     "tolerancja": 0.3
+    },
+    "dioda_wys": {
+     "wartosc": 0.8,
+     "zrodlo": "zalozenie",
+     "opis": "Wierzch diody nad laminatem",
+     "tolerancja": 0.2
+    }
+   },
+   "bryly": [
+    {
+     "nazwa": "płytka",
+     "rola": "plytka",
+     "od": [
+      0,
+      0,
+      0
+     ],
+     "do": [
+      "pcb_dl",
+      "pcb_szer",
+      "pcb_gr"
+     ],
+     "barwa": "#14202B"
+    },
+    {
+     "nazwa": "dławik",
+     "rola": "twarde",
+     "od": [
+      10,
+      1.2,
+      "pcb_gr"
+     ],
+     "do": [
+      15.5,
+      6.6,
+      "wys_calkowita"
+     ],
+     "barwa": "#8A8F96"
+    },
+    {
+     "nazwa": "dioda",
+     "rola": "twarde",
+     "od": [
+      9.9,
+      7.2,
+      "pcb_gr"
+     ],
+     "do": [
+      16.2,
+      10.3,
+      "wys_calkowita"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "kondensator wejściowy",
+     "rola": "twarde",
+     "od": [
+      3.7,
+      0.4,
+      "pcb_gr"
+     ],
+     "do": [
+      5.9,
+      5.5,
+      "wys_calkowita"
+     ],
+     "barwa": "#A8865A"
+    },
+    {
+     "nazwa": "kondensator wyjściowy",
+     "rola": "twarde",
+     "od": [
+      15.9,
+      2.2,
+      "pcb_gr"
+     ],
+     "do": [
+      18.1,
+      7.4,
+      "wys_calkowita"
+     ],
+     "barwa": "#A8865A"
+    },
+    {
+     "nazwa": "układ",
+     "rola": "twarde",
+     "od": [
+      6.4,
+      1.2,
+      "pcb_gr"
+     ],
+     "do": [
+      9.4,
+      5.3,
+      "pcb_gr + 1.3"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "zworki i rezystory",
+     "rola": "twarde",
+     "od": [
+      2.7,
+      5.9,
+      "pcb_gr"
+     ],
+     "do": [
+      9.1,
+      10.2,
+      "pcb_gr + 0.8"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "dioda LED",
+     "rola": "twarde",
+     "od": [
+      18.7,
+      3.2,
+      "pcb_gr"
+     ],
+     "do": [
+      21.2,
+      7.6,
+      "pcb_gr + 0.8"
+     ],
+     "barwa": "#30353C"
+    },
+    {
+     "nazwa": "przewody wejścia",
+     "rola": "przewody",
+     "od": [
+      0.5,
+      0.3,
+      "-wys_przewodow"
+     ],
+     "do": [
+      3.4,
+      6.4,
+      0
+     ],
+     "barwa": "#C23B3B"
+    },
+    {
+     "nazwa": "przewody wyjścia",
+     "rola": "przewody",
+     "od": [
+      "pcb_dl - 3.4",
+      0.3,
+      "-wys_przewodow"
+     ],
+     "do": [
+      "pcb_dl - 0.5",
+      10.4,
+      0
+     ],
+     "barwa": "#C23B3B"
+    }
+   ],
+   "otwory": [],
+   "zlacza": [
+    {
+     "id": "dioda",
+     "nazwa": "dioda zasilania",
+     "rodzaj": "dostep",
+     "sygnal": "dioda",
+     "domyslnie": "brak",
+     "punkt": [
+      "dioda_x",
+      "dioda_y",
+      "pcb_gr + dioda_wys"
+     ],
+     "os": [
+      0,
+      0,
+      1
+     ],
+     "sciana_od_czola": 0,
+     "gniazdo": {
+      "ksztalt": "okrag",
+      "srednica": 2
+     }
+    }
+   ],
+   "strefy": [],
+   "przylacza": [
+    {
+     "id": "in_plus",
+     "nazwa": "IN+",
+     "punkt": [
+      1.9,
+      1.2,
+      0
+     ]
+    },
+    {
+     "id": "in_minus",
+     "nazwa": "IN−",
+     "punkt": [
+      1.9,
+      5.3,
+      0
+     ]
+    },
+    {
+     "id": "out_plus",
+     "nazwa": "OUT+",
+     "punkt": [
+      "pcb_dl - 2",
+      9.4,
+      0
+     ],
+     "wyjscie": true
+    },
+    {
+     "id": "out_minus",
+     "nazwa": "OUT−",
+     "punkt": [
+      "pcb_dl - 2",
+      1.2,
+      0
+     ]
+    }
+   ],
+   "mocowanie": {
+    "rodzaj": "szyny",
+    "mozliwe": [
+     "szyny",
+     "brak"
+    ],
+    "odstep": 7.5,
+    "podparcie_od_boku": 1,
+    "podparcie_szer": 2,
+    "podparcie_od": 4,
+    "podparcie_do": "pcb_dl - 4",
+    "wys_zaczepu": "pcb_gr + 0.2",
+    "strefy_ogranicznika": [
+     [
+      2.6,
+      3.9
+     ],
+     [
+      6.7,
+      8
+     ]
+    ]
+   },
+   "nakladki": {
+    "gora": {
+     "plik": "stepup_bs01_gora.jpg",
+     "od": [
+      0,
+      0
+     ],
+     "do": [
+      22,
+      10.6
+     ]
+    },
+    "dol": {
+     "plik": "stepup_bs01_dol.jpg",
+     "od": [
+      0,
+      0
+     ],
+     "do": [
+      22,
+      10.6
+     ]
+    }
+   },
+   "zdjecia": [
+    "1749.jpg",
+    "1750.jpg",
+    "1751.jpg"
+   ],
+   "uwagi": [
+    "Napięcie wybierasz w panelu: 5, 8, 9 albo 12 V. Program poda ustawienie zworek w kolejności montażu.",
+    "Zworki według nadruku: A i B otwarte 5 V; tylko B 8 V; tylko A 9 V; A i B zwarte 12 V.",
+    "Oś X biegnie od IN do OUT, Y od boku z IN+ i OUT−.",
+    "Moduł nie jest ładowarką i nie zabezpiecza akumulatora przed nadmiernym rozładowaniem.",
+    "Pady z otworami służą do przewodów, nie do wkrętów."
+   ]
+  }
+ },
+ "wkrety": {
+  "m2_5x8_wkladka": {
+   "schemat": 1,
+   "id": "m2_5x8_wkladka",
+   "nazwa": "Śruba M2,5×8 z wkładką gwintowaną",
+   "rodzaj": "wkladka",
+   "srednica": 2.5,
+   "dlugosc": 8,
+   "srednica_lba": 4.5,
+   "wysokosc_lba": 1.9,
+   "przelot": 2.9,
+   "otwor": 3.6,
+   "slupek": 6.5,
+   "min_zazebienie": 5.0,
+   "zrodlo_lba": "zalozenie",
+   "uwagi": [
+    "Otwór pod wkładkę wtapianą to wartość typowa; sprawdź kartę swojej wkładki."
+   ],
+   "glebokosc_wkladki": 5.0
+  },
+  "m2x8_wkladka": {
+   "schemat": 1,
+   "id": "m2x8_wkladka",
+   "nazwa": "Śruba M2×8 z wkładką gwintowaną",
+   "rodzaj": "wkladka",
+   "srednica": 2.0,
+   "dlugosc": 8,
+   "srednica_lba": 3.8,
+   "wysokosc_lba": 1.6,
+   "przelot": 2.4,
+   "otwor": 3.2,
+   "slupek": 6.0,
+   "min_zazebienie": 4.0,
+   "zrodlo_lba": "zalozenie",
+   "uwagi": [
+    "Otwór pod wkładkę wtapianą to wartość typowa; sprawdź kartę swojej wkładki."
+   ],
+   "glebokosc_wkladki": 4.0
+  },
+  "m3x10_wkladka": {
+   "schemat": 1,
+   "id": "m3x10_wkladka",
+   "nazwa": "Śruba M3×10 z wkładką gwintowaną",
+   "rodzaj": "wkladka",
+   "srednica": 3.0,
+   "dlugosc": 10,
+   "srednica_lba": 5.7,
+   "wysokosc_lba": 2.4,
+   "przelot": 3.4,
+   "otwor": 4.1,
+   "slupek": 8.0,
+   "min_zazebienie": 6.0,
+   "zrodlo_lba": "zalozenie",
+   "uwagi": [
+    "Otwór pod wkładkę wtapianą to wartość typowa; sprawdź kartę swojej wkładki."
+   ],
+   "glebokosc_wkladki": 5.7
+  },
+  "m3x12_wkladka": {
+   "schemat": 1,
+   "id": "m3x12_wkladka",
+   "nazwa": "Śruba M3×12 z wkładką gwintowaną",
+   "rodzaj": "wkladka",
+   "srednica": 3.0,
+   "dlugosc": 12,
+   "srednica_lba": 5.7,
+   "wysokosc_lba": 2.4,
+   "przelot": 3.4,
+   "otwor": 4.1,
+   "slupek": 8.0,
+   "min_zazebienie": 6.0,
+   "zrodlo_lba": "zalozenie",
+   "uwagi": [
+    "Otwór pod wkładkę wtapianą to wartość typowa; sprawdź kartę swojej wkładki."
+   ],
+   "glebokosc_wkladki": 5.7
+  },
+  "m3x8_wkladka": {
+   "schemat": 1,
+   "id": "m3x8_wkladka",
+   "nazwa": "Śruba M3×8 z wkładką gwintowaną",
+   "rodzaj": "wkladka",
+   "srednica": 3.0,
+   "dlugosc": 8,
+   "srednica_lba": 5.7,
+   "wysokosc_lba": 2.4,
+   "przelot": 3.4,
+   "otwor": 4.1,
+   "slupek": 8.0,
+   "min_zazebienie": 6.0,
+   "zrodlo_lba": "zalozenie",
+   "uwagi": [
+    "Otwór pod wkładkę wtapianą to wartość typowa; sprawdź kartę swojej wkładki."
+   ],
+   "glebokosc_wkladki": 5.7
+  },
+  "sruba_m3x10": {
+   "schemat": 1,
+   "srednica": 3.0,
+   "dlugosc": 10,
+   "srednica_lba": 5.7,
+   "wysokosc_lba": 1.65,
+   "przelot": 3.4,
+   "min_zazebienie": 6.0,
+   "zrodlo_lba": "zalozenie",
+   "posiadany": true,
+   "id": "sruba_m3x10",
+   "nazwa": "Śruba M3×10, łeb kulisty",
+   "rodzaj": "metryczna",
+   "otwor": 2.7,
+   "slupek": 7.0,
+   "uwagi": [
+    "Śruba metryczna wkręcana wprost w tworzywo: gwint formuje się w otworze 2,7 mm (0,9 średnicy, jak przy sprawdzonym Ø2). To założenie, sprawdź próbnikiem Ø3.",
+    "Gwint w tworzywie znosi kilka–kilkanaście odkręceń. Pokrywę otwieraną często zaprojektuj z wkładką gwintowaną.",
+    "Łeb 5,7 × 1,65 mm według ISO 7380-1; zmierz swoje śruby."
+   ]
+  },
+  "sruba_m3x10_wkladka": {
+   "schemat": 1,
+   "srednica": 3.0,
+   "dlugosc": 10,
+   "srednica_lba": 5.7,
+   "wysokosc_lba": 1.65,
+   "przelot": 3.4,
+   "min_zazebienie": 6.0,
+   "zrodlo_lba": "zalozenie",
+   "posiadany": true,
+   "id": "sruba_m3x10_wkladka",
+   "nazwa": "Śruba M3×10, łeb kulisty, z wkładką gwintowaną",
+   "rodzaj": "wkladka",
+   "otwor": 4.1,
+   "slupek": 8.0,
+   "glebokosc_wkladki": 5.7,
+   "uwagi": [
+    "Ta sama śruba M3×10, ale gwint jest w mosiężnej wkładce wtapianej w słupek.",
+    "Otwór 4,1 mm pod wkładkę to wartość typowa; sprawdź kartę swojej wkładki."
+   ]
+  },
+  "wkret_2x10": {
+   "schemat": 1,
+   "id": "wkret_2x10",
+   "nazwa": "Wkręt Ø2×10, łeb zaokrąglony",
+   "rodzaj": "samogwintujacy",
+   "srednica": 2.0,
+   "dlugosc": 10,
+   "srednica_lba": 3.9,
+   "wysokosc_lba": 1.6,
+   "przelot": 2.4,
+   "otwor": 1.8,
+   "slupek": 5.0,
+   "min_zazebienie": 4.0,
+   "zrodlo_lba": "zdjecie",
+   "uwagi": [
+    "Otwór 1,8 mm sprawdzony w praktyce: po wydruku wychodzi ciaśniejszy i wkręt dobrze trzyma.",
+    "Łeb 3,7–4,0 mm oszacowany ze zdjęć wkrętów; zmierz.",
+    "Wygląda na samogwintujący, to nie jest M2."
+   ],
+   "miniatura": "wkrety.jpg",
+   "posiadany": true
+  },
+  "wkret_3x10": {
+   "schemat": 1,
+   "id": "wkret_3x10",
+   "nazwa": "Wkręt Ø3×10, łeb zaokrąglony",
+   "rodzaj": "samogwintujacy",
+   "srednica": 3.0,
+   "dlugosc": 10,
+   "srednica_lba": 5.6,
+   "wysokosc_lba": 2.1,
+   "przelot": 3.4,
+   "otwor": 2.7,
+   "slupek": 7.0,
+   "min_zazebienie": 6.0,
+   "zrodlo_lba": "zdjecie",
+   "uwagi": [
+    "Otwór 2,7 mm przeliczony z Ø2 (0,9 średnicy wkręta); sprawdź próbnikiem.",
+    "Łeb 5,1–5,6 mm oszacowany ze zdjęć wkrętów; zmierz.",
+    "Wygląda na samogwintujący, to nie jest M3."
+   ],
+   "miniatura": "wkrety.jpg",
+   "posiadany": true
+  }
+ },
+ "faktury": {
+  "przod": {
+   "wzor": "molet_rombowy",
+   "podzialka": 2.0,
+   "glebokosc": 0.6,
+   "kierunek": "wypukla",
+   "zakonczenie": "cale_komorki",
+   "ziarno": 7,
+   "ramka": "plaska",
+   "ramka_szer": 1.2,
+   "ramka_wys": 0.4,
+   "tabliczka": true,
+   "najwezej": 5.0,
+   "pasy": {
+    "krawedzie": 3.0,
+    "styk": 2.5,
+    "okno": 4.0,
+    "sterowanie": 4.0,
+    "zlacza": 3.0,
+    "sruby": 2.0,
+    "napis": 2.5,
+    "wentylacja": 2.0
+   }
+  },
+  "tyl": {
+   "wzor": "molet_rombowy",
+   "podzialka": 2.0,
+   "glebokosc": 0.6,
+   "kierunek": "wypukla",
+   "zakonczenie": "cale_komorki",
+   "ziarno": 7,
+   "ramka": "plaska",
+   "ramka_szer": 1.2,
+   "ramka_wys": 0.4,
+   "tabliczka": true,
+   "najwezej": 5.0,
+   "pasy": {
+    "krawedzie": 3.0,
+    "styk": 2.5,
+    "okno": 4.0,
+    "sterowanie": 4.0,
+    "zlacza": 3.0,
+    "sruby": 2.0,
+    "napis": 2.5,
+    "wentylacja": 2.0
+   }
+  },
+  "lewa": {
+   "wzor": "molet_rombowy",
+   "podzialka": 2.0,
+   "glebokosc": 0.6,
+   "kierunek": "wypukla",
+   "zakonczenie": "cale_komorki",
+   "ziarno": 7,
+   "ramka": "plaska",
+   "ramka_szer": 1.2,
+   "ramka_wys": 0.4,
+   "tabliczka": true,
+   "najwezej": 5.0,
+   "pasy": {
+    "krawedzie": 3.0,
+    "styk": 2.5,
+    "okno": 4.0,
+    "sterowanie": 4.0,
+    "zlacza": 3.0,
+    "sruby": 2.0,
+    "napis": 2.5,
+    "wentylacja": 2.0
+   }
+  },
+  "prawa": {
+   "wzor": "molet_rombowy",
+   "podzialka": 2.0,
+   "glebokosc": 0.6,
+   "kierunek": "wypukla",
+   "zakonczenie": "cale_komorki",
+   "ziarno": 7,
+   "ramka": "plaska",
+   "ramka_szer": 1.2,
+   "ramka_wys": 0.4,
+   "tabliczka": true,
+   "najwezej": 5.0,
+   "pasy": {
+    "krawedzie": 3.0,
+    "styk": 2.5,
+    "okno": 4.0,
+    "sterowanie": 4.0,
+    "zlacza": 3.0,
+    "sruby": 2.0,
+    "napis": 2.5,
+    "wentylacja": 2.0
+   }
+  }
+ },
+ "nastepny_numer": 11,
+ "uwagi": [
+  "Ładowarka TP4056 z bazy nie ma układu ochrony. Jeśli dodajesz osobną płytkę ochronną, wstaw „Płytkę własną” z jej wymiarami, żeby miała miejsce.",
+  "Rodzaj ogniwa wybierzesz w panelu koszyka, a napięcie w panelu przetwornicy. Tu jest 5 V, bo zasila ESP32."
+ ],
+ "szablon": {
+  "nazwa": "ESP32 z akumulatorem 18650",
+  "opis": "ESP32 DevKit, drukowany koszyk, ładowarka TP4056 i przetwornica; diody ładowania widać przez światłowody"
+ }
+}

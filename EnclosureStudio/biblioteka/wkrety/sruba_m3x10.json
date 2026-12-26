@@ -1,0 +1,21 @@
+{
+ "schemat": 1,
+ "srednica": 3.0,
+ "dlugosc": 10,
+ "srednica_lba": 5.7,
+ "wysokosc_lba": 1.65,
+ "przelot": 3.4,
+ "min_zazebienie": 6.0,
+ "zrodlo_lba": "zalozenie",
+ "posiadany": true,
+ "id": "sruba_m3x10",
+ "nazwa": "Śruba M3×10, łeb kulisty",
+ "rodzaj": "metryczna",
+ "otwor": 2.7,
+ "slupek": 7.0,
+ "uwagi": [
+  "Śruba metryczna wkręcana wprost w tworzywo: gwint formuje się w otworze 2,7 mm (0,9 średnicy, jak przy sprawdzonym Ø2). To założenie, sprawdź próbnikiem Ø3.",
+  "Gwint w tworzywie znosi kilka–kilkanaście odkręceń. Pokrywę otwieraną często zaprojektuj z wkładką gwintowaną.",
+  "Łeb 5,7 × 1,65 mm według ISO 7380-1; zmierz swoje śruby."
+ ]
+}

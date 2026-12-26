@@ -1,0 +1,356 @@
+{
+ "schemat": 2,
+ "id": "oled_096_i2c_25x27",
+ "nazwa": "OLED 0,96″ I²C, płytka 25×27, 4 piny",
+ "skrot": "OLED 0,96″",
+ "kategoria": "Wyświetlacze",
+ "opis": "Wyświetlacz 128×64, piny GND, VDD, SCK, SDA u góry, taśma FPC zawinięta przez wycięcie u dołu.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 25,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki",
+   "tolerancja": 0.2
+  },
+  "pcb_szer": {
+   "wartosc": 27,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość płytki, od krawędzi z FPC do krawędzi z pinami",
+   "tolerancja": 0.2
+  },
+  "otwor_sr": {
+   "wartosc": 3,
+   "zrodlo": "pomiar",
+   "opis": "Średnica otworów",
+   "tolerancja": 0.1
+  },
+  "otwor_rozstaw_x": {
+   "wartosc": 20.7,
+   "zrodlo": "zdjecie",
+   "opis": "Rozstaw otworów w poziomie",
+   "tolerancja": 0.3,
+   "uwaga": "Średnia z górnej i dolnej pary: 20,6 i 20,8 mm."
+  },
+  "otwor_rozstaw_y": {
+   "wartosc": 23,
+   "zrodlo": "zdjecie",
+   "opis": "Rozstaw otworów w pionie",
+   "tolerancja": 0.3,
+   "uwaga": "Lewa para daje 23,1 mm; prawa jest słabiej widoczna."
+  },
+  "szklo_od_dolu": {
+   "wartosc": 5,
+   "zrodlo": "pomiar",
+   "opis": "Dolna krawędź szkła od krawędzi z FPC",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcie daje 5,2 mm."
+  },
+  "szklo_szer": {
+   "wartosc": 24.74,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość szkła",
+   "tolerancja": 0.2,
+   "uwaga": "Panel 24,74 × 16,9 × 1,42 mm z karty katalogowej, zgodny ze zdjęciem."
+  },
+  "szklo_wys": {
+   "wartosc": 16.9,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość szkła",
+   "tolerancja": 0.2,
+   "uwaga": "Panel 24,74 × 16,9 × 1,42 mm z karty katalogowej, zgodny ze zdjęciem. Wychodzi 5,1 mm od górnej krawędzi płytki; podany pomiar to 3 mm."
+  },
+  "szklo_oslonowe_wys": {
+   "wartosc": 13.86,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość szkła osłonowego nad paskiem FPC",
+   "tolerancja": 0.2,
+   "uwaga": "Panel 24,74 × 16,9 × 1,42 mm z karty katalogowej, zgodny ze zdjęciem."
+  },
+  "wys_szkla": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość szkła nad płytką",
+   "tolerancja": 0.2,
+   "uwaga": "Panel 1,42 mm i taśma klejąca.",
+   "krytyczny": true
+  },
+  "pole_dl": {
+   "wartosc": 24,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość pola świecącego",
+   "tolerancja": 0.5,
+   "uwaga": "Karta katalogowa panelu podaje 21,74 mm."
+  },
+  "pole_szer": {
+   "wartosc": 13,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość pola świecącego",
+   "tolerancja": 0.5,
+   "uwaga": "Karta katalogowa panelu podaje 10,86 mm."
+  },
+  "pole_od_dolu": {
+   "wartosc": "szklo_od_dolu + szklo_wys - szklo_oslonowe_wys/2 - pole_szer/2",
+   "zrodlo": "zalozenie",
+   "opis": "Dolna krawędź pola świecącego od krawędzi z FPC",
+   "tolerancja": 0.5,
+   "uwaga": "Sprawdź na włączonym wyświetlaczu.",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.2,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość laminatu",
+   "tolerancja": 0.4
+  },
+  "piny_y": {
+   "wartosc": 25.7,
+   "zrodlo": "zdjecie",
+   "opis": "Oś pinów od krawędzi z FPC",
+   "tolerancja": 0.3
+  },
+  "wys_lutow": {
+   "wartosc": 1.2,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość lutów pinów od strony szkła",
+   "tolerancja": 0.4
+  },
+  "wys_spodu": {
+   "wartosc": 1.5,
+   "zrodlo": "zalozenie",
+   "opis": "Najwyższy element pod płytką",
+   "tolerancja": 0.5,
+   "uwaga": "Brak zdjęcia spodu.",
+   "krytyczny": true
+  },
+  "wys_przewodow": {
+   "wartosc": 8,
+   "zrodlo": "zalozenie",
+   "opis": "Miejsce na przewody pod płytką",
+   "tolerancja": 3,
+   "uwaga": "Brak zdjęcia boku.",
+   "krytyczny": true
+  },
+  "szczelina_szkla": {
+   "wartosc": 0.5,
+   "zrodlo": "zalozenie",
+   "opis": "Szczelina między szkłem a pokrywą",
+   "uwaga": "Szkła nie wolno dociskać."
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1B1E22"
+  },
+  {
+   "nazwa": "szkło z paskiem FPC",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl/2 - szklo_szer/2",
+    "szklo_od_dolu",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl/2 + szklo_szer/2",
+    "szklo_od_dolu + szklo_wys",
+    "pcb_gr + wys_szkla"
+   ],
+   "barwa": "#2B3038"
+  },
+  {
+   "nazwa": "taśma FPC",
+   "rola": "twarde",
+   "od": [
+    6.4,
+    -0.3,
+    -0.6
+   ],
+   "do": [
+    18.9,
+    "szklo_od_dolu",
+    "pcb_gr + 0.8"
+   ],
+   "barwa": "#B8741A"
+  },
+  {
+   "nazwa": "luty pinów",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl/2 + -1.5*2.54 - 1",
+    "piny_y - 1.1",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl/2 + 1.5*2.54 + 1",
+    "piny_y + 1.1",
+    "pcb_gr + wys_lutow"
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "elementy pod płytką",
+   "rola": "twarde",
+   "od": [
+    5.6,
+    5,
+    "-wys_spodu"
+   ],
+   "do": [
+    "pcb_dl - 5.6",
+    22,
+    0
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "przewody",
+   "rola": "przewody",
+   "od": [
+    "pcb_dl/2 + -1.5*2.54 - 1.2",
+    "pcb_szer - 2.6",
+    "-wys_przewodow"
+   ],
+   "do": [
+    "pcb_dl/2 + 1.5*2.54 + 1.2",
+    "pcb_szer",
+    0
+   ],
+   "barwa": "#C23B3B"
+  }
+ ],
+ "otwory": [
+  {
+   "x": "pcb_dl/2 - otwor_rozstaw_x/2",
+   "y": "pcb_szer/2 - otwor_rozstaw_y/2",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl/2 - otwor_rozstaw_x/2",
+   "y": "pcb_szer/2 + otwor_rozstaw_y/2",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl/2 + otwor_rozstaw_x/2",
+   "y": "pcb_szer/2 - otwor_rozstaw_y/2",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl/2 + otwor_rozstaw_x/2",
+   "y": "pcb_szer/2 + otwor_rozstaw_y/2",
+   "srednica": "otwor_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "okno",
+   "nazwa": "okno wyświetlacza",
+   "rodzaj": "okno",
+   "punkt": [
+    "pcb_dl/2",
+    "pole_od_dolu + pole_szer/2",
+    "pcb_gr + wys_szkla"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": "szczelina_szkla",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "pole_dl",
+    "wys": "pole_szer",
+    "r": 0.8
+   },
+   "margines": 0,
+   "szklo": {
+    "szer": "szklo_szer",
+    "wys": "szklo_oslonowe_wys"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "gnd",
+   "nazwa": "GND",
+   "punkt": [
+    "pcb_dl/2 + -1.5*2.54",
+    "piny_y",
+    "-wys_przewodow"
+   ]
+  },
+  {
+   "id": "vdd",
+   "nazwa": "VDD",
+   "punkt": [
+    "pcb_dl/2 + -0.5*2.54",
+    "piny_y",
+    "-wys_przewodow"
+   ]
+  },
+  {
+   "id": "sck",
+   "nazwa": "SCK",
+   "punkt": [
+    "pcb_dl/2 + 0.5*2.54",
+    "piny_y",
+    "-wys_przewodow"
+   ]
+  },
+  {
+   "id": "sda",
+   "nazwa": "SDA",
+   "punkt": [
+    "pcb_dl/2 + 1.5*2.54",
+    "piny_y",
+    "-wys_przewodow"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "wsporniki",
+  "mozliwe": [
+   "wsporniki",
+   "slupki",
+   "brak"
+  ],
+  "odstep": 0.5,
+  "montaz": "pokrywa",
+  "wkret": "wkret_2x10",
+  "podpory": []
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "oled_096_gora.jpg",
+   "od": [
+    -0.2,
+    0
+   ],
+   "do": [
+    25.2,
+    27
+   ]
+  }
+ },
+ "zdjecia": [
+  "1734.jpg"
+ ],
+ "uwagi": [
+  "Oś X biegnie wzdłuż napisu GND–SDA, Y od krawędzi z FPC do pinów.",
+  "Nie dociskaj taśmy FPC przy dolnej krawędzi płytki.",
+  "Margines okna wynosi tu 0 mm, niezależnie od ustawienia projektu: przy 0,8 mm okno 25,6×14,6 mm wychodzi poza szkło 24,74×13,86 mm.",
+  "Inne wersje OLED 0,96″ mają płytkę ok. 27×27 mm i większe szkło; nie są zamienne z tym wpisem."
+ ]
+}

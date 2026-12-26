@@ -1,0 +1,118 @@
+{
+ "schemat": 2,
+ "id": "akumulator_18650",
+ "nazwa": "Akumulator 18650 w koszyku (opcja)",
+ "skrot": "18650",
+ "kategoria": "Zasilanie",
+ "opis": "Opcjonalne zasilanie; domyślnie projekt zakłada zasilanie zewnętrzne przez USB.",
+ "wymiary": {
+  "dl": {
+   "wartosc": 77,
+   "zrodlo": "zalozenie",
+   "opis": "Długość koszyka",
+   "tolerancja": 1,
+   "krytyczny": true
+  },
+  "szer": {
+   "wartosc": 21,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość koszyka",
+   "tolerancja": 1,
+   "krytyczny": true
+  },
+  "wys": {
+   "wartosc": 19,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość koszyka",
+   "tolerancja": 1,
+   "krytyczny": true
+  },
+  "dno_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość dna koszyka"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "koszyk",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "dl",
+    "szer",
+    "dno_gr"
+   ],
+   "barwa": "#23272C"
+  },
+  {
+   "nazwa": "ogniwo",
+   "rola": "twarde",
+   "od": [
+    4,
+    1,
+    "dno_gr"
+   ],
+   "do": [
+    "dl - 4",
+    "szer - 1",
+    "wys"
+   ],
+   "barwa": "#3F7FBF",
+   "ksztalt": "walec",
+   "os": 0
+  }
+ ],
+ "otwory": [],
+ "zlacza": [],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "bieguny",
+   "nazwa": "zasilanie",
+   "punkt": [
+    1,
+    "szer/2",
+    "wys"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "szyny",
+  "mozliwe": [
+   "szyny",
+   "zatrzaski",
+   "brak"
+  ],
+  "odstep": 3,
+  "podparcie_od_boku": 3,
+  "podparcie_szer": 3,
+  "podparcie_od": 10,
+  "podparcie_do": "dl - 10",
+  "wys_zaczepu": "dno_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    3,
+    8
+   ],
+   [
+    "szer - 8",
+    "szer - 3"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "dl/2 - 6",
+   "dl/2 + 6"
+  ]
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Ogniwa litowe wymagają układu zabezpieczającego; obudowa go nie zastępuje."
+ ],
+ "nastepca": "koszyk_18650_1"
+}

@@ -1,0 +1,356 @@
+{
+ "schemat": 2,
+ "id": "stepup_bs01",
+ "nazwa": "Przetwornica step-up CKCS BS01, 5/8/9/12 V",
+ "skrot": "Step-up BS01",
+ "kategoria": "Zasilanie",
+ "opis": "Przetwornica podwyższająca z wyborem napięcia zworkami A i B, elementy po jednej stronie, spód płaski, bez otworów montażowych.",
+ "napiecie": {
+  "domyslne": 5,
+  "nastawy": [
+   [
+    5,
+    "Zworki A i B otwarte, bez cyny."
+   ],
+   [
+    8,
+    "Zworka A otwarta, zworka B zwarta cyną."
+   ],
+   [
+    9,
+    "Zworka A zwarta cyną, zworka B otwarta."
+   ],
+   [
+    12,
+    "Zworki A i B zwarte cyną."
+   ]
+  ]
+ },
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 22,
+   "zrodlo": "pomiar",
+   "opis": "Długość płytki, od strony IN do OUT",
+   "tolerancja": 0.1
+  },
+  "pcb_szer": {
+   "wartosc": 10.6,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki",
+   "tolerancja": 0.1
+  },
+  "wys_calkowita": {
+   "wartosc": 3.7,
+   "zrodlo": "pomiar",
+   "opis": "Grubość całości z elementami",
+   "tolerancja": 0.1,
+   "uwaga": "Zdjęcie z boku daje 3,7 mm."
+  },
+  "pcb_gr": {
+   "wartosc": 1.5,
+   "zrodlo": "zdjecie",
+   "opis": "Grubość laminatu",
+   "tolerancja": 0.1
+  },
+  "wys_przewodow": {
+   "wartosc": 3,
+   "zrodlo": "zalozenie",
+   "opis": "Luty i przewody pod padami",
+   "tolerancja": 1.5
+  },
+  "dioda_x": {
+   "wartosc": 20.8,
+   "zrodlo": "zdjecie",
+   "opis": "Dioda zasilania od krawędzi z IN",
+   "tolerancja": 0.3
+  },
+  "dioda_y": {
+   "wartosc": 6.0,
+   "zrodlo": "zdjecie",
+   "opis": "Dioda zasilania od boku z IN+ i OUT−",
+   "tolerancja": 0.3
+  },
+  "dioda_wys": {
+   "wartosc": 0.8,
+   "zrodlo": "zalozenie",
+   "opis": "Wierzch diody nad laminatem",
+   "tolerancja": 0.2
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#14202B"
+  },
+  {
+   "nazwa": "dławik",
+   "rola": "twarde",
+   "od": [
+    10,
+    1.2,
+    "pcb_gr"
+   ],
+   "do": [
+    15.5,
+    6.6,
+    "wys_calkowita"
+   ],
+   "barwa": "#8A8F96"
+  },
+  {
+   "nazwa": "dioda",
+   "rola": "twarde",
+   "od": [
+    9.9,
+    7.2,
+    "pcb_gr"
+   ],
+   "do": [
+    16.2,
+    10.3,
+    "wys_calkowita"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "kondensator wejściowy",
+   "rola": "twarde",
+   "od": [
+    3.7,
+    0.4,
+    "pcb_gr"
+   ],
+   "do": [
+    5.9,
+    5.5,
+    "wys_calkowita"
+   ],
+   "barwa": "#A8865A"
+  },
+  {
+   "nazwa": "kondensator wyjściowy",
+   "rola": "twarde",
+   "od": [
+    15.9,
+    2.2,
+    "pcb_gr"
+   ],
+   "do": [
+    18.1,
+    7.4,
+    "wys_calkowita"
+   ],
+   "barwa": "#A8865A"
+  },
+  {
+   "nazwa": "układ",
+   "rola": "twarde",
+   "od": [
+    6.4,
+    1.2,
+    "pcb_gr"
+   ],
+   "do": [
+    9.4,
+    5.3,
+    "pcb_gr + 1.3"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "zworki i rezystory",
+   "rola": "twarde",
+   "od": [
+    2.7,
+    5.9,
+    "pcb_gr"
+   ],
+   "do": [
+    9.1,
+    10.2,
+    "pcb_gr + 0.8"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "dioda LED",
+   "rola": "twarde",
+   "od": [
+    18.7,
+    3.2,
+    "pcb_gr"
+   ],
+   "do": [
+    21.2,
+    7.6,
+    "pcb_gr + 0.8"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "przewody wejścia",
+   "rola": "przewody",
+   "od": [
+    0.5,
+    0.3,
+    "-wys_przewodow"
+   ],
+   "do": [
+    3.4,
+    6.4,
+    0
+   ],
+   "barwa": "#C23B3B"
+  },
+  {
+   "nazwa": "przewody wyjścia",
+   "rola": "przewody",
+   "od": [
+    "pcb_dl - 3.4",
+    0.3,
+    "-wys_przewodow"
+   ],
+   "do": [
+    "pcb_dl - 0.5",
+    10.4,
+    0
+   ],
+   "barwa": "#C23B3B"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "dioda",
+   "nazwa": "dioda zasilania",
+   "rodzaj": "dostep",
+   "sygnal": "dioda",
+   "domyslnie": "brak",
+   "punkt": [
+    "dioda_x",
+    "dioda_y",
+    "pcb_gr + dioda_wys"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 2
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "in_plus",
+   "nazwa": "IN+",
+   "punkt": [
+    1.9,
+    1.2,
+    0
+   ]
+  },
+  {
+   "id": "in_minus",
+   "nazwa": "IN−",
+   "punkt": [
+    1.9,
+    5.3,
+    0
+   ]
+  },
+  {
+   "id": "out_plus",
+   "nazwa": "OUT+",
+   "punkt": [
+    "pcb_dl - 2",
+    9.4,
+    0
+   ],
+   "wyjscie": true
+  },
+  {
+   "id": "out_minus",
+   "nazwa": "OUT−",
+   "punkt": [
+    "pcb_dl - 2",
+    1.2,
+    0
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "szyny",
+  "mozliwe": [
+   "szyny",
+   "brak"
+  ],
+  "odstep": 7.5,
+  "podparcie_od_boku": 1,
+  "podparcie_szer": 2,
+  "podparcie_od": 4,
+  "podparcie_do": "pcb_dl - 4",
+  "wys_zaczepu": "pcb_gr + 0.2",
+  "strefy_ogranicznika": [
+   [
+    2.6,
+    3.9
+   ],
+   [
+    6.7,
+    8
+   ]
+  ]
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "stepup_bs01_gora.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    22,
+    10.6
+   ]
+  },
+  "dol": {
+   "plik": "stepup_bs01_dol.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    22,
+    10.6
+   ]
+  }
+ },
+ "zdjecia": [
+  "1749.jpg",
+  "1750.jpg",
+  "1751.jpg"
+ ],
+ "uwagi": [
+  "Napięcie wybierasz w panelu: 5, 8, 9 albo 12 V. Program poda ustawienie zworek w kolejności montażu.",
+  "Zworki według nadruku: A i B otwarte 5 V; tylko B 8 V; tylko A 9 V; A i B zwarte 12 V.",
+  "Oś X biegnie od IN do OUT, Y od boku z IN+ i OUT−.",
+  "Moduł nie jest ładowarką i nie zabezpiecza akumulatora przed nadmiernym rozładowaniem.",
+  "Pady z otworami służą do przewodów, nie do wkrętów."
+ ]
+}

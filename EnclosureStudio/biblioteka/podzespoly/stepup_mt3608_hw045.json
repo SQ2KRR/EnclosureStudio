@@ -1,0 +1,376 @@
+{
+ "schemat": 2,
+ "id": "stepup_mt3608_hw045",
+ "nazwa": "Przetwornica step-up MT3608 (HW-045), regulowana",
+ "skrot": "MT3608",
+ "kategoria": "Zasilanie",
+ "opis": "Przetwornica podwyższająca z wieloobrotowym potencjometrem 3296; pokrętło z boku płytki. Bez otworów montażowych.",
+ "napiecie": {
+  "domyslne": 5,
+  "zakres": [
+   5,
+   28
+  ],
+  "jak": "Kręć potencjometrem powoli i patrz na miernik: jest wieloobrotowy, na początku napięcie może się nie zmieniać."
+ },
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 37,
+   "zrodlo": "pomiar",
+   "opis": "Długość płytki, od strony VIN do VOUT",
+   "tolerancja": 0.2
+  },
+  "pcb_szer": {
+   "wartosc": 17.3,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki",
+   "tolerancja": 0.2
+  },
+  "wys_calkowita": {
+   "wartosc": 7,
+   "zrodlo": "pomiar",
+   "opis": "Grubość całości od spodu laminatu do szczytu dławika",
+   "tolerancja": 0.2,
+   "uwaga": "Bez końcówek potencjometru pod płytką."
+  },
+  "pcb_gr": {
+   "wartosc": 1.5,
+   "zrodlo": "zdjecie",
+   "opis": "Grubość laminatu",
+   "tolerancja": 0.1
+  },
+  "wys_potencjometru": {
+   "wartosc": 4.8,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość potencjometru nad laminatem",
+   "tolerancja": 0.2
+  },
+  "wys_koncowek": {
+   "wartosc": 1.3,
+   "zrodlo": "zalozenie",
+   "opis": "Końcówki potencjometru pod laminatem",
+   "tolerancja": 0.4
+  },
+  "pokretlo_sr": {
+   "wartosc": 2.2,
+   "zrodlo": "pomiar",
+   "opis": "Średnica pokrętła",
+   "tolerancja": 0.1
+  },
+  "pokretlo_wystaje": {
+   "wartosc": 0.7,
+   "zrodlo": "pomiar",
+   "opis": "Wysunięcie pokrętła poza płytkę",
+   "tolerancja": 0.2
+  },
+  "pokretlo_od_gory": {
+   "wartosc": 1.5,
+   "zrodlo": "pomiar",
+   "opis": "Oś pokrętła od wierzchu potencjometru",
+   "tolerancja": 0.2,
+   "uwaga": "Zdjęcie z boku daje 1,45 mm."
+  },
+  "pokretlo_dalszy_brzeg": {
+   "wartosc": 9.3,
+   "zrodlo": "pomiar",
+   "opis": "Dalszy brzeg pokrętła od krawędzi z VOUT",
+   "tolerancja": 0.3,
+   "uwaga": "Podane jako oś; trzy zdjęcia dają oś ok. 8,2 mm, czyli 9,3 mm pasuje do dalszego brzegu."
+  },
+  "pokretlo_x": {
+   "wartosc": "pcb_dl - pokretlo_dalszy_brzeg + pokretlo_sr/2",
+   "zrodlo": "zdjecie",
+   "opis": "Oś pokrętła od krawędzi z VIN",
+   "tolerancja": 0.3
+  },
+  "pokretlo_z": {
+   "wartosc": "pcb_gr + wys_potencjometru - pokretlo_od_gory",
+   "zrodlo": "wyliczenie",
+   "opis": "Oś pokrętła od spodu laminatu"
+  },
+  "otwor_wkretaka": {
+   "wartosc": 2.8,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór na pokrętło i wkrętak",
+   "tolerancja": 0.2
+  },
+  "wys_przewodow": {
+   "wartosc": 3,
+   "zrodlo": "zalozenie",
+   "opis": "Luty i przewody pod padami",
+   "tolerancja": 1.5
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#14507F"
+  },
+  {
+   "nazwa": "dławik",
+   "rola": "twarde",
+   "od": [
+    7.2,
+    0.6,
+    "pcb_gr"
+   ],
+   "do": [
+    19.3,
+    11.4,
+    "wys_calkowita"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "potencjometr",
+   "rola": "twarde",
+   "od": [
+    20.2,
+    6,
+    "pcb_gr"
+   ],
+   "do": [
+    30.1,
+    16.9,
+    "pcb_gr + wys_potencjometru"
+   ],
+   "barwa": "#1F6FC0"
+  },
+  {
+   "nazwa": "dioda",
+   "rola": "twarde",
+   "od": [
+    20.6,
+    0.9,
+    "pcb_gr"
+   ],
+   "do": [
+    28.8,
+    4.2,
+    "pcb_gr + 2.3"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "układ i kondensatory",
+   "rola": "twarde",
+   "od": [
+    6.9,
+    11.4,
+    "pcb_gr"
+   ],
+   "do": [
+    17.8,
+    17,
+    "pcb_gr + 1.9"
+   ],
+   "barwa": "#A8865A"
+  },
+  {
+   "nazwa": "rezystor",
+   "rola": "twarde",
+   "od": [
+    18.1,
+    13.4,
+    "pcb_gr"
+   ],
+   "do": [
+    20,
+    17.1,
+    "pcb_gr + 0.8"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "pokrętło",
+   "rola": "przelotowe",
+   "od": [
+    "pokretlo_x - pokretlo_sr/2",
+    16.9,
+    "pokretlo_z - pokretlo_sr/2"
+   ],
+   "do": [
+    "pokretlo_x + pokretlo_sr/2",
+    "pcb_szer + pokretlo_wystaje",
+    "pokretlo_z + pokretlo_sr/2"
+   ],
+   "barwa": "#D9B45B",
+   "ksztalt": "walec",
+   "os": 1
+  },
+  {
+   "nazwa": "końcówki potencjometru",
+   "rola": "twarde",
+   "od": [
+    21.3,
+    10.1,
+    "-wys_koncowek"
+   ],
+   "do": [
+    29.1,
+    15.1,
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "przewody wejścia",
+   "rola": "przewody",
+   "od": [
+    0.4,
+    3,
+    "-wys_przewodow"
+   ],
+   "do": [
+    5.8,
+    14,
+    0
+   ],
+   "barwa": "#C23B3B"
+  },
+  {
+   "nazwa": "przewody wyjścia",
+   "rola": "przewody",
+   "od": [
+    "pcb_dl - 5.8",
+    3,
+    "-wys_przewodow"
+   ],
+   "do": [
+    "pcb_dl - 0.4",
+    14,
+    0
+   ],
+   "barwa": "#C23B3B"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "regulacja",
+   "nazwa": "pokrętło napięcia",
+   "rodzaj": "regulacja",
+   "domyslnie": "brak",
+   "punkt": [
+    "pokretlo_x",
+    "pcb_szer + pokretlo_wystaje",
+    "pokretlo_z"
+   ],
+   "os": [
+    0,
+    1,
+    0
+   ],
+   "sciana_od_czola": "-(pokretlo_wystaje - 0.3)",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_wkretaka"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "vin_plus",
+   "nazwa": "VIN+",
+   "punkt": [
+    3,
+    5,
+    0
+   ]
+  },
+  {
+   "id": "vin_minus",
+   "nazwa": "VIN−",
+   "punkt": [
+    3,
+    12.2,
+    0
+   ]
+  },
+  {
+   "id": "vout_plus",
+   "nazwa": "VOUT+",
+   "punkt": [
+    "pcb_dl - 2.9",
+    5,
+    0
+   ],
+   "wyjscie": true
+  },
+  {
+   "id": "vout_minus",
+   "nazwa": "VOUT−",
+   "punkt": [
+    "pcb_dl - 2.9",
+    12.2,
+    0
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "szyny",
+  "mozliwe": [
+   "szyny",
+   "brak"
+  ],
+  "odstep": 7.5,
+  "podparcie_od_boku": 0.5,
+  "podparcie_szer": 1.6,
+  "podparcie_od": 6.5,
+  "podparcie_do": "pcb_dl - 6.5",
+  "wys_zaczepu": "pcb_gr + 0.2",
+  "strefy_ogranicznika": [
+   [
+    7.3,
+    9.9
+   ]
+  ]
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "mt3608_gora.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    37,
+    18.3
+   ]
+  },
+  "dol": {
+   "plik": "mt3608_dol.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    37,
+    17.3
+   ]
+  }
+ },
+ "zdjecia": [
+  "1752.jpg",
+  "1753.jpg",
+  "1755.jpg"
+ ],
+ "uwagi": [
+  "Ustaw napięcie miernikiem przed podłączeniem układu. Potencjometr jest wieloobrotowy i pozwala wyjść daleko ponad 5 V.",
+  "Otwór na wkrętak w ściance jest domyślnie wyłączony. Po włączeniu dosuń płytkę do ścianki stroną z pokrętłem.",
+  "Oś X biegnie od VIN do VOUT, Y od boku z VIN+ i VOUT+ do boku z pokrętłem.",
+  "Moduł nie jest ładowarką i nie zabezpiecza akumulatora przed nadmiernym rozładowaniem."
+ ]
+}

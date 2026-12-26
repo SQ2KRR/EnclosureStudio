@@ -1,0 +1,123 @@
+"""Obliczenia uszczelki: rowek, ścisk, siła docisku i ugięcie pokrywy.
+
+Wyniki siły i ugięcia są szacunkami rzędu wielkości. Mają ostrzec przed
+uszczelką zbyt sztywną dla cienkiej pokrywy, nie zastępują próby.
+"""
+
+import math
+from dataclasses import dataclass
+
+# Moduł Younga litego materiału w MPa; wartości typowe, do szacunku siły.
+MATERIALY = {
+    "tpu95a": ("TPU 95A", 26.0),
+    "tpu85a": ("TPU 85A", 12.0),
+    "silikon": ("Silikon 40A", 1.7),
+}
+MODUL_OBUDOWY = {"PLA": 2800.0, "PETG": 1900.0, "ASA": 1900.0, "ABS": 1900.0}
+PRZEKROJE = {
+    "prostokatny": "Prostokątna", "daszkowy": "Z daszkiem", "plaski": "Płaska (bez rowka)", "okragly": "Okrągła", "owalny": "Owalna",
+}
+PODSTAWA_DASZKA, GRZBIET_DASZKA = 0.5, 0.35     # ułamek wysokości prostej części i ułamek szerokości grzbietu
+SILA_WKRETA = {2.0: 90.0, 2.5: 200.0, 3.0: 220.0}   # N, ostrożnie, dla wkręta w tworzywie
+DOPUSZCZALNE_UGIECIE = 0.15
+
+
+@dataclass(frozen=True)
+class Rowek:
+    szerokosc: float
+    glebokosc: float          # równa wysokości uszczelki po dociśnięciu, gdy pokrywa siada na brzegach rowka
+    wysokosc_po: float
+    wypelnienie: float        # % przekroju rowka zajęty przez uszczelkę
+    pole: float
+
+
+def pole_przekroju(rodzaj, szer, wys):
+    if rodzaj == "daszkowy":
+        return szer * wys * (PODSTAWA_DASZKA + (1 - PODSTAWA_DASZKA) * (1 + GRZBIET_DASZKA) / 2)
+    if rodzaj in ("okragly", "owalny"):
+        return math.pi / 4 * szer * wys
+    return szer * wys
+
+
+def wysokosc_po_scisku(wys, scisk):
+    """h_po = h · (1 − s): odległość powierzchni docisku."""
+    return wys * (1 - scisk / 100)
+
+
+def rowek(rodzaj, szer, wys, scisk, wypelnienie):
+    """Dobiera rowek tak, żeby nieściśliwy materiał miał gdzie się rozejść na boki."""
+    if rodzaj == "okragly":
+        wys = szer
+    h_po = wysokosc_po_scisku(wys, scisk)
+    pole = pole_przekroju(rodzaj, szer, wys)
+    if rodzaj == "plaski":
+        return Rowek(szer, 0.0, h_po, 0.0, pole)
+    potrzebna = pole / (h_po * wypelnienie / 100)
+    szerokosc = max(potrzebna, szer + 0.3)
+    return Rowek(szerokosc, h_po, h_po, 100 * pole / (szerokosc * h_po), pole)
+
+
+def nacisk_liniowy(rodzaj, szer, wys, scisk, material, gestosc):
+    """Siła na milimetr obwodu [N/mm], z poprawką na kształt i na wydruk niepełny."""
+    modul = MATERIALY[material][1] * (gestosc / 100) ** 2
+    ksztalt = szer / (2 * wys)
+    # Daszek i przekroje krągłe naciskają najpierw wąskim grzbietem; współczynniki to przybliżenie.
+    czynna = szer * {"prostokatny": 1.0, "plaski": 1.0, "daszkowy": 0.7}.get(rodzaj, 0.6)
+    return modul * (1 + 2 * ksztalt ** 2) * scisk / 100 * czynna
+
+
+def ugiecie_pokrywy(nacisk, rozstaw, pokrywa, zakladka, pas, material):
+    """Strzałka brzegu pokrywy między śrubami: belka teowa o końcach częściowo utwierdzonych.
+
+    Z brzegiem współpracuje pas płyty tym szerszy, im rzadsze śruby; przyjęto ćwierć rozstawu.
+    """
+    e, pas = MODUL_OBUDOWY.get(material, 1900.0), pas + rozstaw / 4
+    a1, a2 = pas * pokrywa, 1.0 * zakladka
+    y1, y2 = pokrywa / 2, -zakladka / 2
+    ys = (a1 * y1 + a2 * y2) / (a1 + a2)
+    i = pas * pokrywa ** 3 / 12 + a1 * (y1 - ys) ** 2 + zakladka ** 3 / 12 + a2 * (y2 - ys) ** 2
+    return 2.0 * nacisk * rozstaw ** 4 / (384 * e * i)
+
+
+def obwod_zaokraglony(dx, dy, r):
+    r = max(0.0, min(r, dx / 2, dy / 2))
+    return 2 * (dx + dy) - 8 * r + 2 * math.pi * r
+
+
+@dataclass(frozen=True)
+class Ocena:
+    rowek: Rowek
+    nacisk: float
+    obwod: float
+    sila: float
+    sila_na_srube: float
+    ugiecie: float
+    uwagi: tuple
+
+
+def ocen(p, dx, dy, promien, liczba_srub, rozstaw, srednica_wkreta=3.0, pas=10.0):
+    """Pełna ocena uszczelki o osi w kształcie zaokrąglonego prostokąta."""
+    r = rowek(p["uszczelka_przekroj"], p["uszczelka_szer"], p["uszczelka_wys"], p["uszczelka_scisk"],
+              p["uszczelka_wypelnienie_rowka"])
+    nacisk = nacisk_liniowy(p["uszczelka_przekroj"], p["uszczelka_szer"], p["uszczelka_wys"], p["uszczelka_scisk"],
+                            p["uszczelka_material"], p["uszczelka_gestosc"])
+    obwod = obwod_zaokraglony(dx, dy, promien)
+    sila = nacisk * obwod
+    na_srube = sila / max(liczba_srub, 1)
+    ugiecie = ugiecie_pokrywy(nacisk, rozstaw, p["pokrywa"], p["zakladka"] if p["styk_pokrywy"] != "wpust" else 0.0, pas, p["material"]) if rozstaw else 0.0
+    uwagi = _uwagi(p, r, na_srube, ugiecie, promien, srednica_wkreta, liczba_srub)
+    return Ocena(r, nacisk, obwod, sila, na_srube, ugiecie, tuple(uwagi))
+
+
+def _uwagi(p, r, na_srube, ugiecie, promien, srednica, liczba_srub):
+    if promien < p["uszczelka_szer"]:
+        yield "blad", (f"promień osi uszczelki {promien:.1f} mm jest mniejszy od jej szerokości; "
+                       "uszczelka się pofałduje, zwiększ promień naroży")
+    if r.wypelnienie > 95:
+        yield "ostrzezenie", f"rowek jest wypełniony w {r.wypelnienie:.0f}%, materiał nie ma gdzie się rozejść"
+    if liczba_srub and na_srube > SILA_WKRETA.get(srednica, 90.0):
+        yield "ostrzezenie", (f"szacowana siła {na_srube:.0f} N na wkręt jest za duża dla tworzywa; zmniejsz ścisk, "
+                              "udział materiału w przekroju lub dodaj śruby")
+    if ugiecie > DOPUSZCZALNE_UGIECIE:
+        yield "ostrzezenie", (f"pokrywa ugnie się między śrubami o ok. {ugiecie:.2f} mm (dopuszczalne "
+                              f"{DOPUSZCZALNE_UGIECIE:g} mm); zmniejsz rozstaw śrub albo pogrub pokrywę")

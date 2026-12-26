@@ -1,0 +1,160 @@
+{
+ "schemat": 2,
+ "id": "mikroprzycisk_na_plytce",
+ "nazwa": "Mikroprzycisk 6×6 na małej płytce",
+ "skrot": "Mikroprzycisk",
+ "kategoria": "Elementy sterujące",
+ "opis": "Mikroprzycisk na płytce z dwoma otworami, wciskany drukowanym przyciskiem w pokrywie.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 24.0,
+   "zrodlo": "zalozenie",
+   "opis": "Długość płytki",
+   "krytyczny": true
+  },
+  "pcb_szer": {
+   "wartosc": 12.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość płytki",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość płytki"
+  },
+  "otwor_sr": {
+   "wartosc": 2.4,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica otworów"
+  },
+  "otwor_od": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Otwory od krótkiej krawędzi"
+  },
+  "przycisk_wys": {
+   "wartosc": 5.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość mikroprzycisku nad płytką",
+   "krytyczny": true
+  },
+  "wys_lutow": {
+   "wartosc": 1.5,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość lutów pod płytką"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1F7A4D"
+  },
+  {
+   "nazwa": "mikroprzycisk",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl/2 - 3",
+    "pcb_szer/2 - 3",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl/2 + 3",
+    "pcb_szer/2 + 3",
+    "pcb_gr + przycisk_wys"
+   ],
+   "barwa": "#23272C"
+  },
+  {
+   "nazwa": "luty",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl/2 - 4",
+    "pcb_szer/2 - 3.5",
+    "-wys_lutow"
+   ],
+   "do": [
+    "pcb_dl/2 + 4",
+    "pcb_szer/2 + 3.5",
+    0
+   ],
+   "barwa": "#B9BDC2"
+  }
+ ],
+ "otwory": [
+  {
+   "x": "otwor_od",
+   "y": "pcb_szer/2",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl - otwor_od",
+   "y": "pcb_szer/2",
+   "srednica": "otwor_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "przycisk",
+   "nazwa": "przycisk",
+   "rodzaj": "dostep",
+   "domyslnie": "przycisk",
+   "punkt": [
+    "pcb_dl/2",
+    "pcb_szer/2",
+    "pcb_gr + przycisk_wys"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 2.6
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    "pcb_dl/2",
+    1.0,
+    "-wys_lutow"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "wsporniki",
+  "mozliwe": [
+   "wsporniki",
+   "slupki",
+   "brak"
+  ],
+  "odstep": 9.0,
+  "montaz": "pokrywa",
+  "wkret": "wkret_2x10",
+  "podpory": []
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Popychacz potrzebuje co najmniej 5,5 mm między mikroprzyciskiem a pokrywą."
+ ]
+}

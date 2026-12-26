@@ -1,0 +1,19 @@
+{
+ "schemat": 1,
+ "id": "m2x8_wkladka",
+ "nazwa": "Śruba M2×8 z wkładką gwintowaną",
+ "rodzaj": "wkladka",
+ "srednica": 2.0,
+ "dlugosc": 8,
+ "srednica_lba": 3.8,
+ "wysokosc_lba": 1.6,
+ "przelot": 2.4,
+ "otwor": 3.2,
+ "slupek": 6.0,
+ "min_zazebienie": 4.0,
+ "zrodlo_lba": "zalozenie",
+ "uwagi": [
+  "Otwór pod wkładkę wtapianą to wartość typowa; sprawdź kartę swojej wkładki."
+ ],
+ "glebokosc_wkladki": 4.0
+}

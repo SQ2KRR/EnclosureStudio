@@ -1,0 +1,180 @@
+{
+ "schemat": 2,
+ "id": "przycisk_chwilowy_m12",
+ "nazwa": "Przycisk chwilowy na gwint M12",
+ "skrot": "Przycisk M12",
+ "kategoria": "Elementy sterujące",
+ "opis": "Przycisk chwilowy przykręcany nakrętką; pasuje też do wersji bistabilnych o tych samych wymiarach.",
+ "wymiary": {
+  "glowka_sr": {
+   "wartosc": 14.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica główki",
+   "krytyczny": true
+  },
+  "glowka_wys": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość główki z przyciskiem"
+  },
+  "gwint": {
+   "wartosc": 12.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica gwintu",
+   "krytyczny": true
+  },
+  "otwor_sr": {
+   "wartosc": "gwint + 0.3",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "tyl": {
+   "wartosc": 22.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z przewodami",
+   "krytyczny": true
+  },
+  "nakretka_sr": {
+   "wartosc": 16.2,
+   "zrodlo": "zalozenie",
+   "opis": "Nakrętka od środka, po narożnikach"
+  },
+  "nakretka_wys": {
+   "wartosc": 4.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość nakrętki od środka"
+  },
+  "gwint_dl": {
+   "wartosc": 12.0,
+   "zrodlo": "zalozenie",
+   "opis": "Długość gwintu za główką",
+   "krytyczny": true
+  },
+  "panel_max": {
+   "wartosc": "gwint_dl - nakretka_wys",
+   "zrodlo": "wyliczenie",
+   "opis": "Największa grubość ścianki"
+  },
+  "wneka_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość wnęki wokół główki"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "nakrętka",
+   "rola": "twarde",
+   "od": [
+    "-nakretka_sr/2",
+    "-nakretka_sr/2",
+    "-nakretka_wys"
+   ],
+   "do": [
+    "nakretka_sr/2",
+    "nakretka_sr/2",
+    0
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-gwint/2",
+    "-gwint/2",
+    "-tyl"
+   ],
+   "do": [
+    "gwint/2",
+    "gwint/2",
+    "-nakretka_wys"
+   ],
+   "barwa": "#2B2F33",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "główka",
+   "rola": "przelotowe",
+   "od": [
+    "-gwint/2",
+    "-gwint/2",
+    0
+   ],
+   "do": [
+    "gwint/2",
+    "gwint/2",
+    6
+   ],
+   "barwa": "#B23A3A",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "przycisk",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "glowka_sr",
+    "dlugosc": 6
+   },
+   "panel": {
+    "nakretka_sr": "glowka_sr",
+    "panel_max": "panel_max",
+    "wneka_gl": "wneka_gl"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od zewnątrz i dokręć nakrętkę od środka",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Uszczelka pod główką decyduje o ochronie przed wodą; obudowa jej nie zastępuje."
+ ]
+}

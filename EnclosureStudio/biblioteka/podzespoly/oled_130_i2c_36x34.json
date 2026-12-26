@@ -1,0 +1,423 @@
+{
+ "schemat": 2,
+ "id": "oled_130_i2c_36x34",
+ "nazwa": "OLED 1,3″ I²C, płytka 35,6×33,8, 4 piny",
+ "skrot": "OLED 1,3″",
+ "kategoria": "Wyświetlacze",
+ "opis": "Wyświetlacz 128×64, piny VDD, GND, SCK, SDA u góry, taśma FPC zawinięta przez wycięcie u dołu.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 35.6,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki",
+   "tolerancja": 0.2
+  },
+  "pcb_szer": {
+   "wartosc": 33.8,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość płytki, od krawędzi z FPC do krawędzi z pinami",
+   "tolerancja": 0.2
+  },
+  "otwor_sr": {
+   "wartosc": 3.1,
+   "zrodlo": "pomiar",
+   "opis": "Średnica otworów",
+   "tolerancja": 0.1
+  },
+  "otwor_rozstaw_x": {
+   "wartosc": 30.6,
+   "zrodlo": "zdjecie",
+   "opis": "Rozstaw otworów w poziomie",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcia z przodu i z tyłu dają 30,8 mm; po korekcie skali według rastra padów taśmy 30,6 mm."
+  },
+  "otwor_rozstaw_y": {
+   "wartosc": 28.8,
+   "zrodlo": "zdjecie",
+   "opis": "Rozstaw otworów w pionie",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcia z przodu i z tyłu dają 28,7–28,9 mm."
+  },
+  "otwor_od_dolu": {
+   "wartosc": 1.9,
+   "zrodlo": "zdjecie",
+   "opis": "Dolne otwory od krawędzi z FPC",
+   "tolerancja": 0.2,
+   "uwaga": "Otwory nie leżą symetrycznie: od góry jest ok. 3,1 mm."
+  },
+  "szklo_od_gory": {
+   "wartosc": 6,
+   "zrodlo": "pomiar",
+   "opis": "Szkło od krawędzi z pinami",
+   "tolerancja": 0.2
+  },
+  "szklo_od_dolu": {
+   "wartosc": 4.2,
+   "zrodlo": "pomiar",
+   "opis": "Szkło od krawędzi z FPC",
+   "tolerancja": 0.2
+  },
+  "ekran_od_dolu": {
+   "wartosc": 8.2,
+   "zrodlo": "pomiar",
+   "opis": "Część wyświetlacza bez paska FPC, od krawędzi z FPC",
+   "tolerancja": 0.3
+  },
+  "szklo_szer": {
+   "wartosc": 34.5,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość szkła",
+   "tolerancja": 0.2,
+   "uwaga": "Z karty katalogowej panelu 34,5 × 23 × 1,4 mm."
+  },
+  "wys_szkla": {
+   "wartosc": 1.8,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość szkła nad płytką",
+   "tolerancja": 0.3,
+   "uwaga": "Panel 1,4 mm i taśma klejąca.",
+   "krytyczny": true
+  },
+  "pole_dl": {
+   "wartosc": 30,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość pola świecącego",
+   "tolerancja": 0.5,
+   "uwaga": "Karta katalogowa panelu podaje 29,42 mm."
+  },
+  "pole_szer": {
+   "wartosc": 16,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość pola świecącego",
+   "tolerancja": 0.5,
+   "uwaga": "Karta katalogowa panelu podaje 14,7 mm."
+  },
+  "pole_od_dolu": {
+   "wartosc": "(ekran_od_dolu + pcb_szer - szklo_od_gory)/2 + 0.15 - pole_szer/2",
+   "zrodlo": "zalozenie",
+   "opis": "Dolna krawędź pola świecącego od krawędzi z FPC",
+   "tolerancja": 0.4,
+   "uwaga": "Według karty pole leży 0,15 mm powyżej środka szkła osłonowego. Sprawdź na włączonym wyświetlaczu.",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.2,
+   "zrodlo": "zdjecie",
+   "opis": "Grubość laminatu",
+   "tolerancja": 0.2
+  },
+  "piny_y": {
+   "wartosc": 32.1,
+   "zrodlo": "zdjecie",
+   "opis": "Oś pinów od krawędzi z FPC",
+   "tolerancja": 0.3
+  },
+  "wys_pinow_gora": {
+   "wartosc": 2.2,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość lutów i końcówek pinów od strony szkła",
+   "tolerancja": 0.3,
+   "uwaga": "Wystają ponad szkło. Skróć je, jeśli dotykają pokrywy."
+  },
+  "wys_listwy": {
+   "wartosc": 1.6,
+   "zrodlo": "zdjecie",
+   "opis": "Plastik listwy pod płytką",
+   "tolerancja": 0.4
+  },
+  "wys_spodu": {
+   "wartosc": 1.1,
+   "zrodlo": "zdjecie",
+   "opis": "Najwyższy element pod płytką",
+   "tolerancja": 0.2,
+   "uwaga": "Tranzystor Q1.",
+   "krytyczny": true
+  },
+  "wys_przewodow": {
+   "wartosc": 15,
+   "zrodlo": "zdjecie",
+   "opis": "Miejsce na przewody pod płytką",
+   "tolerancja": 2,
+   "uwaga": "Koszulki sięgają ok. 12 mm, reszta to zgięcie przewodów. Na zdjęciu luźna pętla ma 18 mm.",
+   "krytyczny": true
+  },
+  "szczelina_szkla": {
+   "wartosc": 0.5,
+   "zrodlo": "zalozenie",
+   "opis": "Szczelina między szkłem a pokrywą",
+   "uwaga": "Szkła nie wolno dociskać."
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#0E5E9C"
+  },
+  {
+   "nazwa": "szkło z paskiem FPC",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl/2 - szklo_szer/2",
+    "szklo_od_dolu",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl/2 + szklo_szer/2",
+    "pcb_szer - szklo_od_gory",
+    "pcb_gr + wys_szkla"
+   ],
+   "barwa": "#15181C"
+  },
+  {
+   "nazwa": "zgięcie taśmy FPC",
+   "rola": "twarde",
+   "od": [
+    11.3,
+    1.6,
+    -0.6
+   ],
+   "do": [
+    24.3,
+    "szklo_od_dolu",
+    "pcb_gr + 1"
+   ],
+   "barwa": "#B8741A"
+  },
+  {
+   "nazwa": "taśma FPC pod płytką",
+   "rola": "twarde",
+   "od": [
+    6.4,
+    1.6,
+    -0.6
+   ],
+   "do": [
+    29.2,
+    11.7,
+    0
+   ],
+   "barwa": "#C98A2B"
+  },
+  {
+   "nazwa": "elementy pod płytką",
+   "rola": "twarde",
+   "od": [
+    1.4,
+    14.5,
+    "-wys_spodu"
+   ],
+   "do": [
+    34.2,
+    26.6,
+    0
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "zworki zasilania",
+   "rola": "twarde",
+   "od": [
+    13.8,
+    26.6,
+    "-wys_spodu"
+   ],
+   "do": [
+    20.6,
+    29.3,
+    0
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "luty i końcówki pinów",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl/2 + -1.5*2.54 - 1",
+    "piny_y - 1.1",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl/2 + 1.5*2.54 + 1",
+    "piny_y + 1.1",
+    "pcb_gr + wys_pinow_gora"
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "listwa",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl/2 + -1.5*2.54 - 1.27",
+    "piny_y - 1.25",
+    "-wys_listwy"
+   ],
+   "do": [
+    "pcb_dl/2 + 1.5*2.54 + 1.27",
+    "piny_y + 1.25",
+    0
+   ],
+   "barwa": "#1C2025"
+  },
+  {
+   "nazwa": "przewody",
+   "rola": "przewody",
+   "od": [
+    "pcb_dl/2 + -1.5*2.54 - 1.6",
+    "pcb_szer - 7",
+    "-wys_przewodow"
+   ],
+   "do": [
+    "pcb_dl/2 + 1.5*2.54 + 1.6",
+    "pcb_szer",
+    "-wys_listwy"
+   ],
+   "barwa": "#C23B3B"
+  }
+ ],
+ "otwory": [
+  {
+   "x": "pcb_dl/2 - otwor_rozstaw_x/2",
+   "y": "otwor_od_dolu",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl/2 - otwor_rozstaw_x/2",
+   "y": "otwor_od_dolu + otwor_rozstaw_y",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl/2 + otwor_rozstaw_x/2",
+   "y": "otwor_od_dolu",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl/2 + otwor_rozstaw_x/2",
+   "y": "otwor_od_dolu + otwor_rozstaw_y",
+   "srednica": "otwor_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "okno",
+   "nazwa": "okno wyświetlacza",
+   "rodzaj": "okno",
+   "punkt": [
+    "pcb_dl/2",
+    "pole_od_dolu + pole_szer/2",
+    "pcb_gr + wys_szkla"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": "szczelina_szkla",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "pole_dl",
+    "wys": "pole_szer",
+    "r": 0.8
+   },
+   "szklo": {
+    "szer": "szklo_szer",
+    "wys": "pcb_szer - szklo_od_gory - ekran_od_dolu"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "vdd",
+   "nazwa": "VDD (brązowy)",
+   "punkt": [
+    "pcb_dl/2 + -1.5*2.54",
+    "piny_y",
+    "-wys_przewodow"
+   ]
+  },
+  {
+   "id": "gnd",
+   "nazwa": "GND (czarny)",
+   "punkt": [
+    "pcb_dl/2 + -0.5*2.54",
+    "piny_y",
+    "-wys_przewodow"
+   ]
+  },
+  {
+   "id": "sck",
+   "nazwa": "SCK (fioletowy)",
+   "punkt": [
+    "pcb_dl/2 + 0.5*2.54",
+    "piny_y",
+    "-wys_przewodow"
+   ]
+  },
+  {
+   "id": "sda",
+   "nazwa": "SDA (różowy)",
+   "punkt": [
+    "pcb_dl/2 + 1.5*2.54",
+    "piny_y",
+    "-wys_przewodow"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "wsporniki",
+  "mozliwe": [
+   "wsporniki",
+   "slupki",
+   "brak"
+  ],
+  "odstep": 0.5,
+  "montaz": "pokrywa",
+  "wkret": "wkret_2x10",
+  "podpory": []
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "oled_130_gora.jpg",
+   "od": [
+    -0.2,
+    0
+   ],
+   "do": [
+    35.8,
+    33.8
+   ]
+  },
+  "dol": {
+   "plik": "oled_130_dol.jpg",
+   "od": [
+    -0.2,
+    0
+   ],
+   "do": [
+    35.8,
+    33.8
+   ]
+  }
+ },
+ "zdjecia": [
+  "1735.jpg",
+  "1736.jpg",
+  "1737.jpg"
+ ],
+ "uwagi": [
+  "Oś X biegnie wzdłuż napisu VDD–SDA, Y od krawędzi z FPC do pinów.",
+  "Kolejność zasilania to VDD, GND. W OLED 0,96″ z tej bazy jest odwrotna: GND, VDD.",
+  "Dolne łby wkrętów Ø3,9 mijają szkło o ok. 0,35 mm; nie używaj większych łbów."
+ ]
+}

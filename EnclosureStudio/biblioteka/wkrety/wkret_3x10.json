@@ -1,0 +1,22 @@
+{
+ "schemat": 1,
+ "id": "wkret_3x10",
+ "nazwa": "Wkręt Ø3×10, łeb zaokrąglony",
+ "rodzaj": "samogwintujacy",
+ "srednica": 3.0,
+ "dlugosc": 10,
+ "srednica_lba": 5.6,
+ "wysokosc_lba": 2.1,
+ "przelot": 3.4,
+ "otwor": 2.7,
+ "slupek": 7.0,
+ "min_zazebienie": 6.0,
+ "zrodlo_lba": "zdjecie",
+ "uwagi": [
+  "Otwór 2,7 mm przeliczony z Ø2 (0,9 średnicy wkręta); sprawdź próbnikiem.",
+  "Łeb 5,1–5,6 mm oszacowany ze zdjęć wkrętów; zmierz.",
+  "Wygląda na samogwintujący, to nie jest M3."
+ ],
+ "miniatura": "wkrety.jpg",
+ "posiadany": true
+}

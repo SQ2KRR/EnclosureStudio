@@ -1,0 +1,22 @@
+{
+ "schemat": 1,
+ "id": "wkret_2x10",
+ "nazwa": "Wkręt Ø2×10, łeb zaokrąglony",
+ "rodzaj": "samogwintujacy",
+ "srednica": 2.0,
+ "dlugosc": 10,
+ "srednica_lba": 3.9,
+ "wysokosc_lba": 1.6,
+ "przelot": 2.4,
+ "otwor": 1.8,
+ "slupek": 5.0,
+ "min_zazebienie": 4.0,
+ "zrodlo_lba": "zdjecie",
+ "uwagi": [
+  "Otwór 1,8 mm sprawdzony w praktyce: po wydruku wychodzi ciaśniejszy i wkręt dobrze trzyma.",
+  "Łeb 3,7–4,0 mm oszacowany ze zdjęć wkrętów; zmierz.",
+  "Wygląda na samogwintujący, to nie jest M2."
+ ],
+ "miniatura": "wkrety.jpg",
+ "posiadany": true
+}

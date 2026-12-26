@@ -1,0 +1,19 @@
+{
+ "schemat": 1,
+ "id": "m3x8_wkladka",
+ "nazwa": "Śruba M3×8 z wkładką gwintowaną",
+ "rodzaj": "wkladka",
+ "srednica": 3.0,
+ "dlugosc": 8,
+ "srednica_lba": 5.7,
+ "wysokosc_lba": 2.4,
+ "przelot": 3.4,
+ "otwor": 4.1,
+ "slupek": 8.0,
+ "min_zazebienie": 6.0,
+ "zrodlo_lba": "zalozenie",
+ "uwagi": [
+  "Otwór pod wkładkę wtapianą to wartość typowa; sprawdź kartę swojej wkładki."
+ ],
+ "glebokosc_wkladki": 5.7
+}

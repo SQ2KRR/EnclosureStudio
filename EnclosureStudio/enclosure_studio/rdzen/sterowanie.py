@@ -1,0 +1,135 @@
+"""Elementy sterujące w ściance lub pokrywie: otwór, wnęka, blokada obrotu, gałka i światłowód.
+
+Układ złącza ma oś z skierowaną na zewnątrz, a zero leży na wewnętrznym
+licu ścianki, do którego przylega korpus elementu. Wymiary pochodzą
+z biblioteki, gdzie są jawnie oznaczone jako założenia do zmierzenia.
+"""
+
+import math
+
+from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
+
+MIN_PANEL = 1.2          # cieńszego materiału pod nakrętką nie zostawiamy
+LUZ_KOLKA = 0.3
+LUZ_GALKI = 1.0          # szczelina między gałką a wnęką, na stronę
+NAD_WNEKA = 0.6          # gałka nie ociera o obudowę
+LUZ_OSI = 0.1
+LUZ_TULEJKI, SCIANKA_TULEJKI = 0.15, 1.2
+
+
+def otwory(p, z, wew, zew, czesc, uklad, profil):
+    """Kształty i uwagi dla elementu mocowanego w ściance o grubości zew − wew."""
+    q, grubosc, uwagi = z.panel or {}, zew - wew, []
+    ksztalty = [profil(czesc, OTWOR, z.gniazdo, p["kompensacja_otworow"] / 2, wew - 1, zew + 1, uklad, f"{z.nazwa}: otwór", z.element)]
+    wneka = _glebokosc_wneki(z, q, grubosc, uwagi)
+    if wneka:
+        ksztalty.append(_wneka(z, q, wneka, wew, zew, czesc, uklad))
+    if q.get("kolek_gl"):
+        ksztalty.append(_blokada_obrotu(z, q, grubosc - (0.0 if q.get("od_srodka") else wneka), wew, czesc, uklad, uwagi))
+    if q.get("kolnierz_sr"):
+        ksztalty += _tulejka(z, q, wew, czesc, uklad)
+    if q.get("galka_sr"):
+        ksztalty += _galka(z, q, zew - (0.0 if q.get("od_srodka") else wneka), uklad, uwagi)
+    if q.get("swiatlowod_dl"):
+        ksztalty += _swiatlowod(z, q, wew, zew, uklad)
+    return ksztalty, uwagi
+
+
+def _glebokosc_wneki(z, q, grubosc, uwagi):
+    """Wnęka życzona przez użytkownika albo wymuszona, gdy ścianka jest za gruba na gwint lub zatrzaski."""
+    zadana, wymuszona = q.get("wneka_gl", 0.0), max(grubosc - q.get("panel_max", 1e3), 0.0)
+    if wymuszona > zadana + 0.05:
+        strona = "od środka" if q.get("od_srodka") else "od zewnątrz"
+        uwagi.append(("informacja", f"{z.nazwa}: ścianka {grubosc:g} mm jest za gruba, więc wokół otworu powstaje wnęka {wymuszona:.1f} mm {strona}"))
+    wneka = max(zadana, wymuszona)
+    if wneka and grubosc - wneka < MIN_PANEL - 1e-6:
+        uwagi.append(("blad", f"{z.nazwa}: pod nakrętką zostałoby {max(grubosc - wneka, 0):.1f} mm materiału, potrzeba {MIN_PANEL:g} mm; "
+                              "pogrub ściankę albo zmniejsz wnękę"))
+    return round(wneka, 2) if wneka > 0.05 else 0.0
+
+
+def srednica_wneki(z, q):
+    """Wnęka mieści gałkę, a bez niej nakrętkę z miejscem na klucz nasadowy."""
+    if q.get("galka_sr"):
+        return q["galka_sr"] + 2 * LUZ_GALKI
+    return max(q.get("wneka_sr", 0.0), q.get("nakretka_sr", 0.0) + 3.0)
+
+
+def zasieg(z):
+    """Promień koła zajętego na zewnętrznej powierzchni razem z wnęką."""
+    q = z.panel or {}
+    boki = [k.get("srednica", max(k.get("szer", 0.0), k.get("wys", 0.0))) for k in (z.gniazdo, z.wtyczka) if k]
+    return max(srednica_wneki(z, q) if q.get("galka_sr") or q.get("nakretka_sr") else 0.0, *boki) / 2
+
+
+def zasieg_od_srodka(z):
+    """Promień tulejki diody, która wystaje z pokrywy do wnętrza; 0 dla pozostałych elementów."""
+    kolnierz = (z.panel or {}).get("kolnierz_sr", 0.0)
+    return kolnierz / 2 + LUZ_TULEJKI + SCIANKA_TULEJKI if kolnierz else 0.0
+
+
+def _wneka(z, q, wneka, wew, zew, czesc, uklad):
+    if q.get("od_srodka"):
+        s, w = z.gniazdo["szer"] / 2 + 2.0, z.gniazdo["wys"] / 2 + 2.0
+        return pudlo(czesc, OTWOR, -s, -w, s, w, wew - 1, wew + wneka, uklad, f"{z.nazwa}: wnęka", z.element, 1.0)
+    return walec(czesc, OTWOR, 0, 0, srednica_wneki(z, q) / 2, zew - wneka, zew + 1, uklad, f"{z.nazwa}: wnęka", z.element)
+
+
+def _blokada_obrotu(z, q, material, wew, czesc, uklad, uwagi):
+    """Nieprzelotowe gniazdo na kołek korpusu: element nie obróci się razem z gałką, a z zewnątrz nic nie widać."""
+    gl = q["kolek_gl"] + LUZ_KOLKA
+    if material - gl < 0.8:
+        uwagi.append(("ostrzezenie", f"{z.nazwa}: gniazdo blokady obrotu przebija ściankę; pogrub ją albo odetnij kołek"))
+    s, w = q["kolek_szer"] / 2 + LUZ_KOLKA, q["kolek_gr"] / 2 + LUZ_KOLKA
+    x, y = q.get("kolek_x", 0.0), q.get("kolek_y", 0.0)
+    return pudlo(czesc, OTWOR, x - s, y - w, x + s, y + w, wew - 0.01, wew + gl, uklad, f"{z.nazwa}: blokada obrotu", z.element)
+
+
+def _tulejka(z, q, wew, czesc, uklad):
+    """Kołnierz od środka, który ustawia diodę prosto w otworze."""
+    r, h = q["kolnierz_sr"] / 2 + LUZ_TULEJKI, q["kolnierz_wys"]
+    return [walec(czesc, DODAJ, 0, 0, r + SCIANKA_TULEJKI, wew + 0.3, wew - h, uklad, "tulejka", z.element),
+            walec(czesc, OTWOR, 0, 0, r, wew + 0.01, wew - h - 0.1, uklad, "gniazdo tulejki", z.element)]
+
+
+# ------------------------------------------------------------------ części drukowane
+
+def _galka(z, q, lico, uklad, uwagi):
+    """Gałka na oś z płaskim ścięciem: radełkowany bok, wskaźnik i komora na nakrętkę."""
+    czesc, r = f"galka_{z.element}", q["galka_sr"] / 2
+    dol, nakretka = lico + NAD_WNEKA, lico + q.get("nakretka_gr", 0.0) + 0.5
+    koniec_osi = q["os_koniec"]
+    gora = max(dol + q["galka_wys"], koniec_osi + 1.7)
+    if gora > dol + q["galka_wys"] + 0.05:
+        uwagi.append(("informacja", f"{z.nazwa}: gałka ma {gora - dol:.1f} mm wysokości, bo musi zakryć całą oś"))
+    if koniec_osi - nakretka < 5.0:
+        uwagi.append(("ostrzezenie", f"{z.nazwa}: oś wchodzi w gałkę tylko na {max(koniec_osi - nakretka, 0):.1f} mm; wybierz element z dłuższą osią albo zmniejsz grubość ścianki"))
+    komora = q.get("nakretka_sr", 0.0) / 2 + 0.6
+    ksztalty = [walec(czesc, DODAJ, 0, 0, r, dol, gora - 1.0, uklad, "gałka", z.element),
+                walec(czesc, DODAJ, 0, 0, r - 1.0, gora, gora - 1.0, uklad, "gałka", z.element, 1.0),
+                pryzmat(czesc, OTWOR, _przekroj_osi(q["os_sr"] / 2 + LUZ_OSI, q["os_plaska"] - q["os_sr"] / 2 + LUZ_OSI), dol - 0.1, koniec_osi + 0.5, uklad, "gniazdo osi", z.element),
+                pudlo(czesc, OTWOR, -0.6, r * 0.35, 0.6, r + 1, gora - 0.8, gora + 1, uklad, "wskaźnik", z.element)]
+    if nakretka > dol:
+        ksztalty.append(walec(czesc, OTWOR, 0, 0, komora, dol - 0.1, nakretka, uklad, "komora nakrętki", z.element))
+    ile = max(int(math.pi * r / 2.6), 8)
+    for k in range(ile):
+        a = 2 * math.pi * (k + 0.5) / ile + math.pi / 2
+        ksztalty.append(walec(czesc, OTWOR, (r + 0.55) * math.cos(a), (r + 0.55) * math.sin(a), 1.1, dol - 0.1, gora + 0.1, uklad, "chwyt", z.element))
+    return ksztalty
+
+
+def _przekroj_osi(r, plaska, n=40):
+    """Koło ścięte na wysokości `plaska`; przy pełnej osi ścięcie wypada poza kołem."""
+    if plaska >= r:
+        return [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    a = math.asin(plaska / r)
+    od, zakres = math.pi - a, math.pi + 2 * a
+    return [(r * math.cos(od + zakres * k / n), r * math.sin(od + zakres * k / n)) for k in range(n + 1)]
+
+
+def _swiatlowod(z, q, wew, zew, uklad):
+    """Przezroczysty pręt z kołnierzem oporowym: wprowadza światło diody z płytki na powierzchnię."""
+    r = z.gniazdo["srednica"] / 2 - 0.1
+    czesc = f"swiatlowod_{z.element}"
+    return [walec(czesc, DODAJ, 0, 0, r, wew - q["swiatlowod_dl"], zew, uklad, "światłowód", z.element),
+            walec(czesc, DODAJ, 0, 0, r + 1.0, wew - 1.2, wew, uklad, "światłowód", z.element)]

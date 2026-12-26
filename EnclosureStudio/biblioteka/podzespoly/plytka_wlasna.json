@@ -1,0 +1,166 @@
+{
+ "schemat": 2,
+ "id": "plytka_wlasna",
+ "nazwa": "Płytka własna (szablon)",
+ "skrot": "Płytka",
+ "kategoria": "Własne",
+ "opis": "Punkt wyjścia do własnego podzespołu: płytka z czterema otworami i strefą elementów.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 50,
+   "zrodlo": "zalozenie",
+   "opis": "Długość płytki",
+   "krytyczny": true
+  },
+  "pcb_szer": {
+   "wartosc": 30,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość płytki",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość płytki"
+  },
+  "wys_gora": {
+   "wartosc": 10,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość elementów nad płytką"
+  },
+  "wys_dol": {
+   "wartosc": 2,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość elementów pod płytką"
+  },
+  "otwor_sr": {
+   "wartosc": 3.2,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica otworów"
+  },
+  "otwor_od": {
+   "wartosc": 3,
+   "zrodlo": "zalozenie",
+   "opis": "Otwory od krawędzi"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1F7A4D"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    6.5,
+    1,
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 6.5",
+    "pcb_szer - 1",
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "luty",
+   "rola": "twarde",
+   "od": [
+    6.5,
+    4,
+    "-wys_dol"
+   ],
+   "do": [
+    "pcb_dl - 6.5",
+    "pcb_szer - 4",
+    0
+   ],
+   "barwa": "#B9BDC2"
+  }
+ ],
+ "otwory": [
+  {
+   "x": "otwor_od",
+   "y": "otwor_od",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "otwor_od",
+   "y": "pcb_szer - otwor_od",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl - otwor_od",
+   "y": "otwor_od",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl - otwor_od",
+   "y": "pcb_szer - otwor_od",
+   "srednica": "otwor_sr"
+  }
+ ],
+ "zlacza": [],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "srodek",
+   "nazwa": "przewody",
+   "punkt": [
+    "pcb_dl/2",
+    "pcb_szer/2",
+    "pcb_gr + wys_gora"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "slupki",
+  "mozliwe": [
+   "slupki",
+   "szyny",
+   "zatrzaski",
+   "dociski",
+   "polka",
+   "pionowe",
+   "brak"
+  ],
+  "odstep": 7.5,
+  "wkret": "wkret_2x10",
+  "podpory": [],
+  "podparcie_od_boku": 1.0,
+  "podparcie_szer": 2.0,
+  "podparcie_od": 7,
+  "podparcie_do": "pcb_dl - 7",
+  "wys_zaczepu": "pcb_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    1,
+    6
+   ],
+   [
+    "pcb_szer - 6",
+    "pcb_szer - 1"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "pcb_dl/2 - 5",
+   "pcb_dl/2 + 5"
+  ]
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": []
+}

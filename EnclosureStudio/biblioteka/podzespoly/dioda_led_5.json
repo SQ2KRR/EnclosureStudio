@@ -1,0 +1,159 @@
+{
+ "schemat": 2,
+ "id": "dioda_led_5",
+ "nazwa": "Dioda LED 5 mm",
+ "skrot": "LED 5 mm",
+ "kategoria": "Elementy sterujące",
+ "opis": "Dioda wsunięta od środka w otwór z tulejką ustalającą.",
+ "wymiary": {
+  "sr": {
+   "wartosc": 5.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica soczewki"
+  },
+  "otwor_sr": {
+   "wartosc": "sr + 0.2",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "kolnierz_sr": {
+   "wartosc": 5.8,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica kołnierza"
+  },
+  "kolnierz_gr": {
+   "wartosc": 1.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość kołnierza"
+  },
+  "soczewka": {
+   "wartosc": 7.6,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość soczewki nad kołnierzem",
+   "krytyczny": true
+  },
+  "tyl": {
+   "wartosc": 12.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z nóżkami"
+  },
+  "tulejka_wys": {
+   "wartosc": 3.5,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość tulejki ustalającej"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "kołnierz",
+   "rola": "twarde",
+   "od": [
+    "-kolnierz_sr/2",
+    "-kolnierz_sr/2",
+    "-kolnierz_gr"
+   ],
+   "do": [
+    "kolnierz_sr/2",
+    "kolnierz_sr/2",
+    0
+   ],
+   "barwa": "#E05A4E",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "nóżki",
+   "rola": "twarde",
+   "od": [
+    -1.6,
+    -0.4,
+    "-tyl"
+   ],
+   "do": [
+    1.6,
+    0.4,
+    "-kolnierz_gr"
+   ],
+   "barwa": "#C9CDD2"
+  },
+  {
+   "nazwa": "soczewka",
+   "rola": "przelotowe",
+   "od": [
+    "-sr/2",
+    "-sr/2",
+    0
+   ],
+   "do": [
+    "sr/2",
+    "sr/2",
+    "soczewka"
+   ],
+   "barwa": "#F07A6E",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "dioda",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr",
+    "dlugosc": 5
+   },
+   "panel": {
+    "kolnierz_sr": "kolnierz_sr",
+    "kolnierz_wys": "tulejka_wys"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Wsuń od środka w tulejkę i unieruchom kroplą kleju",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Rezystor szeregowy i przewody załóż przed wklejeniem."
+ ]
+}

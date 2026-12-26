@@ -1,0 +1,434 @@
+{
+ "schemat": 2,
+ "id": "lc29h_ea",
+ "nazwa": "Quectel LC29H-EA, płytka z SMA",
+ "skrot": "RTK EA",
+ "kategoria": "GNSS / RTK",
+ "opis": "Płytka nośna modułu LC29H z gniazdem SMA na krawędzi i dwoma otworami przy listwie.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 30.5,
+   "zrodlo": "pomiar",
+   "opis": "Długość płytki",
+   "tolerancja": 0.2
+  },
+  "pcb_szer": {
+   "wartosc": 20.5,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki",
+   "tolerancja": 0.2
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zdjecie",
+   "opis": "Grubość płytki",
+   "tolerancja": 0.15,
+   "uwaga": "Zdjęcie 1712: 1,62 mm."
+  },
+  "dlugosc_z_sma": {
+   "wartosc": 40.5,
+   "zrodlo": "pomiar",
+   "opis": "Długość z gniazdem SMA",
+   "tolerancja": 0.3
+  },
+  "dlugosc_z_przewodami": {
+   "wartosc": 49,
+   "zrodlo": "pomiar",
+   "opis": "Długość z gniazdem SMA i przewodami",
+   "tolerancja": 1.0
+  },
+  "otwor_sr": {
+   "wartosc": 3.0,
+   "zrodlo": "pomiar",
+   "opis": "Średnica otworów",
+   "tolerancja": 0.1
+  },
+  "otwor_rozstaw": {
+   "wartosc": 16,
+   "zrodlo": "pomiar",
+   "opis": "Rozstaw otworów",
+   "tolerancja": 0.2
+  },
+  "otwor_od_krawedzi": {
+   "wartosc": 2.5,
+   "zrodlo": "pomiar",
+   "opis": "Otwory od krótkiej krawędzi",
+   "tolerancja": 0.2
+  },
+  "otwor_od_boku": {
+   "wartosc": "(pcb_szer - otwor_rozstaw)/2",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwory od boku (przy symetrii)",
+   "uwaga": "Zdjęcia 1706 i 1711 potwierdzają symetrię: 2,2–2,6 mm."
+  },
+  "sma_os_y": {
+   "wartosc": 16.0,
+   "zrodlo": "pomiar",
+   "opis": "Oś SMA od boku IPEX/PPS",
+   "tolerancja": 0.3,
+   "uwaga": "Potwierdzone jako ok. 16 mm; zdjęcia 1706 (EA) i 1711 (BS) dają 15,8 mm. Pomiar D = 25,5 mm nie jest używany.",
+   "krytyczny": true
+  },
+  "sma_os_z": {
+   "wartosc": 1.8,
+   "zrodlo": "zdjecie",
+   "opis": "Oś SMA od spodu płytki",
+   "tolerancja": 0.5,
+   "uwaga": "Zdjęcie 1712. Zmierz: (średnica gwintu)/2 + odległość spodu gwintu od spodu płytki.",
+   "krytyczny": true
+  },
+  "sma_kolnierz": {
+   "wartosc": 2.25,
+   "zrodlo": "zdjecie",
+   "opis": "Zewnętrzne lico kołnierza SMA od krawędzi płytki",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcia 1706 i 1712.",
+   "krytyczny": true
+  },
+  "sma_kolnierz_bok": {
+   "wartosc": 6.5,
+   "zrodlo": "zdjecie",
+   "opis": "Bok kwadratowego kołnierza SMA",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcie 1706."
+  },
+  "sma_gwint": {
+   "wartosc": 6.35,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica gwintu SMA (1/4″-36)",
+   "tolerancja": 0.1,
+   "uwaga": "Zdjęcie 1706 daje 6,1–6,4 mm."
+  },
+  "sma_nakretka_od": {
+   "wartosc": 4.3,
+   "zrodlo": "zdjecie",
+   "opis": "Początek dokręconej nakrętki od krawędzi płytki",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcia 1711 i 1712.",
+   "krytyczny": true
+  },
+  "sma_nakretka": {
+   "wartosc": 9.3,
+   "zrodlo": "wyliczenie",
+   "opis": "Nakrętka wtyku po narożnikach",
+   "tolerancja": 0.5,
+   "uwaga": "Z ok. 8 mm między płaszczyznami: 8 / cos 30°. Zmierz po narożnikach."
+  },
+  "sma_luz_kolnierza": {
+   "wartosc": 0.3,
+   "zrodlo": "zalozenie",
+   "opis": "Szczelina między kołnierzem a ścianką"
+  },
+  "wtyk_dl": {
+   "wartosc": 30,
+   "zrodlo": "pomiar",
+   "opis": "Długość wtyku SMA z odgiętką",
+   "tolerancja": 1
+  },
+  "wtyk_kabel": {
+   "wartosc": 39,
+   "zrodlo": "pomiar",
+   "opis": "Długość wtyku z zagiętym kablem",
+   "tolerancja": 1
+  },
+  "wys_modulu": {
+   "wartosc": 2.4,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość modułu nad płytką",
+   "tolerancja": 0.2,
+   "uwaga": "Zdjęcie 1712."
+  },
+  "wys_lutow": {
+   "wartosc": 1.2,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość lutów pod płytką",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcie 1712."
+  },
+  "wys_z_przewodami": {
+   "wartosc": 8.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość od spodu płytki do szczytu przewodów",
+   "tolerancja": 3,
+   "uwaga": "Brak pomiaru. Przewody wychodzą płasko, wzdłuż płytki (zdjęcie 1706); przyjęto z zapasem.",
+   "krytyczny": true
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#14181D"
+  },
+  {
+   "nazwa": "moduł LC29H",
+   "rola": "twarde",
+   "od": [
+    10.9,
+    1.9,
+    "pcb_gr"
+   ],
+   "do": [
+    22.6,
+    17.4,
+    "pcb_gr + wys_modulu"
+   ],
+   "barwa": "#CFD2D5"
+  },
+  {
+   "nazwa": "bateria",
+   "rola": "twarde",
+   "od": [
+    5.0,
+    0.4,
+    "pcb_gr"
+   ],
+   "do": [
+    9.1,
+    4.7,
+    "pcb_gr + 1.5"
+   ],
+   "barwa": "#B4B8BC"
+  },
+  {
+   "nazwa": "stabilizator",
+   "rola": "twarde",
+   "od": [
+    5,
+    13,
+    "pcb_gr"
+   ],
+   "do": [
+    9.5,
+    18.8,
+    "pcb_gr + 1.3"
+   ],
+   "barwa": "#24282D"
+  },
+  {
+   "nazwa": "IPEX",
+   "rola": "twarde",
+   "od": [
+    27,
+    8.2,
+    "pcb_gr"
+   ],
+   "do": [
+    30,
+    11,
+    "pcb_gr + 1.3"
+   ],
+   "barwa": "#D8C27A"
+  },
+  {
+   "nazwa": "listwa",
+   "rola": "twarde",
+   "od": [
+    0.6,
+    4.6,
+    "pcb_gr"
+   ],
+   "do": [
+    3.4,
+    14.9,
+    "pcb_gr + 2.6"
+   ],
+   "barwa": "#22262B"
+  },
+  {
+   "nazwa": "luty listwy",
+   "rola": "twarde",
+   "od": [
+    1.0,
+    5.0,
+    "-wys_lutow"
+   ],
+   "do": [
+    3.0,
+    14.5,
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "wyprowadzenia SMA",
+   "rola": "twarde",
+   "od": [
+    26,
+    "sma_os_y - 3.2",
+    "-wys_lutow"
+   ],
+   "do": [
+    "pcb_dl",
+    "sma_os_y + 3.2",
+    "pcb_gr + 0.9"
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "kołnierz SMA",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl",
+    "sma_os_y - sma_kolnierz_bok/2",
+    "sma_os_z - sma_kolnierz_bok/2"
+   ],
+   "do": [
+    "pcb_dl + sma_kolnierz",
+    "sma_os_y + sma_kolnierz_bok/2",
+    "sma_os_z + sma_kolnierz_bok/2"
+   ],
+   "barwa": "#D9B24C"
+  },
+  {
+   "nazwa": "gwint SMA",
+   "rola": "przelotowe",
+   "od": [
+    "pcb_dl + sma_kolnierz",
+    "sma_os_y - sma_gwint/2",
+    "sma_os_z - sma_gwint/2"
+   ],
+   "do": [
+    "dlugosc_z_sma",
+    "sma_os_y + sma_gwint/2",
+    "sma_os_z + sma_gwint/2"
+   ],
+   "barwa": "#D9B24C",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "przewody",
+   "rola": "przewody",
+   "od": [
+    "-(dlugosc_z_przewodami - dlugosc_z_sma)",
+    4.0,
+    0.2
+   ],
+   "do": [
+    2.6,
+    15.4,
+    "wys_z_przewodami"
+   ],
+   "barwa": "#C23B3B"
+  }
+ ],
+ "otwory": [
+  {
+   "x": "otwor_od_krawedzi",
+   "y": "otwor_od_boku",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "otwor_od_krawedzi",
+   "y": "pcb_szer - otwor_od_boku",
+   "srednica": "otwor_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "sma",
+   "nazwa": "SMA anteny GNSS",
+   "rodzaj": "sma",
+   "punkt": [
+    "dlugosc_z_sma",
+    "sma_os_y",
+    "sma_os_z"
+   ],
+   "os": [
+    1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "-(dlugosc_z_sma - pcb_dl - sma_kolnierz - sma_luz_kolnierza)",
+   "wtyk_od_czola": "-(dlugosc_z_sma - pcb_dl - sma_nakretka_od) - 0.3",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "sma_gwint"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "sma_nakretka",
+    "dlugosc": "wtyk_kabel"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "listwa",
+   "nazwa": "5V/GND/TX/RX",
+   "punkt": [
+    "-(dlugosc_z_przewodami - dlugosc_z_sma)",
+    10.2,
+    "pcb_gr + 1.2"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "slupki",
+  "mozliwe": [
+   "slupki",
+   "szyny",
+   "dociski",
+   "polka",
+   "brak"
+  ],
+  "odstep": 7.5,
+  "wkret": "wkret_2x10",
+  "podpory": [
+   [
+    25.5,
+    1.5,
+    29.5,
+    8.5
+   ]
+  ],
+  "podparcie_od_boku": 4.0,
+  "podparcie_szer": 2.0,
+  "podparcie_od": 5,
+  "podparcie_do": 25,
+  "wys_zaczepu": "pcb_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    0.5,
+    4.0
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   12,
+   22
+  ]
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "lc29h_ea_gora.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    30.5,
+    20.5
+   ]
+  }
+ },
+ "zdjecia": [
+  "1706.jpg",
+  "1707.jpg"
+ ],
+ "uwagi": [
+  "Odbiornik ruchomy (rover).",
+  "Wkręt Ø3 nie przejdzie pewnie przez otwór Ø3; przewidziano wkręt Ø2 z łbem ok. 3,8 mm."
+ ]
+}

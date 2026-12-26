@@ -1,0 +1,21 @@
+{
+ "schemat": 1,
+ "srednica": 3.0,
+ "dlugosc": 10,
+ "srednica_lba": 5.7,
+ "wysokosc_lba": 1.65,
+ "przelot": 3.4,
+ "min_zazebienie": 6.0,
+ "zrodlo_lba": "zalozenie",
+ "posiadany": true,
+ "id": "sruba_m3x10_wkladka",
+ "nazwa": "Śruba M3×10, łeb kulisty, z wkładką gwintowaną",
+ "rodzaj": "wkladka",
+ "otwor": 4.1,
+ "slupek": 8.0,
+ "glebokosc_wkladki": 5.7,
+ "uwagi": [
+  "Ta sama śruba M3×10, ale gwint jest w mosiężnej wkładce wtapianej w słupek.",
+  "Otwór 4,1 mm pod wkładkę to wartość typowa; sprawdź kartę swojej wkładki."
+ ]
+}

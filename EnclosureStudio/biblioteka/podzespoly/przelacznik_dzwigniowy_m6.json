@@ -1,0 +1,213 @@
+{
+ "schemat": 2,
+ "id": "przelacznik_dzwigniowy_m6",
+ "nazwa": "Przełącznik dźwigniowy na gwint M6 (typ MTS)",
+ "skrot": "Przełącznik",
+ "kategoria": "Elementy sterujące",
+ "opis": "Miniaturowy przełącznik dźwigniowy z nakrętką od zewnątrz.",
+ "wymiary": {
+  "bok_a": {
+   "wartosc": 8.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość korpusu",
+   "krytyczny": true
+  },
+  "bok_b": {
+   "wartosc": 13.2,
+   "zrodlo": "zalozenie",
+   "opis": "Długość korpusu",
+   "krytyczny": true
+  },
+  "tyl": {
+   "wartosc": 17.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z nóżkami i lutami",
+   "krytyczny": true
+  },
+  "gwint": {
+   "wartosc": 6.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica gwintu"
+  },
+  "otwor_sr": {
+   "wartosc": "gwint + 0.3",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "gwint_dl": {
+   "wartosc": 9.0,
+   "zrodlo": "zalozenie",
+   "opis": "Długość gwintu od lica korpusu",
+   "krytyczny": true
+  },
+  "nakretka_sr": {
+   "wartosc": 9.2,
+   "zrodlo": "zalozenie",
+   "opis": "Nakrętka po narożnikach"
+  },
+  "nakretka_gr": {
+   "wartosc": 2.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość nakrętki"
+  },
+  "podkladka_gr": {
+   "wartosc": 0.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość podkładki"
+  },
+  "panel_max": {
+   "wartosc": "gwint_dl - nakretka_gr - podkladka_gr - 0.3",
+   "zrodlo": "wyliczenie",
+   "opis": "Największa grubość ścianki pod nakrętką"
+  },
+  "dzwignia_dl": {
+   "wartosc": 10.5,
+   "zrodlo": "zalozenie",
+   "opis": "Długość dźwigni nad gwintem"
+  },
+  "wneka_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość wnęki wokół dźwigni"
+  },
+  "kolek_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość kołka podkładki blokującej (0 = brak)"
+  },
+  "kolek_szer": {
+   "wartosc": 1.2,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość kołka w kierunku promienia"
+  },
+  "kolek_gr": {
+   "wartosc": 2.2,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość kołka"
+  },
+  "kolek_x": {
+   "wartosc": 5.5,
+   "zrodlo": "zalozenie",
+   "opis": "Kołek od osi"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-bok_a/2",
+    "-bok_b/2",
+    "-tyl"
+   ],
+   "do": [
+    "bok_a/2",
+    "bok_b/2",
+    0
+   ],
+   "barwa": "#2E6FA8"
+  },
+  {
+   "nazwa": "gwint",
+   "rola": "przelotowe",
+   "od": [
+    "-gwint/2",
+    "-gwint/2",
+    0
+   ],
+   "do": [
+    "gwint/2",
+    "gwint/2",
+    "gwint_dl"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "dźwignia",
+   "rola": "przelotowe",
+   "od": [
+    -1.5,
+    -1.5,
+    "gwint_dl"
+   ],
+   "do": [
+    1.5,
+    1.5,
+    "gwint_dl + dzwignia_dl"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "przełącznik",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "nakretka_sr",
+    "dlugosc": "gwint_dl + dzwignia_dl"
+   },
+   "panel": {
+    "nakretka_sr": "nakretka_sr",
+    "nakretka_gr": "nakretka_gr + podkladka_gr",
+    "panel_max": "panel_max",
+    "wneka_gl": "wneka_gl",
+    "kolek_gl": "kolek_gl",
+    "kolek_szer": "kolek_szer",
+    "kolek_gr": "kolek_gr",
+    "kolek_x": "kolek_x",
+    "kolek_y": 0
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od środka i dokręć nakrętkę od zewnątrz",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne."
+ ]
+}

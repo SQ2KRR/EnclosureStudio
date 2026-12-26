@@ -1,0 +1,148 @@
+{
+ "schemat": 2,
+ "id": "przelacznik_kolyskowy_19x13",
+ "nazwa": "Przełącznik kołyskowy 19×13 mm (typ KCD)",
+ "skrot": "Kołyskowy",
+ "kategoria": "Elementy sterujące",
+ "opis": "Przełącznik wciskany od zewnątrz, trzymany zatrzaskami za ścianką.",
+ "wymiary": {
+  "otwor_dl": {
+   "wartosc": 19.2,
+   "zrodlo": "zalozenie",
+   "opis": "Długość otworu",
+   "krytyczny": true
+  },
+  "otwor_szer": {
+   "wartosc": 13.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość otworu",
+   "krytyczny": true
+  },
+  "ramka_dl": {
+   "wartosc": 21.0,
+   "zrodlo": "zalozenie",
+   "opis": "Długość ramki"
+  },
+  "ramka_szer": {
+   "wartosc": 15.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość ramki"
+  },
+  "ramka_wys": {
+   "wartosc": 2.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość ramki"
+  },
+  "tyl": {
+   "wartosc": 22.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z konektorami",
+   "krytyczny": true
+  },
+  "panel_max": {
+   "wartosc": 2.0,
+   "zrodlo": "zalozenie",
+   "opis": "Największa grubość ścianki dla zatrzasków",
+   "uwaga": "Typowo 0,8–2,5 mm; grubszą ściankę program sam podcina od środka.",
+   "krytyczny": true
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-otwor_dl/2 + 0.2",
+    "-otwor_szer/2 + 0.2",
+    "-tyl"
+   ],
+   "do": [
+    "otwor_dl/2 - 0.2",
+    "otwor_szer/2 - 0.2",
+    0
+   ],
+   "barwa": "#23272C"
+  },
+  {
+   "nazwa": "ramka",
+   "rola": "przelotowe",
+   "od": [
+    "-otwor_dl/2 + 0.2",
+    "-otwor_szer/2 + 0.2",
+    0
+   ],
+   "do": [
+    "otwor_dl/2 - 0.2",
+    "otwor_szer/2 - 0.2",
+    7
+   ],
+   "barwa": "#23272C"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "przełącznik kołyskowy",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "otwor_dl",
+    "wys": "otwor_szer",
+    "r": 0.5
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "ramka_dl",
+    "wys": "ramka_szer",
+    "r": 1.0,
+    "dlugosc": "ramka_wys + 3"
+   },
+   "panel": {
+    "panel_max": "panel_max",
+    "od_srodka": 1
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Podłącz przewody i wciśnij od zewnątrz, aż zatrzaski złapią ściankę",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Przełączniki KCD bywają na napięcie sieciowe; ta obudowa nie jest zaprojektowana pod 230 V."
+ ]
+}

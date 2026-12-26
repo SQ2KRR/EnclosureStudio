@@ -1,0 +1,325 @@
+{
+ "schemat": 2,
+ "id": "oled_m242_ssd1309",
+ "nazwa": "OLED 2,42″ M242 SSD1309",
+ "skrot": "OLED 2,42″",
+ "kategoria": "Wyświetlacze",
+ "opis": "Wyświetlacz 128×64 na płytce 72×43 mm, siedem przewodów na krótkim boku, wycięcie na taśmę FPC na długim.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 72,
+   "zrodlo": "pomiar",
+   "opis": "Długość płytki",
+   "tolerancja": 0.2
+  },
+  "pcb_szer": {
+   "wartosc": 43,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki",
+   "tolerancja": 0.2
+  },
+  "pcb_gr": {
+   "wartosc": 1.2,
+   "zrodlo": "zdjecie",
+   "opis": "Grubość płytki",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcie 1715: 1,15–1,3 mm."
+  },
+  "pole_dl": {
+   "wartosc": 57,
+   "zrodlo": "pomiar",
+   "opis": "Długość pola widocznego",
+   "tolerancja": 0.3
+  },
+  "pole_szer": {
+   "wartosc": 30,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość pola widocznego",
+   "tolerancja": 0.3
+  },
+  "pole_A": {
+   "wartosc": 8.2,
+   "zrodlo": "pomiar",
+   "opis": "Pole widoczne od krótkiego boku z przewodami (A)",
+   "tolerancja": 0.5,
+   "uwaga": "Orientacja potwierdzona zdjęciami 1708 i 1709. Zdjęcie sugeruje ok. 7,6 mm; sprawdź plastrem próbnym pokrywy.",
+   "krytyczny": true
+  },
+  "pole_B": {
+   "wartosc": 10,
+   "zrodlo": "pomiar",
+   "opis": "Pole widoczne od długiego boku z taśmą FPC (B)",
+   "tolerancja": 0.8,
+   "uwaga": "Orientacja potwierdzona zdjęciami 1708 i 1709. Zdjęcie sugeruje ok. 9,2 mm; sprawdź plastrem próbnym pokrywy.",
+   "krytyczny": true
+  },
+  "otwor_sr": {
+   "wartosc": 3.0,
+   "zrodlo": "pomiar",
+   "opis": "Średnica otworów",
+   "tolerancja": 0.1
+  },
+  "otwor_rozstaw_x": {
+   "wartosc": 68,
+   "zrodlo": "pomiar",
+   "opis": "Rozstaw otworów wzdłuż",
+   "tolerancja": 0.2
+  },
+  "otwor_rozstaw_y": {
+   "wartosc": 39,
+   "zrodlo": "pomiar",
+   "opis": "Rozstaw otworów w poprzek",
+   "tolerancja": 0.2
+  },
+  "otwor_x": {
+   "wartosc": "(pcb_dl - otwor_rozstaw_x)/2",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwory od krótkiego boku",
+   "uwaga": "Zdjęcie 1708 potwierdza symetrię: 1,6–2,3 mm."
+  },
+  "otwor_y": {
+   "wartosc": "(pcb_szer - otwor_rozstaw_y)/2",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwory od długiego boku",
+   "uwaga": "Zdjęcie 1708 potwierdza symetrię: 1,8–2,3 mm."
+  },
+  "wys_szkla": {
+   "wartosc": 2.5,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość ramki i szkła nad płytką",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1715: 2,5 mm. Decyduje o wysokości płytki pod pokrywą.",
+   "krytyczny": true
+  },
+  "wys_z_przewodami": {
+   "wartosc": 18,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość całkowita z przewodami",
+   "tolerancja": 0.5
+  },
+  "wys_spodu": {
+   "wartosc": 3.7,
+   "zrodlo": "zdjecie",
+   "opis": "Najwyższy element pod płytką",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1715, zagięte łapki ramki."
+  },
+  "ramka_x0": {
+   "wartosc": 5.4,
+   "zrodlo": "zdjecie",
+   "opis": "Początek ramki od boku z przewodami",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1708."
+  },
+  "ramka_x1": {
+   "wartosc": 67.2,
+   "zrodlo": "zdjecie",
+   "opis": "Koniec ramki",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1708."
+  },
+  "ramka_y0": {
+   "wartosc": 2.0,
+   "zrodlo": "zdjecie",
+   "opis": "Początek ramki od boku FPC",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1708."
+  },
+  "ramka_y1": {
+   "wartosc": 40.7,
+   "zrodlo": "zdjecie",
+   "opis": "Koniec ramki",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1708."
+  },
+  "szczelina_szkla": {
+   "wartosc": 0.5,
+   "zrodlo": "zalozenie",
+   "opis": "Szczelina między szkłem a pokrywą",
+   "uwaga": "Szkła nie wolno dociskać."
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#0E5E9C"
+  },
+  {
+   "nazwa": "ramka",
+   "rola": "twarde",
+   "od": [
+    "ramka_x0",
+    "ramka_y0",
+    "pcb_gr"
+   ],
+   "do": [
+    "ramka_x1",
+    "ramka_y1",
+    "pcb_gr + wys_szkla"
+   ],
+   "barwa": "#2B2F33"
+  },
+  {
+   "nazwa": "elementy pod płytką",
+   "rola": "twarde",
+   "od": [
+    10,
+    2.2,
+    "-wys_spodu"
+   ],
+   "do": [
+    62,
+    41.6,
+    0
+   ],
+   "barwa": "#0B4A7C"
+  },
+  {
+   "nazwa": "listwa",
+   "rola": "twarde",
+   "od": [
+    1.0,
+    13,
+    -3.2
+   ],
+   "do": [
+    4.2,
+    30.5,
+    0
+   ],
+   "barwa": "#1C2025"
+  },
+  {
+   "nazwa": "przewody",
+   "rola": "przewody",
+   "od": [
+    0,
+    11.5,
+    "pcb_gr + wys_szkla - wys_z_przewodami"
+   ],
+   "do": [
+    6.5,
+    32,
+    -3.2
+   ],
+   "barwa": "#C23B3B"
+  }
+ ],
+ "otwory": [
+  {
+   "x": "otwor_x",
+   "y": "otwor_y",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl - otwor_x",
+   "y": "otwor_y",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "otwor_x",
+   "y": "pcb_szer - otwor_y",
+   "srednica": "otwor_sr"
+  },
+  {
+   "x": "pcb_dl - otwor_x",
+   "y": "pcb_szer - otwor_y",
+   "srednica": "otwor_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "okno",
+   "nazwa": "okno wyświetlacza",
+   "rodzaj": "okno",
+   "punkt": [
+    "pole_A + pole_dl/2",
+    "pole_B + pole_szer/2",
+    "pcb_gr + wys_szkla"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": "szczelina_szkla",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "pole_dl",
+    "wys": "pole_szer",
+    "r": 1.0
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "listwa",
+   "nazwa": "SPI i zasilanie",
+   "punkt": [
+    2.4,
+    21.7,
+    -8
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "wsporniki",
+  "mozliwe": [
+   "wsporniki",
+   "slupki",
+   "dociski",
+   "brak"
+  ],
+  "odstep": 0.5,
+  "montaz": "pokrywa",
+  "wkret": "wkret_2x10",
+  "podpory": []
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "oled_m242_gora.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    72,
+    43
+   ]
+  },
+  "dol": {
+   "plik": "oled_m242_dol.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    72,
+    43
+   ]
+  }
+ },
+ "zdjecia": [
+  "1708.jpg",
+  "1709.jpg",
+  "1710.jpg",
+  "1715.jpg"
+ ],
+ "uwagi": [
+  "Mocowanie tylko za płytkę: wsporniki w korpusie podpierają ją od tyłu, wkręty wchodzą od strony szkła, poza ramką.",
+  "Słupki w pokrywie pasują tylko do krótszych wkrętów: Ø2×10 przebiłby pokrywę.",
+  "Na spodzie widać ślady przelutowania przy R3–R5 (wybór SPI/I²C); sprawdź, czy luty nie są wyższe niż łapki ramki."
+ ]
+}

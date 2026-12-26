@@ -1,0 +1,122 @@
+{
+ "schemat": 2,
+ "id": "sma_panelowe",
+ "nazwa": "SMA panelowe z przewodem RF",
+ "skrot": "SMA panel",
+ "kategoria": "Złącza panelowe",
+ "opis": "Gniazdo SMA przykręcane do ścianki, z przewodem do IPEX na płytce.",
+ "wymiary": {
+  "gwint": {
+   "wartosc": 6.35,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica gwintu",
+   "tolerancja": 0.1
+  },
+  "otwor": {
+   "wartosc": 6.6,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór w ściance",
+   "tolerancja": 0.1
+  },
+  "dlugosc_gwintu": {
+   "wartosc": 11,
+   "zrodlo": "zalozenie",
+   "opis": "Długość gwintu poza kołnierzem",
+   "tolerancja": 1,
+   "uwaga": "Zmierz posiadane gniazdo.",
+   "krytyczny": true
+  },
+  "tyl": {
+   "wartosc": 12,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z zagięciem przewodu",
+   "tolerancja": 3,
+   "krytyczny": true
+  },
+  "kolnierz": {
+   "wartosc": 8,
+   "zrodlo": "zalozenie",
+   "opis": "Kołnierz lub nakrętka od środka",
+   "tolerancja": 0.5
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-tyl",
+    "-kolnierz/2",
+    "-kolnierz/2"
+   ],
+   "do": [
+    0,
+    "kolnierz/2",
+    "kolnierz/2"
+   ],
+   "barwa": "#D9B24C"
+  },
+  {
+   "nazwa": "gwint",
+   "rola": "przelotowe",
+   "od": [
+    0,
+    "-gwint/2",
+    "-gwint/2"
+   ],
+   "do": [
+    "dlugosc_gwintu",
+    "gwint/2",
+    "gwint/2"
+   ],
+   "barwa": "#D9B24C",
+   "ksztalt": "walec",
+   "os": 0
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "sma",
+   "nazwa": "SMA panelowe",
+   "rodzaj": "sma",
+   "panelowe": true,
+   "punkt": [
+    "dlugosc_gwintu",
+    0,
+    0
+   ],
+   "os": [
+    1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "-dlugosc_gwintu",
+   "wtyk_od_czola": "-5",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor - 0.5"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": 9.3,
+    "dlugosc": 39
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [],
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 10
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Zgodność złącza IPEX z płytką LC29H trzeba sprawdzić przed zakupem przewodu.",
+  "Pod nakrętkę daj oring lub uszczelkę, jeśli obudowa ma być uszczelniana."
+ ]
+}

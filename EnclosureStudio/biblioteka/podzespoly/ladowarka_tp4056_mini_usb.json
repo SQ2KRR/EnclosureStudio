@@ -1,0 +1,445 @@
+{
+ "schemat": 2,
+ "id": "ladowarka_tp4056_mini_usb",
+ "nazwa": "Ładowarka Li-ion TP4056, mini-USB, bez ochrony",
+ "skrot": "TP4056",
+ "kategoria": "Zasilanie",
+ "opis": "Ładowarka jednego ogniwa Li-ion z gniazdem mini-USB. Tylko pady IN i BAT, bez układu ochrony akumulatora i bez otworów montażowych.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 22,
+   "zrodlo": "pomiar",
+   "opis": "Długość płytki bez wystającego gniazda",
+   "tolerancja": 0.2
+  },
+  "pcb_szer": {
+   "wartosc": 17.2,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki",
+   "tolerancja": 0.2
+  },
+  "wys_calkowita": {
+   "wartosc": 5.2,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość od spodu laminatu do wierzchu gniazda USB",
+   "tolerancja": 0.1
+  },
+  "usb_wysuniecie": {
+   "wartosc": 1,
+   "zrodlo": "pomiar",
+   "opis": "Wysunięcie gniazda mini-USB poza płytkę",
+   "tolerancja": 0.1,
+   "krytyczny": true
+  },
+  "usb_gniazdo_szer": {
+   "wartosc": 7.5,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość gniazda mini-USB",
+   "tolerancja": 0.1
+  },
+  "usb_gniazdo_wys": {
+   "wartosc": 3.6,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość gniazda mini-USB",
+   "tolerancja": 0.1
+  },
+  "pcb_gr": {
+   "wartosc": "wys_calkowita - usb_gniazdo_wys",
+   "zrodlo": "wyliczenie",
+   "opis": "Grubość laminatu ze szczeliną pod gniazdem"
+  },
+  "usb_os_y": {
+   "wartosc": "pcb_szer/2",
+   "zrodlo": "zdjecie",
+   "opis": "Oś gniazda USB od boku IN−/BAT+",
+   "tolerancja": 0.4,
+   "uwaga": "Pola lutownicze gniazda leżą symetrycznie: 8,4–8,8 mm."
+  },
+  "usb_os_z": {
+   "wartosc": "wys_calkowita - usb_gniazdo_wys/2",
+   "zrodlo": "wyliczenie",
+   "opis": "Oś gniazda USB od spodu laminatu"
+  },
+  "usb_wtyczka_szer": {
+   "wartosc": 11.0,
+   "zrodlo": "norma",
+   "opis": "Szerokość obudowy wtyczki mini-USB",
+   "uwaga": "Największa dopuszczona przez normę: USB 2.0 ECN Mini-B, rysunek 6-8, 11,0 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+   "krytyczny": true
+  },
+  "usb_wtyczka_wys": {
+   "wartosc": 8.5,
+   "zrodlo": "norma",
+   "opis": "Wysokość obudowy wtyczki mini-USB",
+   "uwaga": "Największa dopuszczona przez normę: USB 2.0 ECN Mini-B, rysunek 6-8, 8,5 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+   "krytyczny": true
+  },
+  "usb_wtyczka_dl": {
+   "wartosc": 27,
+   "zrodlo": "norma",
+   "opis": "Długość obudowy wtyczki mini-USB",
+   "uwaga": "USB 2.0 ECN Mini-B, rysunek 6-8: wymiar orientacyjny razem z odgiętką."
+  },
+  "diody_y": {
+   "wartosc": 15.2,
+   "zrodlo": "zdjecie",
+   "opis": "Diody sygnalizacyjne od boku IN−/BAT+",
+   "tolerancja": 0.3
+  },
+  "dioda_1_x": {
+   "wartosc": 14.5,
+   "zrodlo": "zdjecie",
+   "opis": "Pierwsza dioda od krawędzi z USB",
+   "tolerancja": 0.3
+  },
+  "dioda_2_x": {
+   "wartosc": 17.1,
+   "zrodlo": "zdjecie",
+   "opis": "Druga dioda od krawędzi z USB",
+   "tolerancja": 0.3,
+   "uwaga": "Diody są tylko 2,6 mm od siebie."
+  },
+  "diody_wys": {
+   "wartosc": 0.8,
+   "zrodlo": "zalozenie",
+   "opis": "Wierzch diod nad laminatem",
+   "tolerancja": 0.2
+  },
+  "usb_luz_pcb": {
+   "wartosc": 0.3,
+   "zrodlo": "zalozenie",
+   "opis": "Szczelina między płytką a ścianką z gniazdem"
+  },
+  "usb_szczelina": {
+   "wartosc": 0.4,
+   "zrodlo": "zalozenie",
+   "opis": "Dopuszczalne niedosunięcie wtyczki do gniazda",
+   "tolerancja": 0.1,
+   "uwaga": "Bezpiecznie mniej niż 1,2 mm, które zostawia norma (USB 2.0 ECN Mini-B, rysunek 6-11)."
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#14507F"
+  },
+  {
+   "nazwa": "rezystory i kondensator",
+   "rola": "twarde",
+   "od": [
+    8.8,
+    0.5,
+    "pcb_gr"
+   ],
+   "do": [
+    12.4,
+    16.3,
+    "pcb_gr + 1.7"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "układ TP4056",
+   "rola": "twarde",
+   "od": [
+    13,
+    1.6,
+    "pcb_gr"
+   ],
+   "do": [
+    18,
+    9.6,
+    "pcb_gr + 1.7"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "diody LED i rezystory",
+   "rola": "twarde",
+   "od": [
+    13.6,
+    9.8,
+    "pcb_gr"
+   ],
+   "do": [
+    18,
+    16.6,
+    "pcb_gr + 0.9"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "kondensator",
+   "rola": "twarde",
+   "od": [
+    18.9,
+    5.1,
+    "pcb_gr"
+   ],
+   "do": [
+    20.8,
+    10.4,
+    "pcb_gr + 1.7"
+   ],
+   "barwa": "#A8865A"
+  },
+  {
+   "nazwa": "lut BAT+",
+   "rola": "twarde",
+   "od": [
+    18.6,
+    0.1,
+    "pcb_gr"
+   ],
+   "do": [
+    21.6,
+    3.1,
+    "pcb_gr + 2.4"
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "lut BAT−",
+   "rola": "twarde",
+   "od": [
+    18.6,
+    14,
+    "pcb_gr"
+   ],
+   "do": [
+    21.6,
+    17.1,
+    "pcb_gr + 2.4"
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "gniazdo mini-USB",
+   "rola": "przelotowe",
+   "od": [
+    "-usb_wysuniecie",
+    "usb_os_y - usb_gniazdo_szer/2",
+    "wys_calkowita - usb_gniazdo_wys"
+   ],
+   "do": [
+    8.5,
+    "usb_os_y + usb_gniazdo_szer/2",
+    "wys_calkowita"
+   ],
+   "barwa": "#D5D8DB"
+  },
+  {
+   "nazwa": "przewód BAT+ (czerwony)",
+   "rola": "przewody",
+   "od": [
+    "pcb_dl - 2.5",
+    "1.6 - 1.2",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl + 4",
+    "1.6 + 1.2",
+    "pcb_gr + 3"
+   ],
+   "barwa": "#C23B3B"
+  },
+  {
+   "nazwa": "przewód BAT− (czarny)",
+   "rola": "przewody",
+   "od": [
+    "pcb_dl - 2.5",
+    "15.6 - 1.2",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl + 4",
+    "15.6 + 1.2",
+    "pcb_gr + 3"
+   ],
+   "barwa": "#23272C"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "usb",
+   "nazwa": "mini-USB",
+   "rodzaj": "usb_mini",
+   "punkt": [
+    "-usb_wysuniecie",
+    "usb_os_y",
+    "usb_os_z"
+   ],
+   "os": [
+    -1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "-(usb_wysuniecie - usb_luz_pcb)",
+   "wtyk_od_czola": "usb_szczelina",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "usb_gniazdo_szer",
+    "wys": "usb_gniazdo_wys",
+    "r": 0.6
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "usb_wtyczka_szer",
+    "wys": "usb_wtyczka_wys",
+    "r": 1.5,
+    "dlugosc": "usb_wtyczka_dl"
+   }
+  },
+  {
+   "id": "dioda_1",
+   "nazwa": "dioda ładowania 1",
+   "rodzaj": "dostep",
+   "sygnal": "dioda",
+   "domyslnie": "brak",
+   "punkt": [
+    "dioda_1_x",
+    "diody_y",
+    "pcb_gr + diody_wys"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 2
+   }
+  },
+  {
+   "id": "dioda_2",
+   "nazwa": "dioda ładowania 2",
+   "rodzaj": "dostep",
+   "sygnal": "dioda",
+   "domyslnie": "brak",
+   "punkt": [
+    "dioda_2_x",
+    "diody_y",
+    "pcb_gr + diody_wys"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 2
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "bat_plus",
+   "nazwa": "BAT+",
+   "punkt": [
+    20,
+    1.6,
+    "pcb_gr"
+   ]
+  },
+  {
+   "id": "bat_minus",
+   "nazwa": "BAT−",
+   "punkt": [
+    20,
+    15.6,
+    "pcb_gr"
+   ]
+  },
+  {
+   "id": "in_plus",
+   "nazwa": "IN+",
+   "punkt": [
+    2.2,
+    15.7,
+    "pcb_gr"
+   ],
+   "napiecie": 5
+  },
+  {
+   "id": "in_minus",
+   "nazwa": "IN−",
+   "punkt": [
+    2.2,
+    1.8,
+    "pcb_gr"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "szyny",
+  "mozliwe": [
+   "szyny",
+   "brak"
+  ],
+  "odstep": 7.5,
+  "podparcie_od_boku": 3.6,
+  "podparcie_szer": 1.6,
+  "podparcie_od": 3,
+  "podparcie_do": "pcb_dl - 3.8",
+  "wys_zaczepu": "pcb_gr + 0.2",
+  "strefy_ogranicznika": [
+   [
+    4.5,
+    12
+   ]
+  ]
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "tp4056_mini_gora.jpg",
+   "od": [
+    -1.4,
+    0
+   ],
+   "do": [
+    22,
+    17.2
+   ]
+  },
+  "dol": {
+   "plik": "tp4056_mini_dol.jpg",
+   "od": [
+    -1.4,
+    0
+   ],
+   "do": [
+    22,
+    17.2
+   ]
+  }
+ },
+ "zdjecia": [
+  "1756.jpg",
+  "1757.jpg",
+  "1758.jpg"
+ ],
+ "uwagi": [
+  "Brak układu ochrony: ta wersja nie odłączy akumulatora przy nadmiernym rozładowaniu ani zwarciu. Użyj ogniwa z zabezpieczeniem albo osobnej płytki ochronnej.",
+  "Tylko jedno ogniwo albo koszyk równoległy. Nie podłączaj do koszyka szeregowego 7,4 V.",
+  "Rezystor 122 (1,2 kΩ) ustawia prąd ładowania ok. 1 A; sprawdź, czy ogniwo go dopuszcza. Układ się wtedy mocno grzeje, zostaw wokół niego miejsce.",
+  "Diody pokazują stan ładowania. Domyślnie są zasłonięte; sposób ich wyprowadzenia wybierz przy złączach dioda 1 i 2.",
+  "Oś X biegnie od krawędzi z USB, Y od boku IN−/BAT+. Pady z otworami służą do przewodów, nie do wkrętów."
+ ]
+}

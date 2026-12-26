@@ -1,0 +1,353 @@
+{
+ "schemat": 2,
+ "id": "koszyk_18650_2",
+ "nazwa": "Koszyk 2×18650 drukowany, obejmy na wkręty",
+ "skrot": "Koszyk 2×18650",
+ "kategoria": "Zasilanie",
+ "opis": "Drukowany koszyk z łożem V i dwiema skręcanymi obejmami. Dodatek buduje go sam, na długość Twojego ogniwa.",
+ "warianty_nazwa": "Ogniwo",
+ "wariant": "Bez zabezpieczenia, 65 mm",
+ "warianty": [
+  {
+   "nazwa": "Bez zabezpieczenia, 65 mm",
+   "ochrona": false,
+   "wymiary": {
+    "ogniwo_dl": 65.2
+   }
+  },
+  {
+   "nazwa": "Z zabezpieczeniem, 70 mm",
+   "ochrona": true,
+   "wymiary": {
+    "ogniwo_dl": {
+     "wartosc": 70,
+     "zrodlo": "zalozenie"
+    }
+   },
+   "uwaga": "Ogniwa z zabezpieczeniem mają różną długość, zwykle 68–70 mm. Zmierz swoje i popraw „Długość ogniwa”."
+  }
+ ],
+ "wymiary": {
+  "ogniwo_dl": {
+   "wartosc": 65.2,
+   "zrodlo": "karta",
+   "opis": "Długość ogniwa",
+   "uwaga": "Karty ogniw bez zabezpieczenia: Molicel P28A do 65,2 mm, Panasonic NCR18650B do 65,3 mm, Samsung ICR18650-26J do 65,0 mm. Taką różnicę przejmuje sprężyna. Koszyk i jego słupki zmienią się razem z tą wartością.",
+   "zakres": [
+    60,
+    70
+   ]
+  },
+  "ogniwo_sr": {
+   "wartosc": 18.6,
+   "zrodlo": "karta",
+   "opis": "Średnica ogniwa",
+   "uwaga": "Karty ogniw: od 18,4 do 18,6 mm najwyżej. Łoże V przyjmuje od 18,2 do 18,9 mm bez zmiany modelu.",
+   "zakres": [
+    18.2,
+    18.9
+   ]
+  },
+  "zapas_styku": {
+   "wartosc": 5.0,
+   "zrodlo": "zalozenie",
+   "opis": "Miejsce na ugiętą sprężynę i wypukłość bieguna +",
+   "tolerancja": 1,
+   "uwaga": "Sprawdź na swoich blaszkach stykowych."
+  },
+  "koniec": {
+   "wartosc": 4.0,
+   "zrodlo": "wyliczenie",
+   "opis": "Grubość ścianki czołowej z kieszenią na blaszkę"
+  },
+  "dl": {
+   "wartosc": "ogniwo_dl + zapas_styku + 2*koniec",
+   "zrodlo": "wyliczenie",
+   "opis": "Długość koszyka"
+  },
+  "szer": {
+   "wartosc": 55.0,
+   "zrodlo": "wyliczenie",
+   "opis": "Szerokość z uszami"
+  },
+  "wys": {
+   "wartosc": 24.5,
+   "zrodlo": "wyliczenie",
+   "opis": "Wysokość z obejmą"
+  },
+  "ucho_gr": {
+   "wartosc": 5.5,
+   "zrodlo": "wyliczenie",
+   "opis": "Grubość ucha mocującego"
+  },
+  "z_osi": {
+   "wartosc": 11.45,
+   "zrodlo": "wyliczenie",
+   "opis": "Oś najgrubszego ogniwa i wierzch słupków obejmy"
+  },
+  "wys_czola": {
+   "wartosc": 18.1,
+   "zrodlo": "wyliczenie",
+   "opis": "Wysokość ścianek czołowych"
+  },
+  "skraj": {
+   "wartosc": 21.6,
+   "zrodlo": "wyliczenie",
+   "opis": "Połowa szerokości korpusu bez uszu"
+  },
+  "obejma_dl": {
+   "wartosc": 10.0,
+   "zrodlo": "wyliczenie",
+   "opis": "Długość obejmy wzdłuż ogniwa"
+  },
+  "ucho_od_konca": {
+   "wartosc": 3.5,
+   "zrodlo": "wyliczenie",
+   "opis": "Oś wkręta mocującego od końca"
+  },
+  "ucho_od_boku": {
+   "wartosc": 3.5,
+   "zrodlo": "wyliczenie",
+   "opis": "Oś wkręta mocującego od boku"
+  },
+  "przelot": {
+   "wartosc": 2.4,
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór przelotowy pod wkręt Ø2"
+  },
+  "podzialka": {
+   "wartosc": 20.8,
+   "zrodlo": "wyliczenie",
+   "opis": "Odstęp osi ogniw"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "uszy i dno",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "dl",
+    "szer",
+    "ucho_gr"
+   ],
+   "barwa": "#D9DDE2",
+   "drukowana": true
+  },
+  {
+   "nazwa": "łoże",
+   "rola": "twarde",
+   "od": [
+    0,
+    "szer/2 - skraj",
+    "ucho_gr"
+   ],
+   "do": [
+    "dl",
+    "szer/2 + skraj",
+    "z_osi"
+   ],
+   "barwa": "#D9DDE2",
+   "drukowana": true
+  },
+  {
+   "nazwa": "czoło +",
+   "rola": "twarde",
+   "od": [
+    0,
+    "szer/2 - skraj",
+    "z_osi"
+   ],
+   "do": [
+    "koniec",
+    "szer/2 + skraj",
+    "wys_czola"
+   ],
+   "barwa": "#D9DDE2",
+   "drukowana": true
+  },
+  {
+   "nazwa": "czoło −",
+   "rola": "twarde",
+   "od": [
+    "dl - koniec",
+    "szer/2 - skraj",
+    "z_osi"
+   ],
+   "do": [
+    "dl",
+    "szer/2 + skraj",
+    "wys_czola"
+   ],
+   "barwa": "#D9DDE2",
+   "drukowana": true
+  },
+  {
+   "nazwa": "ogniwo 1",
+   "rola": "twarde",
+   "od": [
+    "koniec + 1.5",
+    "szer/2 - podzialka/2 - ogniwo_sr/2",
+    "z_osi - ogniwo_sr/2"
+   ],
+   "do": [
+    "koniec + 1.5 + ogniwo_dl",
+    "szer/2 - podzialka/2 + ogniwo_sr/2",
+    "z_osi + ogniwo_sr/2"
+   ],
+   "barwa": "#3F7FBF",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "ogniwo 2",
+   "rola": "twarde",
+   "od": [
+    "koniec + 1.5",
+    "szer/2 + podzialka/2 - ogniwo_sr/2",
+    "z_osi - ogniwo_sr/2"
+   ],
+   "do": [
+    "koniec + 1.5 + ogniwo_dl",
+    "szer/2 + podzialka/2 + ogniwo_sr/2",
+    "z_osi + ogniwo_sr/2"
+   ],
+   "barwa": "#3F7FBF",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "obejma 1",
+   "rola": "twarde",
+   "od": [
+    "koniec + (ogniwo_dl + zapas_styku)*0.2 - obejma_dl/2",
+    0,
+    "ucho_gr"
+   ],
+   "do": [
+    "koniec + (ogniwo_dl + zapas_styku)*0.2 + obejma_dl/2",
+    "szer",
+    "wys"
+   ],
+   "barwa": "#F08A24",
+   "drukowana": true
+  },
+  {
+   "nazwa": "obejma 2",
+   "rola": "twarde",
+   "od": [
+    "koniec + (ogniwo_dl + zapas_styku)*0.8 - obejma_dl/2",
+    0,
+    "ucho_gr"
+   ],
+   "do": [
+    "koniec + (ogniwo_dl + zapas_styku)*0.8 + obejma_dl/2",
+    "szer",
+    "wys"
+   ],
+   "barwa": "#F08A24",
+   "drukowana": true
+  }
+ ],
+ "otwory": [
+  {
+   "x": "ucho_od_konca",
+   "y": "ucho_od_boku",
+   "srednica": "przelot"
+  },
+  {
+   "x": "ucho_od_konca",
+   "y": "szer - ucho_od_boku",
+   "srednica": "przelot"
+  },
+  {
+   "x": "dl - ucho_od_konca",
+   "y": "ucho_od_boku",
+   "srednica": "przelot"
+  },
+  {
+   "x": "dl - ucho_od_konca",
+   "y": "szer - ucho_od_boku",
+   "srednica": "przelot"
+  }
+ ],
+ "zlacza": [],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "plus",
+   "nazwa": "+",
+   "punkt": [
+    0,
+    "szer/2 - podzialka/2",
+    "z_osi"
+   ]
+  },
+  {
+   "id": "minus",
+   "nazwa": "−",
+   "punkt": [
+    "dl",
+    "szer/2 - podzialka/2",
+    "z_osi"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "slupki",
+  "mozliwe": [
+   "slupki",
+   "brak"
+  ],
+  "odstep": 3.5,
+  "wkret": "wkret_2x10",
+  "podpory": []
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Drukuj korpus dnem w dół, obejmy na boku, bez podpór. PETG albo ABS, 4 obrysy.",
+  "Pod każdą obejmę naklej piankę 2 mm (EVA lub neopren) na całą szerokość łuku: bez niej ogniwo będzie luźne.",
+  "Na koszyk idzie 8 wkrętów Ø2×10: 4 mocują go do obudowy, 4 trzymają obejmy. Przykręć koszyk przed włożeniem ogniw.",
+  "Styki: blaszki 16,5×16 albo 18,5×16 mm, grubość 0,3 mm. Przy ogniwie z płaskim biegunem + blaszka musi mieć wypukłość ponad 0,8 mm.",
+  "Ogniwo litowe musi mieć układ ochrony: w samym ogniwie albo na osobnej płytce. Obudowa ani koszyk go nie zastępują.",
+  "Nie używaj ogniwa z uszkodzoną koszulką i nie prowadź przewodów po ostrych krawędziach.",
+  "Bieguny + obu ogniw są po tej samej stronie, czyli do połączenia równoległego: tylko takie pasuje do TP4056.",
+  "Łącz równolegle ogniwa tego samego typu, naładowane do tego samego napięcia."
+ ],
+ "wydruk": {
+  "rodzaj": "koszyk_18650",
+  "ogniwa": 2
+ },
+ "zestaw": {
+  "wkrety": {
+   "wkret_2x10": 4
+  },
+  "inne": [
+   [
+    4,
+    "pasek pianki samoprzylepnej 2 mm (EVA lub neopren), 10 × 33 mm, pod łuk obejmy"
+   ],
+   [
+    4,
+    "blaszka stykowa 18650, 16,5 × 16 lub 18,5 × 16 mm, 0,3 mm; na biegun − ze sprężyną"
+   ]
+  ],
+  "kroki": [
+   [
+    "Włóż blaszki w kieszenie koszyka",
+    "Przylutuj do nich przewody, zanim włożysz ogniwo. Biegun + po stronie znaku +."
+   ]
+  ],
+  "kroki_koncowe": [
+   [
+    "Włóż ogniwa i załóż obejmy",
+    "Dopiero teraz, gdy wszystko jest przylutowane i sprawdzone miernikiem. Pod łuk obejmy przyklej piankę. Obejmy: 4× Wkręt Ø2×10, do oporu na słupkach."
+   ]
+  ]
+ }
+}

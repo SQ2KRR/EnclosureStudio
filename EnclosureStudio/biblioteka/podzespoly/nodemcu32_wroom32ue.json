@@ -1,0 +1,673 @@
+{
+ "schemat": 2,
+ "id": "nodemcu32_wroom32ue",
+ "nazwa": "NodeMCU-32 z ESP32-WROOM-32UE, micro-USB, IPEX",
+ "skrot": "NodeMCU-32",
+ "kategoria": "Mikrokontrolery",
+ "opis": "Płytka Ai-Thinker NodeMCU-32 V1.3, 38 goldpinów w dół, gniazdo IPEX na antenę zewnętrzną, bez otworów montażowych.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 49,
+   "zrodlo": "pomiar",
+   "opis": "Długość płytki",
+   "tolerancja": 0.2
+  },
+  "pcb_szer": {
+   "wartosc": 25.5,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki",
+   "tolerancja": 0.2
+  },
+  "wys_gora": {
+   "wartosc": 5,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość samej płytki z elementami, od spodu laminatu",
+   "tolerancja": 0.2,
+   "uwaga": "Bez goldpinów. Najwyższy jest moduł ESP32."
+  },
+  "wys_calkowita": {
+   "wartosc": 20,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość całości z goldpinami i przewodami",
+   "tolerancja": 0.5,
+   "uwaga": "Potwierdzone: 20 mm zawiera 5 mm samej płytki."
+  },
+  "wys_dol": {
+   "wartosc": "wys_calkowita - wys_gora",
+   "zrodlo": "wyliczenie",
+   "opis": "Miejsce na goldpiny i przewody pod płytką"
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość laminatu",
+   "tolerancja": 0.2,
+   "uwaga": "Zdjęcie boku daje 1,3–1,5 mm."
+  },
+  "wys_lutow_gora": {
+   "wartosc": 1.5,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość lutów goldpinów nad laminatem",
+   "tolerancja": 0.3
+  },
+  "wys_plastiku_listwy": {
+   "wartosc": 2.5,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość plastiku listwy pod płytką",
+   "tolerancja": 0.2
+  },
+  "wys_pinow": {
+   "wartosc": 8.5,
+   "zrodlo": "zdjecie",
+   "opis": "Koniec goldpinów pod płytką",
+   "tolerancja": 0.8,
+   "uwaga": "Tyle zajmują piny bez przylutowanych przewodów."
+  },
+  "raster": {
+   "wartosc": 2.54,
+   "zrodlo": "zdjecie",
+   "opis": "Raster goldpinów",
+   "tolerancja": 0.02,
+   "uwaga": "19 pinów w rzędzie potwierdza raster na wyprostowanym zdjęciu."
+  },
+  "pin_od_usb": {
+   "wartosc": "(pcb_dl - 18*raster)/2",
+   "zrodlo": "wyliczenie",
+   "opis": "Pierwszy pin od krawędzi z USB"
+  },
+  "pin_od_boku": {
+   "wartosc": 1.3,
+   "zrodlo": "zdjecie",
+   "opis": "Oś rzędu pinów od boku płytki",
+   "tolerancja": 0.2
+  },
+  "koszulka_sr": {
+   "wartosc": 2.8,
+   "zrodlo": "zdjecie",
+   "opis": "Średnica koszulki na lutowanym przewodzie",
+   "tolerancja": 0.4
+  },
+  "modul_od": {
+   "wartosc": 29.3,
+   "zrodlo": "zdjecie",
+   "opis": "Początek modułu ESP32 od krawędzi z USB",
+   "tolerancja": 0.4
+  },
+  "modul_dl": {
+   "wartosc": 19.2,
+   "zrodlo": "zalozenie",
+   "opis": "Długość modułu WROOM-32UE",
+   "tolerancja": 0.2,
+   "uwaga": "Wymiar katalogowy; zdjęcie daje 19,1 mm."
+  },
+  "modul_szer": {
+   "wartosc": 18,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość modułu WROOM-32UE",
+   "tolerancja": 0.2,
+   "uwaga": "Wymiar katalogowy; zdjęcie daje 18,2 mm."
+  },
+  "ipex_y": {
+   "wartosc": 6.9,
+   "zrodlo": "zdjecie",
+   "opis": "Oś wtyku IPEX od boku GND–CLK",
+   "tolerancja": 0.3
+  },
+  "ipex_wystaje": {
+   "wartosc": 2.0,
+   "zrodlo": "zdjecie",
+   "opis": "Wtyk IPEX poza krawędzią płytki",
+   "tolerancja": 0.4,
+   "uwaga": "Sam metal wtyku. Kabelek potrzebuje jeszcze miejsca na łuk."
+  },
+  "przycisk_wys": {
+   "wartosc": 2,
+   "zrodlo": "pomiar",
+   "opis": "Czubek mikroprzycisku nad laminatem",
+   "tolerancja": 0.1
+  },
+  "przyciski_x": {
+   "wartosc": 3.0,
+   "zrodlo": "zdjecie",
+   "opis": "Przyciski IO0 i EN od krawędzi z USB",
+   "tolerancja": 0.3
+  },
+  "io0_y": {
+   "wartosc": 5.1,
+   "zrodlo": "zdjecie",
+   "opis": "Przycisk IO0 od boku GND–CLK",
+   "tolerancja": 0.3
+  },
+  "en_y": {
+   "wartosc": 20.0,
+   "zrodlo": "zdjecie",
+   "opis": "Przycisk EN od boku GND–CLK",
+   "tolerancja": 0.3
+  },
+  "usb_os_y": {
+   "wartosc": 12.75,
+   "zrodlo": "zdjecie",
+   "opis": "Oś micro-USB od boku GND–CLK",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcie daje 12,65 mm, czyli środek płytki."
+  },
+  "usb_wysuniecie": {
+   "wartosc": 0.6,
+   "zrodlo": "pomiar",
+   "opis": "Wysunięcie gniazda micro-USB poza płytkę",
+   "tolerancja": 0.1,
+   "krytyczny": true
+  },
+  "usb_gora": {
+   "wartosc": "pcb_gr + usb_gniazdo_wys",
+   "zrodlo": "zalozenie",
+   "opis": "Górna krawędź gniazda micro-USB od spodu laminatu",
+   "tolerancja": 0.2,
+   "uwaga": "Zmierzone gniazdo 3 mm + przyjęty laminat 1,6 mm.",
+   "krytyczny": true
+  },
+  "usb_gniazdo_szer": {
+   "wartosc": 8,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość gniazda micro-USB",
+   "tolerancja": 0.2
+  },
+  "usb_gniazdo_wys": {
+   "wartosc": 3,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość gniazda micro-USB",
+   "tolerancja": 0.2
+  },
+  "usb_os_z": {
+   "wartosc": "usb_gora - usb_gniazdo_wys/2",
+   "zrodlo": "wyliczenie",
+   "opis": "Wysokość osi USB od spodu laminatu"
+  },
+  "usb_wtyczka_szer": {
+   "wartosc": 10.6,
+   "zrodlo": "norma",
+   "opis": "Szerokość obudowy wtyczki micro-USB",
+   "uwaga": "Największa dopuszczona przez normę: Micro-USB 1.01, rysunek 4-5, 10,6 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+   "krytyczny": true
+  },
+  "usb_wtyczka_wys": {
+   "wartosc": 8.5,
+   "zrodlo": "norma",
+   "opis": "Wysokość obudowy wtyczki micro-USB",
+   "uwaga": "Największa dopuszczona przez normę: Micro-USB 1.01, rysunek 4-5, 8,5 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+   "krytyczny": true
+  },
+  "usb_wtyczka_dl": {
+   "wartosc": 25.6,
+   "zrodlo": "karta",
+   "opis": "Długość obudowy wtyczki micro-USB",
+   "uwaga": "Norma nie podaje długości; to przewód Molex 68784 (10,8 × 6,4 × 25,6 mm)."
+  },
+  "usb_luz_pcb": {
+   "wartosc": 0.2,
+   "zrodlo": "zalozenie",
+   "opis": "Szczelina między płytką a ścianką z gniazdem"
+  },
+  "usb_szczelina": {
+   "wartosc": 0.4,
+   "zrodlo": "zalozenie",
+   "opis": "Dopuszczalne niedosunięcie wtyczki do gniazda",
+   "tolerancja": 0.1,
+   "uwaga": "Większe zagłębienie gniazda grozi niepewnym stykiem."
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1D2126"
+  },
+  {
+   "nazwa": "listwa GND–CLK",
+   "rola": "twarde",
+   "od": [
+    0.3,
+    "pin_od_boku - 1.25",
+    "-wys_plastiku_listwy"
+   ],
+   "do": [
+    "pcb_dl - 0.3",
+    "pin_od_boku + 1.25",
+    0
+   ],
+   "barwa": "#23272C"
+  },
+  {
+   "nazwa": "listwa 3V3–5V",
+   "rola": "twarde",
+   "od": [
+    0.3,
+    "pcb_szer - pin_od_boku - 1.25",
+    "-wys_plastiku_listwy"
+   ],
+   "do": [
+    "pcb_dl - 0.3",
+    "pcb_szer - pin_od_boku + 1.25",
+    0
+   ],
+   "barwa": "#23272C"
+  },
+  {
+   "nazwa": "piny GND–CLK",
+   "rola": "twarde",
+   "od": [
+    "pin_od_usb - 0.35",
+    "pin_od_boku - 0.35",
+    "-wys_pinow"
+   ],
+   "do": [
+    "pcb_dl - pin_od_usb + 0.35",
+    "pin_od_boku + 0.35",
+    "-wys_plastiku_listwy"
+   ],
+   "barwa": "#C9CDD2"
+  },
+  {
+   "nazwa": "piny 3V3–5V",
+   "rola": "twarde",
+   "od": [
+    "pin_od_usb - 0.35",
+    "pcb_szer - pin_od_boku - 0.35",
+    "-wys_pinow"
+   ],
+   "do": [
+    "pcb_dl - pin_od_usb + 0.35",
+    "pcb_szer - pin_od_boku + 0.35",
+    "-wys_plastiku_listwy"
+   ],
+   "barwa": "#C9CDD2"
+  },
+  {
+   "nazwa": "luty GND–CLK",
+   "rola": "twarde",
+   "od": [
+    "pin_od_usb - 1",
+    "pin_od_boku - 1",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - pin_od_usb + 1",
+    "pin_od_boku + 1",
+    "pcb_gr + wys_lutow_gora"
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "luty 3V3–5V",
+   "rola": "twarde",
+   "od": [
+    "pin_od_usb - 1",
+    "pcb_szer - pin_od_boku - 1",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - pin_od_usb + 1",
+    "pcb_szer - pin_od_boku + 1",
+    "pcb_gr + wys_lutow_gora"
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "moduł ESP32",
+   "rola": "twarde",
+   "od": [
+    "modul_od",
+    "pcb_szer/2 - modul_szer/2",
+    "pcb_gr"
+   ],
+   "do": [
+    "modul_od + modul_dl",
+    "pcb_szer/2 + modul_szer/2",
+    "wys_gora"
+   ],
+   "barwa": "#C8CCD0"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    6,
+    3,
+    "pcb_gr"
+   ],
+   "do": [
+    "modul_od - 0.3",
+    "pcb_szer - 3",
+    "pcb_gr + 2.2"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "przycisk IO0",
+   "rola": "twarde",
+   "od": [
+    0.6,
+    3.4,
+    "pcb_gr"
+   ],
+   "do": [
+    6,
+    6.8,
+    "pcb_gr + 2"
+   ],
+   "barwa": "#6B7178"
+  },
+  {
+   "nazwa": "przycisk EN",
+   "rola": "twarde",
+   "od": [
+    0.6,
+    18.3,
+    "pcb_gr"
+   ],
+   "do": [
+    6,
+    21.7,
+    "pcb_gr + 2"
+   ],
+   "barwa": "#6B7178"
+  },
+  {
+   "nazwa": "wtyk IPEX",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl - 3.5",
+    "ipex_y - 1.5",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl + ipex_wystaje",
+    "ipex_y + 1.5",
+    "wys_gora"
+   ],
+   "barwa": "#D9B45B"
+  },
+  {
+   "nazwa": "gniazdo micro-USB",
+   "rola": "przelotowe",
+   "od": [
+    "-usb_wysuniecie",
+    "usb_os_y - usb_gniazdo_szer/2",
+    "usb_gora - usb_gniazdo_wys"
+   ],
+   "do": [
+    5,
+    "usb_os_y + usb_gniazdo_szer/2",
+    "usb_gora"
+   ],
+   "barwa": "#D5D8DB",
+   "os": 0,
+   "r": 0.6
+  },
+  {
+   "nazwa": "przewód 5V (różowy)",
+   "rola": "przewody",
+   "od": [
+    "pin_od_usb + 0*raster - koszulka_sr/2",
+    "pcb_szer - pin_od_boku - koszulka_sr/2",
+    "-wys_dol"
+   ],
+   "do": [
+    "pin_od_usb + 0*raster + koszulka_sr/2",
+    "pcb_szer - pin_od_boku + koszulka_sr/2",
+    "-wys_plastiku_listwy"
+   ],
+   "barwa": "#C98A8F",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "przewód P16 (biały)",
+   "rola": "przewody",
+   "od": [
+    "pin_od_usb + 7*raster - koszulka_sr/2",
+    "pin_od_boku - koszulka_sr/2",
+    "-wys_dol"
+   ],
+   "do": [
+    "pin_od_usb + 7*raster + koszulka_sr/2",
+    "pin_od_boku + koszulka_sr/2",
+    "-wys_plastiku_listwy"
+   ],
+   "barwa": "#D8DAD3",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "przewód P17 (zielony)",
+   "rola": "przewody",
+   "od": [
+    "pin_od_usb + 8*raster - koszulka_sr/2",
+    "pin_od_boku - koszulka_sr/2",
+    "-wys_dol"
+   ],
+   "do": [
+    "pin_od_usb + 8*raster + koszulka_sr/2",
+    "pin_od_boku + koszulka_sr/2",
+    "-wys_plastiku_listwy"
+   ],
+   "barwa": "#1E8A34",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "przewód GND (szary)",
+   "rola": "przewody",
+   "od": [
+    "pin_od_usb + 18*raster - koszulka_sr/2",
+    "pin_od_boku - koszulka_sr/2",
+    "-wys_dol"
+   ],
+   "do": [
+    "pin_od_usb + 18*raster + koszulka_sr/2",
+    "pin_od_boku + koszulka_sr/2",
+    "-wys_plastiku_listwy"
+   ],
+   "barwa": "#6E7F8F",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "usb",
+   "nazwa": "micro-USB",
+   "rodzaj": "usb_micro",
+   "punkt": [
+    "-usb_wysuniecie",
+    "usb_os_y",
+    "usb_os_z"
+   ],
+   "os": [
+    -1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "-(usb_wysuniecie - usb_luz_pcb)",
+   "wtyk_od_czola": "usb_szczelina",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "usb_gniazdo_szer",
+    "wys": "usb_gniazdo_wys",
+    "r": 0.6
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "usb_wtyczka_szer",
+    "wys": "usb_wtyczka_wys",
+    "r": 1.5,
+    "dlugosc": "usb_wtyczka_dl"
+   }
+  },
+  {
+   "id": "io0",
+   "nazwa": "przycisk IO0",
+   "rodzaj": "dostep",
+   "domyslnie": "brak",
+   "punkt": [
+    "przyciski_x",
+    "io0_y",
+    "pcb_gr + przycisk_wys"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 2.6
+   }
+  },
+  {
+   "id": "en",
+   "nazwa": "przycisk EN",
+   "rodzaj": "dostep",
+   "domyslnie": "brak",
+   "punkt": [
+    "przyciski_x",
+    "en_y",
+    "pcb_gr + przycisk_wys"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 2.6
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "zasilanie_5v",
+   "nazwa": "5V",
+   "punkt": [
+    "pin_od_usb + 0*raster",
+    "pcb_szer - pin_od_boku",
+    "-wys_dol"
+   ],
+   "napiecie": 5
+  },
+  {
+   "id": "p16",
+   "nazwa": "P16",
+   "punkt": [
+    "pin_od_usb + 7*raster",
+    "pin_od_boku",
+    "-wys_dol"
+   ]
+  },
+  {
+   "id": "p17",
+   "nazwa": "P17",
+   "punkt": [
+    "pin_od_usb + 8*raster",
+    "pin_od_boku",
+    "-wys_dol"
+   ]
+  },
+  {
+   "id": "masa",
+   "nazwa": "GND",
+   "punkt": [
+    "pin_od_usb + 18*raster",
+    "pin_od_boku",
+    "-wys_dol"
+   ]
+  },
+  {
+   "id": "ipex",
+   "nazwa": "antena IPEX",
+   "punkt": [
+    "pcb_dl + ipex_wystaje",
+    "ipex_y",
+    "(pcb_gr + wys_gora)/2"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "szyny",
+  "mozliwe": [
+   "szyny",
+   "zatrzaski",
+   "brak"
+  ],
+  "odstep": 15.5,
+  "podparcie_od_boku": 4.0,
+  "podparcie_szer": 2.4,
+  "podparcie_od": 6,
+  "podparcie_do": "pcb_dl - 3",
+  "wys_zaczepu": "pcb_gr + wys_lutow_gora + 0.2",
+  "strefy_ogranicznika": [
+   [
+    0.3,
+    3.4
+   ],
+   [
+    "pcb_szer - 3.4",
+    "pcb_szer - 0.3"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   26,
+   40
+  ]
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "nodemcu32_gora.jpg",
+   "od": [
+    -1.2,
+    0
+   ],
+   "do": [
+    51,
+    25.5
+   ]
+  },
+  "dol": {
+   "plik": "nodemcu32_dol.jpg",
+   "od": [
+    -1.2,
+    0
+   ],
+   "do": [
+    51,
+    25.5
+   ]
+  }
+ },
+ "zdjecia": [
+  "1730.jpg",
+  "1731.jpg",
+  "1733.jpg"
+ ],
+ "uwagi": [
+  "Oś X biegnie od krawędzi z micro-USB, Y od boku GND–CLK.",
+  "Podpory stoją między rzędami goldpinów, a zaczepy omijają wtyk IPEX.",
+  "Po odlutowaniu przewodów odstęp od dna można zmniejszyć do ok. 9 mm.",
+  "Przy docisku wkrętem Ø2 łeb opierałby się na lutach goldpinów, dlatego nie ma tego mocowania na liście."
+ ]
+}

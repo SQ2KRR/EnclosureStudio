@@ -1,0 +1,237 @@
+{
+ "schemat": 2,
+ "id": "antena_wifi_ipex_100",
+ "nazwa": "Antena WiFi z cewką, kabelek IPEX, 100 mm",
+ "skrot": "Antena WiFi",
+ "kategoria": "Anteny",
+ "opis": "Antenka prętowa 2,4 GHz z cewką w koszulce i kabelkiem do gniazda IPEX.",
+ "wymiary": {
+  "dl_calkowita": {
+   "wartosc": 100,
+   "zrodlo": "pomiar",
+   "opis": "Długość całej anteny z kabelkiem i wtykiem",
+   "tolerancja": 1
+  },
+  "cewka_sr": {
+   "wartosc": 5,
+   "zrodlo": "pomiar",
+   "opis": "Średnica cewki w koszulce",
+   "tolerancja": 0.2
+  },
+  "cewka_dl": {
+   "wartosc": 23,
+   "zrodlo": "pomiar",
+   "opis": "Długość samej cewki",
+   "tolerancja": 0.5,
+   "krytyczny": true
+  },
+  "koszulka_dl": {
+   "wartosc": 33,
+   "zrodlo": "pomiar",
+   "opis": "Długość koszulki termokurczliwej na cewce",
+   "tolerancja": 0.5
+  },
+  "szyjka_dl": {
+   "wartosc": 8,
+   "zrodlo": "zdjecie",
+   "opis": "Długość cienkiej koszulki od strony żyły gorącej",
+   "tolerancja": 1
+  },
+  "szyjka_sr": {
+   "wartosc": 3,
+   "zrodlo": "zdjecie",
+   "opis": "Średnica cienkiej koszulki",
+   "tolerancja": 0.3
+  },
+  "koncowka_dl": {
+   "wartosc": "koszulka_dl - cewka_dl - szyjka_dl",
+   "zrodlo": "wyliczenie",
+   "opis": "Długość cienkiej koszulki od strony kabelka"
+  },
+  "drut_dl": {
+   "wartosc": 24,
+   "zrodlo": "pomiar",
+   "opis": "Długość żyły gorącej w izolacji",
+   "tolerancja": 0.5,
+   "uwaga": "Nie skracaj jej i nie zaginaj, bo antena się rozstroi.",
+   "krytyczny": true
+  },
+  "drut_sr": {
+   "wartosc": 0.6,
+   "zrodlo": "zdjecie",
+   "opis": "Średnica żyły gorącej z izolacją",
+   "tolerancja": 0.2
+  },
+  "kabel_sr": {
+   "wartosc": 1.13,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica kabelka",
+   "tolerancja": 0.1,
+   "uwaga": "Zdjęcie daje 0,9–1,1 mm."
+  },
+  "kabel_dl": {
+   "wartosc": "dl_calkowita - koszulka_dl - drut_dl",
+   "zrodlo": "wyliczenie",
+   "opis": "Kabelek z wtykiem: największa odległość od gniazda IPEX"
+  },
+  "strefa_anteny": {
+   "wartosc": 8,
+   "zrodlo": "zalozenie",
+   "opis": "Zasięg strefy wolnej od metalu wokół anteny",
+   "uwaga": "Im więcej miejsca, tym lepiej."
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "cewka",
+   "rola": "plytka",
+   "od": [
+    0,
+    "cewka_sr/2 - cewka_sr/2",
+    "cewka_sr/2 - cewka_sr/2"
+   ],
+   "do": [
+    "cewka_dl",
+    "cewka_sr/2 + cewka_sr/2",
+    "cewka_sr/2 + cewka_sr/2"
+   ],
+   "barwa": "#1B1E22",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "szyjka",
+   "rola": "twarde",
+   "od": [
+    "cewka_dl",
+    "cewka_sr/2 - szyjka_sr/2",
+    "cewka_sr/2 - szyjka_sr/2"
+   ],
+   "do": [
+    "cewka_dl + szyjka_dl",
+    "cewka_sr/2 + szyjka_sr/2",
+    "cewka_sr/2 + szyjka_sr/2"
+   ],
+   "barwa": "#1B1E22",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "żyła gorąca",
+   "rola": "twarde",
+   "od": [
+    "cewka_dl + szyjka_dl",
+    "cewka_sr/2 - drut_sr/2",
+    "cewka_sr/2 - drut_sr/2"
+   ],
+   "do": [
+    "cewka_dl + szyjka_dl + drut_dl",
+    "cewka_sr/2 + drut_sr/2",
+    "cewka_sr/2 + drut_sr/2"
+   ],
+   "barwa": "#8A8F96",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "końcówka",
+   "rola": "twarde",
+   "od": [
+    "-koncowka_dl",
+    "cewka_sr/2 - szyjka_sr/2",
+    "cewka_sr/2 - szyjka_sr/2"
+   ],
+   "do": [
+    0,
+    "cewka_sr/2 + szyjka_sr/2",
+    "cewka_sr/2 + szyjka_sr/2"
+   ],
+   "barwa": "#1B1E22",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "początek kabelka",
+   "rola": "przewody",
+   "od": [
+    "-koncowka_dl - 5",
+    "cewka_sr/2 - kabel_sr/2",
+    "cewka_sr/2 - kabel_sr/2"
+   ],
+   "do": [
+    "-koncowka_dl",
+    "cewka_sr/2 + kabel_sr/2",
+    "cewka_sr/2 + kabel_sr/2"
+   ],
+   "barwa": "#111315",
+   "ksztalt": "walec",
+   "os": 0
+  }
+ ],
+ "otwory": [],
+ "zlacza": [],
+ "strefy": [
+  {
+   "rodzaj": "antena",
+   "nazwa": "strefa anteny WiFi",
+   "od": [
+    0,
+    "-strefa_anteny",
+    "-strefa_anteny"
+   ],
+   "do": [
+    "cewka_dl + szyjka_dl + drut_dl + strefa_anteny",
+    "cewka_sr + strefa_anteny",
+    "cewka_sr + strefa_anteny"
+   ]
+  }
+ ],
+ "przylacza": [
+  {
+   "id": "kabelek",
+   "nazwa": "kabelek IPEX",
+   "punkt": [
+    "-koncowka_dl",
+    "cewka_sr/2",
+    "cewka_sr/2"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "zatrzaski",
+  "mozliwe": [
+   "zatrzaski",
+   "brak"
+  ],
+  "odstep": 8,
+  "podparcie_od_boku": 1.2,
+  "podparcie_szer": 1.4,
+  "podparcie_od": 1,
+  "podparcie_do": "cewka_dl - 1",
+  "wys_zaczepu": "0.9*cewka_sr",
+  "strefy_ogranicznika": [
+   [
+    -1.6,
+    0.7
+   ],
+   [
+    "cewka_sr - 0.7",
+    "cewka_sr + 1.6"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "cewka_dl/2 - 4",
+   "cewka_dl/2 + 4"
+  ]
+ },
+ "nakladki": {},
+ "miniatura": "antena_wifi_ipex.jpg",
+ "zdjecia": [
+  "1732.jpg"
+ ],
+ "uwagi": [
+  "Osobny podzespół, żeby dało się ją położyć z dala od płytki i metalu.",
+  "Kabelek jest giętki, więc nie wchodzi w gabaryt. Odległość od gniazda IPEX nie może przekroczyć wymiaru „kabel_dl”.",
+  "Obudowa przy antenie musi być z tworzywa bez metalu i włókna węglowego."
+ ]
+}
