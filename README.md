@@ -4,9 +4,9 @@
 
 **FreeCAD workbench for designing electronics enclosures for 3D printing.**
 
-![Enclosure Studio — obudowa TRAWIATOR RTK na ciemnym marmurze](grafiki/baner-enclosure-studio.webp)
+![Enclosure Studio — montaż elektroniki TRAWIATOR RTK na ciemnym marmurze](grafiki/prototyp/montaz/montaz_marmur.webp)
 
-*Grafika prezentacyjna opracowana na podstawie zdjęć prototypu / Presentation artwork based on actual prototype photographs.*
+*Grafika prezentacyjna opracowana generatywnie na podstawie zdjęcia montażu. Może różnić się drobnymi detalami od rzeczywistego wydruku. / AI-assisted presentation artwork based on the actual prototype.*
 
 **0.5.1 — publiczna wersja testowa / public preview**
 
@@ -29,6 +29,28 @@ Enclosure Studio pozwala rozmieścić rzeczywiste podzespoły elektroniczne i na
 
 **Eksport:** STEP (gładka bryła), STL, 3MF oraz DXF dla wzorników. Dodatek działa bez internetu i nie wymaga pozostałych dodatków Studio.
 
+## Montaż elektroniki i uszczelek — TRAWIATOR RTK
+
+**26.12.2026 — aktualny etap prototypu:** w korpusie zamontowano elektronikę i wyświetlacz, ramkę z szybką oraz uszczelkę obwodową. Do wykonania pozostało uszczelnienie złącza SMA. Próby szczelności nie przeprowadzono.
+
+![Zestaw elementów na ciemnym marmurze](grafiki/prototyp/montaz/elementy_marmur.webp)
+
+*Grafika prezentacyjna opracowana generatywnie na podstawie fotografii części; nie jest fotografią dokumentacyjną.*
+
+### Rzeczywiste fotografie montażu / Actual assembly photographs
+
+![Elektronika, pokrywa i uszczelka](grafiki/prototyp/montaz/04_obudowa_pokrywa_uszczelka.webp)
+
+| Elementy obudowy | Ramka, uszczelka okna i szybka |
+|---|---|
+| ![Elementy obudowy](grafiki/prototyp/montaz/01_elementy.webp) | ![Ramka, uszczelka okna i szybka](grafiki/prototyp/montaz/02_ramka_uszczelka_szybka.webp) |
+
+| Uszczelka obwodowa i elektronika | Gniazdo SMA do uszczelnienia |
+|---|---|
+| ![Uszczelka i elektronika](grafiki/prototyp/montaz/05_uszczelka_i_elektronika.webp) | <img src="grafiki/prototyp/montaz/06_gniazdo_sma.webp" width="360" alt="Gniazdo SMA bez uszczelki"> |
+
+*Fotografie autora zostały jedynie wykadrowane. / Actual prototype photos, cropped only. No ingress protection rating has been established.*
+
 ## Od projektu do wydruku — TRAWIATOR RTK
 
 Pierwszy fizyczny prototyp wykonany z projektu Enclosure Studio 0.5.0 (26.12.2026). Zdjęcia autora, jedynie wykadrowane; elementy nie zostały retuszowane.
@@ -41,7 +63,7 @@ Pierwszy fizyczny prototyp wykonany z projektu Enclosure Studio 0.5.0 (26.12.202
 |---|---|
 | ![Widok z góry](grafiki/prototyp/prototyp-widok-z-gory.webp) | ![Widok z boku](grafiki/prototyp/prototyp-bok-i-faktury.webp) |
 
-Wstępnie potwierdzono pasowanie dławika PG11, pokrywy i połączenia pióro–wpust. Próby szczelności, montażu elektroniki i trwałości pozostają otwarte.
+Wstępnie potwierdzono pasowanie dławika PG11, pokrywy i połączenia pióro–wpust. Na tym pierwszym etapie próby szczelności, montażu elektroniki i trwałości pozostawały otwarte; aktualny stan podano w sekcji powyżej.
 
 *Actual FDM-printed prototype. PG11 gland, lid and tongue-and-groove fit confirmed preliminarily; sealing and durability have not been tested.*
 
@@ -70,7 +92,7 @@ Wersja 0.5.1 zawiera instrukcję PDF (37 stron, wariant publiczny) oraz poprawki
 
 ## English
 
-Enclosure Studio is an offline FreeCAD workbench for creating 3D-printable electronics enclosures. Place components manually or automatically, generate the enclosure, lid, mounts, openings, textures and TPU seals, then export the parts. This is a public preview; the current interface and detailed documentation are in Polish. Hardware fit, sealing and Windows installation are not yet validated. Download and extract the ZIP, close FreeCAD, then run the Linux or Windows installer above.
+Enclosure Studio is an offline FreeCAD workbench for creating 3D-printable electronics enclosures. Place components manually or automatically, generate the enclosure, lid, mounts, openings, textures and TPU seals, then export the parts. This is a public preview; the current interface and detailed documentation are in Polish. The first enclosure has been physically assembled; SMA sealing, ingress protection and Windows installation are still unverified. Download and extract the ZIP, close FreeCAD, then run the Linux or Windows installer above.
 
 ## Studio family
 
