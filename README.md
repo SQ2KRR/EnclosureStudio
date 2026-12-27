@@ -6,7 +6,7 @@ Dodatek do FreeCAD 1.1 i nowszych do projektowania obudów elektroniki do druku 
 
 ![Prototyp TRAWIATOR RTK podczas próby terenowej](grafiki/prototyp/proba_fix/01_zestaw_fix.webp)
 
-[Pobierz ZIP](https://github.com/SQ2KRR/GeneratorPudelek/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Dokumentacja](GeneratorPudelek/README.md) · [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
+[**Pobierz ZIP instalacyjny 2.0**](https://github.com/SQ2KRR/GeneratorPudelek/raw/refs/heads/main/wydania/GeneratorPudelek-2.0.zip) · [Kod źródłowy ZIP](https://github.com/SQ2KRR/GeneratorPudelek/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Dokumentacja](GeneratorPudelek/README.md) · [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 
 ## Możliwości
 
