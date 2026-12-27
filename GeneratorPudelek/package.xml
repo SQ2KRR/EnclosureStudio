@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>Generator Pudełek</name>
+  <description>Obudowy elektroniki do druku 3D: pudełka i rury z szufladą, graficzne rozmieszczanie płytek, mocowania, przepusty, gniazdo anteny G 1/2, faktury powierzchni i uszczelki TPU.</description>
+  <version>2.0</version>
+  <date>2026-12-27</date>
+  <license file="LICENSE">LGPL-2.1-or-later</license>
+  <icon>zasoby/ikony/obudowa.svg</icon>
+  <content>
+    <workbench>
+      <name>Generator Pudełek</name>
+      <classname>EnclosureStudioWorkbench</classname>
+      <subdirectory>./</subdirectory>
+      <freecadmin>1.1.0</freecadmin>
+      <tag>enclosure</tag>
+      <tag>obudowa</tag>
+      <tag>elektronika</tag>
+      <tag>TPU</tag>
+    </workbench>
+  </content>
+</package>

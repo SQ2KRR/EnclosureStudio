@@ -1,0 +1,261 @@
+{
+ "schemat": 2,
+ "id": "dlawik_m",
+ "nazwa": "Dławik kablowy metryczny",
+ "skrot": "M20×1,5",
+ "kategoria": "Złącza panelowe",
+ "opis": "Wkręcany wprost w gwintowany, wzmocniony otwór ścianki. Rozmiar wybierzesz w zakładce Element: M12, M16, M20 albo M25, wszystkie o skoku 1,5 mm. Nie myl M20×1,5 z PG13,5: gwinty mają prawie tę samą średnicę, ale inny skok.",
+ "wariant": "M20×1,5",
+ "warianty": [
+  {
+   "nazwa": "M12×1,5",
+   "wymiary": {
+    "gwint_sr": 12,
+    "gwint_skok": 1.5,
+    "gwint_rdzen": 10.376,
+    "klucz": 15,
+    "gwint_dl": 8,
+    "kabel_min": 3.5,
+    "kabel_max": 7,
+    "przod": 22
+   }
+  },
+  {
+   "nazwa": "M16×1,5",
+   "wymiary": {
+    "gwint_sr": 16,
+    "gwint_skok": 1.5,
+    "gwint_rdzen": 14.376,
+    "klucz": 19,
+    "gwint_dl": 8,
+    "kabel_min": 4,
+    "kabel_max": 10,
+    "przod": 26
+   }
+  },
+  {
+   "nazwa": "M20×1,5",
+   "wymiary": {
+    "gwint_sr": 20,
+    "gwint_skok": 1.5,
+    "gwint_rdzen": 18.376,
+    "klucz": 25,
+    "gwint_dl": 9,
+    "kabel_min": 6,
+    "kabel_max": 13,
+    "przod": 28
+   }
+  },
+  {
+   "nazwa": "M25×1,5",
+   "wymiary": {
+    "gwint_sr": 25,
+    "gwint_skok": 1.5,
+    "gwint_rdzen": 23.376,
+    "klucz": 30,
+    "gwint_dl": 10,
+    "kabel_min": 8,
+    "kabel_max": 17,
+    "przod": 30
+   }
+  }
+ ],
+ "wymiary": {
+  "gwint_sr": {
+   "wartosc": 20,
+   "zrodlo": "norma",
+   "opis": "Średnica gwintu"
+  },
+  "gwint_skok": {
+   "wartosc": 1.5,
+   "zrodlo": "norma",
+   "opis": "Skok gwintu"
+  },
+  "gwint_rdzen": {
+   "wartosc": 18.376,
+   "zrodlo": "norma",
+   "opis": "Średnica rdzenia gwintu"
+  },
+  "gwint_kat": {
+   "wartosc": 60,
+   "zrodlo": "norma",
+   "opis": "Kąt zarysu gwintu"
+  },
+  "klucz": {
+   "wartosc": 25,
+   "zrodlo": "karta",
+   "opis": "Klucz: rozmiar po płaskich"
+  },
+  "gwint_dl": {
+   "wartosc": 9,
+   "zrodlo": "karta",
+   "opis": "Długość gwintu dławika"
+  },
+  "kabel_min": {
+   "wartosc": 6,
+   "zrodlo": "karta",
+   "opis": "Najcieńszy przewód"
+  },
+  "kabel_max": {
+   "wartosc": 13,
+   "zrodlo": "karta",
+   "opis": "Najgrubszy przewód"
+  },
+  "przod": {
+   "wartosc": 28,
+   "zrodlo": "karta",
+   "opis": "Wysunięcie poza kołnierz obudowy"
+  },
+  "przewod_dl": {
+   "wartosc": 14,
+   "zrodlo": "zalozenie",
+   "opis": "Miejsce na zagięcie przewodu za gwintem"
+  },
+  "wsun": {
+   "wartosc": "max(gwint_dl + 1 - lico_dlawika, 1.5)",
+   "zrodlo": "wyliczenie",
+   "opis": "Wysunięcie tulei gwintu do wnętrza"
+  },
+  "tuleja_r": {
+   "wartosc": "gwint_sr/2 + 2.6 + min(wsun, 4)",
+   "zrodlo": "wyliczenie",
+   "opis": "Promień tulei przy ściance"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "tuleja gwintu",
+   "rola": "rezerwa",
+   "od": [
+    "-wsun",
+    "-tuleja_r",
+    "-tuleja_r"
+   ],
+   "do": [
+    0,
+    "tuleja_r",
+    "tuleja_r"
+   ],
+   "barwa": "#4A5058",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "kołnierz dławika",
+   "rola": "przelotowe",
+   "od": [
+    "lico_dlawika + 1.5",
+    "-klucz/1.7321",
+    "-klucz/1.7321"
+   ],
+   "do": [
+    "lico_dlawika + 6.5",
+    "klucz/1.7321",
+    "klucz/1.7321"
+   ],
+   "barwa": "#2A2E33",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "nakrętka dławika",
+   "rola": "przelotowe",
+   "od": [
+    "lico_dlawika + 6.5",
+    "-klucz/2",
+    "-klucz/2"
+   ],
+   "do": [
+    "lico_dlawika + przod",
+    "klucz/2",
+    "klucz/2"
+   ],
+   "barwa": "#33383E",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "przewód",
+   "rola": "przewody",
+   "od": [
+    "-wsun - przewod_dl",
+    "-kabel_max/2",
+    "-kabel_max/2"
+   ],
+   "do": [
+    "-wsun",
+    "kabel_max/2",
+    "kabel_max/2"
+   ],
+   "barwa": "#1C1F23",
+   "ksztalt": "walec",
+   "os": 0
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "dlawik",
+   "nazwa": "dławik",
+   "rodzaj": "dlawik",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    1,
+    0,
+    0
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": "lico_dlawika",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "gwint_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "klucz*1.1547",
+    "dlugosc": "przod"
+   },
+   "panel": {
+    "gwint_sr": "gwint_sr",
+    "gwint_skok": "gwint_skok",
+    "gwint_rdzen": "gwint_rdzen",
+    "klucz": "klucz",
+    "gwint_dl": "gwint_dl",
+    "gwint_kat": "gwint_kat"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "kabel",
+   "nazwa": "przewód z dławika",
+   "punkt": [
+    "-wsun - 2",
+    0,
+    0
+   ]
+  }
+ ],
+ "montaz_opis": "Załóż podkładkę TPU, wkręć dławik od zewnątrz ręką do oporu, przełóż przewód i dopiero potem dokręć nakrętkę",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.5
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Gwint metryczny drobnozwojny według ISO 68-1 i ISO 261, skok 1,5 mm. Klucz, długość gwintu, zakres przewodu i wysokość pochodzą z karty LAPP SKINTOP ST-M (53111000–53111030). W innej marce mogą się różnić o 1–3 mm; są też wersje z dłuższym gwintem.",
+  "Wydrukuj najpierw próbnik gwintu i dobierz luz w zakładce Obudowa.",
+  "Szczelność daje podkładka pod kołnierzem i uszczelka wewnątrz dławika, a nie sam gwint."
+ ],
+ "podgrupa": "Dławiki kablowe"
+}

@@ -1,0 +1,265 @@
+{
+ "schemat": 2,
+ "id": "gniazdo_anteny_g12",
+ "nazwa": "Gniazdo do anteny (G 1/2)",
+ "skrot": "Gniazdo anteny",
+ "kategoria": "Złącza panelowe",
+ "podgrupa": "Gniazda antenowe",
+ "opis": "Gwintowana mufa 1/2 cala w ściance albo w pokrywie. Antena wkręca się wprost w obudowę, bez nakrętki od środka. Podnosi obudowę tyle, ile potrzebuje uszczelka anteny.",
+ "standard": {
+  "format": "studio.zlacze-montazowe",
+  "wersja": "1.0"
+ },
+ "warianty_nazwa": "Podparcie",
+ "wariant": "Pod uszczelką",
+ "warianty": [
+  {
+   "nazwa": "Pod uszczelką",
+   "wymiary": {
+    "pole_sr": 34
+   }
+  },
+  {
+   "nazwa": "Cały kołnierz",
+   "wymiary": {
+    "pole_sr": 48
+   }
+  }
+ ],
+ "wymiary": {
+  "gwint_sr": {
+   "wartosc": 20.955,
+   "zrodlo": "norma",
+   "opis": "Średnica gwintu"
+  },
+  "gwint_skok": {
+   "wartosc": 1.8143,
+   "zrodlo": "norma",
+   "opis": "Skok gwintu"
+  },
+  "gwint_rdzen": {
+   "wartosc": 18.631,
+   "zrodlo": "norma",
+   "opis": "Średnica rdzenia gwintu"
+  },
+  "gwint_kat": {
+   "wartosc": 55,
+   "zrodlo": "norma",
+   "opis": "Kąt zarysu gwintu"
+  },
+  "mufa_dl": {
+   "wartosc": 15,
+   "zrodlo": "pomiar",
+   "opis": "Długość gwintu razem ze ścianką"
+  },
+  "pole_sr": {
+   "wartosc": 34,
+   "zrodlo": "wyliczenie",
+   "opis": "Średnica płaskiego pola pod antenę"
+  },
+  "kolnierz_sr": {
+   "wartosc": 47.4,
+   "zrodlo": "model",
+   "opis": "Średnica kołnierza anteny"
+  },
+  "kolnierz_gr": {
+   "wartosc": 5,
+   "zrodlo": "model",
+   "opis": "Grubość kołnierza anteny"
+  },
+  "usz_wew": {
+   "wartosc": 23.9,
+   "zrodlo": "model",
+   "opis": "Uszczelka anteny: średnica wewnętrzna"
+  },
+  "usz_zew": {
+   "wartosc": 30.3,
+   "zrodlo": "model",
+   "opis": "Uszczelka anteny: średnica zewnętrzna"
+  },
+  "usz_gr": {
+   "wartosc": 2,
+   "zrodlo": "model",
+   "opis": "Uszczelka anteny: grubość"
+  },
+  "antena_sr": {
+   "wartosc": 65.4,
+   "zrodlo": "model",
+   "opis": "Średnica obudowy anteny"
+  },
+  "antena_dl": {
+   "wartosc": 150,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość anteny nad kołnierzem"
+  },
+  "kanal_sr": {
+   "wartosc": 11,
+   "zrodlo": "model",
+   "opis": "Kanał przewodu w antenie"
+  },
+  "przewod_dl": {
+   "wartosc": 15,
+   "zrodlo": "zalozenie",
+   "opis": "Miejsce na zagięcie przewodu za gniazdem"
+  },
+  "lico": {
+   "wartosc": "max(lico_anteny, mufa_dl*mufa_na_zewnatrz)",
+   "zrodlo": "wyliczenie",
+   "opis": "Odległość pola od wewnętrznego lica"
+  },
+  "wsun": {
+   "wartosc": "max(mufa_dl - lico, 0)",
+   "zrodlo": "wyliczenie",
+   "opis": "Wysunięcie mufy do wnętrza"
+  },
+  "mufa_r": {
+   "wartosc": "gwint_sr/2 + 2.8",
+   "zrodlo": "wyliczenie",
+   "opis": "Promień mufy"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "mufa gwintu",
+   "rola": "rezerwa",
+   "od": [
+    "-wsun",
+    "-mufa_r",
+    "-mufa_r"
+   ],
+   "do": [
+    0,
+    "mufa_r",
+    "mufa_r"
+   ],
+   "barwa": "#4A5058",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "kołnierz anteny",
+   "rola": "przelotowe",
+   "od": [
+    "lico",
+    "-kolnierz_sr/2",
+    "-kolnierz_sr/2"
+   ],
+   "do": [
+    "lico + kolnierz_gr",
+    "kolnierz_sr/2",
+    "kolnierz_sr/2"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "antena",
+   "rola": "przelotowe",
+   "od": [
+    "lico + kolnierz_gr",
+    "-antena_sr/2",
+    "-antena_sr/2"
+   ],
+   "do": [
+    "lico + kolnierz_gr + antena_dl",
+    "antena_sr/2",
+    "antena_sr/2"
+   ],
+   "barwa": "#E4E7EA",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "przewód",
+   "rola": "przewody",
+   "od": [
+    "-wsun - przewod_dl",
+    "-kanal_sr/2",
+    "-kanal_sr/2"
+   ],
+   "do": [
+    "-wsun",
+    "kanal_sr/2",
+    "kanal_sr/2"
+   ],
+   "barwa": "#1C1F23",
+   "ksztalt": "walec",
+   "os": 0
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "antena",
+   "nazwa": "gniazdo anteny",
+   "rodzaj": "antena",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    1,
+    0,
+    0
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": "lico",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "gwint_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "kolnierz_sr",
+    "dlugosc": "kolnierz_gr"
+   },
+   "panel": {
+    "gwint_sr": "gwint_sr",
+    "gwint_skok": "gwint_skok",
+    "gwint_rdzen": "gwint_rdzen",
+    "gwint_kat": "gwint_kat",
+    "mufa_dl": "mufa_dl",
+    "pole_sr": "pole_sr",
+    "kolnierz_sr": "kolnierz_sr",
+    "kolnierz_gr": "kolnierz_gr",
+    "usz_wew": "usz_wew",
+    "usz_zew": "usz_zew",
+    "usz_gr": "usz_gr",
+    "antena_sr": "antena_sr",
+    "antena_dl": "antena_dl",
+    "lico": "lico",
+    "wsun": "wsun"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "kabel",
+   "nazwa": "przewód anteny",
+   "punkt": [
+    "-wsun - 2",
+    0,
+    0
+   ]
+  }
+ ],
+ "montaz_opis": "Włóż uszczelkę TPU w rowek kołnierza, przełóż przewód przez gniazdo i wkręć antenę ręką do oporu. Przewód podłącz do płytki dopiero teraz, bo obraca się razem z anteną",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.5
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Gwint G 1/2 według ISO 228-1 z luzem 0,15 mm na stronę, taki sam jak w nakrętce z kompletu anteny QFH. Przymierz antenę do próbnika gwintu.",
+  "Antena ma własną uszczelkę w rowku kołnierza Ø23,3–30,9 mm. Obudowa daje jej płaskie pole.",
+  "Standard „Złącze Studio” 1.0: szczyt zwoju anteny przecina kierunek +x w płaszczyźnie pola."
+ ]
+}

@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 2.0 — 27.12.2026
+
+- Polska nazwa Generator Pudełek i migracja instalacji.
+- Obudowy rurowe z szufladą, nowe narzędzia rozmieszczania i złącza, rozbudowa interfejsu.
+- Przygotowano publiczny wariant paczki bez prywatnych materiałów.
+
+## Wcześniejsze wydania
+
+# Historia zmian
+
 ## 0.6.1 — 26.12.2026
 
 - Czytelne błędy otwierania JSON i FCStd, w tym komunikat o wymaganej wersji.

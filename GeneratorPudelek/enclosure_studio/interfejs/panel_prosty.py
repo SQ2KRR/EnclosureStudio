@@ -1,0 +1,223 @@
+"""Tryb prosty: jedna strona od profilu do eksportu, na tym samym projekcie co tryb zaawansowany."""
+
+from ..bryly import zespol as zs
+from ..dokument import srodowisko
+from ..rdzen import podpowiedzi, powierzchnie as pw, faktury, uklad_rury
+from ..rdzen import projekt as pr
+from ..rdzen.pismo import CZCIONKI
+from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.umieszczenie import W_POKRYWIE
+from ..rdzen.wnetrze import BOCZNE
+from .kontrolki import Karta, Komunikat, Lista, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, wielka, wskaz
+from .panel_elementu import wiersz, wiersze_uszczelki, wybor_miejsca, wybor_scianki, wybor_wyprowadzenia
+from .panel_faktury import BOKI
+from .panel_obudowy import StronaParametrow
+from .panel_rury import UstawieniaRury, wybor_ksztaltu
+from .qt import Qt, QtCore, QtWidgets, Signal
+
+GDZIE = {"boki": "Ścianki", "pokrywa": "Pokrywa", "wszedzie": "Ścianki i pokrywa"}
+POWIERZCHNIE = {"boki": BOKI, "pokrywa": ("pokrywa",), "wszedzie": (*BOKI, "pokrywa")}
+RODZAJE_POMIJANE = (*W_POKRYWIE, "regulacja")      # okna, diody i otwory na wkrętak dobiera program albo tryb zaawansowany
+Z_MIEJSCEM = ("sterowanie", "antena")              # te stoją w pokrywie albo w ściance, więc zamiast wyprowadzenia mają miejsce
+NAJWIECEJ_NAZW = 4
+
+
+class PanelProsty(StronaParametrow):
+    przejdz = Signal(str)            # zakładka trybu zaawansowanego
+    zapisz_tpu = Signal()
+    krok_po_kroku = Signal()
+
+    def __init__(self, sesja, styl):
+        super().__init__(sesja, styl)
+        self._pokazane, self.zlacza, self.kroki = None, {}, []
+        t = self.tresc
+        self.zmiany = pion(odstep=4)
+        t.addLayout(self.zmiany)
+        self.rura = UstawieniaRury(self, False)
+        t.addWidget(self._krok("Kształt obudowy").dodaj(wybor_ksztaltu(self), self.rura))
+        self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, podpowiedz=T("profil"))
+        self.profil.wybrano.connect(lambda _: self._profil())
+        self.wzmocnij = dymek(QtWidgets.QCheckBox("Wzmocnij"), T("wzmocnij"))
+        self.wzmocnij.clicked.connect(lambda _: self._profil())
+        self.sekcja_profilu = self._krok("Profil pudełka").dodaj(self.profil, self.wzmocnij)
+        t.addWidget(self.sekcja_profilu)
+        self.elementy = pion(odstep=6)
+        t.addWidget(self._krok("Płytki i złącza").dodaj(self.elementy))
+        self.szczelna = dymek(QtWidgets.QCheckBox("Szczelna obudowa z uszczelkami TPU"), T("uszczelnienie"))
+        self.szczelna.clicked.connect(lambda _: self._uszczelnij())
+        self.lista_uszczelek = etykieta("", "trzeci", True)
+        self.guzik_tpu = guzik("Zapisz części z TPU…", self.zapisz_tpu.emit, podpowiedz=T("zapisz_tpu_prosty"))
+        t.addWidget(self._krok("Uszczelnienie").dodaj(self.szczelna, self.lista_uszczelek, self.guzik_tpu))
+        self.napis = dymek(QtWidgets.QLineEdit(self.p["napis"]), T("napis"))
+        self.napis.setPlaceholderText("Tekst na pokrywie")
+        self.napis.editingFinished.connect(self._napis)
+        t.addWidget(self._krok("Napis").dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()})))
+        self.wzor = Lista({pw.GLADKA: "Gładka", **{k: w.nazwa for k, w in faktury.WZORY.items()}, "rozne": "Różne na ściankach"}, pw.GLADKA)
+        self.wzor.wybrano.connect(lambda _: self._faktura())
+        self.gdzie = Wybor(GDZIE, "boki", podpowiedz=T("prosty_gdzie"))
+        self.gdzie.wybrano.connect(lambda _: self._faktura())
+        self.sekcja_faktury = self._krok("Faktura").dodaj(wiersz("Wzór", self.wzor, "prosty_faktura"), self.gdzie)
+        t.addWidget(self.sekcja_faktury)
+        self.stan = pion(odstep=6)
+        t.addWidget(self._krok("Sprawdzenie i eksport").dodaj(self.stan))
+        t.addStretch(1)
+        sesja.zaznaczono.connect(self._elementy)
+        sesja.wskazano_zlacze.connect(self._pokaz_zlacze)
+        self.odswiez()
+
+    def _krok(self, tytul):
+        """Kolejna sekcja strony; numer dostaje dopiero przy odświeżaniu, bo rura ma ich mniej niż pudełko."""
+        s = Sekcja(tytul)
+        self.kroki.append((s, tytul))
+        return s
+
+    def _ponumeruj(self):
+        for numer, (s, tytul) in enumerate(((s, t) for s, t in self.kroki if not s.isHidden()), 1):
+            s.tytul = f"{numer}  {tytul}"
+            s.pokaz(s.otwarta)
+
+    # ---- zmiany
+
+    def _profil(self):
+        profil = next(k for k, g in self.profil.przyciski.items() if g.isChecked())
+        self.sesja.zmien(lambda p: pr.zastosuj_profil(p, profil, self.szczelna.isChecked(), self.wzmocnij.isChecked()))
+
+    def _uszczelnij(self):
+        if self.sesja.rurowa:
+            self.sesja.zmien(lambda p: uklad_rury.uszczelnij(p, self.szczelna.isChecked()))
+        else:
+            self._profil()
+
+    def _napis(self):
+        if self.napis.text() != self.p["napis"]:
+            self.sesja.zmien(lambda p: p["parametry"].update(napis=self.napis.text()))
+
+    def _faktura(self):
+        wzor, gdzie = self.wzor.currentData(), next(k for k, g in self.gdzie.przyciski.items() if g.isChecked())
+        if wzor == "rozne":
+            self.odswiez()
+            return
+        nowe = {} if wzor == pw.GLADKA else {n: pw.domyslna(wzor) for n in POWIERZCHNIE[gdzie]}
+        self.sesja.zmien(lambda p: p.update(faktury=nowe))
+
+    # ---- odświeżanie
+
+    def odswiez(self):
+        super().odswiez()
+        projekt, rurowa = self.sesja.projekt, self.sesja.rurowa
+        self.rura.odswiez()
+        self.sekcja_profilu.setVisible(not rurowa)
+        self.sekcja_faktury.setVisible(not rurowa)
+        self._ponumeruj()
+        self.napis.setPlaceholderText("Tekst na boku rury" if rurowa else "Tekst na pokrywie")
+        self.profil.ustaw(projekt["profil"])
+        self.wzmocnij.setChecked(self.p["zebra"] and self.p["oslony_zlaczy"])
+        self.szczelna.setChecked(self.p["uszczelnienie"])
+        self.szczelna.setEnabled(rurowa or projekt["profil"] not in ("uszczelniana", "terenowa"))
+        if not self.napis.hasFocus():
+            self.napis.setText(self.p["napis"])
+        self._pokaz_fakture(pw.przypisane(projekt))
+        self._pokaz_uszczelki()
+        self._pokaz_zmiany(pr.zmienione_poza_profilem(projekt))
+        self._elementy()
+        self._pokaz_stan()
+
+    def _pokaz_fakture(self, przypisane):
+        wzory = {f["wzor"] for f in przypisane.values()}
+        self.wzor.ustaw(pw.GLADKA if not wzory else wzory.pop() if len(wzory) == 1 else "rozne")
+        gdzie = next((k for k, n in POWIERZCHNIE.items() if set(n) == set(przypisane)), None)
+        if gdzie:
+            self.gdzie.ustaw(gdzie)
+
+    def _pokaz_uszczelki(self):
+        plan = self.sesja.plan
+        nazwy = [zs.nazwa_czesci(k, plan.projekt) for k in plan.czesci() if zs.material(k) == "TPU"] if plan else []
+        nazwy += ["Uszczelka pokrywy"] if self.p["uszczelnienie"] and not self.sesja.rurowa else []
+        nazwy += ["Uszczelka szybki"] if plan and plan.oprawy else []
+        self.lista_uszczelek.setText("Powstaną: " + ", ".join(n[:1].lower() + n[1:] for n in sorted(nazwy)) + ". Kształt uszczelki zmienisz po kliknięciu złącza na planszy." if nazwy else "Bez uszczelek. Wystarczy do obudowy, która stoi w pomieszczeniu.")
+        self.guzik_tpu.setEnabled(bool(nazwy))
+
+    def _pokaz_zmiany(self, zmienione):
+        oproznij(self.zmiany)
+        if not zmienione:
+            return
+        nazwy = [podpowiedzi.nazwa(k).lower() for k in zmienione[:NAJWIECEJ_NAZW]]
+        reszta = f" i {len(zmienione) - NAJWIECEJ_NAZW} innych" if len(zmienione) > NAJWIECEJ_NAZW else ""
+        self.zmiany.addWidget(Komunikat(self.styl, "informacja", f"Inne niż w profilu: {', '.join(nazwy)}{reszta}."))
+        self.zmiany.addLayout(poziom(guzik("Pokaż w zaawansowanym", lambda: self.przejdz.emit("obudowa"), "lekki", T("przejdz_do_zaawansowanego")),
+                                     guzik("Przywróć profil", lambda: self.sesja.zmien(pr.wroc_do_profilu), "lekki", T("przywroc_profil")), None))
+
+    def _pokaz_stan(self):
+        oproznij(self.stan)
+        r = self.sesja.raport
+        if r.bledy:
+            self.stan.addWidget(Komunikat(self.styl, "blad", f"Do poprawienia: {len(r.bledy)}. {r.bledy[0].tresc}"))
+        else:
+            wazne = [u for u in r.ostrzezenia if u.kod != "niepotwierdzony"]
+            self.stan.addWidget(Komunikat(self.styl, "ostrzezenie" if wazne else "gotowe", f"Uwagi: {len(wazne)}. {wazne[0].tresc}" if wazne else "Bez błędów. Przelicz bryły, a potem wyeksportuj pliki przyciskami na dole."))
+        self.stan.addWidget(guzik("Pokaż całą kontrolę", lambda: self.przejdz.emit("kontrola"), podpowiedz=T("zakladka_kontrola")))
+
+    # ---- płytki i złącza
+
+    def _elementy(self):
+        """Przebudowa tylko wtedy, gdy zmieniło się coś poza położeniem: przeciąganie ma być płynne."""
+        plan, projekt = self.sesja.plan, self.sesja.projekt
+        sciany = {(z.element, z.ident): z.sciana for z in plan.zlacza()} if plan else {}
+        stan = (tuple(self.sesja.zaznaczenie), [(e["id"], e["typ"], e["nazwa"], str(e["zlacza"]), str(e["blokady"])) for e in projekt["elementy"]], sciany)
+        if stan == self._pokazane:
+            return
+        self._pokazane, self.zlacza = stan, {}
+        oproznij(self.elementy)
+        if not projekt["elementy"]:
+            self.elementy.addWidget(dymek(etykieta("Przeciągnij podzespół z biblioteki na planszę albo kliknij go dwukrotnie.", "drugi", True), T("dodaj_plytke")))
+            self.elementy.addWidget(guzik("Obudowa krok po kroku…", self.krok_po_kroku.emit, "glowny", T("krok_po_kroku")))
+            return
+        for e in projekt["elementy"]:
+            self.elementy.addWidget(self._karta(e, plan.umieszczone[e["id"]].zlacza if plan else []))
+        self.elementy.addLayout(poziom(guzik("Zaproponuj układ…", lambda: self.przejdz.emit("uklad"), podpowiedz=T("zakladka_uklad")),
+                                       guzik("Więcej ustawień…", lambda: self.przejdz.emit("element"), podpowiedz=T("zakladka_element"))))
+
+    def _karta(self, e, ustawione):
+        d, ustawione = self.sesja.projekt["definicje"][e["typ"]], {z.ident: z for z in ustawione}
+        uklad = pion(etykieta(e["nazwa"]), odstep=4)
+        for z in d.get("zlacza", []):
+            if z["rodzaj"] in RODZAJE_POMIJANE:
+                continue
+            for w in self._wiersze_zlacza(e, z, ustawione.get(z["id"])):
+                uklad.addLayout(w)
+        karta = Karta(uklad)
+        karta.zaznacz(e["id"] in self.sesja.zaznaczenie)
+        karta.setCursor(Qt.PointingHandCursor)
+        dymek(karta, T("zaznacz_na_planszy"))
+        karta.klik.connect(lambda i=e["id"]: self.sesja.zaznacz([i]))
+        return karta
+
+    def _wiersze_zlacza(self, e, z, ustawione):
+        """Wybory przy jednym złączu; uszczelkę pokazuje tylko zaznaczony element, żeby lista płytek nie urosła."""
+        if z["rodzaj"] in Z_MIEJSCEM or z.get("panelowe") and z["rodzaj"] != "dlawik":
+            glowny = wybor_miejsca(self.sesja, e, ustawione)
+            yield wiersz("Miejsce", glowny, "miejsce_sterowania")
+        else:
+            glowny = wybor_wyprowadzenia(self.sesja, e, z)
+            yield wiersz(wielka(z["nazwa"]), glowny, "wyprowadzenie")
+            if ustawione and ustawione.sciana in BOCZNE and glowny.currentData() not in ("brak", "wewnatrz"):
+                yield wiersz("Ścianka", wybor_scianki(self.sesja, e, z, ustawione.sciana), "sciana_zlacza")
+        self.zlacza[e["id"], z["id"]] = glowny
+        if ustawione and e["id"] in self.sesja.zaznaczenie:
+            yield from wiersze_uszczelki(self.sesja, e, ustawione)
+
+    def _pokaz_zlacze(self, ident, zlacze):
+        cel = self.zlacza.get((ident, zlacze))
+        if cel is not None and self.isVisible():
+            obszar = self.findChild(QtWidgets.QScrollArea)
+            QtCore.QTimer.singleShot(0, lambda: wskaz(obszar, cel))
+
+
+def zapisz_tpu_do_katalogu(panel, panel_uszczelki):
+    """Wspólny zapis uszczelek dla obu trybów; pyta o katalog, a wynik pokazuje dolny komunikat."""
+    katalog = QtWidgets.QFileDialog.getExistingDirectory(panel, "Gdzie zapisać uszczelki", srodowisko.katalog_eksportu())
+    if not katalog:
+        return
+    srodowisko.zapamietaj_katalog_eksportu(katalog)
+    pliki = panel_uszczelki.zapisz_tpu_w(katalog)
+    panel.komunikat("gotowe" if pliki else "blad", f"Zapisano części z TPU: {len(pliki)}, w katalogu {katalog}" if pliki else "Nie zapisano uszczelek. Powód jest w zakładce Uszczelka.")

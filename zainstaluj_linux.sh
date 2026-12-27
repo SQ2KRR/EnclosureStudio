@@ -6,7 +6,7 @@
 #   ./zainstaluj_linux.sh ~/Pobrane/FreeCAD.AppImage   używa wskazanego pliku
 
 tu="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-skrypt="$tu/EnclosureStudio/instalator/instaluj.py"
+skrypt="$tu/GeneratorPudelek/instalator/instaluj.py"
 [ -f "$skrypt" ] || skrypt="$tu/instaluj.py"
 [ -f "$skrypt" ] || { echo "Nie ma pliku instaluj.py. Rozpakuj całe archiwum i spróbuj ponownie."; exit 1; }
 

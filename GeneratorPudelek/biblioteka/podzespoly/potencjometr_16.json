@@ -1,0 +1,242 @@
+{
+ "schemat": 2,
+ "id": "potencjometr_16",
+ "nazwa": "Potencjometr obrotowy 16 mm (typ WH148)",
+ "skrot": "Potencjometr",
+ "kategoria": "Elementy sterujące",
+ "podgrupa": "Pokrętła",
+ "opis": "Potencjometr na gwint M7 z osią 6 mm i kołkiem blokującym obrót.",
+ "wymiary": {
+  "bok_a": {
+   "wartosc": 17.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość korpusu",
+   "krytyczny": true
+  },
+  "bok_b": {
+   "wartosc": 22.0,
+   "zrodlo": "zalozenie",
+   "opis": "Długość korpusu",
+   "krytyczny": true
+  },
+  "tyl": {
+   "wartosc": 12.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z wyprowadzeniami",
+   "krytyczny": true
+  },
+  "gwint": {
+   "wartosc": 7.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica gwintu"
+  },
+  "otwor_sr": {
+   "wartosc": "gwint + 0.3",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "gwint_dl": {
+   "wartosc": 7.0,
+   "zrodlo": "zalozenie",
+   "opis": "Długość gwintu od lica korpusu",
+   "krytyczny": true
+  },
+  "nakretka_sr": {
+   "wartosc": 11.6,
+   "zrodlo": "zalozenie",
+   "opis": "Nakrętka po narożnikach"
+  },
+  "nakretka_gr": {
+   "wartosc": 2.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość nakrętki"
+  },
+  "podkladka_gr": {
+   "wartosc": 0.5,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość podkładki"
+  },
+  "panel_max": {
+   "wartosc": "gwint_dl - nakretka_gr - podkladka_gr - 0.3",
+   "zrodlo": "wyliczenie",
+   "opis": "Największa grubość ścianki pod nakrętką"
+  },
+  "os_sr": {
+   "wartosc": 6.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica osi"
+  },
+  "os_koniec": {
+   "wartosc": 20.0,
+   "zrodlo": "zalozenie",
+   "opis": "Koniec osi od lica korpusu",
+   "krytyczny": true
+  },
+  "os_plaska": {
+   "wartosc": 4.5,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość osi w miejscu ścięcia (= średnicy, gdy pełna)",
+   "krytyczny": true
+  },
+  "kolek_gl": {
+   "wartosc": 1.5,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość kołka blokady obrotu (0 = brak)"
+  },
+  "kolek_szer": {
+   "wartosc": 1.2,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość kołka w kierunku promienia"
+  },
+  "kolek_gr": {
+   "wartosc": 2.6,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość kołka"
+  },
+  "kolek_x": {
+   "wartosc": 7.8,
+   "zrodlo": "zalozenie",
+   "opis": "Kołek od osi"
+  },
+  "galka_sr": {
+   "wartosc": 18,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica drukowanej gałki (0 = bez gałki)"
+  },
+  "galka_wys": {
+   "wartosc": 13,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość drukowanej gałki"
+  },
+  "wneka_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość wnęki wokół gałki (0 = tylko gdy konieczna)"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-bok_a/2",
+    "-bok_b/2",
+    "-tyl"
+   ],
+   "do": [
+    "bok_a/2",
+    "bok_b/2",
+    0
+   ],
+   "barwa": "#4A5058"
+  },
+  {
+   "nazwa": "gwint",
+   "rola": "przelotowe",
+   "od": [
+    "-gwint/2",
+    "-gwint/2",
+    0
+   ],
+   "do": [
+    "gwint/2",
+    "gwint/2",
+    "gwint_dl"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "oś",
+   "rola": "przelotowe",
+   "od": [
+    "-os_sr/2",
+    "-os_sr/2",
+    "gwint_dl"
+   ],
+   "do": [
+    "os_sr/2",
+    "os_sr/2",
+    "os_koniec"
+   ],
+   "barwa": "#D5D8DB",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "potencjometr",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "max(galka_sr, nakretka_sr)",
+    "dlugosc": "os_koniec"
+   },
+   "panel": {
+    "nakretka_sr": "nakretka_sr",
+    "nakretka_gr": "nakretka_gr + podkladka_gr",
+    "panel_max": "panel_max",
+    "galka_sr": "galka_sr",
+    "galka_wys": "galka_wys",
+    "wneka_gl": "wneka_gl",
+    "os_sr": "os_sr",
+    "os_koniec": "os_koniec",
+    "os_plaska": "os_plaska",
+    "kolek_gl": "kolek_gl",
+    "kolek_szer": "kolek_szer",
+    "kolek_gr": "kolek_gr",
+    "kolek_x": "kolek_x",
+    "kolek_y": 0
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od środka kołkiem w gniazdo, załóż podkładkę i dokręć nakrętkę",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Oś radełkowana nie pasuje do drukowanego gniazda ze ścięciem; wpisz grubość równą średnicy i wciśnij na klej albo zmień oś."
+ ]
+}

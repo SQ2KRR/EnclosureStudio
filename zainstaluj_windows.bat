@@ -3,7 +3,7 @@ rem Znajduje FreeCAD w typowych katalogach Windows i uruchamia w nim instalator.
 rem Katalog docelowy podaje sam FreeCAD.
 chcp 65001 >nul
 setlocal enabledelayedexpansion
-set "SKRYPT=%~dp0EnclosureStudio\instalator\instaluj.py"
+set "SKRYPT=%~dp0GeneratorPudelek\instalator\instaluj.py"
 if not exist "%SKRYPT%" set "SKRYPT=%~dp0instaluj.py"
 if not exist "%SKRYPT%" (
     echo Nie ma pliku instaluj.py. Rozpakuj cale archiwum i sprobuj ponownie.

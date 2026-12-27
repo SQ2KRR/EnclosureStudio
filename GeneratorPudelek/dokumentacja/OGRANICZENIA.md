@@ -1,0 +1,73 @@
+# Zakres i ograniczenia wersji 2.0
+
+## Czego ta wersja nie robi
+
+| Element | Stan |
+|---|---|
+| Faktura na zaokrąglonych narożach | Brak. Wzór kończy się przed zaokrągleniem, na płaskiej części ścianki |
+| Faktura w pliku STEP | Brak. Relief jest w STL i 3MF, STEP zawiera gładką bryłę |
+| Zwrot faktury z Surface Studio | Brak. Surface Studio dostaje niezależną kopię |
+| Zawias pokrywy | Brak |
+| Uszczelka wargowa i o własnym przekroju | Brak. Są prostokątna, z daszkiem, płaska, okrągła i owalna |
+| Nieregularny obrys obudowy | Brak. Obudowa jest prostokątna z zaokrągleniami albo rurowa |
+| Faktura na rurze | Brak. Rura jest gładka, a napis leży na płaskim polu |
+| Instrukcja PDF | Nie ma jej w tym wydaniu, na prośbę Stefana. Wróci, gdy program będzie zatwierdzony |
+| Złącza z dodatku do anten inne niż gwint | Brak. Kołnierz, bagnet i obejmę program odrzuca z wyjaśnieniem |
+| Karta podzespołu dla elementów sterujących i dławików | Brak. Kreator i zestaw dla AI robią płytki; pokrętła i przełączniki opisuje pełny plik JSON |
+| Główka przycisku przesunięta względem trzpienia | Brak. Przy krawędzi pokrywy zmieści się tylko mniejsza główka; program podaje największą |
+| Światło diody w ściance bocznej | Brak. Prześwit, światłowód i okienko działają tylko w pokrywie |
+| Koszyk 2×18650 szeregowy | Brak. Podwójny jest równoległy, bo ładowarka TP4056 obsługuje jedno ogniwo |
+| Uszczelka ze sznura | Brak, zgodnie z decyzją. Obliczenia są w `pomysly/USZCZELKA_ZE_SZNURA.md` |
+| Płytka ochronna do ogniwa w bibliotece | Brak wymiarów. Wstaw „Płytkę własną” i wpisz je |
+| Uchwyty na przewody | Brak. Trasa, długość, łuki i kolizje są liczone |
+| Automatyczne piętrowanie na półkach | Brak. Automat wykorzystuje miejsce pod wyświetlaczem, a półkę wybierasz ręcznie |
+| Obliczenia cieplne | Brak. Cel „Lepsze chłodzenie” tylko zwiększa odstępy i odsuwa elementy spod innych |
+| Obliczenia wytrzymałościowe | Brak. Wzmocnienia to sprawdzone rozwiązania konstrukcyjne bez obliczeń nośności |
+
+## Co działa z zastrzeżeniem
+
+- **Klapka przycisku z TPU** ma błonę 0,6 mm i promień dobrany z rachunku dla TPU 95A, a nie z próby. Trzpień dłuższy niż ok. 18 mm (przy dwóch przyciskach obok siebie) może się wyginać; program ostrzega.
+- **Zdjęcie w kreatorze** daje położenia z dokładnością ok. 0,3–0,5 mm, jeśli zrobiono je prosto i z daleka. Dlatego takie wymiary mają źródło „zdjęcie”.
+- **Rura z gwintowanymi dekielkami** liczy się ok. 20 s.
+- **Porównanie z wydrukiem** patrzy na kształt części. Zmiany materiału, dyszy ani ustawień slicera nie zna.
+
+- **Mankiet na wtyczkę USB** dobrano do największej wtyczki z normy. Mniejsza wtyczka będzie w nim luźniejsza: zmniejsz **Obcisk** albo grubość dopiero po przymierzeniu.
+- **Kontrola użyteczności** zna typowy trzon wkrętaka Ø4 mm, klucz z karty dławika i zgięcie przewodu o promieniu trzech średnic. Nie zna Twoich narzędzi.
+- **Elementy sterujące** (enkoder, potencjometr, przyciski, przełączniki, dioda, światłowód) mają wymiary założone, nie zmierzone. Popraw je przed drukiem.
+- **Limit trójkątów** rozrzedza siatkę tylko do kroku 0,4 mm. Bardzo duża ścianka może go przekroczyć i program o tym powie. W wersji 0.2.0 obudowa 200 × 150 × 60 mm z pięcioma fakturami i podniesionym limitem liczyła się ok. 95 s i zajęła ok. 0,9 GB pamięci.
+- **Budowa brył** trwa kilka sekund, z fakturami kilkanaście. Pasek pokazuje postęp, a **Przerwij** działa między krokami, więc reakcja może się opóźnić o czas jednego kroku.
+- **Układ automatyczny** daje dobre propozycje, ale nie dowodzi, że są najlepsze. W losowej próbie wszystkie 120 zestawów po 3–7 podzespołów dostały układ bez błędów, ale to nie gwarancja dla każdego.
+- **Kontrola na planszy** używa prostopadłościanów. Dokładne przenikanie części liczone jest przy przeliczaniu brył.
+- **Płytki obrócone o dowolny kąt** ustawisz ręcznie. Automat używa tylko 0, 90, 180 i 270°.
+- **Siła docisku i ugięcie pokrywy** to szacunki rzędu wielkości.
+- **3MF** zapisuje każdą część osobno, bez kolorów i ustawień druku.
+- **Wzory porównano z Surface Studio 1.0.1-beta.4.** Plaster miodu ma tę samą sieć, a splot ten sam przeplot 2/2. Skóra i ziarno są tu dokładniejsze i wyglądają inaczej niż tam.
+- **Ramka szybki jest wysoka**, ok. 8 mm nad pokrywą albo 10 mm z podestem, bo ma schować wkręt długości 10 mm. Z krótszym wkrętem program sam ją obniży.
+- **Ramka zasłania ekran przy patrzeniu z dużego ukosu.** Jej okno rozchyla się ku górze, ale pełnego kąta nie zachowuje.
+- **Płytki z bazy** mają część wymiarów ze zdjęć. Rozstaw otworów uznano za przyjęty, reszta czeka na potwierdzenie.
+
+## Czego nie sprawdzono
+
+- **Niczego z wersji 1.0 ani 2.0 nie drukowano.** Dotyczy to całej rury (gwint dekielków, szyny, szuflada, uchwyty), klapek TPU, gniazd N, BNC, GX i M, uszczelek w pokrywie, gniazda anteny i dławików metrycznych.
+- Kreatora ze zdjęciem nie sprawdzono na zdjęciu z telefonu Stefana, tylko na zdjęciach z biblioteki sztucznie wykrzywionych.
+- Pliku złącza nie wymieniono z działającym dodatkiem do anten. Format i wzory odtworzono z jego kodu z rozmowy, w której powstawał.
+- Zestawu dla AI nie wypróbowano na różnych modelach.
+- Gwint gniazda porównano cyfrowo z siatką anteny Stefana: luz na promieniu wynosi 0,28–0,35 mm. Antena z drukarki ma 20,5 mm zamiast 20,65 mm, więc prawdziwy luz będzie większy. Zacznij od próbnika.
+- Dławiki metryczne mają wymiary z kart LAPP SKINTOP ST-M. Inny producent może mieć inny klucz i dłuższy gwint.
+
+- Wydrukowano i złożono jeden odbiornik, z wcześniejszej wersji dodatku. Poprawek z 0.6.0 (uszczelka SMA, wyższe gniazdo USB, grubsze uszczelki) jeszcze nie wydrukowano.
+- Wymiary kołnierza i gwintu SMA na płytce RTK pochodzą ze zdjęcia. Przed drukiem korpusu wydrukuj wycinek ścianki i załóż na niego płytkę z pierścieniem.
+- Średnice kołnierzy N, BNC, GX i M8–M16 to wartości typowe. Zmierz swoje gniazdo.
+- Nie wiadomo, jak Twoja drukarka odda najdrobniejsze wzory. Do tego służy wieża faktur.
+- Otwór 2,7 mm pod M3×10 bez wkładki to przeliczenie z Twojej praktyki z Ø2, a nie pomiar.
+- Szczelności nie badano. Projekt nie ma stopnia IP. Dotyczy to uszczelki, ramki szybki i dławika.
+- Dławik PG11 wkręca się w wydruk (zdjęcia pierwszego odbiornika). Pozostałych rozmiarów PG ani żadnego metrycznego nie próbowano.
+- Drukowanych przycisków nie sprawdzono na prawdziwym mikroprzycisku. Skok 0,25 mm to wartość typowa.
+- Świateł diod nie sprawdzono na wydruku: ani jasności, ani tego, czy kolory się nie mieszają. Grubość 0,6 mm to punkt startowy do próbnika.
+- Koszyka 18650 nie wydrukowano. Siła docisku pianki i wysokość sprężyny na blaszkach są nieznane.
+- Ładowarki TP4056 i przetwornic nie sprawdzano elektrycznie. Ustawienie zworek podano według nadruku, dlatego zawsze zmierz wyjście.
+- Kontrola napięcia porównuje tylko dwa końce przewodu narysowanego wprost od wyjścia przetwornicy do wejścia płytki. Nie zna prądu, spadków ani połączeń przez przełącznik.
+- Otworów USB nie sprawdzono z prawdziwą wtyczką. Do tego służy próbnik z wycinkiem ścianki.
+- Szybka z butelki z przetłoczeniem nie przylegała do uszczelki 1,6 mm. Grubszej uszczelki z gładkim kawałkiem PET jeszcze nie próbowano.
+- Dodatku nie uruchamiano w prawdziwym Flatpaku, AppImage, Linux Mint ani Windows.
+- Wpływu obudowy na zasięg WiFi i odbiór GNSS nie mierzono.

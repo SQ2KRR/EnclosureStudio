@@ -1,0 +1,683 @@
+{
+ "schemat": 2,
+ "id": "esp32_s3_n16r8",
+ "nazwa": "ESP32-S3 N16R8, 2×USB-C",
+ "skrot": "ESP32-S3",
+ "kategoria": "Mikrokontrolery",
+ "podgrupa": "ESP32",
+ "opis": "Płytka z modułem ESP32-S3-WROOM-1, listwy pinów lutowane od góry, bez otworów montażowych.",
+ "wymiary": {
+  "dlugosc_calkowita": {
+   "wartosc": 63.5,
+   "zrodlo": "pomiar",
+   "opis": "Długość razem z anteną i gniazdami USB",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcie 1705 potwierdza, że 63,5 mm obejmuje antenę i USB: sama płytka ma ok. 56,5–57,3 mm."
+  },
+  "pcb_szer": {
+   "wartosc": 28.5,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki z listwami",
+   "tolerancja": 0.3
+  },
+  "usb_wysuniecie": {
+   "wartosc": 0.7,
+   "zrodlo": "zdjecie",
+   "opis": "Wysunięcie gniazd USB poza płytkę",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcie 1705.",
+   "krytyczny": true
+  },
+  "antena_wysuniecie": {
+   "wartosc": 5.5,
+   "zrodlo": "zdjecie",
+   "opis": "Wysunięcie anteny poza płytkę",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1705."
+  },
+  "antena_szer": {
+   "wartosc": 18.0,
+   "zrodlo": "zdjecie",
+   "opis": "Szerokość modułu z anteną",
+   "tolerancja": 0.3,
+   "uwaga": "Zdjęcie 1705."
+  },
+  "antena_od_boku": {
+   "wartosc": 5.9,
+   "zrodlo": "zdjecie",
+   "opis": "Odległość modułu od boku GND–TX–RX",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1705: 4,6 mm od rzędu 5Vin, czyli 5,9 mm od rzędu GND–TX–RX."
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zdjecie",
+   "opis": "Grubość płytki",
+   "tolerancja": 0.2,
+   "uwaga": "Zdjęcie 1714 daje ok. 1,5 mm; przyjęto typowe 1,6 mm."
+  },
+  "wys_lutow": {
+   "wartosc": 1.5,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość lutów pod płytką",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1714.",
+   "krytyczny": true
+  },
+  "wys_z_przewodami": {
+   "wartosc": 28,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość od spodu płytki do szczytu przewodów",
+   "tolerancja": 1.0
+  },
+  "wys_srodka": {
+   "wartosc": 5,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość między listwami pinów, od spodu płytki",
+   "tolerancja": 0.3
+  },
+  "wys_plastiku_listwy": {
+   "wartosc": 2.5,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość plastiku listwy nad płytką",
+   "tolerancja": 0.2,
+   "uwaga": "Zdjęcie 1714."
+  },
+  "wys_pinow": {
+   "wartosc": 8.5,
+   "zrodlo": "zdjecie",
+   "opis": "Wysokość pinów nad płytką",
+   "tolerancja": 0.5,
+   "uwaga": "Zdjęcie 1714."
+  },
+  "usb_os_com": {
+   "wartosc": 8.5,
+   "zrodlo": "pomiar",
+   "opis": "Oś USB „COM” od boku GND–TX–RX",
+   "tolerancja": 0.3,
+   "uwaga": "Podany pomiar 20 mm od drugiego boku; zdjęcie 1705: 19,7–20,2 mm od rzędu 5Vin."
+  },
+  "usb_os_natywne": {
+   "wartosc": 20.5,
+   "zrodlo": "pomiar",
+   "opis": "Oś USB „USB” od boku GND–TX–RX",
+   "tolerancja": 0.3,
+   "uwaga": "Podany pomiar 8 mm od rzędu 5Vin; zdjęcie 1705: 7,9 mm."
+  },
+  "usb_gora": {
+   "wartosc": 5,
+   "zrodlo": "pomiar",
+   "opis": "Górna krawędź gniazda USB od spodu płytki",
+   "tolerancja": 0.2
+  },
+  "usb_os_z": {
+   "wartosc": "usb_gora - usb_gniazdo_wys/2",
+   "zrodlo": "wyliczenie",
+   "opis": "Wysokość osi USB od spodu płytki"
+  },
+  "boot_x": {
+   "wartosc": 28.1,
+   "zrodlo": "zdjecie",
+   "opis": "Przycisk BOOT od krawędzi płytki z USB",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1704."
+  },
+  "rst_x": {
+   "wartosc": 33.4,
+   "zrodlo": "zdjecie",
+   "opis": "Przycisk RST od krawędzi płytki z USB",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1704."
+  },
+  "przycisk_wys": {
+   "wartosc": 2,
+   "zrodlo": "pomiar",
+   "opis": "Czubek przycisku nad laminatem",
+   "tolerancja": 0.2
+  },
+  "przyciski_y": {
+   "wartosc": 9.2,
+   "zrodlo": "zdjecie",
+   "opis": "Przyciski od boku GND–TX–RX",
+   "tolerancja": 0.4,
+   "uwaga": "Zdjęcie 1704."
+  },
+  "usb_luz_pcb": {
+   "wartosc": 0.3,
+   "zrodlo": "zalozenie",
+   "opis": "Szczelina między płytką a ścianką z gniazdami"
+  },
+  "usb_szczelina": {
+   "wartosc": 0.4,
+   "zrodlo": "wyliczenie",
+   "opis": "Dopuszczalne niedosunięcie wtyczki do gniazda",
+   "uwaga": "Z normy USB Type-C R2.0: wtyk 6,65 mm − gniazdo 6,20 mm − zalecany luz 0,05 mm (rysunki 3-1, 3-3 i 3-80)."
+  },
+  "pcb_dl": {
+   "wartosc": "dlugosc_calkowita - usb_wysuniecie - antena_wysuniecie",
+   "zrodlo": "wyliczenie",
+   "opis": "Długość samej płytki"
+  },
+  "usb_gniazdo_szer": {
+   "wartosc": 9.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość gniazda USB-C",
+   "tolerancja": 0.2,
+   "uwaga": "Typowa osłona gniazda USB-C 8,94 mm; zmierz suwmiarką."
+  },
+  "usb_gniazdo_wys": {
+   "wartosc": 3.3,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość gniazda USB-C",
+   "tolerancja": 0.2,
+   "uwaga": "Typowa osłona gniazda USB-C 3,26 mm; zmierz suwmiarką."
+  },
+  "usb_wtyczka_szer": {
+   "wartosc": 12.35,
+   "zrodlo": "norma",
+   "opis": "Szerokość obudowy wtyczki USB-C",
+   "uwaga": "Największa dopuszczona przez normę: USB Type-C R2.0, rysunek 3-3, 12,35 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+   "krytyczny": true
+  },
+  "usb_wtyczka_wys": {
+   "wartosc": 6.5,
+   "zrodlo": "norma",
+   "opis": "Wysokość obudowy wtyczki USB-C",
+   "uwaga": "Największa dopuszczona przez normę: USB Type-C R2.0, rysunek 3-3, 6,5 mm maks. Większą wtyczkę spoza normy zmierz i wpisz tutaj.",
+   "krytyczny": true
+  },
+  "usb_wtyczka_dl": {
+   "wartosc": 35,
+   "zrodlo": "norma",
+   "opis": "Długość obudowy wtyczki USB-C",
+   "uwaga": "USB Type-C R2.0, rysunek 3-3 podaje 35 mm jako wymiar orientacyjny, bez odgiętki. Zwykłe wtyczki są krótsze."
+  },
+  "strefa_anteny": {
+   "wartosc": 8.0,
+   "zrodlo": "zalozenie",
+   "opis": "Zasięg strefy wolnej od metalu wokół anteny",
+   "uwaga": "Producent modułu zaleca więcej miejsca; sprawdź kartę katalogową konkretnego modułu."
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1D2126"
+  },
+  {
+   "nazwa": "luty listwy dolnej",
+   "rola": "twarde",
+   "od": [
+    0.4,
+    0.5,
+    "-wys_lutow"
+   ],
+   "do": [
+    "pcb_dl - 0.4",
+    2.7,
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "luty listwy górnej",
+   "rola": "twarde",
+   "od": [
+    0.4,
+    "pcb_szer - 2.7",
+    "-wys_lutow"
+   ],
+   "do": [
+    "pcb_dl - 0.4",
+    "pcb_szer - 0.5",
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "kotwy USB",
+   "rola": "twarde",
+   "od": [
+    1,
+    3,
+    -1.0
+   ],
+   "do": [
+    7,
+    "pcb_szer - 3",
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "listwa dolna",
+   "rola": "twarde",
+   "od": [
+    0.3,
+    0.2,
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 0.3",
+    2.8,
+    "pcb_gr + wys_plastiku_listwy"
+   ],
+   "barwa": "#E3C81E"
+  },
+  {
+   "nazwa": "listwa górna",
+   "rola": "twarde",
+   "od": [
+    0.3,
+    "pcb_szer - 2.8",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 0.3",
+    "pcb_szer - 0.2",
+    "pcb_gr + wys_plastiku_listwy"
+   ],
+   "barwa": "#E3C81E"
+  },
+  {
+   "nazwa": "piny dolne",
+   "rola": "twarde",
+   "od": [
+    1.2,
+    1.2,
+    "pcb_gr + wys_plastiku_listwy"
+   ],
+   "do": [
+    "pcb_dl - 1.2",
+    1.8,
+    "pcb_gr + wys_pinow"
+   ],
+   "barwa": "#C9CDD2"
+  },
+  {
+   "nazwa": "piny górne",
+   "rola": "twarde",
+   "od": [
+    1.2,
+    "pcb_szer - 1.8",
+    "pcb_gr + wys_plastiku_listwy"
+   ],
+   "do": [
+    "pcb_dl - 1.2",
+    "pcb_szer - 1.2",
+    "pcb_gr + wys_pinow"
+   ],
+   "barwa": "#C9CDD2"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    8,
+    3.4,
+    "pcb_gr"
+   ],
+   "do": [
+    "boot_x - 2.6",
+    "pcb_szer - 3.4",
+    "wys_srodka"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    "rst_x + 2.6",
+    3.4,
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 19.5",
+    "pcb_szer - 3.4",
+    "wys_srodka"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    "boot_x - 2.6",
+    "przyciski_y + 2.6",
+    "pcb_gr"
+   ],
+   "do": [
+    "rst_x + 2.6",
+    "pcb_szer - 3.4",
+    "wys_srodka"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "przyciski",
+   "rola": "twarde",
+   "od": [
+    "boot_x - 2.6",
+    3.4,
+    "pcb_gr"
+   ],
+   "do": [
+    "rst_x + 2.6",
+    "przyciski_y + 2.6",
+    "pcb_gr + przycisk_wys"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "moduł",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl - 19",
+    "antena_od_boku",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 0.6",
+    "antena_od_boku + antena_szer",
+    "pcb_gr + 3.1"
+   ],
+   "barwa": "#C8CCD0"
+  },
+  {
+   "nazwa": "antena",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl - 0.6",
+    "antena_od_boku",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl + antena_wysuniecie",
+    "antena_od_boku + antena_szer",
+    "pcb_gr + 0.9"
+   ],
+   "barwa": "#15181C"
+  },
+  {
+   "nazwa": "gniazdo COM",
+   "rola": "przelotowe",
+   "od": [
+    "-usb_wysuniecie",
+    "usb_os_com - usb_gniazdo_szer/2",
+    "usb_gora - usb_gniazdo_wys"
+   ],
+   "do": [
+    6.8,
+    "usb_os_com + usb_gniazdo_szer/2",
+    "usb_gora"
+   ],
+   "barwa": "#D5D8DB",
+   "os": 0,
+   "r": 1.4
+  },
+  {
+   "nazwa": "gniazdo USB",
+   "rola": "przelotowe",
+   "od": [
+    "-usb_wysuniecie",
+    "usb_os_natywne - usb_gniazdo_szer/2",
+    "usb_gora - usb_gniazdo_wys"
+   ],
+   "do": [
+    6.8,
+    "usb_os_natywne + usb_gniazdo_szer/2",
+    "usb_gora"
+   ],
+   "barwa": "#D5D8DB",
+   "os": 0,
+   "r": 1.4
+  },
+  {
+   "nazwa": "przewody górne",
+   "rola": "przewody",
+   "od": [
+    0.5,
+    "pcb_szer - 9",
+    "pcb_gr + wys_plastiku_listwy"
+   ],
+   "do": [
+    "pcb_dl - 2",
+    "pcb_szer",
+    "wys_z_przewodami"
+   ],
+   "barwa": "#C23B3B"
+  },
+  {
+   "nazwa": "przewody masy",
+   "rola": "przewody",
+   "od": [
+    0.5,
+    0,
+    "pcb_gr + wys_plastiku_listwy"
+   ],
+   "do": [
+    7,
+    7,
+    "wys_z_przewodami"
+   ],
+   "barwa": "#3A3F46"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "usb_com",
+   "nazwa": "USB-C „COM”",
+   "rodzaj": "usb_c",
+   "punkt": [
+    "-usb_wysuniecie",
+    "usb_os_com",
+    "usb_os_z"
+   ],
+   "os": [
+    -1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "-(usb_wysuniecie - usb_luz_pcb)",
+   "wtyk_od_czola": "usb_szczelina",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "usb_gniazdo_szer",
+    "wys": "usb_gniazdo_wys",
+    "r": 1.4
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "usb_wtyczka_szer",
+    "wys": "usb_wtyczka_wys",
+    "r": 2.0,
+    "dlugosc": "usb_wtyczka_dl"
+   }
+  },
+  {
+   "id": "usb_natywne",
+   "nazwa": "USB-C „USB”",
+   "rodzaj": "usb_c",
+   "punkt": [
+    "-usb_wysuniecie",
+    "usb_os_natywne",
+    "usb_os_z"
+   ],
+   "os": [
+    -1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "-(usb_wysuniecie - usb_luz_pcb)",
+   "wtyk_od_czola": "usb_szczelina",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "usb_gniazdo_szer",
+    "wys": "usb_gniazdo_wys",
+    "r": 1.4
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "usb_wtyczka_szer",
+    "wys": "usb_wtyczka_wys",
+    "r": 2.0,
+    "dlugosc": "usb_wtyczka_dl"
+   }
+  },
+  {
+   "id": "boot",
+   "nazwa": "przycisk BOOT",
+   "rodzaj": "dostep",
+   "domyslnie": "brak",
+   "punkt": [
+    "boot_x",
+    "przyciski_y",
+    "pcb_gr + przycisk_wys"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 2.6
+   }
+  },
+  {
+   "id": "rst",
+   "nazwa": "przycisk RST",
+   "rodzaj": "dostep",
+   "domyslnie": "brak",
+   "punkt": [
+    "rst_x",
+    "przyciski_y",
+    "pcb_gr + przycisk_wys"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 2.6
+   }
+  }
+ ],
+ "strefy": [
+  {
+   "rodzaj": "antena",
+   "nazwa": "strefa anteny WiFi",
+   "od": [
+    "pcb_dl - 0.6",
+    "antena_od_boku - strefa_anteny",
+    "pcb_gr - strefa_anteny"
+   ],
+   "do": [
+    "pcb_dl + antena_wysuniecie + strefa_anteny",
+    "antena_od_boku + antena_szer + strefa_anteny",
+    "pcb_gr + strefa_anteny"
+   ]
+  }
+ ],
+ "przylacza": [
+  {
+   "id": "gorny",
+   "nazwa": "listwa 5V/SPI/UART",
+   "punkt": [
+    18,
+    "pcb_szer - 1.5",
+    "pcb_gr + wys_pinow"
+   ]
+  },
+  {
+   "id": "masa",
+   "nazwa": "masa przy USB",
+   "punkt": [
+    3,
+    1.5,
+    "pcb_gr + wys_pinow"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "szyny",
+  "mozliwe": [
+   "szyny",
+   "zatrzaski",
+   "brak"
+  ],
+  "odstep": 5.0,
+  "podparcie_od_boku": 4.0,
+  "podparcie_szer": 2.4,
+  "podparcie_od": 9,
+  "podparcie_do": "pcb_dl - 3",
+  "wys_zaczepu": "pcb_gr + wys_plastiku_listwy + 0.2",
+  "strefy_ogranicznika": [
+   [
+    0.3,
+    "antena_od_boku - 0.3"
+   ],
+   [
+    "antena_od_boku + antena_szer + 0.3",
+    "pcb_szer - 0.3"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   36,
+   48
+  ]
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "esp32_s3_gora.jpg",
+   "od": [
+    -0.8,
+    0
+   ],
+   "do": [
+    63,
+    28.5
+   ]
+  },
+  "dol": {
+   "plik": "esp32_s3_dol.jpg",
+   "od": [
+    -0.8,
+    0
+   ],
+   "do": [
+    63,
+    28.5
+   ]
+  }
+ },
+ "zdjecia": [
+  "1703.jpg",
+  "1704.jpg",
+  "1705.jpg",
+  "1714.jpg"
+ ],
+ "uwagi": [
+  "Gniazda są co 12 mm, a norma USB-C zaleca co najmniej 12,85 mm. Dwa przewody naraz wejdą tylko wtedy, gdy obie wtyczki mają mniej niż 12 mm szerokości (norma pozwala na 12,35 mm).",
+  "Na spodzie płytki są resztki kleju (zdjęcie 1705); usuń je przed włożeniem na szyny.",
+  "Przewody wychodzą głównie z rzędu 5Vin–3V3; wolny odcinek obu listew to ok. 36–48 mm od krawędzi z USB.",
+  "Przy BOOT i RST przyjęto, że w promieniu 2,6 mm nic nie jest wyższe od samych przycisków; sprawdź to przed drukiem przycisków."
+ ]
+}

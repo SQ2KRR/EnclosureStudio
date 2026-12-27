@@ -1,0 +1,241 @@
+{
+ "schemat": 2,
+ "id": "stepup_5v_mini",
+ "nazwa": "Przetwornica step-up 5 V mini (0,9–5 V)",
+ "skrot": "Step-up 5 V",
+ "kategoria": "Zasilanie",
+ "podgrupa": "Ładowarki i przetwornice",
+ "opis": "Mała przetwornica podwyższająca do stałych 5 V, trzy pady: VI, GND, VO. Bez regulacji i bez otworów montażowych.",
+ "napiecie": {
+  "domyslne": 5,
+  "nastawy": [
+   [
+    5,
+    "Napięcie stałe, bez regulacji."
+   ]
+  ]
+ },
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 10.6,
+   "zrodlo": "pomiar",
+   "opis": "Długość płytki, od strony VI do VO",
+   "tolerancja": 0.1
+  },
+  "pcb_szer": {
+   "wartosc": 10.6,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość płytki, od krawędzi z padami",
+   "tolerancja": 0.1
+  },
+  "wys_calkowita": {
+   "wartosc": 7.6,
+   "zrodlo": "pomiar",
+   "opis": "Wysokość całości z elementami po obu stronach",
+   "tolerancja": 0.2,
+   "uwaga": "Zdjęcie z boku daje 7,4 mm."
+  },
+  "pcb_gr": {
+   "wartosc": 1.5,
+   "zrodlo": "zdjecie",
+   "opis": "Grubość laminatu",
+   "tolerancja": 0.1
+  },
+  "wys_dol": {
+   "wartosc": 1.7,
+   "zrodlo": "zdjecie",
+   "opis": "Kondensatory i układ pod laminatem",
+   "tolerancja": 0.2
+  },
+  "wys_gora": {
+   "wartosc": "wys_calkowita - pcb_gr - wys_dol",
+   "zrodlo": "wyliczenie",
+   "opis": "Wysokość dławika nad laminatem"
+  },
+  "pady_y": {
+   "wartosc": 1.7,
+   "zrodlo": "zdjecie",
+   "opis": "Oś padów od krawędzi płytki",
+   "tolerancja": 0.1,
+   "uwaga": "Raster 2,54 mm."
+  },
+  "wys_przewodow": {
+   "wartosc": 4,
+   "zrodlo": "zalozenie",
+   "opis": "Miejsce na lutowane przewody pod padami",
+   "tolerancja": 2
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#0F6B4F"
+  },
+  {
+   "nazwa": "dławik",
+   "rola": "twarde",
+   "od": [
+    0.4,
+    3.8,
+    "pcb_gr"
+   ],
+   "do": [
+    5.6,
+    9.7,
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#2B2E33"
+  },
+  {
+   "nazwa": "dioda",
+   "rola": "twarde",
+   "od": [
+    7.2,
+    3.1,
+    "pcb_gr"
+   ],
+   "do": [
+    10,
+    10,
+    "pcb_gr + 1.3"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "elementy od spodu",
+   "rola": "twarde",
+   "od": [
+    1.3,
+    4.5,
+    "-wys_dol"
+   ],
+   "do": [
+    10.2,
+    9.9,
+    0
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "przewody",
+   "rola": "przewody",
+   "od": [
+    "pcb_dl/2 - 3.6",
+    0.7,
+    "-wys_przewodow"
+   ],
+   "do": [
+    "pcb_dl/2 + 3.6",
+    2.7,
+    0
+   ],
+   "barwa": "#C23B3B"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "vi",
+   "nazwa": "VI",
+   "punkt": [
+    "pcb_dl/2 + -1*2.54",
+    "pady_y",
+    "-wys_dol"
+   ]
+  },
+  {
+   "id": "gnd",
+   "nazwa": "GND",
+   "punkt": [
+    "pcb_dl/2 + 0*2.54",
+    "pady_y",
+    "-wys_dol"
+   ]
+  },
+  {
+   "id": "vo",
+   "nazwa": "VO 5V",
+   "punkt": [
+    "pcb_dl/2 + 1*2.54",
+    "pady_y",
+    "-wys_dol"
+   ],
+   "wyjscie": true
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "zatrzaski",
+  "mozliwe": [
+   "zatrzaski",
+   "brak"
+  ],
+  "odstep": 7.4,
+  "podparcie_od_boku": 0,
+  "podparcie_szer": 0.55,
+  "podparcie_od": 0.5,
+  "podparcie_do": "pcb_dl - 0.5",
+  "wys_zaczepu": "pcb_gr + 0.2",
+  "strefy_ogranicznika": [
+   [
+    0.3,
+    3
+   ],
+   [
+    "pcb_szer - 3",
+    "pcb_szer - 0.3"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   1.5,
+   5.5
+  ]
+ },
+ "nakladki": {
+  "gora": {
+   "plik": "stepup_5v_gora.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    10.6,
+    10.6
+   ]
+  },
+  "dol": {
+   "plik": "stepup_5v_dol.jpg",
+   "od": [
+    0,
+    0
+   ],
+   "do": [
+    10.6,
+    10.6
+   ]
+  }
+ },
+ "zdjecia": [
+  "1746.jpg",
+  "1747.jpg",
+  "1748.jpg"
+ ],
+ "uwagi": [
+  "Oś X biegnie od VI do VO, Y od krawędzi z padami. Strona górna to strona z dławikiem.",
+  "Sprzedawcy tego typu modułu podają 380–480 mA przy wejściu powyżej 3 V. Przed zasileniem ESP32 z Wi-Fi sprawdź napięcie pod obciążeniem.",
+  "Moduł nie chroni akumulatora przed nadmiernym rozładowaniem; potrzebne jest osobne zabezpieczenie.",
+  "Moduł można też zamknąć w koszulce termokurczliwej i wybrać mocowanie „brak”."
+ ]
+}

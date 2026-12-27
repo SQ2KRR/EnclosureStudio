@@ -1,0 +1,276 @@
+"""Kolejność montażu: co musi wejść wcześniej, żeby dało się włożyć i przykręcić resztę.
+
+Sprawdzamy ruchy, a nie tylko położenie końcowe: płytka schodzi z góry,
+a wkrętak potrzebuje wolnego słupa nad łbem wkręta.
+"""
+
+from collections import Counter
+from dataclasses import dataclass
+
+from . import dioda, gniazdo_anteny, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
+from .przestrzen import BOCZNE, Bryla, pudlo_swiata, zderzenie
+
+DLUGOSC_WKRETAKA = 60.0
+JAK_USZCZELNIC = {
+    "mankiet": ("Wciśnij mankiet TPU", "Od zewnątrz, kołnierzem do ścianki. Gdy przewodu nie ma, włóż w mankiet zatyczkę."),
+    "podkladka": ("Załóż uszczelkę TPU", "Nasuń ją na gwint elementu, a potem wciśnij od środka we wnękę w ściance."),
+    "ramka": ("Załóż ramkę TPU", "Nasuń ją na element przed wciśnięciem go w otwór; leży pod kołnierzem od zewnątrz."),
+    "klapka": ("Wciśnij klapkę przycisku TPU", "Od zewnątrz, aż zadzior przeskoczy pod pokrywę na całym obwodzie. Zamknij pokrywę i sprawdź, czy mikroprzycisk klika."),
+    "korek": ("Włóż korek TPU", "Od zewnątrz, aż zadzior przeskoczy na drugą stronę. Wyjmujesz go tylko na czas regulacji."),
+}
+
+
+@dataclass(frozen=True)
+class Krok:
+    tytul: str
+    opis: str = ""
+    element: str = ""
+
+
+def droga_wkretaka(w, dlugosc=DLUGOSC_WKRETAKA):
+    leb = w.bryla_lba(0.0)
+    z = (w.z_lba - w.zwrot * dlugosc, w.z_lba)
+    return Bryla("wkrętak", "serwis", (leb.od[0], leb.od[1], min(z)), (leb.do[0], leb.do[1], max(z)), w.uklad)
+
+
+def _nad(b):
+    """Słup nad bryłą: tędy element wjeżdża do korpusu."""
+    return pudlo_swiata((b.dol[0], b.dol[1], b.gora[2]), (b.gora[0], b.gora[1], b.gora[2] + 1e3))
+
+
+def poprzednicy(plan):
+    """{element: elementy, które trzeba włożyć przed nim}; tylko to, co zostaje w korpusie."""
+    w_korpusie = [u for u in plan.umieszczone.values() if u.w_korpusie]
+    wynik = {u.id: set() for u in w_korpusie}
+    for a in w_korpusie:
+        drogi = [droga_wkretaka(w) for w in plan.mocowania[a.id].wkrety] + [_nad(b).powiekszona(-0.2) for b in a.sztywne()]
+        for b in w_korpusie:
+            if b.id != a.id and any(zderzenie(d, c) for d in drogi for c in b.sztywne()):
+                wynik[b.id].add(a.id)
+    return wynik
+
+
+def kolejnosc(plan):
+    """(lista identyfikatorów w kolejności wkładania, elementy zasłaniające się nawzajem)."""
+    zostalo, wynik = {k: set(v) for k, v in poprzednicy(plan).items()}, []
+    # Gniazda panelowe wchodzą pierwsze, bo nakrętkę wygodnie dokręcić w pustym korpusie.
+    waga = {i: (not any(z.panelowe for z in plan.umieszczone[i].zlacza), plan.umieszczone[i].na_pokrywie, i) for i in zostalo}
+    while zostalo:
+        wolne = sorted((i for i, p in zostalo.items() if not p), key=waga.get)
+        if not wolne:
+            return wynik + sorted(zostalo), sorted(zostalo)
+        wynik.append(wolne[0])
+        del zostalo[wolne[0]]
+        for p in zostalo.values():
+            p.discard(wolne[0])
+    return wynik, []
+
+
+def kroki(plan):
+    """Czytelna instrukcja montażu; demontaż to te same kroki od końca."""
+    if plan.rura:
+        return _kroki_rury(plan)
+    porzadek, _ = kolejnosc(plan)
+    # Zworki i potencjometr przetwornicy ustawia się na stole, zanim cokolwiek jest do niej podłączone.
+    wynik = _wkladki(plan) + [Krok(tytul, opis, ident) for ident, tytul, opis in zasilanie.ustawienia(plan)]
+    wiazki = list(plan.projekt["przewody"])
+    gotowe = set()
+    for ident in porzadek:
+        # Przewód podłącza się, gdy jest już pierwszy koniec, a drugi element dopiero ląduje na miejscu.
+        for p in [q for q in wiazki if ident in (q["od"][0], q["do"][0]) and gotowe & {q["od"][0], q["do"][0]}]:
+            wynik.append(Krok(f"Podłącz przewód: {p['nazwa']}", "Zrób to, zanim kolejna płytka zasłoni przyłącza."))
+            wiazki.remove(p)
+        wynik += _kroki_pierscieni(plan, plan.umieszczone[ident]) + [_krok_elementu(plan, plan.umieszczone[ident])]
+        wynik += [Krok(tytul, opis, ident) for tytul, opis in _zestaw(plan.umieszczone[ident]).get("kroki", [])]
+        gotowe.add(ident)
+    for u in plan.umieszczone.values():
+        if not u.w_korpusie:
+            wynik.append(_krok_elementu(plan, u))
+    wynik += [Krok(f"Podłącz przewód: {p['nazwa']}", "Zostaw zapas, który pozwoli odłożyć pokrywę obok obudowy.") for p in wiazki]
+    # Ogniwo wchodzi po ostatnim przewodzie, żeby nikt nie lutował pod napięciem.
+    wynik += [Krok(tytul, opis, u.id) for u in plan.umieszczone.values() for tytul, opis in _zestaw(u).get("kroki_koncowe", [])]
+    wynik += _kroki_przyciskow(plan) + _kroki_diod(plan) + _kroki_szybek(plan)
+    if plan.p["uszczelnienie"]:
+        wynik.append(Krok("Ułóż uszczelkę TPU w rowku", "Bez naciągania, płaskim spodem do dna rowka."))
+    return wynik + [_krok_pokrywy(plan)]
+
+
+def _kroki_rury(plan):
+    """W rurze wszystko składa się na stole, a na końcu wsuwa i zamyka dekielkami."""
+    rura, wewnatrz = plan.rura, [u for u in plan.umieszczone.values() if not any(z.panelowe for z in u.zlacza)]
+    wynik = _wkladki(plan) + [Krok(tytul, opis, ident) for ident, tytul, opis in zasilanie.ustawienia(plan)]
+    for u in sorted(wewnatrz, key=lambda u: (u.na_pokrywie, u.bryly[0].dol[0])):
+        wynik += [_krok_w_rurze(plan, u)] + [Krok(tytul, opis, u.id) for tytul, opis in _zestaw(u).get("kroki", [])]
+    wynik += [Krok(f"Podłącz przewód: {p['nazwa']}", "Zostaw zapas, żeby po odkręceniu dekielka dało się wyjąć elektronikę razem z przewodem.") for p in plan.projekt["przewody"]]
+    koniec = next((k for k, d in rura.dekielki.items() if d.nazwa == plan.p["szuflada_przy"]), "x-")
+    drugi = "x+" if koniec == "x-" else "x-"
+    for k in (koniec, drugi):
+        for u in [u for u in plan.umieszczone.values() if any(z.panelowe and z.sciana == k for z in u.zlacza)]:
+            wynik += _kroki_pierscieni(plan, u) + [Krok(f"Zamocuj w dekielku {_miejscownik(rura.dekielki[k])}: {u.e['nazwa']}", u.postac.definicja.get("montaz_opis", "Przełóż przez dekielek i dokręć nakrętkę."), u.id)]
+    wynik += [Krok(tytul, opis, u.id) for u in wewnatrz for tytul, opis in _zestaw(u).get("kroki_koncowe", [])]
+    if plan.wkrety_szuflady:
+        wynik.append(Krok(f"Przykręć szufladę do dekielka {_dopelniacz(rura.dekielki[koniec])}: 2× {plan.wkrety_szuflady[0]['nazwa']}", "Od góry, przez szufladę w kostki na dekielku."))
+    if rura.szuflada:
+        wynik.append(Krok("Wsuń szufladę w rurę", "Krawędzie trafiają w rowki po obu stronach. Przewody schowaj nad szufladą, żeby nie weszły w rowek."))
+    wynik += [Krok(f"Wsuń w szyny: {plan.umieszczone[i].e['nazwa']}", f"Od strony {_dopelniacz(rura.dekielki[s.koniec])} dekielka, do oporu." + (" Za płytką wsuń wkładkę." if f"dystans_{i}" in plan.czesci() else ""), i)
+              for i, s in _kolejnosc_szyn(plan)]
+    for q in rura.pola:
+        if q.element:
+            u = plan.umieszczone[q.element]
+            wynik.append(Krok(f"Załóż na boku rury: {u.e['nazwa']}", u.postac.definicja.get("montaz_opis", "Przełóż przez ściankę i dokręć nakrętkę."), u.id))
+    for k in (koniec, drugi):
+        wynik.append(_krok_dekielka(plan, rura.dekielki[k]))
+    if rura.uchwyty:
+        wynik.append(Krok("Przykręć uchwyty do ściany i wciśnij w nie rurę", "Rura wchodzi z zatrzaskiem. Dekielki da się odkręcić bez zdejmowania rury."))
+    return wynik
+
+
+def _kolejnosc_szyn(plan):
+    """Najpierw płytki, które jadą najgłębiej: te bliżej końca zasłoniłyby im drogę."""
+    pary = [(i, s) for s in plan.rura.szyny for i in s.elementy]
+    return sorted(pary, key=lambda q: (q[1].koniec, -plan.umieszczone[q[0]].bryly[0].gora[0] if q[1].koniec == "x-" else plan.umieszczone[q[0]].bryly[0].dol[0]))
+
+
+def _miejscownik(d):
+    return {"lewy": "lewym", "prawy": "prawym"}[d.nazwa]
+
+
+def _dopelniacz(d):
+    return {"lewy": "lewego", "prawy": "prawego"}[d.nazwa]
+
+
+def _krok_w_rurze(plan, u):
+    m = plan.mocowania[u.id]
+    liczba = Counter(w.polaczenie.wkret["nazwa"] for w in m.wkrety)
+    sruby = ", ".join(f"{n}× {nazwa}" for nazwa, n in liczba.items())
+    if f"sanki_{u.id}" in plan.czesci():
+        gdzie = "Przykręć do sanek" if sruby else "Wciśnij w zaczepy sanek"
+    elif u.na_pokrywie:
+        gdzie = "Od spodu szuflady: włóż tulejki między płytkę a szufladę i przykręć"
+    elif not m.ksztalty:
+        gdzie = "Zostaje bez mocowania, wsuniesz ją w rowki" if plan.p["rura_wnetrze"] == "szyny" else "Obłóż pianką, bo w tej rurze nic jej nie trzyma"
+    else:
+        gdzie = "Połóż na szufladzie i przykręć" if sruby else "Wciśnij w zaczepy szuflady"
+    return Krok(u.e["nazwa"], gdzie + (f": {sruby}." if sruby else "."), u.id)
+
+
+def _krok_dekielka(plan, d):
+    uszczelka = "Załóż płaską uszczelkę TPU na czoło rury. " if d.uszczelka else ""
+    if d.rodzaj == "wkrety":
+        return Krok(f"Przykręć dekielek {d.nazwa}: {len(d.wkrety)}× {d.polaczenie.wkret['nazwa']}", uszczelka + "Dokręcaj na krzyż, aż dekielek oprze się o kołnierz.")
+    if d.rodzaj == "wkrecany":
+        return Krok(f"Nakręć dekielek {d.nazwa}", uszczelka + "Kręć ręką, aż oprze się o stożek na rurze.")
+    zeby = "zębami na żebro w rurze" if plan.rura.kat_zebra is not None else "prosto na czoło rury i przytrzymaj ją"
+    return Krok(f"Załóż tarczę i nakręć nakrętkę: dekielek {d.nazwa}", uszczelka + f"Tarczę ustaw {zeby}, a potem dokręć nakrętkę ręką, aż oprze się o stożek na rurze. Tarcza się nie obraca, więc przewody się nie skręcą.")
+
+
+def _kroki_pierscieni(plan, u):
+    pierscienie = [Krok(f"Wciśnij pierścień TPU: {z.nazwa}", "Od środka, równo do dna wnęki w ściance. Gwint złącza przejdzie przez niego z oporem; tak ma być.", u.id)
+                   for z in u.zlacza if uszczelka_zlacza.wystepuje(plan.p, z)]
+    return pierscienie + [Krok(f"{JAK_USZCZELNIC[r][0]}: {z.nazwa}", JAK_USZCZELNIC[r][1], u.id) for z in u.zlacza for r in [uszczelki_otworow.rodzaj(plan.p, z)]
+                          if r and any(k.wlasciciel == u.id and k.czesc.startswith(("uszczelka_zlacza_" + z.ident, "zatyczka_" + z.ident, "klapka_" + z.ident)) for k in plan.ksztalty)]
+
+
+def _kroki_przyciskow(plan):
+    wynik = []
+    for z in plan.zlacza():
+        if z.rodzaj == "dostep" and any(k.opis == "przycisk" and k.czesc.startswith(f"popychacz_{z.ident}_{z.element}") for k in plan.ksztalty):
+            regulacja = " Najpierw wkręć od dołu trzpienia wkręt regulacyjny Ø2×10." if any(k.opis == "otwór regulacji" and k.wlasciciel == z.element for k in plan.ksztalty) else ""
+            wynik.append(Krok(f"Włóż w pokrywę: {z.nazwa}", f"Trzpień od zewnątrz, potem od środka wciśnij pierścień w rowek.{regulacja} Zamknij pokrywę i sprawdź, czy przycisk klika i wraca.", z.element))
+    return wynik
+
+
+def _kroki_diod(plan):
+    wynik = []
+    for g in plan.diody:
+        if g.tryb == "okienko" and g.q["wkladka"]:
+            wynik.append(Krok(f"Wklej wkładkę: {g.nazwa}", "Od zewnątrz, na stopień wokół okienka. Klej tylko na brzeg, żeby nie zmatowił środka.", g.element))
+        elif g.tryb == "swiatlowod" and g.q["pret"] == "drukowany":
+            wynik.append(Krok(f"Włóż światłowód: {g.nazwa}", "Od zewnątrz, aż głowa oprze się w zagłębieniu. Zabezpiecz kroplą kleju.", g.element))
+        elif g.tryb == "swiatlowod" and g.q["pret"] == "filament":
+            opis = f"Utnij {len(g.a)} × {dioda.dlugosc_preta(g):.1f} mm przezroczystego filamentu, końce równo i gładko. ".replace(".", ",", 1)
+            opis += "Wsuń od zewnątrz do oporu." if g.tulejka else "Połóż pokrywę licem na stole i wsuń od środka, aż oprze się o stół."
+            wynik.append(Krok(f"Włóż światłowód: {g.nazwa}", opis + " Zabezpiecz kroplą kleju.", g.element))
+    return wynik
+
+
+def _kroki_szybek(plan):
+    return [Krok(f"Zamocuj szybkę: {plan.umieszczone[i].e['nazwa']}",
+                 f"Uszczelka w rowek kieszeni, na nią czysta szybka, na wierzch ramka: {len(o.wkrety)}× {o.polaczenie.wkret['nazwa']}. Dokręcaj na krzyż.", i) for i, o in plan.oprawy.items()]
+
+
+def _uzyte_wkrety(plan):
+    uzyte = [w.polaczenie.wkret for m in plan.mocowania.values() for w in m.wkrety]
+    uzyte += plan.wkrety_szuflady
+    uzyte += [d.polaczenie.wkret for d in plan.rura.dekielki.values() for _ in d.wkrety] if plan.rura else []
+    if plan.polaczenie_pokrywy:
+        uzyte += [plan.polaczenie_pokrywy.wkret] * len(plan.sruby)
+    uzyte += [plan.projekt["wkrety"][w] for u in plan.umieszczone.values() for w, ile in _zestaw(u).get("wkrety", {}).items() for _ in range(ile)]
+    return uzyte + [o.polaczenie.wkret for o in plan.oprawy.values() for _ in o.wkrety]
+
+
+def _zestaw(u):
+    """Wkręty, drobiazgi i kroki, które należą do samego podzespołu, np. obejmy koszyka."""
+    return u.postac.definicja.get("zestaw", {})
+
+
+def lista_innych(plan):
+    """[(liczba, opis)] rzeczy, których dodatek nie drukuje: pianka, blaszki, odcinki filamentu."""
+    licznik = Counter()
+    for u in plan.umieszczone.values():
+        for ile, opis in _zestaw(u).get("inne", []):
+            licznik[opis] += ile
+    for g in plan.diody:
+        if g.tryb == "swiatlowod" and g.q["pret"] == "filament":
+            licznik[f"odcinek przezroczystego filamentu 1,75 mm, {dioda.dlugosc_preta(g):.1f} mm"] += len(g.a)
+    return [(ile, opis) for opis, ile in licznik.items()]
+
+
+def _wkladki(plan):
+    ile = sum(1 for w in _uzyte_wkrety(plan) if w.get("rodzaj") == "wkladka")
+    return [Krok(f"Wtop wkładki gwintowane ({ile} szt.)", "Lutownicą, równo z powierzchnią słupka, w pustym korpusie.")] if ile else []
+
+
+def _krok_elementu(plan, u):
+    m = plan.mocowania[u.id]
+    rodzaj = u.postac.mocowanie(u.e["mocowanie"])["rodzaj"]
+    liczba = Counter(w.polaczenie.wkret["nazwa"] for w in m.wkrety)
+    sruby = ", ".join(f"{n}× {nazwa}" for nazwa, n in liczba.items())
+    gdzie = {"szyny": "Wsuń złączem w ściankę i wciśnij drugi koniec pod zaczepy", "zatrzaski": "Wciśnij między zatrzaski",
+             "pionowe": "Wsuń w prowadnice", "ramka": "Przykręć płytkę do ramki, a ramkę do wsporników korpusu",
+             "polka": "Przykręć płytkę do półki, a półkę do nóg", "przez_pokrywe": "Przełóż wkręty przez pokrywę i płytkę, od tyłu dociśnij listwami",
+             "brak": "Ustaw na miejscu"}.get(rodzaj, "Połóż na podparciu i przykręć")
+    if rodzaj == "szyny" and not any(z.otwarte and z.sciana in BOCZNE for z in u.zlacza):
+        gdzie = "Połóż na szynach i wciśnij oba końce pod zaczepy"
+    if any(z.panelowe for z in u.zlacza):
+        gdzie = u.postac.definicja.get("montaz_opis", "Przełóż przez ściankę i dokręć nakrętkę")
+    gdzie += "" if u.w_korpusie else " (na pokrywie)"
+    return Krok(u.e["nazwa"], gdzie + (f": {sruby}." if sruby else "."), u.id)
+
+
+def _krok_pokrywy(plan):
+    if plan.p["rodzaj_pokrywy"] == "wsuwana":
+        return Krok("Wsuń pokrywę w prowadnice")
+    if plan.p["rodzaj_pokrywy"] == "zatrzaski":
+        return Krok("Wciśnij pokrywę, aż zatrzasną się wszystkie zaczepy")
+    if not plan.polaczenie_pokrywy:
+        return Krok("Załóż pokrywę")
+    w = plan.polaczenie_pokrywy.wkret
+    rada = {"metryczna": "Trafiaj w istniejący gwint: przekręć śrubę lekko w lewo, aż wskoczy, dopiero potem dokręcaj.",
+            "samogwintujacy": "Przy ponownym skręcaniu trafiaj w gotowy gwint."}.get(w.get("rodzaj"), "")
+    na_wierzchu = [u for u in plan.umieszczone.values() if not u.w_korpusie]
+    if not na_wierzchu:
+        opis = "Pokrywa nie ma żadnych przewodów, zdejmuje się swobodnie. "
+    elif all(z.rodzaj == gniazdo_anteny.RODZAJ for u in na_wierzchu for z in u.zlacza):
+        opis = "Do pokrywy idzie tylko przewód anteny; zostaw zapas, żeby dało się ją odłożyć obok. "
+    else:
+        opis = "Pokrywa ma na sobie elektronikę, uważaj na przewody. "
+    return Krok(f"Przykręć pokrywę: {len(plan.sruby)}× {w['nazwa']}", (opis + rada).strip())
+
+
+def lista_wkretow(plan):
+    """{nazwa: (liczba, rodzaj opisowy)} dla całej obudowy."""
+    uzyte = _uzyte_wkrety(plan)
+    liczba = Counter(w["nazwa"] for w in uzyte)
+    rodzaje = {w["nazwa"]: wkrety.RODZAJE.get(w.get("rodzaj"), "") for w in uzyte}
+    return {n: (ile, rodzaje[n]) for n, ile in liczba.items()}

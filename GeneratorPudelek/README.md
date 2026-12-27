@@ -1,0 +1,28 @@
+# Generator Pudełek 2.0
+
+Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druku 3D. Rozstawiasz płytki na planszy, a dodatek buduje pudełko z pokrywą albo rurę z szufladą i dekielkami, mocowania, otwory złączy, faktury powierzchni i uszczelki TPU. Działa bez internetu i bez innych dodatków.
+
+## Pierwsza obudowa
+
+1. Zainstaluj dodatek (`dokumentacja/INSTALACJA.md`) i uruchom FreeCAD ponownie.
+2. Wybierz środowisko **Generator Pudełek**. Edytor z pustą planszą otworzy się sam.
+3. Wybierz **Menu → Obudowa krok po kroku…** albo przeciągnij podzespoły z biblioteki na planszę. Własną płytkę dodasz ze zdjęcia przyciskiem **Nowy ze zdjęcia…**.
+4. W trybie **Prosty** wybierz profil, na przykład **Terenowa**: grube ścianki, żebra i uszczelka. Potem przejdź przez złącza, napis i fakturę.
+5. Przycisk **Zaproponuj układ…** rozmieści podzespoły sam.
+6. Zmierz wymiary oznaczone jako szacunek i potwierdź je w trybie **Zaawansowany**, w zakładce **Element**.
+7. Naciśnij **Przelicz bryły**, wydrukuj próbniki, a potem całą obudowę.
+
+Najechanie myszą na dowolny przycisk albo pole pokazuje, do czego służy. Na początek możesz też otworzyć gotowy projekt **ESP32 z akumulatorem 18650**: **Menu → Gotowe projekty**.
+
+Gotowy projekt zapiszesz jako własny szablon. Pojawi się wśród gotowych projektów.
+
+## Dokumentacja
+
+| Plik | Zawartość |
+|---|---|
+| `dokumentacja/INSTALACJA.md` | Linux Mint, Ubuntu, Flatpak, AppImage, Windows |
+| `dokumentacja/OGRANICZENIA.md` | Czego ta wersja nie robi i czego nie sprawdzono |
+| `dokumentacja/BIBLIOTEKA.md` | Jak dodać podzespół lub element sterujący |
+| `dokumentacja/DOKUMENTACJA_TECHNICZNA.md` | Budowa programu, format danych, dodawanie wzorów |
+
+Kod: LGPL-2.1-or-later. Czcionki IBM Plex i Saira Stencil One: SIL Open Font License 1.1 (licencje w `zasoby/czcionki/`).

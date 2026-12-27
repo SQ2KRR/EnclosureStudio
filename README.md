@@ -1,59 +1,33 @@
-# Enclosure Studio
+# Generator Pudełek 2.0
 
-<img src="EnclosureStudio/zasoby/ikony/obudowa.svg" width="100" align="right" alt="Enclosure Studio">
+**Publiczne wydanie 2.0 • 27 grudnia 2026 r.**
 
-**FreeCAD workbench for designing electronics enclosures for 3D printing.**
+Dodatek do FreeCAD 1.1 i nowszych do projektowania obudów elektroniki do druku 3D. Działa offline. Dawniej Enclosure Studio.
 
-![Enclosure Studio — działający prototyp TRAWIATOR RTK podczas próby terenowej](grafiki/prototyp/proba_fix/01_zestaw_fix.webp)
+![Prototyp TRAWIATOR RTK podczas próby terenowej](grafiki/prototyp/proba_fix/01_zestaw_fix.webp)
 
-*Rzeczywista fotografia autora: złożony odbiornik EA, antena QFH, stan RTK FIX. Jedynie kadrowanie i delikatna korekta kontrastu. / Actual working prototype, cropped and contrast-adjusted only.*
+[Pobierz ZIP](https://github.com/SQ2KRR/GeneratorPudelek/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Dokumentacja](GeneratorPudelek/README.md) · [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 
-**0.6.1 — publiczna wersja testowa / public preview**
+## Możliwości
 
-FreeCAD 1.1+ · Linux / Windows (testy w toku) · offline · LGPL-2.1-or-later
+- Pudełka i obudowy rurowe z szufladą oraz dekielkami.
+- Układ podzespołów ręczny i automatyczny, biblioteka elementów, własne płytki.
+- Mocowania, złącza, otwory, uszczelki TPU, napisy i wzory powierzchni.
+- Części przeznaczone do druku 3D i integracja z Generatorem Anten.
 
-[**Pobierz / Download ZIP**](https://github.com/SQ2KRR/EnclosureStudio/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Instrukcja](EnclosureStudio/dokumentacja/INSTRUKCJA.pdf) · [Ograniczenia](EnclosureStudio/dokumentacja/OGRANICZENIA.md)
+## Instalacja
 
----
+Rozpakuj ZIP, zamknij FreeCAD i uruchom w katalogu rozpakowanego archiwum:
 
-## Nowości w 0.6.1 / What's new
+```bash
+bash zainstaluj_linux.sh
+```
 
-- Osobne okna z czytelnymi przyczynami nieudanego otwierania i zapisywania projektów JSON i FCStd.
-- Informacja o wymaganej wersji dodatku przy niezgodnym schemacie projektu.
-- Osiem ostatnich projektów w menu Projekt i zapamiętywanie katalogów projektu oraz eksportu uszczelek.
-- Zaktualizowana instrukcja PDF.
+W systemie Windows uruchom `zainstaluj_windows.bat`. Alternatywnie wykonaj makro `Zainstaluj.FCMacro`. Instalator zachowuje poprzednią wersję, migruje katalog dodatku i pozostawia własne dane użytkownika. Więcej szczegółów w [instrukcji instalacji](INSTALACJA.md).
 
-## Nowości w 0.6.0
+## Przykłady
 
-- Generator uszczelek złączy panelowych: SMA, RP-SMA, BNC, N, GX, M oraz własne wymiary.
-- Wnęka i pierścień TPU przy gnieździe SMA; pogrubianie uszczelek bez zmiany już wydrukowanego rowka.
-- Automatyczne ustawienie USB płytki na osi dławika, kontrola współosiowości.
-- Poprawki pokrywy, położenia zaślepionego gniazda i okien dialogowych.
-
-Poprawki wynikają z rzeczywistego montażu wcześniejszego prototypu. Wersja 0.6.0 wymaga jeszcze wydruku kontrolnego i próby szczelności.
-
-## Projektuj obudowy, nie tylko pudełka
-
-Enclosure Studio pozwala rozmieścić rzeczywiste podzespoły elektroniczne i na ich podstawie wygenerować parametryczny korpus, pokrywę i elementy montażowe.
-
-| Konstrukcja | Wyposażenie i wykończenie |
-|---|---|
-| Układ ręczny i automatyczny | Biblioteka ESP32, OLED, GNSS, złączy i przetwornic |
-| Pokrywy na wkręty, zatrzaski i wsuwane | Otwory USB, SMA, dławiki PG i elementy sterujące |
-| Mocowania płytek i wyświetlaczy | Siedem wzorów faktur i napisy |
-| Uszczelki TPU, konstrukcja terenowa | Koszyki 18650, kontrola przewodów i kolizji |
-
-**Eksport:** STEP (gładka bryła), STL, 3MF oraz DXF dla wzorników. Dodatek działa bez internetu i nie wymaga pozostałych dodatków Studio.
-
-## Przykładowe projekty TRAWIATOR RTK / Example projects
-
-Dwa edytowalne projekty obudów pochodzące z paczki 0.6.1 (schemat 5), udostępnione za zgodą autora. Po zainstalowaniu dodatku są dostępne jako gotowe projekty w menu Enclosure Studio.
-
-- [Odbiornik terenowy EA — projekt JSON](EnclosureStudio/szablony/trawiator_rtk_terenowy.json): OLED, ESP32-S3, LC29H-EA, dławik PG11 i pierścień SMA.
-- [Stacja bazowa BS — projekt JSON](EnclosureStudio/szablony/trawiator_rtk_baza.json): ESP32-S3, LC29H-BS, dławik PG11, bez wyświetlacza.
-- [Odbiornik terenowy — model FreeCAD FCStd](EnclosureStudio/przyklady/TRAWIATOR_RTK_terenowy.FCStd): gotowa geometria przykładowego projektu.
-
-Modele są przykładami rozwojowymi, a nie dokładną kopią pierwszego fizycznego wydruku autora. Przed drukiem potwierdź wymiary, pasowanie i szczelność. Zdjęcia podzespołów z pełnej prywatnej paczki nie są publikowane.
+W menu gotowych projektów dostępny jest przykład ESP32 z akumulatorem 18650. Wcześniej opublikowane [przykłady TRAWIATOR RTK](https://github.com/SQ2KRR/GeneratorPudelek/tree/14b0772a6911525732ed8f36fd8baec3a7f81ce6/EnclosureStudio) pozostają dostępne w historii projektu. Wersja publiczna 2.0 nie zawiera prywatnych zdjęć płytek ani nowych plików projektowych TRAWIATOR.
 
 ## Próba terenowa — TRAWIATOR RTK
 
@@ -107,37 +81,11 @@ Wstępnie potwierdzono pasowanie dławika PG11, pokrywy i połączenia pióro–
 
 *Actual FDM-printed prototype. PG11 gland, lid and tongue-and-groove fit confirmed preliminarily; sealing and durability have not been tested.*
 
-## Instalacja — Linux
-
-Rozpakuj ZIP, zamknij FreeCAD i otwórz terminal w katalogu zawierającym skrypt:
-
-```bash
-bash zainstaluj_linux.sh
-```
-
-Instalator korzysta z katalogu danych wskazanego przez FreeCAD i zachowuje poprzednią wersję. W [INSTALACJA.md](INSTALACJA.md) znajduje się też ręczna metoda dla Flatpaka 26.3. Jeżeli nie wykryje trybu tekstowego Flatpaka, otwórz `Zainstaluj.FCMacro` w FreeCAD i wykonaj makro. Następnie uruchom FreeCAD ponownie.
-
-## Windows
-
-Rozpakuj ZIP i uruchom `zainstaluj_windows.bat`. Alternatywnie użyj makra. Instalator Windows wymaga jeszcze próby na rzeczywistym systemie.
 
 ## Stan wydania
 
-Wersja 0.6.1 zawiera aktualną instrukcję PDF (40 stron, wariant publiczny). Podczas publikacji niezależnie zaliczono 237/237 testów rdzenia na pełnej przekazanej paczce oraz sprawdzono składnię 81 plików Python i makr w wariancie publicznym. Raport dostarczony z paczką deklaruje 237/237 testów rdzenia, 94/94 prób brył, 71/71 testów okna, 40/40 macierzy mocowań i 27/27 macierzy krawędzi w FreeCAD 1.1.3 i 26.3.0. Nie powtarzano testów brył i GUI w tych wersjach FreeCAD ani prób Windows i szczelności. Wymiary szacunkowe podzespołów trzeba potwierdzić przed drukiem. W repozytorium pokazano wybrane fotografie prototypu za zgodą autora. Za zgodą autora dołączono aktualne modele przykładowe TRAWIATOR EA i BS. Pozostałe prywatne materiały nie są częścią wydania; biblioteka korzysta z rysunków zastępczych.
+Użytkownik potwierdził działanie instalacji wersji 2.0. Próby szczelności, wytrzymałości i zgodności z różnymi drukarkami pozostają do wykonania. Przed drukiem należy zweryfikować wymiary części.
 
-- [Stan projektu i testy](STAN_PROJEKTU.md)
-- [Zmiany wersji 0.6.1](CHANGELOG.md)
-- [Biblioteka podzespołów](EnclosureStudio/dokumentacja/BIBLIOTEKA.md)
-- [Dokumentacja techniczna](EnclosureStudio/dokumentacja/DOKUMENTACJA_TECHNICZNA.md)
+[Generator Anten](https://github.com/SQ2KRR/GeneratorAnten) · [Wzory Powierzchni](https://github.com/SQ2KRR/WzoryPowierzchni) · [Gwintownik](https://github.com/SQ2KRR/Gwintownik) · [Rysunek Techniczny](https://github.com/SQ2KRR/RysunekTechniczny)
 
-## English
-
-Enclosure Studio is an offline FreeCAD workbench for creating 3D-printable electronics enclosures. Place components manually or automatically, generate the enclosure, lid, mounts, openings, textures and TPU seals, then export the parts. This is a public preview; the current interface and detailed documentation are in Polish. Version 0.6.1 improves project opening and saving, reports compatibility errors, remembers recent projects and folders, and updates the manual. Version 0.6.0 added panel-connector gaskets, TPU gasket adjustments, and USB-to-cable-gland alignment. The earlier enclosure has been physically assembled; the new seals, ingress protection and Windows installation are still unverified. Download and extract the ZIP, close FreeCAD, then run the Linux or Windows installer above.
-
-## Studio family
-
-[Antenna Studio](https://github.com/SQ2KRR/AntennaStudio) · [Surface Studio](https://github.com/SQ2KRR/SurfaceStudio) · [Thread Studio](https://github.com/SQ2KRR/ThreadStudio) · [TechDraw Studio](https://github.com/SQ2KRR/TechDrawStudio)
-
-## Licencja / License
-
-Kod: LGPL-2.1-or-later. Czcionki: SIL Open Font License 1.1; teksty licencji dołączono w katalogu czcionek.
+Licencja: LGPL-2.1-or-later.

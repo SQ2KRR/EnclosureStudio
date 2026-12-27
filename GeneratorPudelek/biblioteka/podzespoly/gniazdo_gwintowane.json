@@ -1,0 +1,239 @@
+{
+ "schemat": 2,
+ "id": "gniazdo_gwintowane",
+ "nazwa": "Gniazdo panelowe z gwintem: N, BNC, GX, M8–M16",
+ "skrot": "Gniazdo M12",
+ "kategoria": "Złącza panelowe",
+ "podgrupa": "Gniazda na nakrętkę",
+ "opis": "Okrągłe gniazdo przekładane przez ściankę i dokręcane nakrętką. Rozmiar wybierzesz w zakładce Element. W szczelnej obudowie dostaje wnękę i pierścień TPU.",
+ "wariant": "M12",
+ "warianty": [
+  {
+   "nazwa": "RP-SMA",
+   "wymiary": {
+    "gwint": 6.35,
+    "dlugosc_gwintu": 11,
+    "tyl": 12,
+    "kolnierz": 8,
+    "nakretka_sr": 9.3,
+    "nakretka_wys": 2.5
+   }
+  },
+  {
+   "nazwa": "BNC",
+   "wymiary": {
+    "gwint": 12.7,
+    "dlugosc_gwintu": 11,
+    "tyl": 18,
+    "kolnierz": 15,
+    "nakretka_sr": 17,
+    "nakretka_wys": 3
+   }
+  },
+  {
+   "nazwa": "N",
+   "wymiary": {
+    "gwint": 15.88,
+    "dlugosc_gwintu": 12,
+    "tyl": 20,
+    "kolnierz": 20,
+    "nakretka_sr": 21,
+    "nakretka_wys": 3
+   }
+  },
+  {
+   "nazwa": "GX12",
+   "wymiary": {
+    "gwint": 12,
+    "dlugosc_gwintu": 11,
+    "tyl": 16,
+    "kolnierz": 15,
+    "nakretka_sr": 17,
+    "nakretka_wys": 3
+   }
+  },
+  {
+   "nazwa": "GX16",
+   "wymiary": {
+    "gwint": 16,
+    "dlugosc_gwintu": 12,
+    "tyl": 18,
+    "kolnierz": 19,
+    "nakretka_sr": 22,
+    "nakretka_wys": 3
+   }
+  },
+  {
+   "nazwa": "M8",
+   "wymiary": {
+    "gwint": 8,
+    "dlugosc_gwintu": 9,
+    "tyl": 14,
+    "kolnierz": 11,
+    "nakretka_sr": 12.5,
+    "nakretka_wys": 2.5
+   }
+  },
+  {
+   "nazwa": "M12",
+   "wymiary": {
+    "gwint": 12,
+    "dlugosc_gwintu": 10,
+    "tyl": 18,
+    "kolnierz": 15,
+    "nakretka_sr": 17.5,
+    "nakretka_wys": 3
+   }
+  },
+  {
+   "nazwa": "M16",
+   "wymiary": {
+    "gwint": 16,
+    "dlugosc_gwintu": 11,
+    "tyl": 20,
+    "kolnierz": 20,
+    "nakretka_sr": 22,
+    "nakretka_wys": 3
+   }
+  }
+ ],
+ "wymiary": {
+  "gwint": {
+   "wartosc": 12,
+   "zrodlo": "norma",
+   "opis": "Średnica gwintu",
+   "tolerancja": 0.1
+  },
+  "otwor": {
+   "wartosc": "gwint + 0.3",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "dlugosc_gwintu": {
+   "wartosc": 10,
+   "zrodlo": "zalozenie",
+   "opis": "Długość gwintu przed kołnierzem",
+   "tolerancja": 0.5,
+   "krytyczny": true,
+   "uwaga": "Zmierz swoje gniazdo: od kołnierza do końca gwintu."
+  },
+  "tyl": {
+   "wartosc": 18,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z przewodami",
+   "tolerancja": 3,
+   "krytyczny": true
+  },
+  "kolnierz": {
+   "wartosc": 15,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica kołnierza od środka",
+   "tolerancja": 0.5,
+   "krytyczny": true,
+   "uwaga": "To on ściska pierścień TPU, więc musi być większy od gwintu."
+  },
+  "nakretka_sr": {
+   "wartosc": 17.5,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica nakrętki z zewnątrz",
+   "tolerancja": 0.5
+  },
+  "nakretka_wys": {
+   "wartosc": 3,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość nakrętki",
+   "tolerancja": 0.5
+  },
+  "scianka_max": {
+   "wartosc": "dlugosc_gwintu - nakretka_wys - 1",
+   "zrodlo": "wyliczenie",
+   "opis": "Najgrubsza ścianka, przy której nakrętka złapie gwint"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-tyl",
+    "-kolnierz/2",
+    "-kolnierz/2"
+   ],
+   "do": [
+    0,
+    "kolnierz/2",
+    "kolnierz/2"
+   ],
+   "barwa": "#9AA3AD",
+   "ksztalt": "walec",
+   "os": 0
+  },
+  {
+   "nazwa": "gwint",
+   "rola": "przelotowe",
+   "od": [
+    0,
+    "-gwint/2",
+    "-gwint/2"
+   ],
+   "do": [
+    "dlugosc_gwintu",
+    "gwint/2",
+    "gwint/2"
+   ],
+   "barwa": "#C9CED4",
+   "ksztalt": "walec",
+   "os": 0
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "gniazdo",
+   "nazwa": "gniazdo panelowe",
+   "rodzaj": "gwintowane",
+   "panelowe": true,
+   "punkt": [
+    "dlugosc_gwintu",
+    0,
+    0
+   ],
+   "os": [
+    1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "-dlugosc_gwintu",
+   "wtyk_od_czola": "scianka_max - dlugosc_gwintu",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor - 0.5"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "nakretka_sr",
+    "dlugosc": 35
+   },
+   "uszczelka": {
+    "gwint": "gwint",
+    "kolnierz": "kolnierz",
+    "kolnierz_od_czola": "-dlugosc_gwintu"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [],
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 10
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "montaz_opis": "Nałóż pierścień TPU na gwint, przełóż gniazdo od środka i dokręć nakrętkę z zewnątrz",
+ "uwagi": [
+  "Gwint wynika z nazwy złącza. Kołnierz, długość i nakrętka są typowe, więc zmierz swoje gniazdo, zanim wydrukujesz ściankę."
+ ]
+}

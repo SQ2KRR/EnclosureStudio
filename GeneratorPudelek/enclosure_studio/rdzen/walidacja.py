@@ -1,0 +1,454 @@
+"""Kontrola projektu: braki, zderzenia, przewody, dostęp do śrub i ścieżka montażu."""
+
+import math
+import re
+from dataclasses import dataclass, replace
+from itertools import combinations
+
+from . import biblioteka, dekielek, montaz, na_wprost, przewody, rura_boki, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
+from .ksztalty import DODAJ, NA_ZEWNATRZ
+from .przestrzen import NAZWY_SCIAN, iloczyn, obejmij, pudlo_swiata, suma, zderzenie
+from .wnetrze import BOCZNE, LISTWA_GR, LUZ_LISTWY, nad_soba, sciany_zderzenia
+
+BLAD, OSTRZEZENIE, INFORMACJA = "blad", "ostrzezenie", "informacja"
+NAJDALEJ_DO_NAKRETKI = 80.0      # tak głęboko w wąskiej rurze da się jeszcze pracować palcami
+KOLEJNOSC = {BLAD: 0, OSTRZEZENIE: 1, INFORMACJA: 2}
+
+
+@dataclass(frozen=True)
+class Uwaga:
+    poziom: str
+    element: str      # identyfikator elementu albo ""
+    tresc: str
+    kod: str = ""
+
+
+def po_polsku(tresc):
+    """Przecinek dziesiętny i wielka litera na początku; kody obliczeń nie muszą o tym pamiętać."""
+    tresc = re.sub(r"(?<=\d)\.(?=\d)", ",", tresc)
+    return tresc[:1].upper() + tresc[1:]
+
+
+class Raport:
+    def __init__(self, uwagi):
+        jedyne = list(dict.fromkeys(replace(u, tresc=po_polsku(u.tresc)) for u in uwagi))
+        self.uwagi = sorted(jedyne, key=lambda u: KOLEJNOSC[u.poziom])
+
+    def _z(self, poziom):
+        return [u for u in self.uwagi if u.poziom == poziom]
+
+    @property
+    def bledy(self):
+        return self._z(BLAD)
+
+    @property
+    def ostrzezenia(self):
+        return self._z(OSTRZEZENIE)
+
+    @property
+    def niepotwierdzone(self):
+        return [u for u in self.uwagi if u.kod == "niepotwierdzony"]
+
+    @property
+    def mozna_wykonac(self):
+        """Eksport próbny: geometria pełna i bez zderzeń, wymiary mogą być szacunkiem."""
+        return not self.bledy
+
+    @property
+    def mozna_zakonczyc(self):
+        """Eksport końcowy wymaga jeszcze potwierdzenia wymiarów wpływających na pasowanie."""
+        return self.mozna_wykonac and not self.niepotwierdzone
+
+
+def braki(projekt):
+    """Elementy bez kompletu wymiarów: nie da się ich nawet ustawić."""
+    wynik = []
+    for e in projekt["elementy"]:
+        d = projekt["definicje"][e["typ"]]
+        for nazwa in biblioteka.brakujace(d, e["wymiary"]):
+            opis = d["wymiary"][nazwa]["opis"]
+            wynik.append(Uwaga(BLAD, e["id"], f"{e['nazwa']}: brak wymiaru „{opis}”", "brak"))
+    return wynik
+
+
+def sprawdz(plan):
+    uwagi = [Uwaga(poziom, ident, _z_nazwa(plan, ident, tresc)) for poziom, ident, tresc in plan.uwagi]
+    for kontrola in _KONTROLE_RURY if plan.rura else (_niepotwierdzone, _zakresy, _zderzenia_elementow, _przy_sciankach, _mocowania_z_elementami, _wkrety,
+                     _strefy_anten, _przewody, _montaz, _wkladanie, _kolejnosc, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _faktury):
+        uwagi += kontrola(plan)
+    return Raport(uwagi)
+
+
+def _w_rurze(plan):
+    """Rogi elementów muszą się mieścić w kole, a nie w prostokącie opisanym na nim."""
+    rura = plan.rura
+    for u in plan.umieszczone.values():
+        if any(z.panelowe for z in u.zlacza):
+            continue
+        for b in u.wewnetrzne():
+            wystaje = max(math.hypot(y - rura.y, z - rura.z) for y in (b.dol[1], b.gora[1]) for z in (b.dol[2], b.gora[2])) - rura.r
+            koncami = max(rura.x0 - b.dol[0], b.gora[0] - rura.x1)
+            if wystaje > 0.05 or koncami > 0.05:
+                miekka = b.rola == "przewody"
+                czesc = "ściankę rury" if wystaje > 0.05 else "dekielek"
+                yield Uwaga(OSTRZEZENIE if miekka else BLAD, u.id, f"{u.e['nazwa']}: {b.nazwa} wchodzi w {czesc} o {max(wystaje, koncami):.1f} mm", "sciana")
+                break
+
+
+def _elementy_boku(plan):
+    """Przycisk na boku wchodzi do środka rury, więc szuflada może się wsunąć tylko przed jego założeniem."""
+    for q in plan.rura.pola:
+        if q.element and plan.p["rura_wnetrze"] != "pusta" and rura_boki.zaslania(plan, plan.umieszczone[q.element]):
+            yield Uwaga(INFORMACJA, q.element, f"{plan.umieszczone[q.element].e['nazwa']}: załóż po wsunięciu elektroniki, a zdejmij przed jej wyjęciem, bo stoi na jej drodze", "montaz")
+        blizej = min(q.x - plan.rura.x0, plan.rura.x1 - q.x) if q.element else 0.0
+        if blizej > NAJDALEJ_DO_NAKRETKI:
+            yield Uwaga(OSTRZEZENIE, q.element, f"{plan.umieszczone[q.element].e['nazwa']}: jest {blizej:.0f} mm od końca rury i trudno będzie dokręcić od środka nakrętkę; przesuń go bliżej dekielka", "montaz")
+
+
+def _z_nazwa(plan, ident, tresc):
+    if not ident:
+        return tresc
+    nazwa = plan.umieszczone[ident].e["nazwa"]
+    return tresc if tresc.lower().startswith(nazwa.lower()) else f"{nazwa}: {tresc}"
+
+
+def _niepotwierdzone(plan):
+    for u in plan.umieszczone.values():
+        d = u.postac.definicja
+        for nazwa in biblioteka.niepewne(d, u.e["wymiary"], u.e["zlacza"]):
+            w = d["wymiary"][nazwa]
+            zrodlo = biblioteka.ZRODLA[biblioteka.zrodlo_wymiaru(d, u.e["wymiary"], nazwa)]
+            yield Uwaga(OSTRZEZENIE, u.id, f"{u.e['nazwa']}: „{w['opis']}” = {u.postac.w[nazwa]:g} mm to {zrodlo}; zmierz i potwierdź", "niepotwierdzony")
+
+
+def _zakresy(plan):
+    """Wymiary, poza którymi drukowana część podzespołu przestaje pasować."""
+    for u in plan.umieszczone.values():
+        for nazwa, w in u.postac.definicja["wymiary"].items():
+            od, do = w.get("zakres", (-math.inf, math.inf))
+            if not od <= u.postac.w[nazwa] <= do:
+                yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: „{w['opis']}” = {u.postac.w[nazwa]:g} mm, a może być od {od:g} do {do:g} mm", "zakres")
+
+
+def _polaczone_przez_dlawik(plan):
+    """{(płytka, dławik)} z osiami na wprost: tam przewód dławika ma wchodzić w gniazdo, więc to nie zderzenie."""
+    return {(g.element, d.element) for g, d in na_wprost.pary(plan.zlacza()) if na_wprost.na_osi(g, d)}
+
+
+def _zderzenia_elementow(plan):
+    odstep, polaczone = plan.p["odstep_elementow"], _polaczone_przez_dlawik(plan)
+    for a, b in combinations(plan.umieszczone.values(), 2):
+        sztywne = _pierwsze_zderzenie(a.sztywne(), b.sztywne(), 0.0)
+        if sztywne:
+            yield Uwaga(BLAD, a.id, f"zderzenie: {a.e['nazwa']} ({sztywne[0].nazwa}) i {b.e['nazwa']} ({sztywne[1].nazwa})", "zderzenie")
+            continue
+        razem = (a.id, b.id) in polaczone or (b.id, a.id) in polaczone
+        przewody_ = None if razem else _pierwsze_zderzenie(a.wewnetrzne(), b.wewnetrzne(), 0.0)
+        if przewody_:
+            miekkie = all(x.rola == "przewody" for x in przewody_)
+            poziom = INFORMACJA if miekkie else OSTRZEZENIE
+            yield Uwaga(poziom, a.id, f"przewody: {a.e['nazwa']} ({przewody_[0].nazwa}) zachodzą na {b.e['nazwa']} ({przewody_[1].nazwa})", "przewody")
+        elif _pierwsze_zderzenie(a.sztywne(), b.sztywne(), odstep):
+            yield Uwaga(INFORMACJA, a.id, f"{a.e['nazwa']} i {b.e['nazwa']} są bliżej niż {odstep:g} mm")
+
+
+def _pierwsze_zderzenie(a, b, luz):
+    return next(((x, y) for x in a for y in b if zderzenie(x, y, luz)), None)
+
+
+def _przy_sciankach(plan):
+    """Obwiednia nie może wchodzić w ścianki ani być dociskana pokrywą."""
+    for u in plan.umieszczone.values():
+        for nazwa, sciana in sciany_zderzenia(plan.wnetrze).items():
+            trafiona = next((b for b in u.wewnetrzne() if zderzenie(b, sciana)), None)
+            if not trafiona:
+                continue
+            miekka = trafiona.rola == "przewody"
+            opis = "przewody są ściskane przez" if miekka else f"{trafiona.nazwa} wchodzi w"
+            czesc = nazwa if nazwa in ("dno", "pokrywa") else f"ściankę {NAZWY_SCIAN[nazwa]}"
+            yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: {opis} {czesc.replace('pokrywa', 'pokrywę')}", "sciana")
+        if styk.z_listwa(plan.p):
+            yield from _przy_listwie(plan, u)
+        if plan.p["pachwiny_dna"]:
+            yield from _przy_pachwinie(plan, u)
+
+
+def _przy_pachwinie(plan, u):
+    """Pachwina jest skosem 45°, więc element niski musi stać dalej od ścianki niż wysoki."""
+    w = plan.wnetrze
+    for b in u.wewnetrzne():
+        do_scianki = min(b.dol[0] - w.x0, b.dol[1] - w.y0, w.x1 - b.gora[0], w.y1 - b.gora[1])
+        if b.rola not in ("przewody", "rezerwa") and b.dol[2] + do_scianki < plan.p["pachwina_wym"] - 0.05:
+            yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: {b.nazwa} zahacza o pachwinę przy dnie; zmniejsz ją albo podnieś element", "mocowanie")
+            return
+
+
+def _przy_listwie(plan, u):
+    w, m = plan.wnetrze, LISTWA_GR + LUZ_LISTWY
+    for b in u.wewnetrzne():
+        if b.gora[2] <= w.h - plan.p["zakladka"]:
+            continue
+        if b.dol[0] < w.x0 + m or b.dol[1] < w.y0 + m or b.gora[0] > w.x1 - m or b.gora[1] > w.y1 - m:
+            yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: {b.nazwa} zderza się z listwą usztywniającą pokrywę", "listwa")
+            return
+
+
+def _mocowania_z_elementami(plan):
+    bryly = [b for u in plan.umieszczone.values() for b in u.wewnetrzne()]
+    konstrukcja = [k for k in plan.ksztalty if k.dzialanie == DODAJ
+                   and k.opis not in (*NA_ZEWNATRZ, *dekielek.NA_KONCACH, *POZA_KONTROLA_RURY, "szybka", "ramka szybki", "uszczelka szybki", "korek", "kołnierz zatyczki", "podkładka dławika") and not k.czesc.startswith("uszczelka_")]
+    widziane, polaczone = set(), _polaczone_przez_dlawik(plan)
+    for k in konstrukcja:
+        kb = k.bryla().powiekszona(-0.05)
+        for b in bryly:
+            klucz = (k.opis, k.wlasciciel, b.wlasciciel)
+            if klucz in widziane or not zderzenie(kb, b) or _we_wcieciu(plan, k, b) or _zamierzone(k, b) or _obok_walca(k, b) or b.rola == "przewody" and (k.wlasciciel, b.wlasciciel) in polaczone:
+                continue
+            widziane.add(klucz)
+            miekkie = b.rola == "przewody"
+            zdarzenie = "zahaczają o część" if miekkie else "zderza się z częścią"
+            yield Uwaga(OSTRZEZENIE if miekkie else BLAD, b.wlasciciel,
+                        f"{plan.umieszczone[b.wlasciciel].e['nazwa']}: {b.nazwa} {zdarzenie} „{k.opis}”", "mocowanie")
+
+
+# Skosy szyn sprawdza osobna kontrola wsuwania, bo ich prostopadłościan jest dwa razy większy od samego trójkąta.
+POZA_KONTROLA_RURY = ("pole na boku", "skos szyny", "uchwyt", "podstawa uchwytu")
+
+
+def _we_wcieciu(plan, k, b):
+    """Szuflada ma wycięcie na tył złącza dekielka, a sam prostopadłościan szuflady o nim nie wie."""
+    if k.opis != "szuflada" or not plan.rura or not plan.rura.szuflada:
+        return False
+    q = plan.rura.szuflada
+    od, do = max(b.dol[0], q.x0), min(b.gora[0], q.x1)
+    return any(x0 <= od and do <= x1 and y0 <= b.dol[1] and b.gora[1] <= y1 for x0, y0, x1, y1 in q.wciecia)
+
+
+def _obok_walca(k, b):
+    """Pudło otaczające okrągły słupek ma rogi, których sam słupek nie ma."""
+    os = k.uklad.wektor((0, 0, 1))
+    if k.rodzaj != "walec" or abs(os[2]) < 0.99 or b.ksztalt != "pudlo" or not b.uklad.prosty:
+        return False
+    x, y, r = k.dane
+    x, y, _ = k.uklad.punkt((x, y, 0))
+    dx, dy = max(b.dol[0] - x, x - b.gora[0], 0), max(b.dol[1] - y, y - b.gora[1], 0)
+    return math.hypot(dx, dy) >= r + k.rozszerzenie - 0.05
+
+
+def _zamierzone(k, b):
+    """Zaczep celowo zachodzi nad płytkę, a słupek podcięty przy ramce jej nie dotyka."""
+    if b.rola == "rezerwa" and k.opis == "stopka":
+        return True      # tuleja dławika i stopka słupka zrastają się w jeden korpus, a gwint i tak wycina się na końcu
+    if b.rola == "rezerwa" and k.opis == "chwyt szuflady":
+        return True      # mufa anteny i kostka szuflady to ta sama część dekielka
+    if k.wlasciciel != b.wlasciciel:
+        return False
+    if b.rola == "przewody":
+        return k.opis in ("ramka", "półka", "zaczep", "zatrzask")      # własne przewody wychodzą przez okno w ramce i leżą pod płytką, a nosek zaczepu nad nią
+    return k.opis in ("zaczep", "zatrzask", "słupek", "prowadnica pionowa", "światłowód", "tulejka", "tuleja dławika", "mufa anteny", "podpora mufy", uszczelka_zlacza.OPIS_WNEKI)
+
+
+def _wsporniki(plan):
+    """Tylko to, co zrośnięte z korpusem: ramkę wkłada się na końcu, więc pod nią niczego nie zasłania."""
+    return [k.bryla() for k in plan.ksztalty if k.dzialanie == DODAJ and k.opis == "wspornik"]
+
+
+def _wkrety(plan):
+    wsporniki = _wsporniki(plan)
+    for ident, m in plan.mocowania.items():
+        u = plan.umieszczone[ident]
+        obce = [b for v in plan.umieszczone.values() if v.id != ident and v.w_korpusie == u.w_korpusie for b in v.sztywne()]
+        for w in m.wkrety:
+            leb = w.bryla_lba()
+            kolizja = next((b for b in u.sztywne() if b.rola != "plytka" and zderzenie(leb, b)), None)
+            if kolizja:
+                yield Uwaga(BLAD, ident, f"{u.e['nazwa']}: łeb wkręta zderza się z elementem „{kolizja.nazwa}”", "leb")
+            if any(b.wlasciciel != ident and zderzenie(montaz.droga_wkretaka(w), b) for b in wsporniki):
+                yield Uwaga(BLAD, ident, f"{u.e['nazwa']}: wspornik zasłania wkręt; przesuń płytkę", "dostep")
+            dostep = next((b for b in obce if zderzenie(montaz.droga_wkretaka(w), b)), None)
+            if dostep:
+                nazwa = plan.umieszczone[dostep.wlasciciel].e["nazwa"]
+                yield Uwaga(INFORMACJA, ident, f"{u.e['nazwa']}: przykręć przed {nazwa}, bo potem nie ma dojścia do wkręta", "dostep")
+
+
+def _strefy_anten(plan):
+    metal = [b for u in plan.umieszczone.values() for b in u.sztywne()]
+    for u in plan.umieszczone.values():
+        for strefa in u.strefy:
+            blisko = next((b for b in metal if b.wlasciciel != u.id and zderzenie(strefa, b)), None)
+            if blisko:
+                nazwa = plan.umieszczone[blisko.wlasciciel].e["nazwa"]
+                yield Uwaga(OSTRZEZENIE, u.id, f"{u.e['nazwa']}: {nazwa} jest w strefie anteny WiFi", "antena")
+
+
+def _przewody(plan):
+    bryly = [b for u in plan.umieszczone.values() for b in u.sztywne()]
+    for p in plan.projekt["przewody"]:
+        punkty = przewody.trasa(p, plan.umieszczone)
+        if punkty is None:
+            yield Uwaga(OSTRZEZENIE, "", f"{p['nazwa']}: przewód nie ma już obu końców", "przewody")
+            continue
+        for poziom, tresc in przewody.ocen(p, punkty)[1]:
+            yield Uwaga(poziom, "", tresc, "przewody")
+        trafione = przewody.kolizje(p, punkty, bryly)
+        if trafione:
+            yield Uwaga(OSTRZEZENIE, "", f"{p['nazwa']}: trasa przecina {', '.join(trafione[:3])}", "przewody")
+        yield from _przewod_w_srodku(plan, p, punkty)
+
+
+def _przewod_w_srodku(plan, p, punkty):
+    w, r = plan.wnetrze, p["srednica"] / 2
+    if plan.rura:
+        q = plan.rura
+        if any(math.hypot(y - q.y, z - q.z) > q.r - r or not q.x0 + r <= x <= q.x1 - r for x, y, z in punkty[1:-1]):
+            yield Uwaga(OSTRZEZENIE, "", f"{p['nazwa']}: trasa wychodzi poza wnętrze rury", "przewody")
+        return
+    for x, y, z in punkty[1:-1]:
+        if not (w.x0 + r <= x <= w.x1 - r and w.y0 + r <= y <= w.y1 - r and r <= z <= w.h - r):
+            yield Uwaga(OSTRZEZENIE, "", f"{p['nazwa']}: trasa wychodzi poza wnętrze lub jest ściskana pokrywą", "przewody")
+            return
+
+
+def _montaz(plan):
+    """Złącze wystające przez okrągły otwór trzeba wsunąć, więc za płytką musi być miejsce na cofnięcie."""
+    w = plan.wnetrze
+    for u in plan.umieszczone.values():
+        for z in u.zlacza:
+            if not z.otwarte or z.sciana not in BOCZNE or z.rodzaj.startswith("usb") or z.panelowe:
+                continue
+            wysuniecie = -z.sciana_od_czola
+            if wysuniecie < 0.5:
+                continue
+            yield from _cofniecie(plan, u, z, wysuniecie, w)
+
+
+def _cofniecie(plan, u, z, wysuniecie, w):
+    v = tuple(-wysuniecie * o for o in z.os)
+    droga = _przeciagnij(obejmij(u.sztywne()), v)
+    sciana = {"x-": "x+", "x+": "x-", "y-": "y+", "y+": "y-"}[z.sciana]
+    if zderzenie(droga, sciany_zderzenia(w)[sciana]):
+        yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: brak {wysuniecie:.0f} mm miejsca za płytką, żeby wsunąć {z.nazwa} w otwór", "montaz")
+        return
+    if any(k.opis == "słupek pokrywy" and k.dzialanie == DODAJ and zderzenie(droga, k.bryla()) for k in plan.ksztalty):
+        yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: słupek pokrywy przeszkadza przy wsuwaniu {z.nazwa} w otwór", "montaz")
+    for inny in plan.umieszczone.values():
+        if inny.id != u.id and any(zderzenie(droga, b) for b in inny.sztywne()):
+            yield Uwaga(INFORMACJA, u.id, f"{u.e['nazwa']}: zamontuj przed {inny.e['nazwa']}, bo płytkę trzeba cofnąć o {wysuniecie:.0f} mm", "montaz")
+
+
+def _wkladanie(plan):
+    """Płytki dna wkłada się z góry; gdy wystaje nad nie wspornik, trzeba je wsunąć spod niego z boku."""
+    wsporniki = _wsporniki(plan)
+    for u in plan.umieszczone.values():
+        if u.na_pokrywie or any(z.panelowe for z in u.zlacza) or not _pod_wspornikiem(u.sztywne(), wsporniki):
+            continue
+        droga = _przesuniecie_wkladania(plan, u, wsporniki)
+        if droga:
+            yield Uwaga(INFORMACJA, u.id, f"{u.e['nazwa']}: wkładaj odsunięty o ok. {droga} mm i dosuń na miejsce, bo nad nim jest wspornik", "montaz")
+        else:
+            yield Uwaga(OSTRZEZENIE, u.id, f"{u.e['nazwa']}: wsporniki zasłaniają drogę wkładania z góry; przesuń płytkę", "montaz")
+
+
+def _kolejnosc(plan):
+    """Pętla oznacza, że każdy z elementów zasłania drogę innemu, więc nie ma od czego zacząć."""
+    zaplatane = montaz.kolejnosc(plan)[1]
+    if zaplatane:
+        nazwy = ", ".join(plan.umieszczone[i].e["nazwa"] for i in zaplatane)
+        yield Uwaga(BLAD, zaplatane[0], f"nie da się zmontować: {nazwy} zasłaniają się nawzajem; rozsuń je", "montaz")
+
+
+def _pod_wspornikiem(bryly, wsporniki):
+    return any(nad_soba(b, w) for b in bryly for w in wsporniki)
+
+
+def _przesuniecie_wkladania(plan, u, wsporniki):
+    """Najmniejsze przesunięcie, przy którym płytka mija wsporniki i mieści się we wnętrzu; None, gdy go nie ma."""
+    sciany = [b for n, b in sciany_zderzenia(plan.wnetrze).items() if n in BOCZNE]
+    osie = [z.os for z in u.zlacza if z.otwarte and z.sciana in BOCZNE]
+    boki = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)]
+    # Złącze siedzi w ściance, więc płytkę najpierw się od niej odsuwa, a dopiero potem przestawia w bok.
+    cofniecie = suma((0, 0, 0), osie[0], -1.0) if osie else (0, 0, 0)
+    kierunki = [k for k in boki if not osie or iloczyn(k, osie[0]) <= 0]
+    for mm in range(1, 41):
+        for k in sorted(kierunki, key=lambda k: -iloczyn(k, cofniecie)):
+            wzdluz = k == tuple(round(v) for v in cofniecie)
+            bryly = [b.przesunieta(suma(tuple(mm * x for x in k), cofniecie, 0.0 if wzdluz else 1.0)) for b in u.sztywne()]
+            if not _pod_wspornikiem(bryly, wsporniki) and not _pierwsze_zderzenie(bryly, sciany, 0.0):
+                return mm
+    return None
+
+
+def _przeciagnij(granice, v):
+    od, do = granice
+    return pudlo_swiata(tuple(min(od[i], od[i] + v[i]) for i in range(3)), tuple(max(do[i], do[i] + v[i]) for i in range(3)))
+
+
+def _wtyczki(plan):
+    """Czy sąsiednie wtyczki i osłony nie wchodzą sobie w drogę."""
+    otwarte = [(z, wyprowadzenia.obwiednia_wtyczki(z)) for z in plan.zlacza() if z.otwarte and z.sciana in BOCZNE and z.wtyczka]
+    for (za, a), (zb, b) in combinations(otwarte, 2):
+        if zderzenie(a, b):
+            rozstaw = math.dist(za.punkt, zb.punkt)
+            yield Uwaga(INFORMACJA, za.element, f"{za.nazwa} i {zb.nazwa}: obie wtyczki wejdą naraz, jeśli każda ma najwyżej "
+                                                f"{rozstaw:.1f} mm szerokości (w projekcie {za.wtyczka.get('szer', za.wtyczka.get('srednica')):g} mm)", "wtyczki")
+    for z, b in otwarte if not plan.rura else ():
+        dol = b.dol[2] + plan.p["dno"]
+        if iloczyn(z.os, (0, 0, 1)) == 0 and dol < 0 and z.rodzaj != "antena":
+            yield Uwaga(INFORMACJA, z.element, f"{z.nazwa}: wtyczka wystaje {-dol:.1f} mm poniżej dna obudowy", "wtyczki")
+
+
+def _uzytecznosc(plan):
+    """Do raportu trafia tylko to, co przeszkadza; pełną listę ocen pokazuje zakładka „Kontrola”."""
+    return [Uwaga(o.poziom, o.element, f"{o.tytul}: {o.opis}", "uzytecznosc") for o in uzytecznosc.ocen(plan) if o.poziom != uzytecznosc.GOTOWE]
+
+
+def _przez_dlawik(plan):
+    """Wtyczka przełożona przez dławik jest sztywna, więc gniazdo musi leżeć na jego osi."""
+    for gniazdo, dlawik in na_wprost.pary(plan.zlacza()):
+        if not na_wprost.na_osi(gniazdo, dlawik):
+            nazwy = [plan.umieszczone[z.element].e["nazwa"] for z in (gniazdo, dlawik)]
+            yield Uwaga(OSTRZEZENIE, gniazdo.element, f"{nazwy[0]}: {gniazdo.nazwa} jest {na_wprost.opis_odchylki(gniazdo, dlawik)} dławika {nazwy[1]}, więc wtyczka wejdzie skosem; "
+                                                      "użyj „Na wprost dławika” w zakładce Element", "dlawik")
+
+
+def _zasilanie(plan):
+    return [Uwaga(*u, "zasilanie") for u in zasilanie.uwagi(plan)]
+
+
+def _faktury(plan):
+    """Czy drukarka odwzoruje wzór i czy pokrywa z fakturą ma sensowne ułożenie na stole."""
+    if not plan.projekt.get("faktury"):
+        return
+    try:
+        from . import faktury, powierzchnie
+    except ImportError:
+        return      # brak numpy zgłasza już generator
+    dysza, przypisane = plan.p["dysza"], powierzchnie.przypisane(plan.projekt)
+    for nazwa, f in przypisane.items():
+        wzor, opis = faktury.WZORY[f["wzor"]], powierzchnie.POWIERZCHNIE[nazwa].nazwa
+        potrzeba = math.ceil(dysza / wzor.szczegol * 10 - 1e-6) / 10
+        if f["podzialka"] < potrzeba - 1e-6:
+            yield Uwaga(OSTRZEZENIE, "", f"faktura „{opis}”: przy podziałce {f['podzialka']:g} mm najdrobniejszy szczegół ma "
+                                         f"{f['podzialka'] * wzor.szczegol:.2f} mm; dla dyszy {dysza:g} mm daj co najmniej {potrzeba:g} mm", "faktura")
+    if "dno" in przypisane and przypisane["dno"]["kierunek"] == "wypukla":
+        yield Uwaga(OSTRZEZENIE, "", "wypukła faktura dna leży na stole drukarki i ogranicza przyczepność; wybierz wklęsłą", "faktura")
+    if "pokrywa" in przypisane and plan.p["orientacja_pokrywy"] == "licem_w_dol":
+        yield Uwaga(OSTRZEZENIE, "", "faktura pokrywy drukowanej licem na stole straci szczegóły; ustaw druk na krawędzi", "faktura")
+
+
+def _gabaryty(plan):
+    p = plan.p
+    for wymiar, nazwa in zip(plan.gabaryty, "xyz"):
+        granica = p[f"max_d{nazwa}"]
+        if granica and wymiar > granica + 0.05:
+            yield Uwaga(BLAD, "", f"wymiar {nazwa.upper()} = {wymiar:.1f} mm przekracza zadane {granica:g} mm", "gabaryt")
+
+
+def _faktury_na_rurze(plan):
+    """Relief powstaje na płaskich ścianach pudełka; walec wymagałby osobnego odwzorowania wzoru."""
+    if plan.projekt.get("faktury"):
+        yield Uwaga(INFORMACJA, "", "faktury działają tylko na pudełku, więc rura zostaje gładka; wybrane wzory wrócą po zmianie kształtu", "faktura")
+
+
+_KONTROLE_RURY = (_niepotwierdzone, _zakresy, _zderzenia_elementow, _w_rurze, _mocowania_z_elementami, _wkrety, _strefy_anten, _przewody,
+                  _elementy_boku, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _faktury_na_rurze)

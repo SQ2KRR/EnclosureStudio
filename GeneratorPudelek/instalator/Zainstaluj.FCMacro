@@ -1,0 +1,8 @@
+# Instalator Generatora Pudełek dla każdej odmiany FreeCAD.
+# Otwórz ten plik w FreeCAD (Plik → Otwórz albo przeciągnij na okno) i naciśnij „Wykonaj makro”.
+import os
+import runpy
+
+_tu = os.path.dirname(os.path.abspath(__file__))
+_skrypt = next(p for p in (os.path.join(_tu, "GeneratorPudelek", "instalator", "instaluj.py"), os.path.join(_tu, "instaluj.py")) if os.path.isfile(p))
+runpy.run_path(_skrypt, run_name="instalator")

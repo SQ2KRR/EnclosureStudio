@@ -1,0 +1,124 @@
+{
+ "schemat": 2,
+ "id": "swiatlowod_3",
+ "nazwa": "Światłowód Ø3 z przezroczystego filamentu",
+ "skrot": "Światłowód",
+ "kategoria": "Elementy sterujące",
+ "podgrupa": "Światła",
+ "opis": "Drukowany pręt, który wyprowadza światło diody z płytki na powierzchnię obudowy.",
+ "wymiary": {
+  "sr": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica światłowodu"
+  },
+  "otwor_sr": {
+   "wartosc": "sr + 0.2",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w pokrywie"
+  },
+  "tyl": {
+   "wartosc": 12.0,
+   "zrodlo": "zalozenie",
+   "opis": "Od wewnętrznego lica ścianki do diody, z luzem 0,5 mm",
+   "krytyczny": true
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "pręt",
+   "rola": "twarde",
+   "od": [
+    "-sr/2",
+    "-sr/2",
+    "-tyl"
+   ],
+   "do": [
+    "sr/2",
+    "sr/2",
+    0
+   ],
+   "barwa": "#DCE8F2",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "koniec",
+   "rola": "przelotowe",
+   "od": [
+    "-sr/2",
+    "-sr/2",
+    0
+   ],
+   "do": [
+    "sr/2",
+    "sr/2",
+    2
+   ],
+   "barwa": "#DCE8F2",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "światłowód",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr",
+    "dlugosc": 2
+   },
+   "panel": {
+    "swiatlowod_dl": "tyl"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Wciśnij od środka do oporu i zabezpiecz kroplą kleju",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Drukuj z przezroczystego PETG, wolno i bez wypełnienia (same obrysy); przezroczystość trzeba sprawdzić wydrukiem."
+ ]
+}
