@@ -36,6 +36,14 @@ W systemie Windows uruchom `zainstaluj_windows.bat`. Alternatywnie wykonaj makro
 
 W menu gotowych projektów dostępny jest przykład ESP32 z akumulatorem 18650. Wcześniej opublikowane [przykłady TRAWIATOR RTK](https://github.com/SQ2KRR/GeneratorPudelek/tree/14b0772a6911525732ed8f36fd8baec3a7f81ce6/EnclosureStudio) pozostają dostępne w historii projektu. Wersja publiczna 3.0 nie zawiera prywatnych zdjęć płytek ani nowych plików projektowych TRAWIATOR.
 
+## Rzeczywisty prototyp stacji bazowej RTK — TRAWIATOR BS
+
+Stacja bazowa (BS) z anteną QFH, obudową cylindryczną i wysuwaną płytą elektroniki, wykonana według wcześniejszego projektu. Zdjęcia z 28.12.2026 dokumentują fizyczne wykonanie, nie test szczelności ani parametrów RF. Jest to inna konstrukcja niż pokazany niżej odbiornik EA.
+
+![Rozłożona stacja bazowa RTK: osłona, antena, korpus i elektronika](grafiki/prototyp/bs/01_widok_rozstrzelony.webp)
+
+**[Galeria montażu BS — sześć fotografii](grafiki/prototyp/bs/README.md)** · [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten)
+
 ## Próba terenowa — TRAWIATOR RTK
 
 **26.12.2026 — działający złożony prototyp.** Odbiornik EA w obudowie wydrukowanej z projektu Enclosure Studio, z ramką wyświetlacza, uszczelką obwodową, złączem SMA i przewodem zasilającym przeprowadzonym przez dławik PG11. Z anteną QFH odbiornik uzyskał RTK FIX; na zdjęciach widać wskazania 1,6–2,4 cm i 38–40 satelitów.
