@@ -88,4 +88,6 @@ Użytkownik potwierdził działanie instalacji wersji 2.0. Próby szczelności, 
 
 [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten) · [Wzory Powierzchni](https://github.com/SQ2KRR/WzoryPowierzchni) · [Gwintownik](https://github.com/SQ2KRR/Gwintownik) · [Rysunek Techniczny](https://github.com/SQ2KRR/RysunekTechniczny)
 
-Licencja: LGPL-2.1-or-later.
+Licencja: MIT.
+
+Od 28 grudnia 2026 r. aktualny kod własny na gałęzi głównej ma licencję [MIT](LICENSE). Historyczne paczki ZIP i wcześniejsze wydania zachowują pierwotne licencje. Biblioteki i zasoby zewnętrzne zachowują własne licencje. Czcionki IBM Plex i Saira Stencil One: SIL Open Font License 1.1.

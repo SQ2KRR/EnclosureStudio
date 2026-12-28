@@ -4,7 +4,7 @@
   <description>Obudowy elektroniki do druku 3D: pudełka i rury z szufladą, graficzne rozmieszczanie płytek, mocowania, przepusty, gniazdo anteny G 1/2, faktury powierzchni i uszczelki TPU.</description>
   <version>2.0</version>
   <date>2026-12-27</date>
-  <license file="LICENSE">LGPL-2.1-or-later</license>
+  <license file="LICENSE">MIT</license>
   <icon>zasoby/ikony/obudowa.svg</icon>
   <content>
     <workbench>

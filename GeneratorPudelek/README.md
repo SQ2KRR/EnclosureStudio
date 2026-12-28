@@ -25,4 +25,6 @@ Gotowy projekt zapiszesz jako własny szablon. Pojawi się wśród gotowych proj
 | `dokumentacja/BIBLIOTEKA.md` | Jak dodać podzespół lub element sterujący |
 | `dokumentacja/DOKUMENTACJA_TECHNICZNA.md` | Budowa programu, format danych, dodawanie wzorów |
 
-Kod: LGPL-2.1-or-later. Czcionki IBM Plex i Saira Stencil One: SIL Open Font License 1.1 (licencje w `zasoby/czcionki/`).
+Kod: MIT. Czcionki IBM Plex i Saira Stencil One: SIL Open Font License 1.1 (licencje w `zasoby/czcionki/`).
+
+Dotychczasowe wydania archiwalne zachowują pierwotne licencje; aktualny kod własny jest dostępny na MIT.
