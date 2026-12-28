@@ -2,7 +2,7 @@
 
 import math
 
-from ..rdzen.dekielek import KONCE
+from ..rdzen.dekielek import KONCE, SRUBOWE
 from ..rdzen.ksztalty import DODAJ, OTWOR
 from .qt import Qt, QtCore, QtGui
 
@@ -60,8 +60,25 @@ class RysunekRury:
         wynik = []
         for koniec, d in rura.dekielki.items():
             znak, czolo = (1 if koniec == "x+" else -1), rura.czolo(koniec)
-            dol = 0.0 if d.rodzaj == "wkrety" else -d.dl_gwintu - 1.0
-            wynik.append(self._pas(rura, *sorted((czolo + znak * dol, czolo + znak * d.lico)), d.r_najwiekszy))
+            dol = 0.0 if d.rodzaj in SRUBOWE else -d.dl_gwintu - 1.0
+            if d.dodatkowa_dl:
+                baza = d.tk + d.grubosc
+                koniec = baza + (d.dl_stozka if d.rodzaj != "kopula" else d.rz)
+                # W rzucie bocznym oba przekroje promieniowe są identyczne.
+                if d.rodzaj == "kopula":
+                    punkty = [(0, -d.rz)] + [(baza + d.rz * math.cos(a), d.rz * math.sin(a)) for a in (math.pi*(i/24-.5) for i in range(25))] + [(0, d.rz)]
+                else:
+                    r = d.r_nosa
+                    punkty = [(0, -d.rz), (baza, -d.rz), (koniec, -r), (d.lico, -r),
+                               (d.lico, r), (koniec, r), (baza, d.rz), (0, d.rz)]
+                sciezka = QtGui.QPainterPath()
+                for i, (a, r) in enumerate(punkty):
+                    v = self.rzutuj((czolo + znak * a, rura.y + r, rura.z + r))
+                    (sciezka.moveTo if i == 0 else sciezka.lineTo)(v)
+                sciezka.closeSubpath()
+                wynik.append(sciezka)
+            else:
+                wynik.append(self._pas(rura, *sorted((czolo + znak * dol, czolo + znak * d.lico)), d.r_najwiekszy))
         return wynik
 
     def _rysuj_wnetrze_rury(self, p, plan):

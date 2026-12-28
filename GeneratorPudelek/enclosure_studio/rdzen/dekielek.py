@@ -10,10 +10,12 @@ import math
 from dataclasses import dataclass, field
 
 from . import wkrety
-from .ksztalty import DODAJ, OTWOR, PODCIECIE, gwint, gwint_zewnetrzny, pudlo, walec
+from .ksztalty import DODAJ, OTWOR, PODCIECIE, gwint, gwint_zewnetrzny, pudlo, walec, kopula
 from .przestrzen import Uklad
 
-RODZAJE = {"auto": "Dobierz", "wkrecany": "Nakręcany", "dwuczesciowy": "Tarcza i nakrętka", "wkrety": "Na wkręty"}
+RODZAJE = {"auto": "Dobierz", "wkrecany": "Nakręcany", "dwuczesciowy": "Tarcza i nakrętka", "wkrety": "Na wkręty — szeroki kołnierz", "kompaktowy": "Na wkręty — kompaktowy płaski", "stozkowy": "Na wkręty — stożek", "sonda": "Na wkręty — końcówka sondy", "kopula": "Na wkręty — półkulisty"}
+KOMPAKTOWE = ("kompaktowy", "stozkowy", "sonda", "kopula")
+SRUBOWE = ("wkrety", *KOMPAKTOWE)
 KONCE = {"x-": "lewy", "x+": "prawy"}
 SKOK = 1.5               # ten skok wychodzi Stefanowi z drukarki dobrze
 GLEBOKOSC_WEWN, GLEBOKOSC_ZEWN = 0.5413 * SKOK, 0.6134 * SKOK      # ISO 68-1: gwint wewnętrzny i zewnętrzny
@@ -53,6 +55,39 @@ class Dekielek:
     wglebienie: float = 0.0
     wkrety: list = field(default_factory=list)      # [(y, z)] we własnym układzie końca
 
+    nos_sr: float = 8.0
+    nos_dl: float = 8.0
+    nos_otwor: float = 5.0
+    stozek_dl: float = 0.0
+
+    @property
+    def r_nosa(self):
+        return min(self.nos_sr / 2, self.rz - 1.0, max(2.0, self.r_wkretow - self.r_lba - 0.5))
+
+    @property
+    def r_kieszeni(self):
+        return min(self.nos_otwor / 2, self.r_nosa - 1.2)
+
+    @property
+    def dl_stozka(self):
+        return self.stozek_dl or self.rz - self.r_nosa
+
+    @property
+    def kompaktowy(self):
+        return self.rodzaj in KOMPAKTOWE
+
+    @property
+    def r_slupka(self):
+        return max(self.polaczenie.wkret["slupek"] / 2, self.polaczenie.wkret["przelot"] / 2 + 1.0)
+
+    @property
+    def r_lba(self):
+        return self.polaczenie.wkret["srednica_lba"] / 2 + wkrety.LUZ_LBA
+
+    @property
+    def dodatkowa_dl(self):
+        return self.dl_stozka if self.rodzaj == "stozkowy" else self.dl_stozka + self.nos_dl if self.rodzaj == "sonda" else self.rz if self.rodzaj == "kopula" else 0.0
+
     @property
     def nazwa(self):
         return KONCE[self.koniec]
@@ -78,6 +113,8 @@ class Dekielek:
     @property
     def r_uszczelki(self):
         """(promień wewnętrzny, zewnętrzny) uszczelki."""
+        if self.kompaktowy:
+            return self.rw + 0.25, self.rz - 0.35
         if self.rodzaj == "wkrety":
             return self.rw - WCHODZI, self.rw + SZER_USZCZELKI_KOLNIERZA - POD_USZCZELKA
         return self.rw - WCHODZI, self.rdzen - POD_USZCZELKA
@@ -85,32 +122,38 @@ class Dekielek:
     @property
     def r_wkretow(self):
         w = self.polaczenie.wkret
+        if self.kompaktowy:
+            return min(self.rz - max(self.r_slupka, self.r_lba) - 0.3, self.rw - w["przelot"] / 2 - 0.45)
         return max(self.rw + SZER_USZCZELKI_KOLNIERZA + 1.2 + w["przelot"] / 2, self.rz + w["otwor"] / 2 + 0.6)
 
     @property
     def r_kolnierza(self):
+        if self.kompaktowy:
+            return self.rz
         w = self.polaczenie.wkret
         return self.r_wkretow + max(w["slupek"] / 2, w["srednica_lba"] / 2 + wkrety.LUZ_LBA + 0.8)
 
     @property
     def r_najwiekszy(self):
-        return self.r_kolnierza if self.rodzaj == "wkrety" else self.r_nakretki
+        return self.r_kolnierza if self.rodzaj in SRUBOWE else self.r_nakretki
 
     @property
     def r_plaski(self):
         """Promień płaskiego lica, na którym mogą stać złącza."""
-        if self.rodzaj == "wkrety":
+        if self.rodzaj in SRUBOWE:
             return self.r_wkretow - self.polaczenie.wkret["srednica_lba"] / 2 - 1.5
         return self.r_tarczy - (self.grubosc - RANT_TARCZY) if self.rodzaj == "dwuczesciowy" else self.r_nakretki - FAZA_LICA
 
     @property
     def lico(self):
         """Położenie zewnętrznego lica dekielka na osi `a`."""
-        return self.tk + self.grubosc
+        return self.tk + self.grubosc + self.dodatkowa_dl
 
     @property
     def na_rurze(self):
         """Jak daleko od czoła rury sięgają gwint z oporem albo kołnierz ze skosem."""
+        if self.kompaktowy:
+            return self.wys_kolnierza
         if self.rodzaj == "wkrety":
             return self.wys_kolnierza + self.r_kolnierza - self.rz
         return self.dl_gwintu + 2 * OPOR + 0.8
@@ -142,6 +185,8 @@ def dobierz_rodzaj(wybor, ma_zlacza):
     """Złącza nie mogą się kręcić razem z dekielkiem: skręciłyby przewody, a otwór minąłby gniazdo płytki."""
     if wybor == "auto":
         return ("dwuczesciowy" if ma_zlacza else "wkrecany"), ""
+    if wybor in ("stozkowy", "sonda", "kopula") and ma_zlacza:
+        return "kompaktowy", "ma złącza; zastosowano płaskie lico kompaktowe zamiast stożka"
     if wybor == "wkrecany" and ma_zlacza:
         return "dwuczesciowy", "ma złącza, a nakręcany skręciłby przewody; program wziął tarczę z nakrętką"
     return wybor, ""
@@ -149,7 +194,7 @@ def dobierz_rodzaj(wybor, ma_zlacza):
 
 def policz(p, koniec, rodzaj, rw, wkret):
     d = Dekielek(koniec, rodzaj, rw, rw + p["rura_sciana"], p["dekielek_gr"], p["rura_usz_gr"] if p["uszczelnienie"] else 0.0, p["rura_usz_scisk"], p["dekielek_gwint"], p["luz_dekielka"])
-    if rodzaj != "wkrety":
+    if rodzaj not in SRUBOWE:
         return d
     if not wkret:
         raise ValueError(f"nieznany wkręt pokrywy „{p['wkret_pokrywy']}”")
@@ -158,9 +203,10 @@ def policz(p, koniec, rodzaj, rw, wkret):
     zeby_zlapal = calosc - (wkret["dlugosc"] - wkret["min_zazebienie"] - 0.3)
     d.wglebienie = min(max(wkrety.zaglebienie_lba(wkret, d.grubosc), zeby_zlapal), calosc - wkrety.MIN_POD_LBEM)
     pod_lbem = calosc - d.wglebienie
+    d.nos_sr, d.nos_dl, d.nos_otwor, d.stozek_dl = (p.get("dekielek_nos_sr", 8.0), p.get("dekielek_nos_dl", 8.0), p.get("dekielek_nos_otwor", 5.0), p.get("dekielek_stozek_dl", 0.0))
     d.polaczenie = wkrety.dobierz(wkret, pod_lbem, wkrety.potrzebny_material(wkret, pod_lbem) + 0.01)
     r = d.r_wkretow
-    ile = max(4, math.ceil(2 * math.pi * r / ROZSTAW_WKRETOW))
+    ile = max(3 if d.kompaktowy else 4, math.ceil(2 * math.pi * r / ROZSTAW_WKRETOW))
     d.wkrety = [(r * math.cos(t), r * math.sin(t)) for t in (math.pi / ile + 2 * math.pi * k / ile for k in range(ile))]
     return d
 
@@ -176,6 +222,8 @@ def odjecie_promienia(p, rodzaj, wkret):
 def na_rurze(d, rura):
     """Gwint z oporem albo kołnierz: kształty dodawane do pełnego walca rury i zwoje do nacięcia."""
     u = d.uklad(rura)
+    if d.kompaktowy:
+        return _slupki(d, rura, u)
     if d.rodzaj == "wkrety":
         return _kolnierz(d, rura, u)
     dol = -d.dl_gwintu
@@ -193,12 +241,28 @@ def _kolnierz(d, rura, u):
             *(walec("korpus", OTWOR, x, y, r, -d.polaczenie.glebokosc, 0.01, u, "otwór śruby dekielka") for x, y in d.wkrety)]
 
 
+def _slupki(d, rura, u):
+    """Słupki od środka, miejscowo połączone ze ścianką. Nie powiększają obrysu rury."""
+    wynik = []
+    r_otworu = wkrety.srednica_otworu(d.polaczenie.wkret, rura.kompensacja) / 2
+    for x, y in d.wkrety:
+        # Most łączy słupek ze ścianką również przy grubych rurach.
+        kat = math.atan2(y, x)
+        a = (x, y)
+        b = ((d.rw + 0.75) * math.cos(kat), (d.rw + 0.75) * math.sin(kat))
+        from .ksztalty import otoczka
+        wynik += [otoczka("korpus", DODAJ, a, d.r_slupka, b, 0.5,
+                          -d.wys_kolnierza, 0, u, "słupek kompaktowego dekielka"),
+                  walec("korpus", OTWOR, x, y, r_otworu, -d.polaczenie.glebokosc, 0.05, u, "otwór śruby dekielka")]
+    return wynik
+
+
 # ------------------------------------------------------------------ części dekielka
 
 def ksztalty(d, rura):
     """Dekielek, jego nakrętka i uszczelka w położeniu zmontowanym."""
     u = d.uklad(rura)
-    wynik = {"wkrecany": _nakrecany, "dwuczesciowy": _z_nakretka, "wkrety": _na_wkrety}[d.rodzaj](d, rura, u)
+    wynik = (_kompaktowy if d.kompaktowy else {"wkrecany": _nakrecany, "dwuczesciowy": _z_nakretka, "wkrety": _na_wkrety}[d.rodzaj])(d, rura, u)
     if d.uszczelka:
         nazwa, (od, do) = czesc_uszczelki(d.koniec), d.r_uszczelki
         # Rysujemy ją w grubości przed ściśnięciem, bo taka trafia do druku.
@@ -254,6 +318,28 @@ def _na_wkrety(d, rura, u):
     for x, y in d.wkrety:
         wynik += [walec(czesc, OTWOR, x, y, w["przelot"] / 2, -1.0, d.lico + 1, u, "przelot śruby dekielka"),
                   walec(czesc, OTWOR, x, y, w["srednica_lba"] / 2 + wkrety.LUZ_LBA, d.lico - d.wglebienie, d.lico + 1, u, "zagłębienie łba")]
+    return wynik
+
+
+def _kompaktowy(d, rura, u):
+    czesc, w = czesc_tarczy(d.koniec), d.polaczenie.wkret
+    baza = d.tk + d.grubosc
+    wynik = [walec(czesc, DODAJ, 0, 0, d.rz, d.tk, baza, u, "dekielek")]
+    if d.tk:
+        # Pełne wewnętrzne lico opiera się o słupki, a zewnętrzny pierścień
+        # pozostawia miejsce na TPU. Duże płaskie lico ułatwia druk od środka.
+        wynik.append(walec(czesc, DODAJ, 0, 0, d.rw - 0.1, 0, d.tk + 0.05, u, "opór ścisku dekielka"))
+    if d.rodzaj == "kopula":
+        wynik.append(kopula(czesc, 0, 0, d.rz, baza - 0.02, d.lico, u, "dekielek"))
+    elif d.dodatkowa_dl:
+        koniec = baza + d.dl_stozka
+        wynik.append(walec(czesc, DODAJ, 0, 0, d.r_nosa, koniec, baza - 0.05, u, "dekielek", rozszerzenie=d.rz - d.r_nosa))
+        if d.rodzaj == "sonda":
+            wynik += [walec(czesc, DODAJ, 0, 0, d.r_nosa, koniec - 0.05, d.lico, u, "dekielek"),
+                       walec(czesc, OTWOR, 0, 0, d.r_kieszeni, d.tk - 0.1, d.lico - 1.2, u, "kieszeń czujnika sondy")]
+    for x, y in d.wkrety:
+        wynik += [walec(czesc, OTWOR, x, y, w["przelot"] / 2, -1.0, d.lico + 1, u, "przelot śruby dekielka"),
+                  walec(czesc, OTWOR, x, y, d.r_lba, baza - d.wglebienie, d.lico + 1, u, "zagłębienie łba")]
     return wynik
 
 

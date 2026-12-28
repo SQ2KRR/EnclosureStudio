@@ -62,7 +62,7 @@ class Rura:
     @property
     def zakres_x(self):
         """Skrajne lica dekielków."""
-        return self.x0 - self.dekielki["x-"].grubosc, self.x1 + self.dekielki["x+"].grubosc
+        return self.x0 - self.dekielki["x-"].grubosc - self.dekielki["x-"].dodatkowa_dl, self.x1 + self.dekielki["x+"].grubosc + self.dekielki["x+"].dodatkowa_dl
 
     @property
     def r_najwiekszy(self):
@@ -214,7 +214,7 @@ class Budowa:
         rodzaj, uwaga = dekielek.dobierz_rodzaj(self.p[f"dekielek_{dekielek.KONCE[koniec]}"], zlacza)
         if uwaga:
             self.uwagi.append(("informacja", "", f"dekielek {dekielek.KONCE[koniec]} {uwaga}"))
-        if rodzaj == "wkrety" and not self.wkret:
+        if rodzaj in dekielek.SRUBOWE and not self.wkret:
             self.uwagi.append(("blad", "", f"nieznany wkręt pokrywy „{self.p['wkret_pokrywy']}”"))
             return "dwuczesciowy"
         return rodzaj
@@ -236,7 +236,7 @@ class Budowa:
                 b = wyprowadzenia.obwiednia_wtyczki(z)
                 punkty += _rogi(b, max(zapas, 0.0)) if b else []
         if not self.umieszczone:
-            y, z, r = 0.0, 0.0, PUSTA[0] if not self.panelowe else NAJMNIEJSZY_PROMIEN
+            y, z, r = 0.0, 0.0, PUSTA[0] if not self.panelowe and not (self.p["rura_sr"] and any(k in dekielek.KOMPAKTOWE for k in self.rodzaje.values())) else NAJMNIEJSZY_PROMIEN
         else:
             y, z, r = najmniejszy_okrag(punkty)
         return y, z, self._promien(max(r, NAJMNIEJSZY_PROMIEN, self._dla_dekielkow(y, z), self._dla_bokow()))
@@ -282,7 +282,7 @@ class Budowa:
             if u.id in self.miejsca:
                 self.umieszczone[u.id], self.mocowania[u.id] = _przesun_na(u, 0.0, *self.miejsca[u.id]), rura_wnetrze.mocowania.Mocowanie()
         x0, x1 = self._koniec("x-", 1), self._koniec("x+", -1)
-        brak = max(NAJKROTSZE_WNETRZE, self.p["rura_dl"] - 2.0) - (x1 - x0)
+        brak = self._zadane_wnetrze() - (x1 - x0)
         wolne = [k for k in KONCE if not self.stale[k]]
         if self.p["rura_dl"] and brak < -0.05:
             self.uwagi.append(("ostrzezenie", "", f"elektronika potrzebuje rury dłuższej niż {self.p['rura_dl']:g} mm; program wydłużył ją do {x1 - x0:.0f} mm"))
@@ -294,6 +294,14 @@ class Budowa:
         for koniec, lico in (("x-", x0), ("x+", x1)):
             for u in self.w_dekielkach[koniec]:
                 self.umieszczone[u.id] = _przesun_na(self.umieszczone[u.id], lico)
+
+    def _zadane_wnetrze(self):
+        dl = self.p["rura_dl"]
+        if dl and any(k in dekielek.KOMPAKTOWE for k in self.rodzaje.values()):
+            # Wymiar rury to odległość jej czołowych powierzchni, nie wewnętrznych lic dekielków.
+            uszczelki = sum(dekielek.policz(self.p, k, rodzaj, self.r, self.wkret).tk for k, rodzaj in self.rodzaje.items())
+            return max(NAJKROTSZE_WNETRZE, dl + uszczelki)
+        return max(NAJKROTSZE_WNETRZE, dl - 2.0)
 
     def _koniec(self, koniec, znak):
         """Wewnętrzne lico dekielka: przy złączu płytki dokładnie tam, gdzie każe złącze, w innym razie najbliżej, jak się da."""
@@ -312,8 +320,11 @@ class Budowa:
             for b in self.przeszkody + [b for q in boki for b in q.sztywne()]:
                 if any(_zachodza(b, c) for c in self.umieszczone[u.id].bryly):
                     skrajne.append((b.dol[0] if znak > 0 else b.gora[0]) - znak * glebokosc)
+        if self.rodzaje[koniec] in dekielek.KOMPAKTOWE:
+            d = dekielek.policz(self.p, koniec, self.rodzaje[koniec], self.r, self.wkret)
+            skrajne.extend((b.dol[0] if znak > 0 else b.gora[0]) - znak * (d.na_rurze + d.tk + 0.8) for b in self.przeszkody)
         if not skrajne:
-            return -znak * PUSTA[1] / 2
+            return -znak * (self._zadane_wnetrze() if self.p["rura_dl"] and any(k in dekielek.KOMPAKTOWE for k in self.rodzaje.values()) else PUSTA[1]) / 2
         return min(skrajne) if znak > 0 else max(skrajne)
 
     # ---- boki
@@ -340,12 +351,34 @@ class Budowa:
         self._szuflada(plan)
         self._zebro(plan)
         for k in KONCE:
+            self._ustaw_slupki(plan, dekielki[k])
             plan.ksztalty += dekielek.na_rurze(dekielki[k], rura) + dekielek.ksztalty(dekielki[k], rura)
         self._omin_dekielki(plan)
         rura_boki.dodaj(plan, self.w_bokach)
         plan.uwagi += [q for q in rura_wnetrze.kolizje_wsuwania(rura, self.umieszczone)] if self.szyny else []
         self._uwagi_ogolne(plan)
         return plan
+
+    def _ustaw_slupki(self, plan, d):
+        """Szukaj obrotu słupków, przy którym wsuwane elementy i szuflada mają wolny przekrój."""
+        if not d.kompaktowy:
+            return
+        rura = plan.rura
+        przeszkody = list(self.przeszkody)
+        przeszkody += [k.bryla() for k in plan.ksztalty if k.dzialanie == DODAJ and k.czesc == "szuflada"]
+        # Szyny pozostają częścią rury, ale nie powinny być przedziurawione przez wkręty.
+        przeszkody += [k.bryla() for k in plan.ksztalty if k.dzialanie == DODAJ and k.opis in ("szyna płytki", "szyna szuflady", "półka szyny")]
+        osie = d.uklad(rura)
+        n = len(d.wkrety)
+        for krok in range(72):
+            faza = math.pi / n + math.radians(krok * 5)
+            os = [(d.r_wkretow * math.cos(faza + 2 * math.pi * i/n), d.r_wkretow * math.sin(faza + 2 * math.pi * i/n)) for i in range(n)]
+            if not any(_kolo_w_prostokacie(y, z, d.r_slupka + 0.3, b)
+                       for x, q in os for _, y, z in [osie.punkt((x, q, 0))] for b in przeszkody):
+                d.wkrety = os
+                return
+        if przeszkody:
+            plan.uwagi.append(("ostrzezenie", "", f"dekielek {d.nazwa}: słupki mogą utrudnić wsunięcie podzespołów; sprawdź przekrój i w razie potrzeby zwiększ średnicę rury lub użyj innego dekielka"))
 
     def _szuflada(self, plan):
         rura, luz = plan.rura, self.p["luz_szyn"]
@@ -410,9 +443,13 @@ class Budowa:
     def _uwagi_ogolne(self, plan):
         p, rura = self.p, plan.rura
         for d in rura.dekielki.values():
+            if d.rodzaj in ("stozkowy", "sonda") and d.r_nosa * 2 < d.nos_sr - 0.05:
+                plan.uwagi.append(("ostrzezenie", "", f"dekielek {d.nazwa}: średnica końcówki ograniczona do {2*d.r_nosa:.2f} mm, aby ominąć wkręty"))
+            if d.rodzaj == "sonda" and d.r_kieszeni * 2 < d.nos_otwor - 0.05:
+                plan.uwagi.append(("ostrzezenie", "", f"dekielek {d.nazwa}: kieszeń ograniczona do Ø{2*d.r_kieszeni:.2f} mm, aby zachować ściankę"))
             if d.polaczenie and not d.polaczenie.poprawne:
                 plan.uwagi.append(("blad", "", f"dekielek {d.nazwa}: {d.polaczenie.komunikat}"))
-        if rura.sciana - dekielek.GLEBOKOSC_ZEWN < 1.6 and any(d.rodzaj != "wkrety" for d in rura.dekielki.values()):
+        if rura.sciana - dekielek.GLEBOKOSC_ZEWN < 1.6 and any(d.rodzaj not in dekielek.SRUBOWE for d in rura.dekielki.values()):
             plan.uwagi.append(("ostrzezenie", "", f"pod gwintem rury zostaje {rura.sciana - dekielek.GLEBOKOSC_ZEWN:.1f} mm ścianki; daj ściankę co najmniej 2,6 mm"))
         if p["rura_wnetrze"] == "pusta" and any(u.id not in self.miejsca for u in self.umieszczone.values() if u not in self.w_bokach):
             luzne = [u.e["nazwa"] for i, u in self.umieszczone.items() if i not in self.miejsca and not _panelowy(u.postac.definicja)]

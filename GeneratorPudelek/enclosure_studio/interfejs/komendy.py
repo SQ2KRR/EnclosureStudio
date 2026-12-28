@@ -64,7 +64,13 @@ def _faktura():
     (s.biezace() or s.otworz()).panel.pokaz_strone("faktura")
 
 
+def _komora():
+    from .okno_komory import otworz
+    otworz()
+
+
 POLECENIA = {
+    "ES_Komora": Polecenie("Komora bateryjna…", "Komora na 1–3 ogniwa, korek gwintowany lub bagnetowy", "obudowa", _komora),
     "ES_Studio": Polecenie("Otwórz edytor", "Wraca do planszy z obudową", "obudowa", lambda: _studio().otworz()),
     "ES_Nowa": Polecenie("Nowa obudowa", "Zaczyna pusty projekt; obudowa w otwartym dokumencie zostaje bez zmian", "obudowa", _w_studiu("nowy_projekt")),
     "ES_Kreator": Polecenie("Obudowa krok po kroku", "Kilka pytań o płytki, złącza i miejsce pracy, a potem automatyczny układ", "obudowa", _w_studiu("krok_po_kroku")),
@@ -79,7 +85,7 @@ POLECENIA = {
     "ES_ZapiszJSON": Polecenie("Zapisz projekt JSON", "Zapisuje przenośny projekt obudowy", "zapisz", _w_studiu("zapisz_json")),
     "ES_Instrukcja": Polecenie("Instrukcja (PDF)", "Otwiera instrukcję: pierwsza obudowa krok po kroku i opis każdej zakładki", "instrukcja", lambda: _studio().otworz_instrukcje()),
 }
-_MENU = ["ES_Studio", "ES_Nowa", "ES_Kreator", "Separator", "ES_Podzespol", "ES_Uszczelka", "ES_Pierscien", "ES_Probniki", "ES_Faktura", "ES_Surface", "Separator", "ES_OtworzJSON", "ES_ZapiszJSON", "ES_Eksport", "Separator", "ES_Instrukcja"]
+_MENU = ["ES_Studio", "ES_Nowa", "ES_Kreator", "Separator", "ES_Podzespol", "ES_Komora", "ES_Uszczelka", "ES_Pierscien", "ES_Probniki", "ES_Faktura", "ES_Surface", "Separator", "ES_OtworzJSON", "ES_ZapiszJSON", "ES_Eksport", "Separator", "ES_Instrukcja"]
 
 
 def wejdz():

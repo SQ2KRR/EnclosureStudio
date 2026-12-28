@@ -1,0 +1,21 @@
+{
+  "format": "KomoraBateryjna",
+  "schemat": 1,
+  "parametry": {
+    "typ": "AA",
+    "liczba": 3,
+    "srednica": 14.5,
+    "dlugosc": 50.5,
+    "luz": 0.6,
+    "scianka": 3.0,
+    "sprezyna": 5.0,
+    "styk": 10.0,
+    "glebokosc_styku": 0.8,
+    "przewod": 2.0,
+    "zamkniecie": "gwint",
+    "uchwyt": "zlobki",
+    "luz_zamka": 0.25,
+    "oring": 1.5,
+    "scisk": 20.0
+  }
+}

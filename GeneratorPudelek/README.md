@@ -1,4 +1,6 @@
-# Generator Pudełek 2.0
+# Generator Pudełek 3.0
+
+**Nowość 3.0:** kompaktowe dekielki na wkręty i kreator komory bateryjnej (18650, 26650, AA; 1–3 ogniwa). Szczegóły w [instrukcji komór i dekielków](dokumentacja/KOMORY_I_DEKIELKI.md).
 
 Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druku 3D. Rozstawiasz płytki na planszy, a dodatek buduje pudełko z pokrywą albo rurę z szufladą i dekielkami, mocowania, otwory złączy, faktury powierzchni i uszczelki TPU. Działa bez internetu i bez innych dodatków.
 
@@ -26,5 +28,3 @@ Gotowy projekt zapiszesz jako własny szablon. Pojawi się wśród gotowych proj
 | `dokumentacja/DOKUMENTACJA_TECHNICZNA.md` | Budowa programu, format danych, dodawanie wzorów |
 
 Kod: MIT. Czcionki IBM Plex i Saira Stencil One: SIL Open Font License 1.1 (licencje w `zasoby/czcionki/`).
-
-Dotychczasowe wydania archiwalne zachowują pierwotne licencje; aktualny kod własny jest dostępny na MIT.

@@ -104,8 +104,12 @@ def obrot_do_druku(plan, klucz):
     """Kierunek części, który na stole drukarki ma patrzeć w dół."""
     if klucz == "korpus":
         # Na dole staje koniec z szerszym kołnierzem: lepiej trzyma się stołu.
-        szerszy = max(plan.rura.dekielki.values(), key=lambda d: d.r_najwiekszy if d.rodzaj == "wkrety" else 0.0)
+        szerszy = max(plan.rura.dekielki.values(), key=lambda d: d.r_najwiekszy if d.rodzaj in dekielek.SRUBOWE else 0.0)
         return W(-1 if szerszy.koniec == "x-" else 1, 0, 0)
+    if klucz.startswith("dekielek"):
+        d = plan.rura.dekielki["x-" if klucz.endswith("lewy") else "x+"]
+        if d.dodatkowa_dl:
+            return W(1 if d.koniec == "x-" else -1, 0, 0)
     if klucz.startswith(("dekielek", "nakretka")):
         # Zewnętrznym licem na stole: gwint, chwyty i mufa rosną do góry bez podpór.
         return W(-1 if klucz.endswith(("lewy", "lewa")) else 1, 0, 0)

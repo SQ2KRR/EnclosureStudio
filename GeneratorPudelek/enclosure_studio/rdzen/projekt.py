@@ -15,12 +15,14 @@ FORMAT = "EnclosureStudio"
 # 3: słupy, dławiki, ramka szybki i przyciski; 4: światła diod i koszyki; 5: wnęki uszczelek złączy; 6: gniazdo anteny, gwint metryczny
 # i uszczelki otworów. Starsza wersja by ich nie narysowała. Od 1.0 schemat rośnie tylko razem z pierwszą liczbą numeru wersji.
 # 7: obudowa rurowa, części oznaczone jako wydrukowane i poprawki z wydruku.
-SCHEMAT = 7
+# 8: kompaktowe dekielki, niezrozumiałe dla starszych wersji.
+SCHEMAT = 8
 
 PARAMETRY = {
     "ksztalt": "prostokatna", "rura_wnetrze": "szuflada", "rura_sr": 0.0, "rura_dl": 0.0, "rura_sciana": 3.0,
     "szuflada_gr": 3.0, "szuflada_przy": "brak", "luz_szyn": 0.3,
     "dekielek_lewy": "auto", "dekielek_prawy": "auto", "dekielek_gr": 5.0, "dekielek_gwint": 12.0, "luz_dekielka": 0.2, "dekielek_uchwyt": "zlobki",
+    "dekielek_nos_sr": 8.0, "dekielek_nos_dl": 8.0, "dekielek_nos_otwor": 5.0, "dekielek_stozek_dl": 0.0,
     "rura_usz_gr": 2.0, "rura_usz_scisk": 25.0,
     "sciana": 2.4, "dno": 2.4, "pokrywa": 3.0, "promien": 4.0,
     "krawedz_dna": "faza", "krawedz_dna_wym": 1.0, "krawedz_pokrywy": "faza", "krawedz_pokrywy_wym": 1.0, "krawedz_styku": 0.3,
@@ -51,6 +53,10 @@ OPISY = {
     "rura_sr": ("Średnica zewnętrzna rury (0 = najmniejsza)", "mm", 0.0, 200.0), "rura_dl": ("Długość rury (0 = najkrótsza)", "mm", 0.0, 400.0),
     "rura_sciana": ("Ścianka rury", "mm", 2.4, 6.0), "szuflada_gr": ("Grubość szuflady", "mm", 2.0, 6.0), "luz_szyn": ("Luz szuflady i płytek w szynach", "mm", 0.1, 1.0),
     "dekielek_gr": ("Grubość dekielka", "mm", 4.0, 10.0), "dekielek_gwint": ("Długość gwintu dekielka", "mm", 8.0, 25.0), "luz_dekielka": ("Luz gwintu dekielka na stronę", "mm", 0.05, 0.6),
+    "dekielek_nos_sr": ("Średnica nosa sondy/stożka", "mm", 5.0, 20.0),
+    "dekielek_nos_dl": ("Długość nosa sondy", "mm", 3.0, 30.0),
+    "dekielek_nos_otwor": ("Średnica kieszeni czujnika", "mm", 1.0, 15.0),
+    "dekielek_stozek_dl": ("Długość stożka (0 = automatyczna)", "mm", 0.0, 60.0),
     "rura_usz_gr": ("Grubość uszczelki dekielka", "mm", 1.0, 4.0), "rura_usz_scisk": ("Ścisk uszczelki dekielka", "%", 10.0, 40.0),
     "sciana": ("Ścianka", "mm", 1.2, 6.0), "dno": ("Dno", "mm", 1.2, 6.0), "pokrywa": ("Pokrywa", "mm", 1.6, 8.0),
     "promien": ("Promień naroży", "mm", 0.0, 20.0), "krawedz_dna_wym": ("Krawędź podstawy", "mm", 0.2, 8.0),

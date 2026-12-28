@@ -7,7 +7,7 @@ a wkrętak potrzebuje wolnego słupa nad łbem wkręta.
 from collections import Counter
 from dataclasses import dataclass
 
-from . import dioda, gniazdo_anteny, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
+from . import dekielek, dioda, gniazdo_anteny, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
 from .przestrzen import BOCZNE, Bryla, pudlo_swiata, zderzenie
 
 DLUGOSC_WKRETAKA = 60.0
@@ -156,8 +156,8 @@ def _krok_w_rurze(plan, u):
 
 def _krok_dekielka(plan, d):
     uszczelka = "Załóż płaską uszczelkę TPU na czoło rury. " if d.uszczelka else ""
-    if d.rodzaj == "wkrety":
-        return Krok(f"Przykręć dekielek {d.nazwa}: {len(d.wkrety)}× {d.polaczenie.wkret['nazwa']}", uszczelka + "Dokręcaj na krzyż, aż dekielek oprze się o kołnierz.")
+    if d.rodzaj in dekielek.SRUBOWE:
+        return Krok(f"Przykręć dekielek {d.nazwa}: {len(d.wkrety)}× {d.polaczenie.wkret['nazwa']}", uszczelka + "Dokręcaj na krzyż, aż dekielek oprze się o powierzchnie oporowe.")
     if d.rodzaj == "wkrecany":
         return Krok(f"Nakręć dekielek {d.nazwa}", uszczelka + "Kręć ręką, aż oprze się o stożek na rurze.")
     zeby = "zębami na żebro w rurze" if plan.rura.kat_zebra is not None else "prosto na czoło rury i przytrzymaj ją"

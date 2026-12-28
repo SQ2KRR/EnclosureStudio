@@ -1,12 +1,19 @@
-# Generator Pudełek 2.0
+# Generator Pudełek 3.0
 
-**Publiczne wydanie 2.0 • 27 grudnia 2026 r.**
+**Publiczne wydanie 3.0 – do prób wydruku • 28 grudnia 2026 r.**
 
 Dodatek do FreeCAD 1.1 i nowszych do projektowania obudów elektroniki do druku 3D. Działa offline. Dawniej Enclosure Studio.
 
 ![Prototyp TRAWIATOR RTK podczas próby terenowej](grafiki/prototyp/proba_fix/01_zestaw_fix.webp)
 
-[**Pobierz ZIP instalacyjny 2.0**](https://github.com/SQ2KRR/GeneratorPudelek/raw/refs/heads/main/wydania/GeneratorPudelek-2.0.zip) · [Kod źródłowy ZIP](https://github.com/SQ2KRR/GeneratorPudelek/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Dokumentacja](GeneratorPudelek/README.md) · [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
+[**Pobierz ZIP instalacyjny 3.0**](https://github.com/SQ2KRR/GeneratorPudelek/raw/refs/heads/main/wydania/GeneratorPudelek-3.0.zip) · [Kod źródłowy ZIP](https://github.com/SQ2KRR/GeneratorPudelek/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Dokumentacja](GeneratorPudelek/README.md) · [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
+
+## Nowości 3.0
+
+- Kompaktowe dekielki na wkręty bez zwiększania średnicy korpusu: płaski, półkulisty, stożkowy oraz sondowy z regulowaną kieszenią czujnika.
+- Komory bateryjne na 1–3 ogniwa 18650, 26650 lub AA/NiMH w szeregu, z korkiem gwintowanym albo bagnetowym, rowkiem O-ring i kanałami przewodów.
+- Przykładowe ustawienia komór w katalogu `GeneratorPudelek/przyklady/komory`.
+- [Instrukcja komór i dekielków](GeneratorPudelek/dokumentacja/KOMORY_I_DEKIELKI.md).
 
 ## Możliwości
 
@@ -27,7 +34,7 @@ W systemie Windows uruchom `zainstaluj_windows.bat`. Alternatywnie wykonaj makro
 
 ## Przykłady
 
-W menu gotowych projektów dostępny jest przykład ESP32 z akumulatorem 18650. Wcześniej opublikowane [przykłady TRAWIATOR RTK](https://github.com/SQ2KRR/GeneratorPudelek/tree/14b0772a6911525732ed8f36fd8baec3a7f81ce6/EnclosureStudio) pozostają dostępne w historii projektu. Wersja publiczna 2.0 nie zawiera prywatnych zdjęć płytek ani nowych plików projektowych TRAWIATOR.
+W menu gotowych projektów dostępny jest przykład ESP32 z akumulatorem 18650. Wcześniej opublikowane [przykłady TRAWIATOR RTK](https://github.com/SQ2KRR/GeneratorPudelek/tree/14b0772a6911525732ed8f36fd8baec3a7f81ce6/EnclosureStudio) pozostają dostępne w historii projektu. Wersja publiczna 3.0 nie zawiera prywatnych zdjęć płytek ani nowych plików projektowych TRAWIATOR.
 
 ## Próba terenowa — TRAWIATOR RTK
 
@@ -84,7 +91,7 @@ Wstępnie potwierdzono pasowanie dławika PG11, pokrywy i połączenia pióro–
 
 ## Stan wydania
 
-Użytkownik potwierdził działanie instalacji wersji 2.0. Próby szczelności, wytrzymałości i zgodności z różnymi drukarkami pozostają do wykonania. Przed drukiem należy zweryfikować wymiary części.
+Instalacja 2.0 była wcześniej potwierdzona. W 3.0 sprawdzono 18 konfiguracji komór i cztery profile kompaktowych dekielków na bryłach; 330 dotychczasowych testów regresji przeszło przed końcowymi zmianami, a po nich zaliczono testy ukierunkowane. Starszy test brył wywołał awarię jądra FreeCAD 1.0 także na oryginalnym 2.0. Pełny interfejs FreeCAD 1.1.3, wydruki, szczelność i trwałość nowych zamknięć nie zostały jeszcze sprawdzone. Bagnet bez dodatkowego zatrzasku; komora generowana w osobnym dokumencie CAD.
 
 [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten) · [Wzory Powierzchni](https://github.com/SQ2KRR/WzoryPowierzchni) · [Gwintownik](https://github.com/SQ2KRR/Gwintownik) · [Rysunek Techniczny](https://github.com/SQ2KRR/RysunekTechniczny)
 

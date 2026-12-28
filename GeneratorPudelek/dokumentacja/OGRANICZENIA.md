@@ -1,4 +1,6 @@
-# Zakres i ograniczenia wersji 2.0
+# Zakres i ograniczenia wersji 3.0
+
+**3.0:** nie wykonano wydruków komór ani kompaktowych dekielków. Komora jest oddzielnym dokumentem CAD, bez automatycznego wstawiania na planszę elektroniki, bez potwierdzonego IP, ochrony ogniw i mechanicznej blokady przeciw odwrotnemu włożeniu. Bagnet ma ogranicznik obrotu, nie ma osobnego zatrzasku zabezpieczającego przed samoczynnym obrotem. Faktury na rurze pozostają poza zakresem.
 
 ## Czego ta wersja nie robi
 

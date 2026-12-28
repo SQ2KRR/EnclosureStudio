@@ -64,6 +64,7 @@ def sekcje_rury(strona):
         Sekcja("Dekielki rury").dodaj(strona.pole("dekielek_gr"), strona.pole("dekielek_gwint"), strona.pole("luz_dekielka"),
                                       etykieta("Boki nakrętki", "drugi"), strona.wybor("dekielek_uchwyt", dekielek.UCHWYTY),
                                       etykieta("Gwint ma skok 1,5 mm. Zanim wydrukujesz całą rurę, sprawdź luz na próbniku gwintu dekielka.", "trzeci", True)),
+        Sekcja("Stożek i sonda").dodaj(strona.pole("dekielek_stozek_dl"), strona.pole("dekielek_nos_sr"), strona.pole("dekielek_nos_dl"), strona.pole("dekielek_nos_otwor")),
         Sekcja("Uszczelka dekielków").dodaj(strona.pole("rura_usz_gr"), strona.pole("rura_usz_scisk")),
     ]
 

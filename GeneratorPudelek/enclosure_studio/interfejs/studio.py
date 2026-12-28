@@ -511,9 +511,14 @@ class Studio(QtCore.QObject):
 
     # ---- narzędzia
 
+    def komora_bateryjna(self):
+        from .okno_komory import otworz
+        otworz()
+
     def narzedzia(self):
         """Wszystko, co dawniej było ikonami na pasku: (nazwa, podpowiedź, akcja)."""
         return [
+            ("Komora bateryjna…", "1–3 ogniwa 18650, 26650 lub AA, korek i styki.", self.komora_bateryjna),
             ("Uszczelka z wymiarów albo szkicu…", "Uszczelka TPU na dowolny wymiar: prostokątna, okrągła albo wzdłuż zaznaczonego szkicu.", self.uszczelka),
             ("Uszczelka złącza na wymiar…", "Pierścień albo ramka z TPU do złącza panelowego: okrągła, prostokątna lub owalna.", self.pierscienie),
             ("Zapisz części z TPU…", "Zapisuje same uszczelki tej obudowy, każdą w osobnym pliku 3MF, bez liczenia reszty brył.", self.zapisz_tpu), None,

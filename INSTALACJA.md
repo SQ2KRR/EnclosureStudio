@@ -6,7 +6,7 @@ Instalator działa wewnątrz FreeCAD i pyta go o katalog danych użytkownika. Do
 
 ## Linux Mint i Ubuntu
 
-1. Rozpakuj całe archiwum `GeneratorPudelek-2.0.zip`.
+1. Rozpakuj całe archiwum `GeneratorPudelek-3.0.zip`.
 2. Zamknij FreeCAD.
 3. Otwórz terminal w rozpakowanym folderze i wpisz:
 
