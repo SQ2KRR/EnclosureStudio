@@ -8,16 +8,18 @@
  "opis": "Płytka Ai-Thinker NodeMCU-32 V1.3, 38 goldpinów w dół, gniazdo IPEX na antenę zewnętrzną, bez otworów montażowych.",
  "wymiary": {
   "pcb_dl": {
-   "wartosc": 49,
+   "wartosc": 48.3,
    "zrodlo": "pomiar",
    "opis": "Długość płytki",
-   "tolerancja": 0.2
+   "tolerancja": 0.2,
+   "uwaga": "Ponowny pomiar płytki użytkownika 29.12.2026 (stacja BS TRAWIATOR). Wcześniejszy pomiar: 49 mm."
   },
   "pcb_szer": {
-   "wartosc": 25.5,
+   "wartosc": 25.6,
    "zrodlo": "pomiar",
    "opis": "Szerokość płytki",
-   "tolerancja": 0.2
+   "tolerancja": 0.2,
+   "uwaga": "Ponowny pomiar płytki użytkownika 29.12.2026. Wcześniejszy pomiar: 25,5 mm."
   },
   "wys_gora": {
    "wartosc": 5,
@@ -115,7 +117,7 @@
    "tolerancja": 0.3
   },
   "ipex_wystaje": {
-   "wartosc": 2.0,
+   "wartosc": 2,
    "zrodlo": "zdjecie",
    "opis": "Wtyk IPEX poza krawędzią płytki",
    "tolerancja": 0.4,
@@ -128,7 +130,7 @@
    "tolerancja": 0.1
   },
   "przyciski_x": {
-   "wartosc": 3.0,
+   "wartosc": 3,
    "zrodlo": "zdjecie",
    "opis": "Przyciski IO0 i EN od krawędzi z USB",
    "tolerancja": 0.3
@@ -140,7 +142,7 @@
    "tolerancja": 0.3
   },
   "en_y": {
-   "wartosc": 20.0,
+   "wartosc": 20,
    "zrodlo": "zdjecie",
    "opis": "Przycisk EN od boku GND–CLK",
    "tolerancja": 0.3
@@ -616,7 +618,7 @@
    "brak"
   ],
   "odstep": 15.5,
-  "podparcie_od_boku": 4.0,
+  "podparcie_od_boku": 4,
   "podparcie_szer": 2.4,
   "podparcie_od": 6,
   "podparcie_do": "pcb_dl - 3",
