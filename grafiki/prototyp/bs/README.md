@@ -20,4 +20,20 @@ Moduł anteny QFH z osłoną, cylindryczny korpus z żebrami i dławikiem kablow
 
 Zdjęcia autora, bez retuszu elementów. Jedynie kadrowanie i zapis WebP. Dokumentują wykonanie mechaniczne i montaż, nie potwierdzają szczelności, wytrzymałości ani parametrów radiowych tej konfiguracji. Nie są ilustracjami generowanymi przez AI.
 
+## Przygotowanie uszczelnień — 29.12.2026
+
+Cztery wydrukowane pierścienie do połączeń korpusu oraz osłon antenowych. Pokazano ułożenie części przed montażem, razem z osłonami, wspornikami anten, korpusem i elektroniką. Próba szczelności nie została jeszcze wykonana.
+
+![Widok rozstrzelony BS z czterema uszczelkami — fotografia autora](07_uszczelnienia_widok_rozstrzelony.webp)
+
+![Alternatywne ujęcie poziome — fotografia autora](08_uszczelnienia_widok_poziomy.webp)
+
+| Wersja prezentacyjna po obróbce AI | Oryginalna fotografia autora |
+| --- | --- |
+| <img src="09_uszczelnienia_widok_pionowy_prezentacja.webp" height="520" alt="Stacja BS z uszczelkami — wersja prezentacyjna"> | <img src="09_uszczelnienia_widok_pionowy.webp" height="520" alt="Stacja BS z uszczelkami — fotografia źródłowa"> |
+
+Wersja prezentacyjna jest retuszem generatywnym na podstawie zdjęcia (rozjaśnienie i wymiana tła); drobne detale mogą odbiegać od oryginału. Do oceny stanu montażu służą zdjęcia źródłowe. 
+
+[Uszczelki — zbliżenia profilu wargowego i komplet pierścieni](https://github.com/SQ2KRR/Uszczelki/tree/main/dokumentacja/obrazy/wydruki)
+
 [Generator Pudełek](https://github.com/SQ2KRR/GeneratorPudelek) · [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten)

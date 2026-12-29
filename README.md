@@ -48,6 +48,12 @@ Stacja bazowa (BS) z anteną QFH, obudową cylindryczną i wysuwaną płytą ele
 
 **[Galeria montażu BS — sześć fotografii](grafiki/prototyp/bs/README.md)** · [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten)
 
+### Uszczelnienia stacji BS — kolejny etap prac (29.12.2026)
+
+![Rozłożona stacja bazowa z czterema pierścieniami uszczelniającymi](grafiki/prototyp/bs/07_uszczelnienia_widok_rozstrzelony.webp)
+
+Fotografia autora przedstawia przygotowanie kompletu uszczelek wargowych oraz części stacji przed montażem. **[Nowe ujęcia i wersja prezentacyjna](grafiki/prototyp/bs/README.md#przygotowanie-uszczelnień--29122026)** · [Galeria wydruków dodatku Uszczelki](https://github.com/SQ2KRR/Uszczelki/tree/main/dokumentacja/obrazy/wydruki). Szczelność nie została potwierdzona.
+
 ## Próba terenowa — TRAWIATOR RTK
 
 **26.12.2026 — działający złożony prototyp.** Odbiornik EA w obudowie wydrukowanej z projektu Enclosure Studio, z ramką wyświetlacza, uszczelką obwodową, złączem SMA i przewodem zasilającym przeprowadzonym przez dławik PG11. Z anteną QFH odbiornik uzyskał RTK FIX; na zdjęciach widać wskazania 1,6–2,4 cm i 38–40 satelitów.
