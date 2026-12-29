@@ -106,3 +106,7 @@ Instalacja 2.0 była wcześniej potwierdzona. W 3.0 sprawdzono 18 konfiguracji k
 Licencja: MIT.
 
 Od 28 grudnia 2026 r. aktualny kod własny na gałęzi głównej ma licencję [MIT](LICENSE). Historyczne paczki ZIP i wcześniejsze wydania zachowują pierwotne licencje. Biblioteki i zasoby zewnętrzne zachowują własne licencje. Czcionki IBM Plex i Saira Stencil One: SIL Open Font License 1.1.
+
+## Poprawka stacji bazowej TRAWIATOR RTK (29.12.2026)
+
+[Poprawione sanki NodeMCU – ZIP (FCStd, STL, 3MF)](wydania/Stacja_BS_sanki_poprawka_2026-12-29.zip). Pomiar płytki: 25,6 × 48,3 mm; gniazdo: 26,0 × 48,7 mm. Pasowanie fizyczne oraz trwałość zatrzasków pozostają do sprawdzenia. Wymiary w katalogu podzespołów zostały już zaktualizowane.
