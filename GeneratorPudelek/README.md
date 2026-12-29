@@ -1,4 +1,6 @@
-# Generator Pudełek 3.0
+# Generator Pudełek 3.1
+
+Poprawka: czytelny rozmiar panelu po pierwszym uruchomieniu.
 
 **Nowość 3.0:** kompaktowe dekielki na wkręty i kreator komory bateryjnej (18650, 26650, AA; 1–3 ogniwa). Szczegóły w [instrukcji komór i dekielków](dokumentacja/KOMORY_I_DEKIELKI.md).
 

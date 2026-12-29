@@ -1,5 +1,9 @@
 # Historia zmian
 
+## Poprawka 3.1 — 29.12.2026
+
+Panel ustawień otwiera się w czytelnym rozmiarze i zachowuje poprawkę katalogu NodeMCU z 3.0. Silnik geometryczny bez zmian. Test Qt poza FreeCAD; brak pełnej próby GUI w FreeCAD 1.1.
+
 ## 2.0 — 27.12.2026
 
 - Polska nazwa Generator Pudełek i migracja instalacji.

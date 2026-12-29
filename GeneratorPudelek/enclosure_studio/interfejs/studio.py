@@ -25,6 +25,7 @@ from .panel_boczny import PanelBoczny
 from .panel_faktury import PasekPodgladu
 from .powierzchnie import przekaz
 from .qt import Qt, QtCore, QtGui, QtWidgets
+from .uklad_okna import pokaz_czytelnie
 from .sesja import Sesja
 from .styl import Styl
 from .widok_freecad import WIDOKI as POLECENIA_WIDOKU, KostkaWidokow, WidokFreeCAD
@@ -137,8 +138,8 @@ class Studio(QtCore.QObject):
         self.dok.setTitleBarWidget(QtWidgets.QWidget())
         okno_glowne.addDockWidget(Qt.RightDockWidgetArea, self.dok)
         stan = srodowisko.stan_okna()
-        if stan.get("szerokosc"):
-            okno_glowne.resizeDocks([self.dok], [int(stan["szerokosc"])], Qt.Horizontal)
+        self._szerokosc_startowa = int(stan.get("szerokosc") or 0)
+        self._pierwszy_panel = True
         self.podglad_faktur = PasekPodgladu(self.okno, self.panel.faktury)
         tryb = srodowisko.tryb_panelu()
         self.panel.pokaz_strone(stan.get("zakladka", "element"))
@@ -242,8 +243,8 @@ class Studio(QtCore.QObject):
         self._zmiesc()
         self.obszar.setActiveSubWindow(self.podokno)
         self.podokno.showMaximized()
-        self.dok.show()
-        self.dok.raise_()
+        pokaz_czytelnie(Gui.getMainWindow(), self.dok, self._pierwszy_panel, self._szerokosc_startowa)
+        self._pierwszy_panel = False
         self.okno.plansza.setFocus()
         # Karta planszy staje się aktywna jeszcze przed podpięciem sygnałów, więc panel zadań trzeba schować także tutaj.
         self._zmieniono_karte()

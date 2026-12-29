@@ -1,5 +1,9 @@
 # Stan projektu — Generator Pudełek 2.0
 
+## Poprawka 3.1 — 29.12.2026
+
+Panel ustawień otwiera się w czytelnym rozmiarze i zachowuje poprawkę katalogu NodeMCU z 3.0. Silnik geometryczny bez zmian. Test Qt poza FreeCAD; brak pełnej próby GUI w FreeCAD 1.1.
+
 27.12.2026: użytkownik potwierdził poprawne uruchomienie po instalacji w Linux Mint / FreeCAD Flatpak. Opublikowano wariant przygotowany przez skrypt paczki publicznej, bez prywatnych zdjęć i projektów TRAWIATOR. Instrukcja PDF wariantu publicznego nie była zawarta w dostarczonym ZIP; dostępna jest aktualna dokumentacja Markdown. Testów brył, GUI, szczelności i Windows nie powtarzano w trakcie tej publikacji.
 
 [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md) · [Dokumentacja techniczna](GeneratorPudelek/dokumentacja/DOKUMENTACJA_TECHNICZNA.md) · [Poprzedni stan projektu](https://github.com/SQ2KRR/GeneratorPudelek/blob/14b0772a6911525732ed8f36fd8baec3a7f81ce6/STAN_PROJEKTU.md)

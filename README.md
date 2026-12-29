@@ -1,12 +1,16 @@
-# Generator Pudełek 3.0
+# Generator Pudełek 3.1
 
-**Publiczne wydanie 3.0 – do prób wydruku • 28 grudnia 2026 r.**
+## Poprawka 3.1 — 29.12.2026
+
+Panel ustawień otwiera się w czytelnym rozmiarze i zachowuje poprawkę katalogu NodeMCU z 3.0. Silnik geometryczny bez zmian. Test Qt poza FreeCAD; brak pełnej próby GUI w FreeCAD 1.1.
+
+**Publiczne wydanie 3.1 – do prób wydruku • 28 grudnia 2026 r.**
 
 Dodatek do FreeCAD 1.1 i nowszych do projektowania obudów elektroniki do druku 3D. Działa offline. Dawniej Enclosure Studio.
 
 ![Prototyp TRAWIATOR RTK podczas próby terenowej](grafiki/prototyp/proba_fix/01_zestaw_fix.webp)
 
-[**Pobierz ZIP instalacyjny 3.0**](https://github.com/SQ2KRR/GeneratorPudelek/raw/refs/heads/main/wydania/GeneratorPudelek-3.0.zip) · [Kod źródłowy ZIP](https://github.com/SQ2KRR/GeneratorPudelek/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Dokumentacja](GeneratorPudelek/README.md) · [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
+[**Pobierz ZIP instalacyjny 3.1**](https://github.com/SQ2KRR/GeneratorPudelek/releases/tag/v3.1) · [Kod źródłowy ZIP](https://github.com/SQ2KRR/GeneratorPudelek/archive/refs/heads/main.zip) · [Instalacja](INSTALACJA.md) · [Dokumentacja](GeneratorPudelek/README.md) · [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 
 ## Nowości 3.0
 
