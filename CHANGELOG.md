@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 3.2 — 30.12.2026
+
+- Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.
+- Przycisk i komunikaty używają obecnej nazwy dodatku: **Kopia do Wzorów Powierzchni**.
+
 ## Poprawka 3.1 — 29.12.2026
 
 Panel ustawień otwiera się w czytelnym rozmiarze i zachowuje poprawkę katalogu NodeMCU z 3.0. Silnik geometryczny bez zmian. Test Qt poza FreeCAD; brak pełnej próby GUI w FreeCAD 1.1.

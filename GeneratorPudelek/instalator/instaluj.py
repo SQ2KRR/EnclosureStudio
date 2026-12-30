@@ -31,7 +31,7 @@ def zrodlo():
 def wersja(katalog):
     try:
         with open(os.path.join(katalog, "package.xml"), encoding="utf-8") as f:
-            return re.search(r"<version>([^<]+)</version>", f.read()).group(1)
+            return re.search(r"<version>([^<]+)</version>", f.read()).group(1).removesuffix(".0")
     except (OSError, AttributeError):
         return "nieznana"
 

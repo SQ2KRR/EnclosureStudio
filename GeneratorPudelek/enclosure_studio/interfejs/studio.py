@@ -527,7 +527,7 @@ class Studio(QtCore.QObject):
             ("Poprawki z wydruku…", "Coś wyszło za ciasno albo za luźno? Podaj zmierzony wymiar albo ocenę, a program poprawi właściwy luz i zapisze go w profilu drukarki.", self.poprawki),
             ("Wydrukowane części", "Otwiera listę wydrukowanych części. Po zmianie projektu widać na niej, które trzeba wydrukować ponownie.", self.wydruki),
             ("Faktury powierzchni", "Otwiera zakładkę z siedmioma wzorami powierzchni.", lambda: self.panel.pokaz_strone("faktura")), None,
-            ("Kopia do Surface Studio", "Przekazuje do Surface Studio kopię części zaznaczonej w drzewie modelu.", przekaz),
+            ("Kopia do Wzorów Powierzchni", "Przekazuje do Wzorów Powierzchni kopię części zaznaczonej w drzewie modelu.", przekaz),
             ("Niezależna kopia brył", "Dodaje do dokumentu kopię części bez związku z projektem, do dalszej obróbki w FreeCAD.", lambda: self.panel.kopia_bryl()), None,
             ("Eksport…", "Zapisuje części do STEP, STL, 3MF i DXF.", self.eksportuj),
         ]

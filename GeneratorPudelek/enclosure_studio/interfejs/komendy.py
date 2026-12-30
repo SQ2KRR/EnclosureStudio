@@ -76,7 +76,7 @@ POLECENIA = {
     "ES_Kreator": Polecenie("Obudowa krok po kroku", "Kilka pytań o płytki, złącza i miejsce pracy, a potem automatyczny układ", "obudowa", _w_studiu("krok_po_kroku")),
     "ES_Podzespol": Polecenie("Nowy podzespół ze zdjęcia", "Zdjęcie płytki i kilka wymiarów zamiast pisania pliku", "wczytaj", _w_studiu("nowy_podzespol")),
     "ES_Faktura": Polecenie("Faktury powierzchni", "Siedem wzorów z gładkimi obramowaniami, z podglądem na planszy", "faktura", _faktura),
-    "ES_Surface": Polecenie("Kopia do Surface Studio", "Przekazuje kopię zaznaczonej części do fakturowania", "kopia", _powierzchnie, True),
+    "ES_Surface": Polecenie("Kopia do Wzorów Powierzchni", "Przekazuje kopię zaznaczonej części do fakturowania", "kopia", _powierzchnie, True),
     "ES_Uszczelka": Polecenie("Uszczelka z wymiarów albo szkicu", "Uszczelka TPU z wymiarów albo z zaznaczonego szkicu", "uszczelka", _w_studiu("uszczelka")),
     "ES_Pierscien": Polecenie("Uszczelka złącza na wymiar", "Pierścień albo ramka z TPU: okrągła, prostokątna lub owalna", "pierscien", _w_studiu("pierscienie")),
     "ES_Probniki": Polecenie("Próbniki i próbki faktur", "Małe wydruki do sprawdzenia luzów, otworów, zatrzasków, uszczelek i faktur", "probnik", _w_studiu("probniki")),

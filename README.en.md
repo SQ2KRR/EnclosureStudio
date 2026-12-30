@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek 3.1
+# Generator Pudełek 3.2
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.2 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.1](https://github.com/SQ2KRR/GeneratorPudelek/releases/tag/v3.1)
+### [⬇ Download version 3.2](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.2.zip)
 
 <table>
 <tr>
@@ -32,6 +32,10 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 - Works with Generator Anten
 
 ## Installation
+
+**From the FreeCAD Addon Manager.** Remove any copy you installed by hand from the `Mod` folder. In the manager settings, under **Custom repositories**, add `https://github.com/SQ2KRR/GeneratorPudelek` with the branch `main`. Then find the add-on in the list and install it.
+
+**By hand from the package:**
 
 1. Download and extract the package, then close FreeCAD.
 2. Linux: run `bash zainstaluj_linux.sh`. Windows: run `zainstaluj_windows.bat`.

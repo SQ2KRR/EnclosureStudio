@@ -1,4 +1,4 @@
-"""Przekazanie niezależnej kopii części do opcjonalnego Surface Studio."""
+"""Przekazanie niezależnej kopii części do opcjonalnego dodatku Wzory Powierzchni."""
 import FreeCAD as App
 import FreeCADGui as Gui
 from .qt import QtWidgets
@@ -9,16 +9,17 @@ def przekaz():
     doc = App.ActiveDocument
     wybrane = Gui.Selection.getSelectionEx()
     if not doc or len(wybrane) != 1:
-        QtWidgets.QMessageBox.warning(okno, 'Surface Studio', 'Zaznacz jedną część obudowy lub jej ściany.')
+        QtWidgets.QMessageBox.warning(okno, 'Wzory Powierzchni', 'Zaznacz jedną część obudowy lub jej ściany.')
         return
     wybor = wybrane[0]
     obj = wybor.Object
     if getattr(obj, 'Klucz', '') not in ('korpus', 'pokrywa') or obj.Document != doc:
-        QtWidgets.QMessageBox.warning(okno, 'Surface Studio', 'Zaznacz korpus albo pokrywę z Generatora Pudełek.')
+        QtWidgets.QMessageBox.warning(okno, 'Wzory Powierzchni', 'Zaznacz korpus albo pokrywę z Generatora Pudełek.')
         return
+    # Klasa środowiska zachowała dawną nazwę, żeby działały zapisane układy pasków.
     nazwy = [n for n in Gui.listWorkbenches() if 'surface' in n.lower() and 'studio' in n.lower()]
     if len(nazwy) != 1:
-        QtWidgets.QMessageBox.warning(okno, 'Surface Studio', 'Nie znaleziono jednoznacznie środowiska Surface Studio. Sprawdź instalację dodatku.')
+        QtWidgets.QMessageBox.warning(okno, 'Wzory Powierzchni', 'Nie znaleziono jednoznacznie środowiska Wzory Powierzchni. Sprawdź instalację dodatku.')
         return
     sciany = [n for n in wybor.SubElementNames if n.startswith('Face')]
     doc.openTransaction('Kopia do fakturowania')
@@ -32,7 +33,7 @@ def przekaz():
         doc.commitTransaction()
     except Exception as blad:
         doc.abortTransaction()
-        QtWidgets.QMessageBox.warning(okno, 'Surface Studio', str(blad))
+        QtWidgets.QMessageBox.warning(okno, 'Wzory Powierzchni', str(blad))
         return
     Gui.Selection.clearSelection()
     if sciany:

@@ -33,7 +33,7 @@ _pamiec = {}
 
 
 def _odcisk(tekst):
-    return hashlib.sha1(tekst.encode("utf-8")).hexdigest()
+    return hashlib.sha1(tekst.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 
 def zespol_dla(tekst):

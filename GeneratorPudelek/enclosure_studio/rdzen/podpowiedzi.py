@@ -300,7 +300,7 @@ PANEL = {
     "dymki": "Włącza i wyłącza te podpowiedzi. Program zapamięta wybór.",
     "motyw": "Przełącza wygląd ciemny i jasny. Jasny jest czytelniejszy w pełnym słońcu.",
     "menu": "Otwieranie i zapis projektu, gotowe obudowy, narzędzia i instrukcja.",
-    "narzedzia": "Próbniki, próbki faktur, uszczelki na wymiar i kopia do Surface Studio. Działają obok projektu i go nie zmieniają.",
+    "narzedzia": "Próbniki, próbki faktur, uszczelki na wymiar i kopia do Wzorów Powierzchni. Działają obok projektu i go nie zmieniają.",
     "szukaj_ustawienia": "Wpisz słowo, na przykład „luz” albo „napis”. Kliknięcie wyniku otwiera właściwą zakładkę i podświetla pole.",
     "tryb_panelu": "Prosty prowadzi od profilu do eksportu. Zaawansowany pokazuje wszystkie ustawienia. Projekt jest ten sam, więc możesz przełączać w każdej chwili.",
     "zakladka_element": "Położenie, mocowanie, złącza i wymiary zaznaczonego podzespołu.", "zakladka_obudowa": "Profil, ścianki, pokrywa, napis, wzmocnienia i ustawienia drukarki.",
