@@ -43,7 +43,7 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 ## First steps
 
-1. Choose **Menu → Obudowa krok po kroku…** (enclosure step by step) or drag components from the library onto the board. Add your own PCB with **New from a photo…**.
+1. Choose **Menu → Enclosure step by step…** or drag components from the library onto the board. Add your own PCB with **New from a photo…**.
 2. In **Simple** mode choose a profile such as **Rugged**, then press **Suggest a layout…**.
 3. Measure the dimensions marked as estimates and confirm them in **Advanced** mode.
 4. Press **Calculate solids**. Print the test pieces first, then the whole enclosure.
