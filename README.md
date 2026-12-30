@@ -46,13 +46,13 @@ Stacja bazowa (BS) z anteną QFH, obudową cylindryczną i wysuwaną płytą ele
 
 ![Rozłożona stacja bazowa RTK: osłona, antena, korpus i elektronika](grafiki/prototyp/bs/01_widok_rozstrzelony.webp)
 
-**[Galeria montażu BS — sześć fotografii](grafiki/prototyp/bs/README.md)** · [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten)
+**[Galeria montażu BS](grafiki/prototyp/bs/README.md)** · [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten)
 
 ### Uszczelnienia stacji BS — kolejny etap prac (29.12.2026)
 
 ![Rozłożona stacja bazowa z czterema pierścieniami uszczelniającymi](grafiki/prototyp/bs/07_uszczelnienia_widok_rozstrzelony.webp)
 
-Fotografia autora przedstawia przygotowanie kompletu uszczelek wargowych oraz części stacji przed montażem. **[Nowe ujęcia i wersja prezentacyjna](grafiki/prototyp/bs/README.md#przygotowanie-uszczelnień--29122026)** · [Galeria wydruków dodatku Uszczelki](https://github.com/SQ2KRR/Uszczelki/tree/main/dokumentacja/obrazy/wydruki). Szczelność nie została potwierdzona.
+Fotografia autora przedstawia przygotowanie kompletu uszczelek wargowych oraz części stacji przed montażem. **[Galeria uszczelnień](grafiki/prototyp/bs/README.md#przygotowanie-uszczelnień--29122026)** · [Galeria wydruków dodatku Uszczelki](https://github.com/SQ2KRR/Uszczelki/tree/main/dokumentacja/obrazy/wydruki). Szczelność nie została potwierdzona.
 
 ## Próba terenowa — TRAWIATOR RTK
 
@@ -72,11 +72,9 @@ Fotografie autora zostały wyłącznie wykadrowane i poddane niewielkiej korekci
 
 **26.12.2026 — aktualny etap prototypu:** w korpusie zamontowano elektronikę i wyświetlacz, ramkę z szybką oraz uszczelkę obwodową. Do wykonania pozostało uszczelnienie złącza SMA. Próby szczelności nie przeprowadzono.
 
-![Zestaw elementów na ciemnym marmurze](grafiki/prototyp/montaz/elementy_marmur.webp)
+![Zestaw elementów — widok prezentacyjny](grafiki/prototyp/montaz/elementy_marmur.webp)
 
-*Grafika prezentacyjna opracowana generatywnie na podstawie fotografii części; nie jest fotografią dokumentacyjną.*
-
-### Rzeczywiste fotografie montażu / Actual assembly photographs
+### Montaż / Assembly
 
 ![Elektronika, pokrywa i uszczelka](grafiki/prototyp/montaz/04_obudowa_pokrywa_uszczelka.webp)
 

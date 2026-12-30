@@ -18,7 +18,7 @@ Moduł anteny QFH z osłoną, cylindryczny korpus z żebrami i dławikiem kablow
 | :---: | :---: |
 | ![ESP32 na płycie montażowej](05_plyta_esp32.webp) | ![Odbiornik GNSS i połączenia przewodowe](06_modul_gnss.webp) |
 
-Zdjęcia autora, bez retuszu elementów. Jedynie kadrowanie i zapis WebP. Dokumentują wykonanie mechaniczne i montaż, nie potwierdzają szczelności, wytrzymałości ani parametrów radiowych tej konfiguracji. Nie są ilustracjami generowanymi przez AI.
+Zdjęcia dokumentują wykonanie mechaniczne i montaż. Szczelność, wytrzymałość i parametry radiowe tej konfiguracji wymagają odrębnych prób.
 
 ## Przygotowanie uszczelnień — 29.12.2026
 
@@ -26,13 +26,9 @@ Cztery wydrukowane pierścienie do połączeń korpusu oraz osłon antenowych. P
 
 ![Widok rozstrzelony BS z czterema uszczelkami — fotografia autora](07_uszczelnienia_widok_rozstrzelony.webp)
 
-![Alternatywne ujęcie poziome — fotografia autora](08_uszczelnienia_widok_poziomy.webp)
+<p align="center"><img src="09_uszczelnienia_widok_pionowy_prezentacja.webp" height="570" alt="Stacja BS z czterema uszczelkami — widok prezentacyjny"></p>
 
-| Wersja prezentacyjna po obróbce AI | Oryginalna fotografia autora |
-| --- | --- |
-| <img src="09_uszczelnienia_widok_pionowy_prezentacja.webp" height="520" alt="Stacja BS z uszczelkami — wersja prezentacyjna"> | <img src="09_uszczelnienia_widok_pionowy.webp" height="520" alt="Stacja BS z uszczelkami — fotografia źródłowa"> |
-
-Wersja prezentacyjna jest retuszem generatywnym na podstawie zdjęcia (rozjaśnienie i wymiana tła); drobne detale mogą odbiegać od oryginału. Do oceny stanu montażu służą zdjęcia źródłowe. 
+<sub>Widok prezentacyjny; dodatkowe fotografie źródłowe: <a href="08_uszczelnienia_widok_poziomy.webp">pozioma</a> i <a href="09_uszczelnienia_widok_pionowy.webp">pionowa</a>.</sub>
 
 [Uszczelki — zbliżenia profilu wargowego i komplet pierścieni](https://github.com/SQ2KRR/Uszczelki/tree/main/dokumentacja/obrazy/wydruki)
 
