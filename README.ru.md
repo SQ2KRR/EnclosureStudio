@@ -37,6 +37,14 @@
 2. Linux: запустите `bash zainstaluj_linux.sh`. Windows: запустите `zainstaluj_windows.bat`.
 3. Запустите FreeCAD и выберите верстак **Generator Pudełek**.
 
+## Первые шаги
+
+1. Выберите **Menu → Obudowa krok po kroku…** (корпус шаг за шагом) или перетащите компоненты из библиотеки на поле. Свою плату добавьте кнопкой **Nowy ze zdjęcia…** (новая по фото).
+2. В режиме **Prosty** (простой) выберите профиль, например **Terenowa** (полевой), и нажмите **Zaproponuj układ…** (предложить компоновку).
+3. Измерьте размеры, отмеченные как приблизительные, и подтвердите их в режиме **Zaawansowany** (расширенный).
+4. Нажмите **Przelicz bryły** (перестроить тела). Сначала напечатайте образцы, затем весь корпус.
+5. Чтобы сначала посмотреть готовый проект, откройте **Menu → Gotowe projekty → ESP32 z akumulatorem 18650**.
+
 ## Перед использованием
 
 - Прототип приёмника RTK работает, но его герметичность не проверена, а класс IP не подтверждён.
@@ -47,6 +55,7 @@
 - [Установка (на польском)](INSTALACJA.md)
 - [Инструкция (на польском)](GeneratorPudelek/README.md)
 - [Ограничения (на польском)](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
+- [Как собрать базовую станцию RTK (на польском)](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Галерея базовой станции (на польском)](grafiki/prototyp/bs/README.md)
 - [История изменений (на польском)](CHANGELOG.md)
 - [Подробное описание (на польском)](dokumentacja/OPIS_SZCZEGOLOWY.md)

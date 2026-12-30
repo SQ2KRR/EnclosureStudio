@@ -37,6 +37,14 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 2. Linux: uruchom `bash zainstaluj_linux.sh`. Windows: uruchom `zainstaluj_windows.bat`.
 3. Uruchom FreeCAD i wybierz środowisko **Generator Pudełek**.
 
+## Pierwsze kroki
+
+1. Wybierz **Menu → Obudowa krok po kroku…** albo przeciągnij podzespoły z biblioteki na planszę. Własną płytkę dodasz przyciskiem **Nowy ze zdjęcia…**.
+2. W trybie **Prosty** wybierz profil, na przykład **Terenowa**, i naciśnij **Zaproponuj układ…**.
+3. Zmierz suwmiarką wymiary oznaczone jako szacunek i potwierdź je w trybie **Zaawansowany**.
+4. Naciśnij **Przelicz bryły**, wydrukuj próbniki, a dopiero potem całą obudowę.
+5. Chcesz najpierw obejrzeć gotowy projekt? Otwórz **Menu → Gotowe projekty → ESP32 z akumulatorem 18650**.
+
 ## Zanim użyjesz
 
 - Prototyp odbiornika RTK działa, ale jego szczelności nie sprawdzono i nie ma potwierdzonej klasy IP.
@@ -47,6 +55,7 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 - [Instalacja](INSTALACJA.md)
 - [Instrukcja](GeneratorPudelek/README.md)
 - [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
+- [Jak zbudować stację bazową RTK](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Galeria stacji bazowej](grafiki/prototyp/bs/README.md)
 - [Historia zmian](CHANGELOG.md)
 - [Szczegółowy opis](dokumentacja/OPIS_SZCZEGOLOWY.md)

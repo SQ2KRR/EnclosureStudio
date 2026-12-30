@@ -37,6 +37,14 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 2. Linux: run `bash zainstaluj_linux.sh`. Windows: run `zainstaluj_windows.bat`.
 3. Start FreeCAD and select the **Generator Pudełek** workbench.
 
+## First steps
+
+1. Choose **Menu → Obudowa krok po kroku…** (enclosure step by step) or drag components from the library onto the board. Add your own PCB with **Nowy ze zdjęcia…** (new from photo).
+2. In **Prosty** (simple) mode choose a profile such as **Terenowa** (rugged), then press **Zaproponuj układ…** (suggest layout).
+3. Measure the dimensions marked as estimates and confirm them in **Zaawansowany** (advanced) mode.
+4. Press **Przelicz bryły** (rebuild solids). Print the test pieces first, then the whole enclosure.
+5. To look at a finished project first, open **Menu → Gotowe projekty → ESP32 z akumulatorem 18650**.
+
 ## Before you use it
 
 - The RTK receiver prototype works, but its sealing has not been tested and it has no confirmed IP rating.
@@ -47,6 +55,7 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 - [Installation (Polish)](INSTALACJA.md)
 - [User guide (Polish)](GeneratorPudelek/README.md)
 - [Limitations (Polish)](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
+- [How to build the RTK base station (Polish)](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Base station gallery (Polish)](grafiki/prototyp/bs/README.md)
 - [Changelog (Polish)](CHANGELOG.md)
 - [Detailed description (Polish)](dokumentacja/OPIS_SZCZEGOLOWY.md)
