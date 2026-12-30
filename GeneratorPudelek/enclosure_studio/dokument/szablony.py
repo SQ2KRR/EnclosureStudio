@@ -9,7 +9,9 @@ import os
 from dataclasses import dataclass
 
 from .. import sciezka
+from ..rdzen.biblioteka import w_jezyku
 from . import eksport, srodowisko
+from enclosure_studio.jezyk import T
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,7 @@ def _opis(plik, wlasny):
         with open(plik, encoding="utf-8") as f:
             dane = json.load(f)
         o = dane.get("szablon", {})
-        return Szablon(os.path.splitext(os.path.basename(plik))[0], o.get("nazwa", dane["nazwa"]), o.get("opis", ""), plik, wlasny)
+        return Szablon(os.path.splitext(os.path.basename(plik))[0], T(o.get("nazwa", dane["nazwa"])), T(o.get("opis", "")), plik, wlasny)
     except (OSError, ValueError, KeyError, AttributeError):
         return None
 
@@ -49,8 +51,9 @@ def _opis(plik, wlasny):
 def wczytaj(klucz):
     s = next((s for s in lista() if s.klucz == klucz), None)
     if s is None:
-        raise ValueError(f"nie ma szablonu „{klucz}”")
-    return eksport.wczytaj_projekt(s.plik)
+        raise ValueError(T("nie ma szablonu „{0}”").format(klucz))
+    projekt = eksport.wczytaj_projekt(s.plik)
+    return projekt if s.wlasny else w_jezyku(projekt)
 
 
 def zapisz(projekt, nazwa, opis=""):

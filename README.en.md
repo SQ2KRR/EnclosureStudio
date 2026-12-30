@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek 3.2
+# Generator Pudełek 3.3
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.2 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.3 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.2](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.2.zip)
+### [⬇ Download version 3.3](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.3.zip)
 
 <table>
 <tr>
@@ -43,10 +43,10 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 ## First steps
 
-1. Choose **Menu → Obudowa krok po kroku…** (enclosure step by step) or drag components from the library onto the board. Add your own PCB with **Nowy ze zdjęcia…** (new from photo).
-2. In **Prosty** (simple) mode choose a profile such as **Terenowa** (rugged), then press **Zaproponuj układ…** (suggest layout).
-3. Measure the dimensions marked as estimates and confirm them in **Zaawansowany** (advanced) mode.
-4. Press **Przelicz bryły** (rebuild solids). Print the test pieces first, then the whole enclosure.
+1. Choose **Menu → Obudowa krok po kroku…** (enclosure step by step) or drag components from the library onto the board. Add your own PCB with **New from a photo…**.
+2. In **Simple** mode choose a profile such as **Rugged**, then press **Suggest a layout…**.
+3. Measure the dimensions marked as estimates and confirm them in **Advanced** mode.
+4. Press **Calculate solids**. Print the test pieces first, then the whole enclosure.
 5. To look at a finished project first, open **Menu → Gotowe projekty → ESP32 z akumulatorem 18650**.
 
 ## Before you use it

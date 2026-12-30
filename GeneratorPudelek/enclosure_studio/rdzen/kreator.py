@@ -4,22 +4,23 @@ import copy
 from dataclasses import dataclass, field
 
 from . import powierzchnie as pw, projekt as pr, uklad_auto, uklad_rury
+from enclosure_studio.jezyk import T
 
 WARUNKI = {
-    "dom": ("W pomieszczeniu", "Najprostsza obudowa, bez uszczelek.", "standardowa"),
-    "dwor": ("Na dworze", "Uszczelki TPU przy pokrywie i przy każdym złączu.", "uszczelniana"),
-    "teren": ("W terenie", "Grube ścianki, słupy śrub na narożach i uszczelki TPU.", "terenowa"),
+    "dom": (T("W pomieszczeniu"), T("Najprostsza obudowa, bez uszczelek."), "standardowa"),
+    "dwor": (T("Na dworze"), T("Uszczelki TPU przy pokrywie i przy każdym złączu."), "uszczelniana"),
+    "teren": (T("W terenie"), T("Grube ścianki, słupy śrub na narożach i uszczelki TPU."), "terenowa"),
 }
-KSZTALTY = {"prostokatna": "Pudełko", "rurowa": "Rura"}
-USB = {"dostep": "Otwór na wtyczkę", "srodek": "Tylko w środku"}
-PRZEWOD = {"brak": "Nie", "PG7": "Do Ø6 mm (PG7)", "PG9": "Do Ø8 mm (PG9)", "PG11": "Do Ø10 mm (PG11)", "PG13,5": "Do Ø12 mm (PG13,5)"}
-ANTENA = {"brak": "Bez anteny zewnętrznej", "plytka": "Gniazdo SMA z płytki", "sma": "Osobne gniazdo SMA w ściance", "g12": "Antena wkręcana w obudowę, G 1/2"}
+KSZTALTY = {"prostokatna": T("Pudełko"), "rurowa": T("Rura")}
+USB = {"dostep": T("Otwór na wtyczkę"), "srodek": T("Tylko w środku")}
+PRZEWOD = {"brak": T("Nie"), "PG7": T("Do Ø6 mm (PG7)"), "PG9": T("Do Ø8 mm (PG9)"), "PG11": T("Do Ø10 mm (PG11)"), "PG13,5": T("Do Ø12 mm (PG13,5)")}
+ANTENA = {"brak": T("Bez anteny zewnętrznej"), "plytka": T("Gniazdo SMA z płytki"), "sma": T("Osobne gniazdo SMA w ściance"), "g12": T("Antena wkręcana w obudowę, G 1/2")}
 SMA_PANELOWE, GNIAZDO_ANTENY = "sma_panelowe", "gniazdo_anteny_g12"
 
 
 @dataclass
 class Odpowiedzi:
-    nazwa: str = "Moja obudowa"
+    nazwa: str = T("Moja obudowa")
     ksztalt: str = "prostokatna"
     warunki: str = "dom"
     elementy: dict = field(default_factory=dict)      # {typ: ile sztuk}
@@ -64,7 +65,7 @@ def jest_dioda(z):
 
 def zbuduj(o, biblioteka, domyslne=None):
     """Projekt z odpowiedzi, jeszcze bez układu: elementy leżą jeden na drugim, dopóki nie ustawi ich `ulozenie`."""
-    p = pr.nowy(o.nazwa.strip() or "Moja obudowa")
+    p = pr.nowy(o.nazwa.strip() or T("Moja obudowa"))
     p["parametry"].update(domyslne or {})
     p["wkrety"] = copy.deepcopy(biblioteka.wkrety)
     pr.zastosuj_profil(p, WARUNKI[o.warunki][2])
@@ -118,17 +119,17 @@ def probniki(projekt):
     p, zlacza = projekt["parametry"], [z["rodzaj"] for e in projekt["elementy"] for z in projekt["definicje"][e["typ"]].get("zlacza", [])]
     wynik = []
     if p["ksztalt"] == "rurowa":
-        wynik.append(("gwint_dekielka", "Trzy nakrętki z różnym luzem. Najlepiej pasującą wartość wpisz jako luz gwintu dekielka."))
+        wynik.append(("gwint_dekielka", T("Trzy nakrętki z różnym luzem. Najlepiej pasującą wartość wpisz jako luz gwintu dekielka.")))
     if "antena" in zlacza:
-        wynik.append(("gwint_anteny", "Wkręć w niego antenę i wybierz luz, przy którym wchodzi lekko, ale się nie kiwa."))
+        wynik.append(("gwint_anteny", T("Wkręć w niego antenę i wybierz luz, przy którym wchodzi lekko, ale się nie kiwa.")))
     if "dlawik" in zlacza:
-        wynik.append(("gwint", "Wkręć swój dławik ręką i wybierz najlepszy z trzech luzów."))
+        wynik.append(("gwint", T("Wkręć swój dławik ręką i wybierz najlepszy z trzech luzów.")))
     if any(e["mocowanie"].get("rodzaj", projekt["definicje"][e["typ"]]["mocowanie"]["rodzaj"]) in ("slupki", "wsporniki") for e in projekt["elementy"]):
-        wynik.append(("otwory_2", "Wkręć wkręt Ø2 w kolejne otwory. Właściwy trzyma mocno i nie rozpycha słupka."))
+        wynik.append(("otwory_2", T("Wkręć wkręt Ø2 w kolejne otwory. Właściwy trzyma mocno i nie rozpycha słupka.")))
     if any(e["mocowanie"].get("rodzaj", projekt["definicje"][e["typ"]]["mocowanie"]["rodzaj"]) == "szyny" for e in projekt["elementy"]) or p["rura_wnetrze"] == "szyny" and p["ksztalt"] == "rurowa":
-        wynik.append(("szyny", "Wsuń płytkę w kolejne pary szyn i wybierz luz, przy którym jedzie bez siły."))
+        wynik.append(("szyny", T("Wsuń płytkę w kolejne pary szyn i wybierz luz, przy którym jedzie bez siły.")))
     if any(z.get("tryb") == "przycisk" for e in projekt["elementy"] for z in e["zlacza"].values()) and not p["uszczelki_pokrywy"]:
-        wynik.append(("przyciski", "Sprawdź, z którym luzem przycisk chodzi lekko i sam wraca."))
+        wynik.append(("przyciski", T("Sprawdź, z którym luzem przycisk chodzi lekko i sam wraca.")))
     if p["uszczelnienie"] and p["ksztalt"] != "rurowa":
-        wynik.append(("uszczelka", "Rowek i uszczelka TPU: zobaczysz, czy ścisk jest równy."))
+        wynik.append(("uszczelka", T("Rowek i uszczelka TPU: zobaczysz, czy ścisk jest równy.")))
     return wynik

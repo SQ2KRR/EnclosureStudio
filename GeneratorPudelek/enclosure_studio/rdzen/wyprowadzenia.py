@@ -7,6 +7,7 @@ płytki zawsze przesuwa też jej wyprowadzenie.
 from . import dioda, gniazdo_anteny, klapka, oprawa, pancerz, przycisk, sterowanie, uszczelka_zlacza, uszczelki_otworow
 from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
 from .przestrzen import SCIANY, Uklad, iloczyn, uklad_osi, wektorowy
+from enclosure_studio.jezyk import T
 
 LUZ_OTWORU = 0.3
 LUZ_WTYCZKI = 0.3
@@ -14,9 +15,9 @@ MIN_PRZEGRODA = 0.8
 FAZA_OTWORU = 0.6
 WYJSCIE = 12.0     # zapas cięcia na zewnątrz: przechodzi też przez żebra i kołnierz
 TRYBY = {
-    "auto": "Otwór dopasowany", "przelot": "Otwór na całą wtyczkę",
-    "zatyczka": "Otwór z zatyczką TPU", "wewnatrz": "Wtyczka w środku obudowy", "przycisk": "Drukowany przycisk", "brak": "Bez otworu",
-    "przeswit": "Prześwit przez cienką pokrywę", "swiatlowod": "Światłowód", "okienko": "Okienko",
+    "auto": T("Otwór dopasowany"), "przelot": T("Otwór na całą wtyczkę"),
+    "zatyczka": T("Otwór z zatyczką TPU"), "wewnatrz": T("Wtyczka w środku obudowy"), "przycisk": T("Drukowany przycisk"), "brak": T("Bez otworu"),
+    "przeswit": T("Prześwit przez cienką pokrywę"), "swiatlowod": T("Światłowód"), "okienko": T("Okienko"),
 }
 TRYBY_RODZAJU = {"okno": ("auto", "brak"), "dostep": ("auto", "przycisk", "brak"), "sterowanie": ("auto", "brak"), "dlawik": ("auto", "brak"), "antena": ("auto", "brak"),
                 "dioda": ("brak", "przeswit", "swiatlowod", "okienko", "auto")}
@@ -51,7 +52,7 @@ def otwory(p, z, granice, wkrety=None, zlacza=()):
     if not z.otwarte:
         return [], []
     if z.sciana is None:
-        return [], [("blad", f"{z.nazwa}: złącze nie jest skierowane prostopadle do ścianki")]
+        return [], [("blad", T("{0}: złącze nie jest skierowane prostopadle do ścianki").format(z.nazwa))]
     if z.rodzaj == "okno":
         return _okno(p, z, granice)
     if dioda.wystepuje(z):
@@ -94,8 +95,8 @@ def _zlacze(p, z, granice, zlacza):
     if z.tryb == "przelot" and z.wtyczka:
         if mankiet and not przeszkoda:
             return uszczelki_otworow.mankiet(p, z, wew, zew, u, _profil), uwagi
-        return [_profil(czesc, OTWOR, z.wtyczka, LUZ_WTYCZKI, wew - 1, zew + WYJSCIE, u, f"{z.nazwa}: przelot", z.element)], uwagi
-    ksztalty = [_profil(czesc, OTWOR, z.gniazdo, luz, wew - 1, zew + WYJSCIE, u, f"{z.nazwa}: gniazdo", z.element)]
+        return [_profil(czesc, OTWOR, z.wtyczka, LUZ_WTYCZKI, wew - 1, zew + WYJSCIE, u, T("{0}: przelot").format(z.nazwa), z.element)], uwagi
+    ksztalty = [_profil(czesc, OTWOR, z.gniazdo, luz, wew - 1, zew + WYJSCIE, u, T("{0}: gniazdo").format(z.nazwa), z.element)]
     if uszczelki_otworow.rodzaj(p, z) == "korek":
         return ksztalty + uszczelki_otworow.korek(z, wew, zew, luz, u, _profil), uwagi
     if uszczelka_zlacza.wystepuje(p, z):
@@ -104,11 +105,11 @@ def _zlacze(p, z, granice, zlacza):
         return ksztalty, uwagi
     przegroda = z.wtyk_od_czola - wew
     if przegroda < MIN_PRZEGRODA - 1e-6:
-        uwagi.append(("ostrzezenie", f"{z.nazwa}: zostaje tylko {max(przegroda, 0):.1f} mm ścianki wokół gniazda"))
+        uwagi.append(("ostrzezenie", T("{0}: zostaje tylko {1:.1f} mm ścianki wokół gniazda").format(z.nazwa, max(przegroda, 0))))
     if mankiet and not przeszkoda:
         return ksztalty + uszczelki_otworow.mankiet(p, z, wew, zew, u, _profil), uwagi
     ksztalty.append(_profil(czesc, OTWOR, z.wtyczka, LUZ_WTYCZKI, max(z.wtyk_od_czola, wew - 1), zew + WYJSCIE, u,
-                            f"{z.nazwa}: kieszeń wtyczki", z.element))
+                            T("{0}: kieszeń wtyczki").format(z.nazwa), z.element))
     return ksztalty, uwagi
 
 
@@ -118,7 +119,7 @@ def _z_pierscieniem(z, ksztalty, uwagi, wew, zew, u):
     ksztalty += uszczelka_zlacza.ksztalty(z, q, wew, u)
     kieszen = z.wtyk_od_czola + LUZ_WTYCZKI - uszczelka_zlacza.LUZ_NAKRETKI if z.wtyczka else zew
     if kieszen < zew - 0.05:
-        ksztalty.append(_profil("pokrywa" if z.sciana == "pokrywa" else "korpus", OTWOR, z.wtyczka, LUZ_WTYCZKI, kieszen, zew + WYJSCIE, u, f"{z.nazwa}: kieszeń wtyczki", z.element))
+        ksztalty.append(_profil("pokrywa" if z.sciana == "pokrywa" else "korpus", OTWOR, z.wtyczka, LUZ_WTYCZKI, kieszen, zew + WYJSCIE, u, T("{0}: kieszeń wtyczki").format(z.nazwa), z.element))
     przegroda = min(kieszen, zew) - uszczelka_zlacza.dno_wneki(z, q)
     uwagi += uszczelka_zlacza.za_gruba(z, q, przegroda, MIN_PRZEGRODA)
     uwagi += [(poziom, f"{z.nazwa}: {tresc}") for poziom, tresc in uszczelka_zlacza.uwagi(q, z.uszczelka["gwint"])]
@@ -128,7 +129,7 @@ def _z_pierscieniem(z, ksztalty, uwagi, wew, zew, u):
 def _dostep(p, z, granice, wkrety=None, zlacza=()):
     """Mały otwór w pokrywie nad przyciskiem, na cienki wkrętak lub spinacz."""
     if z.sciana != "pokrywa":
-        return [], [("blad", f"{z.nazwa}: przycisk nie jest zwrócony do pokrywy")]
+        return [], [("blad", T("{0}: przycisk nie jest zwrócony do pokrywy").format(z.nazwa))]
     wew, zew = licowania(z, granice, p["pokrywa"])
     u = uklad_zlacza(z)
     if z.tryb == "przycisk":
@@ -145,24 +146,23 @@ def _dostep(p, z, granice, wkrety=None, zlacza=()):
 def _uwagi_polozenia(z, wew):
     cofniecie = wew - z.sciana_od_czola
     if cofniecie > 0.25:
-        rada = f"podnieś element o {cofniecie:.1f} mm" if z.sciana == "pokrywa" else "użyj „Dosuń do ścianki”"
-        return [("ostrzezenie", f"{z.nazwa}: złącze jest cofnięte o {cofniecie:.1f} mm od właściwego położenia; {rada}")]
+        rada = T("podnieś element o {0:.1f} mm").format(cofniecie) if z.sciana == "pokrywa" else T("użyj „Dosuń do ścianki”")
+        return [("ostrzezenie", T("{0}: złącze jest cofnięte o {1:.1f} mm od właściwego położenia; {2}").format(z.nazwa, cofniecie, rada))]
     if cofniecie < -0.05:
-        return [("blad", f"{z.nazwa}: złącze wchodzi w ściankę o {-cofniecie:.1f} mm za głęboko")]
+        return [("blad", T("{0}: złącze wchodzi w ściankę o {1:.1f} mm za głęboko").format(z.nazwa, -cofniecie))]
     return []
 
 
 def _okno(p, z, granice):
     if z.sciana != "pokrywa":
-        return [], [("blad", f"{z.nazwa}: wyświetlacz musi patrzeć w pokrywę")]
+        return [], [("blad", T("{0}: wyświetlacz musi patrzeć w pokrywę").format(z.nazwa))]
     wew, zew = licowania(z, granice, p["pokrywa"])
     uwagi = []
     if wew < z.sciana_od_czola - 0.05:
-        uwagi.append(("blad", f"{z.nazwa}: szkło jest {max(wew, 0):.1f} mm od pokrywy, potrzeba {z.sciana_od_czola:.1f} mm; szkła nie wolno dociskać"))
+        uwagi.append(("blad", T("{0}: szkło jest {1:.1f} mm od pokrywy, potrzeba {2:.1f} mm; szkła nie wolno dociskać").format(z.nazwa, max(wew, 0), z.sciana_od_czola)))
     u, m = uklad_zlacza(z), margines_okna(p, z)
     if z.szklo and (z.gniazdo["szer"] + 2 * m > z.szklo["szer"] + 0.01 or z.gniazdo["wys"] + 2 * m > z.szklo["wys"] + 0.01):
-        uwagi.append(("ostrzezenie", f"{z.nazwa}: okno {z.gniazdo['szer'] + 2 * m:.1f} × {z.gniazdo['wys'] + 2 * m:.1f} mm jest większe od szkła "
-                                     f"{z.szklo['szer']:.1f} × {z.szklo['wys']:.1f} mm; zmniejsz margines okna przy tym wyświetlaczu"))
+        uwagi.append(("ostrzezenie", T("{0}: okno {1:.1f} × {2:.1f} mm jest większe od szkła {3:.1f} × {4:.1f} mm; zmniejsz margines okna przy tym wyświetlaczu").format(z.nazwa, z.gniazdo['szer'] + 2 * m, z.gniazdo['wys'] + 2 * m, z.szklo['szer'], z.szklo['wys'])))
     if oprawa.uzywana(p):
         return [], uwagi      # kieszeń i ramka zależą od rowka pod pokrywą, więc buduje je plan
     ramka = p["ramka_okna_wys"] if p["ramka_okna"] else 0.0
@@ -174,11 +174,11 @@ def _okno(p, z, granice):
     if p["szybka"]:
         gleb = glebokosc_szybki(p)
         if p["pokrywa"] - gleb < 1.0:
-            uwagi.append(("blad", f"{z.nazwa}: pod szybką zostaje {p['pokrywa'] - gleb:.1f} mm pokrywy; pogrub pokrywę"))
-        ksztalty.append(_profil("pokrywa", OTWOR, z.gniazdo, m + p["szybka_zakladka"], zew - gleb, zew + ramka + 1, u, "gniazdo szybki", z.element))
+            uwagi.append(("blad", T("{0}: pod szybką zostaje {1:.1f} mm pokrywy; pogrub pokrywę").format(z.nazwa, p['pokrywa'] - gleb)))
+        ksztalty.append(_profil("pokrywa", OTWOR, z.gniazdo, m + p["szybka_zakladka"], zew - gleb, zew + ramka + 1, u, T("gniazdo szybki"), z.element))
         return ksztalty, uwagi
     faza = min(p["pokrywa"] * 0.6, 1.8, p["ramka_okna_szer"] - 1.2 if ramka else 9.0)
-    ksztalty.append(_profil("pokrywa", OTWOR, z.gniazdo, m, zew + ramka - faza, zew + ramka + 0.001, u, "faza okna", z.element, faza))
+    ksztalty.append(_profil("pokrywa", OTWOR, z.gniazdo, m, zew + ramka - faza, zew + ramka + 0.001, u, T("faza okna"), z.element, faza))
     return ksztalty, uwagi
 
 
@@ -199,8 +199,8 @@ def szybka(p, z, granice):
     brzeg = m + p["szybka_zakladka"] - 0.2
     dol = zew - glebokosc_szybki(p)
     return [_profil(f"szybka_{z.element}", DODAJ, z.gniazdo, brzeg, dol + 0.8 * p["szybka_uszczelka"], zew, u, "szybka", z.element),
-            _profil(f"uszczelka_szybki_{z.element}", DODAJ, z.gniazdo, brzeg - 0.1, dol, dol + 0.8 * p["szybka_uszczelka"], u, "uszczelka szybki", z.element),
-            _profil(f"uszczelka_szybki_{z.element}", OTWOR, z.gniazdo, m + 0.3, dol - 1, zew + 1, u, "światło okna", z.element)]
+            _profil(f"uszczelka_szybki_{z.element}", DODAJ, z.gniazdo, brzeg - 0.1, dol, dol + 0.8 * p["szybka_uszczelka"], u, T("uszczelka szybki"), z.element),
+            _profil(f"uszczelka_szybki_{z.element}", OTWOR, z.gniazdo, m + 0.3, dol - 1, zew + 1, u, T("światło okna"), z.element)]
 
 
 def zatyczka(p, z, granice):
@@ -210,7 +210,7 @@ def zatyczka(p, z, granice):
     dno = max(z.wtyk_od_czola, wew + 0.2)
     wtyczka = z.wtyczka or z.gniazdo
     return [_profil(czesc, DODAJ, wtyczka, LUZ_WTYCZKI - 0.05, dno, zew + 0.2, u, "korek", z.element),
-            _profil(czesc, DODAJ, wtyczka, LUZ_WTYCZKI + 1.8, zew, zew + 1.6, u, "kołnierz zatyczki", z.element)]
+            _profil(czesc, DODAJ, wtyczka, LUZ_WTYCZKI + 1.8, zew, zew + 1.6, u, T("kołnierz zatyczki"), z.element)]
 
 
 def oslony_grupy(p, zlacza, granice, dol, plaska):
@@ -238,7 +238,7 @@ def oslony_grupy(p, zlacza, granice, dol, plaska):
     if iloczyn(tuple(u.obrot[k][0] for k in range(3)), os) < 0:
         u = Uklad(tuple((os[k], (0, 0, 1)[k], -wzdluz[k]) for k in range(3)))
         miejsca = [-a - 2.4 for a in miejsca]
-    return [pryzmat("korpus", DODAJ, punkty, a, a + 2.4, u, "osłona złącza") for a in miejsca]
+    return [pryzmat("korpus", DODAJ, punkty, a, a + 2.4, u, T("osłona złącza")) for a in miejsca]
 
 
 def kolnierz_grupy(p, zlacza, granice, dol, gora, plaska, margines=2.5):
@@ -266,7 +266,7 @@ def kolnierz_grupy(p, zlacza, granice, dol, gora, plaska, margines=2.5):
         osie, x0, x1 = Uklad(tuple((-z0.szerokosc[i], z0.wysokosc[i], z0.os[i]) for i in range(3))), -x1, -x0
     lico, wys = granice[z0.sciana] + p["sciana"], p["kolnierz_wys"]
     skos = min(wys * 0.8, (y1 - y0) / 4)
-    return [pudlo("korpus", DODAJ, x0 + skos, y0 + skos, x1 - skos, y1 - skos, lico + wys, lico - 0.3, osie, "kołnierz złącza", r=2.0, rozszerzenie=skos)]
+    return [pudlo("korpus", DODAJ, x0 + skos, y0 + skos, x1 - skos, y1 - skos, lico + wys, lico - 0.3, osie, T("kołnierz złącza"), r=2.0, rozszerzenie=skos)]
 
 
 def obwiednia_wtyczki(z):

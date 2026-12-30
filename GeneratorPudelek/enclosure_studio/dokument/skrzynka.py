@@ -10,9 +10,10 @@ import shutil
 
 from ..rdzen import paczki
 from . import srodowisko
+from enclosure_studio.jezyk import T
 
 DODANE, ODRZUCONE = "dodane", "odrzucone"
-OPIS = "Wrzuć tutaj pliki JSON albo ZIP z podzespołami. Generator Pudełek pokaże je w oknie podglądu i zapyta, czy dodać je do biblioteki.\n"
+OPIS = T("Wrzuć tutaj pliki JSON albo ZIP z podzespołami. Generator Pudełek pokaże je w oknie podglądu i zapyta, czy dodać je do biblioteki.\n")
 
 
 def katalog():

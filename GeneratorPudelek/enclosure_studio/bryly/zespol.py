@@ -4,14 +4,15 @@ from dataclasses import dataclass, field
 
 from ..rdzen import konstrukcja, walidacja, wyprowadzenia
 from . import elementy, koszyk, obudowa, rura, uszczelki
+from enclosure_studio.jezyk import T
 
-NAZWY = {"korpus": "Korpus", "pokrywa": "Pokrywa", "uszczelka": "Uszczelka TPU", "narozniki": "Narożniki TPU",
-         "szuflada": "Szuflada", "dekielek_lewy": "Dekielek lewy", "dekielek_prawy": "Dekielek prawy", "nakretka_lewa": "Nakrętka dekielka lewego",
-         "nakretka_prawa": "Nakrętka dekielka prawego", "uszczelka_lewa": "Uszczelka dekielka lewego TPU", "uszczelka_prawa": "Uszczelka dekielka prawego TPU",
-         "uchwyt_lewy": "Uchwyt na ścianę 1", "uchwyt_prawy": "Uchwyt na ścianę 2"}
-PREFIKSY = {"oprawa": "Ramka szybki", "polka": "Półka", "ramka": "Ramka", "listwa": "Listwy dociskowe", "zatyczka": "Zatyczka TPU", "klapka": "Klapka przycisku TPU", "galka": "Gałka", "swiatlowod": "Światłowód", "popychacz": "Przycisk", "pierscien": "Pierścień",
-            "szybka": "Szybka", "uszczelka_szybki": "Uszczelka szybki TPU", "uszczelka_zlacza": "Uszczelka złącza TPU", "podkladka": "Podkładka dławika TPU",
-            "wkladka": "Wkładka okienka", "koszyk": "Podstawa", "obejma": "Obejma", "sanki": "Sanki", "dystans": "Wkładka do szyn", "tulejki": "Tulejki"}
+NAZWY = {"korpus": T("Korpus"), "pokrywa": T("Pokrywa"), "uszczelka": T("Uszczelka TPU"), "narozniki": T("Narożniki TPU"),
+         "szuflada": T("Szuflada"), "dekielek_lewy": T("Dekielek lewy"), "dekielek_prawy": T("Dekielek prawy"), "nakretka_lewa": T("Nakrętka dekielka lewego"),
+         "nakretka_prawa": T("Nakrętka dekielka prawego"), "uszczelka_lewa": T("Uszczelka dekielka lewego TPU"), "uszczelka_prawa": T("Uszczelka dekielka prawego TPU"),
+         "uchwyt_lewy": T("Uchwyt na ścianę 1"), "uchwyt_prawy": T("Uchwyt na ścianę 2")}
+PREFIKSY = {"oprawa": T("Ramka szybki"), "polka": T("Półka"), "ramka": T("Ramka"), "listwa": T("Listwy dociskowe"), "zatyczka": T("Zatyczka TPU"), "klapka": T("Klapka przycisku TPU"), "galka": T("Gałka"), "swiatlowod": T("Światłowód"), "popychacz": T("Przycisk"), "pierscien": T("Pierścień"),
+            "szybka": T("Szybka"), "uszczelka_szybki": T("Uszczelka szybki TPU"), "uszczelka_zlacza": T("Uszczelka złącza TPU"), "podkladka": T("Podkładka dławika TPU"),
+            "wkladka": T("Wkładka okienka"), "koszyk": T("Podstawa"), "obejma": T("Obejma"), "sanki": T("Sanki"), "dystans": T("Wkładka do szyn"), "tulejki": T("Tulejki")}
 ELASTYCZNE = ("uszczelka", "narozniki", "zatyczka", "klapka", "podkladka")
 DOPUSZCZALNE_PRZENIKANIE = 0.02   # mm³: szum numeryczny brył stykających się licem
 
@@ -27,7 +28,7 @@ class Zespol:
 
 def nazwa_czesci(klucz, projekt=None):
     if klucz == "korpus" and projekt and projekt["parametry"]["ksztalt"] == "rurowa":
-        return "Rura"
+        return T("Rura")
     if klucz in NAZWY:
         return NAZWY[klucz]
     prefiks, _, ident = klucz.rpartition("_")
@@ -57,9 +58,9 @@ def kroki(projekt, zespol):
     czesci["korpus"] = obudowa.korpus(plan, uwagi)
     yield 0.40, "pokrywa"
     czesci["pokrywa"] = obudowa.pokrywa(plan, uwagi)
-    yield 0.65, "części dodatkowe"
+    yield 0.65, T("części dodatkowe")
     _dodatkowe(plan, czesci)
-    yield 0.78, "kontrola zderzeń brył"
+    yield 0.78, T("kontrola zderzeń brył")
     zespol.kontrola = kontrola(plan, czesci)
     yield from _faktury(plan, zespol, uwagi)
     yield 0.98, "raport"
@@ -76,7 +77,7 @@ def _kroki_rury(plan, zespol):
         yield 0.35 + 0.35 * i / len(nazwy), nazwa_czesci(nazwa, plan.projekt).lower()
         czesci[nazwa] = rura.czesc(plan, nazwa)
     _koszyki(plan, czesci)
-    yield 0.75, "kontrola zderzeń brył"
+    yield 0.75, T("kontrola zderzeń brył")
     zespol.kontrola = kontrola(plan, rura.bez_zwojow(plan, czesci))
     yield 0.98, "raport"
     plan.uwagi += uwagi + _przenikania(zespol)
@@ -85,7 +86,7 @@ def _kroki_rury(plan, zespol):
 
 
 def _przenikania(zespol):
-    return [("blad", "", f"{opis}: części przenikają się o {v:.2f} mm³") for opis, v, dobrze in zespol.kontrola if not dobrze]
+    return [("blad", "", T("{0}: części przenikają się o {1:.2f} mm³").format(opis, v)) for opis, v, dobrze in zespol.kontrola if not dobrze]
 
 
 def _faktury(plan, zespol, uwagi):
@@ -95,7 +96,7 @@ def _faktury(plan, zespol, uwagi):
     try:
         from . import relief_siatka
     except ImportError:
-        uwagi.append(("ostrzezenie", "", "faktury wymagają biblioteki numpy, której nie ma w tym FreeCAD; powierzchnie zostały gładkie"))
+        uwagi.append(("ostrzezenie", "", T("faktury wymagają biblioteki numpy, której nie ma w tym FreeCAD; powierzchnie zostały gładkie")))
         return
     for i, klucz in enumerate(("korpus", "pokrywa")):
         generator = relief_siatka.kroki_czesci(klucz, zespol.czesci[klucz], plan, uwagi, konstrukcja.prostokat_napisu(plan))
@@ -154,14 +155,14 @@ def tylko_tpu(projekt):
 def kontrola(plan, czesci):
     """Wspólna objętość części między sobą i z podzespołami; elastyczne pomijamy, bo z założenia są ściśnięte."""
     sztywne = {k: s for k, s in czesci.items() if material(k) != "TPU"}
-    wynik = [_para(f"{nazwa_czesci(a, plan.projekt)} i {nazwa_czesci(b, plan.projekt)}", sztywne[a], sztywne[b])
+    wynik = [_para(nazwa_czesci(a, plan.projekt) + T(" i ") + nazwa_czesci(b, plan.projekt), sztywne[a], sztywne[b])
              for i, a in enumerate(sztywne) for b in list(sztywne)[i + 1:] if not _skrecone(plan, a, b)]
     for u in plan.umieszczone.values():
         model = [s for s in elementy.model(u)[0]]
         for klucz, s in sztywne.items():
             if klucz in (f"galka_{u.id}", f"swiatlowod_{u.id}"):
                 continue      # gałka jest wciśnięta na oś, a światłowód sam jest tym elementem
-            wynik.append(_para(f"{nazwa_czesci(klucz, plan.projekt)} i {u.e['nazwa']}", s, model))
+            wynik.append(_para(nazwa_czesci(klucz, plan.projekt) + T(" i ") + u.e['nazwa'], s, model))
     return wynik
 
 

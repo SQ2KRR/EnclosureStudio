@@ -11,6 +11,7 @@ import Part
 from ..rdzen.uszczelka import GRZBIET_DASZKA, PODSTAWA_DASZKA
 from ..rdzen.uszczelka_zlacza import Ramka
 from .prymitywy import BLAD_JADRA, BladBryly, W, drut_prostokata, oczysc, polozenie, slup_prostokata, utrwal_polozenie
+from enclosure_studio.jezyk import T
 
 ODSTEP_NA_STOLE = 4.0
 
@@ -48,7 +49,7 @@ def _luk_elipsy(srodek, w_bok, a, b, od):
 def wzdluz_drutu(drut, rodzaj, szer, wys):
     """Uszczelka o osi w podanym zamkniętym, płaskim drucie leżącym w płaszczyźnie XY."""
     if not drut.isClosed():
-        raise BladBryly("oś uszczelki musi być zamkniętym konturem")
+        raise BladBryly(T("oś uszczelki musi być zamkniętym konturem"))
     if rodzaj in ("prostokatny", "plaski"):
         return oczysc(_pas(drut, szer).extrude(W(0, 0, wys)), "uszczelka")
     if rodzaj == "okragly":
@@ -73,10 +74,10 @@ def _pas(drut, szer):
     try:
         zewn, wewn = lico.makeOffset2D(szer / 2), lico.makeOffset2D(-szer / 2)
     except BLAD_JADRA as blad:
-        raise BladBryly("kontur jest zbyt ciasny na uszczelkę tej szerokości") from blad
+        raise BladBryly(T("kontur jest zbyt ciasny na uszczelkę tej szerokości")) from blad
     pas = zewn.cut(wewn)
     if pas.isNull() or not pas.Faces:
-        raise BladBryly("kontur jest zbyt ciasny na uszczelkę tej szerokości")
+        raise BladBryly(T("kontur jest zbyt ciasny na uszczelkę tej szerokości"))
     return Part.makeCompound(pas.Faces) if len(pas.Faces) > 1 else pas.Faces[0]
 
 
@@ -146,7 +147,7 @@ def szybki(oprawa, uklad):
 def pierscienie(q, sztuk=1):
     """Pierścienie albo ramki pod złącza panelowe, ułożone na stole w siatce."""
     if q.szerokosc <= 0.4:
-        raise BladBryly("średnica zewnętrzna musi być większa od wewnętrznej o co najmniej 0,8 mm")
+        raise BladBryly(T("średnica zewnętrzna musi być większa od wewnętrznej o co najmniej 0,8 mm"))
     wzor = _ramka(q) if isinstance(q, Ramka) else Part.makeCylinder(q.zew / 2, q.gr).cut(Part.makeCylinder(q.wew / 2, q.gr + 2, W(0, 0, -1)))
     b = wzor.BoundBox
     w_rzedzie, wynik = math.ceil(math.sqrt(sztuk)), []

@@ -4,6 +4,7 @@ import math
 
 from ..rdzen import karta
 from .qt import Qt, QtCore, QtGui, QtWidgets, Signal
+from enclosure_studio.jezyk import T, znak
 
 P, PF = QtCore.QPointF, QtGui.QPolygonF
 MARGINES, UCHWYT, LUPA = 26, 9, 130
@@ -53,7 +54,7 @@ class PlanszaKarty(QtWidgets.QWidget):
         self.setMinimumSize(520, 420)
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.StrongFocus)
-        self.setAccessibleName("Zdjęcie płytki")
+        self.setAccessibleName(T("Zdjęcie płytki"))
 
     # ---- stan
 
@@ -279,7 +280,7 @@ class PlanszaKarty(QtWidgets.QWidget):
         p.setPen(self.styl["tekst_drugi"])
         for n, prostokat in (("dlugosc", QtCore.QRectF(cel.left(), cel.bottom() + 6, cel.width(), 20)), ("szerokosc", QtCore.QRectF(cel.left() - 60, cel.top(), 54, cel.height()))):
             v = karta.wartosc(self.k["plytka"].get(n))
-            tekst = f"{v:.1f} mm".replace(".", ",") if v else "podaj długość" if n == "dlugosc" else "?"
+            tekst = f"{v:.1f} mm".replace(".", znak()) if v else T("podaj długość") if n == "dlugosc" else "?"
             p.drawText(prostokat, Qt.AlignCenter if n == "dlugosc" else Qt.AlignRight | Qt.AlignVCenter, tekst)
 
     def _rysuj_pozycje(self, p, lista, i, q):

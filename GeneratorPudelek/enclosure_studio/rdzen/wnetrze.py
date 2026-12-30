@@ -12,6 +12,7 @@ from itertools import product
 from . import dioda, dlawik, gniazdo_anteny, klapka, krawedzie, oprawa, pancerz, sterowanie, styk, uszczelka_zlacza, uszczelki_otworow, wkrety
 from .przestrzen import BOCZNE, pudlo_swiata, zderzenie
 from .umieszczenie import umiesc_wszystkie
+from enclosure_studio.jezyk import T
 
 WTOPIENIE = 0.8
 LUZ_SLUPKA = 0.4
@@ -223,7 +224,7 @@ def policz(projekt, umieszczone=None, dodatkowe=(), podniesienie=0.0):
     """Zwraca wnętrze; `dodatkowe` to bryły mocowań, które słupki śrub mają omijać, `podniesienie` dodaje wysokości."""
     umieszczone = umieszczone or umiesc_wszystkie(projekt)
     if not umieszczone:
-        return Wnetrze(0, 0, 60, 40, 25, uwagi=(("informacja", "projekt nie ma jeszcze elementów"),))
+        return Wnetrze(0, 0, 60, 40, 25, uwagi=(("informacja", T("projekt nie ma jeszcze elementów")),))
     h = wysokosc_wnetrza(projekt, umieszczone) + podniesienie
     g, zajete = _obrys(projekt, umieszczone)
     for b in dodatkowe:
@@ -234,9 +235,9 @@ def policz(projekt, umieszczone=None, dodatkowe=(), podniesienie=0.0):
     p = projekt["parametry"]
     bryly = przeszkody(projekt, umieszczone, h, dodatkowe)
     if p["rodzaj_pokrywy"] == "wkrety" and p["polozenie_srub"] == "wewnatrz":
-        return _z_miejscem(projekt, w, lambda x: _sruby(projekt, x, bryly), pas_sruby(projekt), "sruby", "śruby pokrywy")
+        return _z_miejscem(projekt, w, lambda x: _sruby(projekt, x, bryly), pas_sruby(projekt), "sruby", T("śruby pokrywy"))
     if p["rodzaj_pokrywy"] == "zatrzaski":
-        return _z_miejscem(projekt, w, lambda x: _zaczepy(x, bryly), ZACZEP_GR + 0.6, "zaczepy", "zatrzaski pokrywy")
+        return _z_miejscem(projekt, w, lambda x: _zaczepy(x, bryly), ZACZEP_GR + 0.6, "zaczepy", T("zatrzaski pokrywy"))
     return _do_minimum(projekt, w)
 
 
@@ -295,8 +296,7 @@ def _z_miejscem(projekt, w, szukaj, pas, pole, opis):
         miejsca = szukaj(v)
         if miejsca is not None:
             return replace(v, **{pole: tuple(miejsca)})
-    return replace(w, uwagi=w.uwagi + (("blad", f"brak miejsca na {opis}; odsuń elementy od naroży, "
-                                                "wybierz śruby na zewnątrz albo inny rodzaj pokrywy"),))
+    return replace(w, uwagi=w.uwagi + (("blad", T("brak miejsca na {0}; odsuń elementy od naroży, wybierz śruby na zewnątrz albo inny rodzaj pokrywy").format(opis)),))
 
 
 def _odsun(w, zmiany):
@@ -439,7 +439,7 @@ def _do_minimum(projekt, w):
             continue
         wolne = [s for s in (os + "-", os + "+") if s not in w.zajete]
         if not wolne:
-            uwaga = ("ostrzezenie", f"nie można powiększyć wymiaru {os.upper()}, bo złącza są na obu ściankach")
+            uwaga = ("ostrzezenie", T("nie można powiększyć wymiaru {0}, bo złącza są na obu ściankach").format(os.upper()))
             w = replace(w, uwagi=w.uwagi + (uwaga,))
             continue
         w = _odsun(w, {s: brak / len(wolne) for s in wolne})
@@ -450,10 +450,10 @@ def sciany_zderzenia(w, grubosc=50.0):
     """Ścianki jako bryły, do sprawdzenia, czy coś z nich nie wystaje."""
     x0, y0, x1, y1, h, g = w.x0, w.y0, w.x1, w.y1, w.h, grubosc
     return {
-        "x-": pudlo_swiata((x0 - g, y0 - g, -g), (x0, y1 + g, h + g), "ścianka lewa"),
-        "x+": pudlo_swiata((x1, y0 - g, -g), (x1 + g, y1 + g, h + g), "ścianka prawa"),
-        "y-": pudlo_swiata((x0 - g, y0 - g, -g), (x1 + g, y0, h + g), "ścianka przednia"),
-        "y+": pudlo_swiata((x0 - g, y1, -g), (x1 + g, y1 + g, h + g), "ścianka tylna"),
+        "x-": pudlo_swiata((x0 - g, y0 - g, -g), (x0, y1 + g, h + g), T("ścianka lewa")),
+        "x+": pudlo_swiata((x1, y0 - g, -g), (x1 + g, y1 + g, h + g), T("ścianka prawa")),
+        "y-": pudlo_swiata((x0 - g, y0 - g, -g), (x1 + g, y0, h + g), T("ścianka przednia")),
+        "y+": pudlo_swiata((x0 - g, y1, -g), (x1 + g, y1 + g, h + g), T("ścianka tylna")),
         "dno": pudlo_swiata((x0 - g, y0 - g, -g), (x1 + g, y1 + g, 0), "dno"),
         "pokrywa": pudlo_swiata((x0 - g, y0 - g, h), (x1 + g, y1 + g, h + g), "pokrywa"),
     }

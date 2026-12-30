@@ -6,6 +6,7 @@ import FreeCADGui as Gui
 from .. import NAZWA, sciezka
 from ..dokument import srodowisko, szablony
 from ..rdzen.projekt import BladProjektu
+from enclosure_studio.jezyk import T
 
 
 def _studio():
@@ -15,7 +16,7 @@ def _studio():
         if "numpy" not in str(blad):
             raise
         from .qt import QtWidgets
-        QtWidgets.QMessageBox.critical(Gui.getMainWindow(), NAZWA, "Dodatek potrzebuje biblioteki numpy. W Linux Mint i Ubuntu zainstaluj pakiet python3-numpy.")
+        QtWidgets.QMessageBox.critical(Gui.getMainWindow(), NAZWA, T("Dodatek potrzebuje biblioteki numpy. W Linux Mint i Ubuntu zainstaluj pakiet python3-numpy."))
         raise
     return studio
 
@@ -35,7 +36,7 @@ class Polecenie:
             self.akcja()
         except BladProjektu as blad:
             from .qt import QtWidgets
-            QtWidgets.QMessageBox.warning(Gui.getMainWindow(), "Nie otwarto projektu", f"Projekt w tym dokumencie: {blad}.")
+            QtWidgets.QMessageBox.warning(Gui.getMainWindow(), T("Nie otwarto projektu"), T("Projekt w tym dokumencie: {0}.").format(blad))
 
     def IsActive(self):
         return not self.wymaga or App.ActiveDocument is not None
@@ -43,7 +44,7 @@ class Polecenie:
 
 def _polecenia_szablonow():
     """Osobne polecenie dla każdego szablonu znalezionego przy starcie; bez szablonów menu jest po prostu krótsze."""
-    return {f"ES_Szablon_{s.klucz}": Polecenie(s.nazwa, s.opis or "Otwiera gotowy projekt", "szablon", lambda k=s.klucz: _studio().otworz_szablon(k))
+    return {f"ES_Szablon_{s.klucz}": Polecenie(s.nazwa, s.opis or T("Otwiera gotowy projekt"), "szablon", lambda k=s.klucz: _studio().otworz_szablon(k))
             for s in szablony.lista()}
 
 
@@ -70,20 +71,20 @@ def _komora():
 
 
 POLECENIA = {
-    "ES_Komora": Polecenie("Komora bateryjna…", "Komora na 1–3 ogniwa, korek gwintowany lub bagnetowy", "obudowa", _komora),
-    "ES_Studio": Polecenie("Otwórz edytor", "Wraca do planszy z obudową", "obudowa", lambda: _studio().otworz()),
-    "ES_Nowa": Polecenie("Nowa obudowa", "Zaczyna pusty projekt; obudowa w otwartym dokumencie zostaje bez zmian", "obudowa", _w_studiu("nowy_projekt")),
-    "ES_Kreator": Polecenie("Obudowa krok po kroku", "Kilka pytań o płytki, złącza i miejsce pracy, a potem automatyczny układ", "obudowa", _w_studiu("krok_po_kroku")),
-    "ES_Podzespol": Polecenie("Nowy podzespół ze zdjęcia", "Zdjęcie płytki i kilka wymiarów zamiast pisania pliku", "wczytaj", _w_studiu("nowy_podzespol")),
-    "ES_Faktura": Polecenie("Faktury powierzchni", "Siedem wzorów z gładkimi obramowaniami, z podglądem na planszy", "faktura", _faktura),
-    "ES_Surface": Polecenie("Kopia do Wzorów Powierzchni", "Przekazuje kopię zaznaczonej części do fakturowania", "kopia", _powierzchnie, True),
-    "ES_Uszczelka": Polecenie("Uszczelka z wymiarów albo szkicu", "Uszczelka TPU z wymiarów albo z zaznaczonego szkicu", "uszczelka", _w_studiu("uszczelka")),
-    "ES_Pierscien": Polecenie("Uszczelka złącza na wymiar", "Pierścień albo ramka z TPU: okrągła, prostokątna lub owalna", "pierscien", _w_studiu("pierscienie")),
-    "ES_Probniki": Polecenie("Próbniki i próbki faktur", "Małe wydruki do sprawdzenia luzów, otworów, zatrzasków, uszczelek i faktur", "probnik", _w_studiu("probniki")),
-    "ES_Eksport": Polecenie("Eksport", "Zapisuje części do STEP, STL, 3MF i DXF", "eksport", _w_studiu("eksportuj")),
-    "ES_OtworzJSON": Polecenie("Otwórz projekt JSON", "Wczytuje przenośny projekt obudowy", "wczytaj", _w_studiu("otworz_json")),
-    "ES_ZapiszJSON": Polecenie("Zapisz projekt JSON", "Zapisuje przenośny projekt obudowy", "zapisz", _w_studiu("zapisz_json")),
-    "ES_Instrukcja": Polecenie("Instrukcja (PDF)", "Otwiera instrukcję: pierwsza obudowa krok po kroku i opis każdej zakładki", "instrukcja", lambda: _studio().otworz_instrukcje()),
+    "ES_Komora": Polecenie(T("Komora bateryjna…"), T("Komora na 1–3 ogniwa, korek gwintowany lub bagnetowy"), "obudowa", _komora),
+    "ES_Studio": Polecenie(T("Otwórz edytor"), T("Wraca do planszy z obudową"), "obudowa", lambda: _studio().otworz()),
+    "ES_Nowa": Polecenie(T("Nowa obudowa"), T("Zaczyna pusty projekt; obudowa w otwartym dokumencie zostaje bez zmian"), "obudowa", _w_studiu("nowy_projekt")),
+    "ES_Kreator": Polecenie(T("Obudowa krok po kroku"), T("Kilka pytań o płytki, złącza i miejsce pracy, a potem automatyczny układ"), "obudowa", _w_studiu("krok_po_kroku")),
+    "ES_Podzespol": Polecenie(T("Nowy podzespół ze zdjęcia"), T("Zdjęcie płytki i kilka wymiarów zamiast pisania pliku"), "wczytaj", _w_studiu("nowy_podzespol")),
+    "ES_Faktura": Polecenie(T("Faktury powierzchni"), T("Siedem wzorów z gładkimi obramowaniami, z podglądem na planszy"), "faktura", _faktura),
+    "ES_Surface": Polecenie(T("Kopia do Wzorów Powierzchni"), T("Przekazuje kopię zaznaczonej części do fakturowania"), "kopia", _powierzchnie, True),
+    "ES_Uszczelka": Polecenie(T("Uszczelka z wymiarów albo szkicu"), T("Uszczelka TPU z wymiarów albo z zaznaczonego szkicu"), "uszczelka", _w_studiu("uszczelka")),
+    "ES_Pierscien": Polecenie(T("Uszczelka złącza na wymiar"), T("Pierścień albo ramka z TPU: okrągła, prostokątna lub owalna"), "pierscien", _w_studiu("pierscienie")),
+    "ES_Probniki": Polecenie(T("Próbniki i próbki faktur"), T("Małe wydruki do sprawdzenia luzów, otworów, zatrzasków, uszczelek i faktur"), "probnik", _w_studiu("probniki")),
+    "ES_Eksport": Polecenie(T("Eksport"), T("Zapisuje części do STEP, STL, 3MF i DXF"), "eksport", _w_studiu("eksportuj")),
+    "ES_OtworzJSON": Polecenie(T("Otwórz projekt JSON"), T("Wczytuje przenośny projekt obudowy"), "wczytaj", _w_studiu("otworz_json")),
+    "ES_ZapiszJSON": Polecenie(T("Zapisz projekt JSON"), T("Zapisuje przenośny projekt obudowy"), "zapisz", _w_studiu("zapisz_json")),
+    "ES_Instrukcja": Polecenie(T("Instrukcja (PDF)"), T("Otwiera instrukcję: pierwsza obudowa krok po kroku i opis każdej zakładki"), "instrukcja", lambda: _studio().otworz_instrukcje()),
 }
 _MENU = ["ES_Studio", "ES_Nowa", "ES_Kreator", "Separator", "ES_Podzespol", "ES_Komora", "ES_Uszczelka", "ES_Pierscien", "ES_Probniki", "ES_Faktura", "ES_Surface", "Separator", "ES_OtworzJSON", "ES_ZapiszJSON", "ES_Eksport", "Separator", "ES_Instrukcja"]
 

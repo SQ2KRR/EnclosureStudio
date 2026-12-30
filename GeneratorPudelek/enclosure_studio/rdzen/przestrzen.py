@@ -6,6 +6,7 @@ liczą dokładnie to samo co generator brył.
 
 import math
 from dataclasses import dataclass, field
+from enclosure_studio.jezyk import T
 
 TOLERANCJA = 0.01
 OSIE = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
@@ -16,8 +17,8 @@ SCIANY = {
 }
 BOCZNE = ("x-", "x+", "y-", "y+")
 NAZWY_SCIAN = {
-    "x-": "lewa", "x+": "prawa", "y-": "przednia", "y+": "tylna",
-    "dno": "dno", "pokrywa": "pokrywa",
+    "x-": T("lewa"), "x+": T("prawa"), "y-": T("przednia"), "y+": T("tylna"),
+    "dno": T("dno"), "pokrywa": T("pokrywa"),
 }
 
 
@@ -53,11 +54,11 @@ POSTAWY = {
     "na_drugim_krotkim_boku": ((0, 0, 1), (0, 1, 0), (-1, 0, 0)),
 }
 NAZWY_POSTAW = {
-    "lezy": "leży, elementy do góry",
-    "odwrocony": "leży, elementy w dół",
-    "na_dlugim_boku": "stoi na długim boku",
-    "na_krotkim_boku": "stoi na krótkim boku",
-    "na_drugim_krotkim_boku": "stoi na drugim krótkim boku",
+    "lezy": T("leży, elementy do góry"),
+    "odwrocony": T("leży, elementy w dół"),
+    "na_dlugim_boku": T("stoi na długim boku"),
+    "na_krotkim_boku": T("stoi na krótkim boku"),
+    "na_drugim_krotkim_boku": T("stoi na drugim krótkim boku"),
 }
 
 

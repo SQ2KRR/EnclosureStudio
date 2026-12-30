@@ -7,6 +7,7 @@ różnicy ustawia ją skosem i wyłamuje gniazdo.
 import math
 
 from .przestrzen import BOCZNE, pudlo_swiata
+from enclosure_studio.jezyk import T
 
 ZASIEG = 20.0            # dalej gniazdo nie ma już nic wspólnego z tym dławikiem
 DOPUSZCZALNA = 1.0
@@ -62,8 +63,8 @@ def droga_wtyczki(gniazdo):
 
 def opis_odchylki(gniazdo, dlawik):
     bok, gora = odchylka(gniazdo, dlawik)
-    czesci = [f"{abs(gora):.1f} mm {'poniżej' if gora > 0 else 'powyżej'} osi"] if abs(gora) > 0.05 else []
-    return " i ".join(czesci + ([f"{abs(bok):.1f} mm w bok od osi"] if abs(bok) > 0.05 else []))
+    czesci = [T("{0:.1f} mm {1} osi").format(abs(gora), T('poniżej') if gora > 0 else T('powyżej'))] if abs(gora) > 0.05 else []
+    return T(" i ").join(czesci + ([T("{0:.1f} mm w bok od osi").format(abs(bok))] if abs(bok) > 0.05 else []))
 
 
 def ustaw(projekt, gniazdo, dlawik):

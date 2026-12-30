@@ -14,17 +14,18 @@ import numpy as np
 from . import faktury, relief, sterowanie
 from .ksztalty import DODAJ, NA_ZEWNATRZ, OTWOR, odsun_wielokat
 from .przestrzen import SCIANY, iloczyn
+from enclosure_studio.jezyk import T
 
 MIN_SCIANKA = 1.2             # tyle materiału musi zostać pod wgłębieniem
 MAKS_WYPUKLOSC = 1.5
 GLADKA = "gladka"
-RAMKI = {"plaska": "Płaska", "wypukla": "Wypukła", "zaglebiona": "Zagłębiona"}
-KIERUNKI = {"wypukla": "Wypukła", "wklesla": "Wklęsła"}
-ZAKONCZENIA = {"sciete": "Równo ścięte", "cale_komorki": "Tylko całe pola", "lagodne": "Łagodne"}
+RAMKI = {"plaska": T("Płaska"), "wypukla": T("Wypukła"), "zaglebiona": T("Zagłębiona")}
+KIERUNKI = {"wypukla": T("Wypukła"), "wklesla": T("Wklęsła")}
+ZAKONCZENIA = {"sciete": T("Równo ścięte"), "cale_komorki": T("Tylko całe pola"), "lagodne": T("Łagodne")}
 PASY = {
-    "krawedzie": ("Obrys, fazy i zaokrąglenia", 3.0), "styk": ("Styk podstawy z pokrywą", 2.5), "okno": ("Wyświetlacz", 4.0),
-    "sterowanie": ("Przyciski i pokrętła", 4.0), "zlacza": ("Złącza", 3.0), "sruby": ("Otwory montażowe", 2.0),
-    "napis": ("Napisy i oznaczenia", 2.5), "wentylacja": ("Szczeliny wentylacyjne", 2.0),
+    "krawedzie": (T("Obrys, fazy i zaokrąglenia"), 3.0), "styk": (T("Styk podstawy z pokrywą"), 2.5), "okno": (T("Wyświetlacz"), 4.0),
+    "sterowanie": (T("Przyciski i pokrętła"), 4.0), "zlacza": (T("Złącza"), 3.0), "sruby": (T("Otwory montażowe"), 2.0),
+    "napis": (T("Napisy i oznaczenia"), 2.5), "wentylacja": (T("Szczeliny wentylacyjne"), 2.0),
 }
 
 
@@ -49,12 +50,12 @@ class Powierzchnia:
 
 
 POWIERZCHNIE = {
-    "pokrywa": Powierzchnia("Pokrywa (czoło)", "pokrywa", "pokrywa", (1, 0, 0), (0, 1, 0)),
-    "przod": Powierzchnia("Ścianka przednia", "korpus", "y-", (1, 0, 0), (0, 0, 1)),
-    "tyl": Powierzchnia("Ścianka tylna", "korpus", "y+", (-1, 0, 0), (0, 0, 1)),
-    "lewa": Powierzchnia("Ścianka lewa", "korpus", "x-", (0, -1, 0), (0, 0, 1)),
-    "prawa": Powierzchnia("Ścianka prawa", "korpus", "x+", (0, 1, 0), (0, 0, 1)),
-    "dno": Powierzchnia("Dno", "korpus", "dno", (-1, 0, 0), (0, 1, 0)),
+    "pokrywa": Powierzchnia(T("Pokrywa (czoło)"), "pokrywa", "pokrywa", (1, 0, 0), (0, 1, 0)),
+    "przod": Powierzchnia(T("Ścianka przednia"), "korpus", "y-", (1, 0, 0), (0, 0, 1)),
+    "tyl": Powierzchnia(T("Ścianka tylna"), "korpus", "y+", (-1, 0, 0), (0, 0, 1)),
+    "lewa": Powierzchnia(T("Ścianka lewa"), "korpus", "x-", (0, -1, 0), (0, 0, 1)),
+    "prawa": Powierzchnia(T("Ścianka prawa"), "korpus", "x+", (0, 1, 0), (0, 0, 1)),
+    "dno": Powierzchnia(T("Dno"), "korpus", "dno", (-1, 0, 0), (0, 1, 0)),
 }
 
 
@@ -93,8 +94,7 @@ def dopasuj(plan, nazwa, faktura):
     grubosc = {"pokrywa": p["pokrywa"], "dno": p["dno"]}.get(nazwa, p["sciana"])
     zapas = round(max(grubosc - MIN_SCIANKA, 0.0), 2)
     if f["kierunek"] == "wklesla" and f["glebokosc"] > zapas:
-        uwagi.append(("ostrzezenie", "", f"faktura „{pow_.nazwa}”: wgłębienie zmniejszono z {f['glebokosc']:.2f} do {zapas:.2f} mm, "
-                                         f"żeby zostało {MIN_SCIANKA:g} mm ścianki; pogrub ją, jeśli wzór ma być głębszy"))
+        uwagi.append(("ostrzezenie", "", T("faktura „{0}”: wgłębienie zmniejszono z {1:.2f} do {2:.2f} mm, żeby zostało {3:g} mm ścianki; pogrub ją, jeśli wzór ma być głębszy").format(pow_.nazwa, f['glebokosc'], zapas, MIN_SCIANKA)))
         f["glebokosc"] = zapas
     if f["ramka"] == "zaglebiona" and f["ramka_wys"] > zapas:
         f["ramka_wys"] = zapas
@@ -105,7 +105,7 @@ def dopasuj(plan, nazwa, faktura):
     if boczna and p["narozniki_tpu"]:
         f["pasy"]["krawedzie"] = max(f["pasy"]["krawedzie"], 13.0)
     if min(f["glebokosc"], f["ramka_wys"] if f["ramka"] != "plaska" else 1.0) < 0.1:
-        uwagi.append(("ostrzezenie", "", f"faktura „{pow_.nazwa}”: ścianka jest za cienka na wgłębienie, powierzchnia zostaje gładka"))
+        uwagi.append(("ostrzezenie", "", T("faktura „{0}”: ścianka jest za cienka na wgłębienie, powierzchnia zostaje gładka").format(pow_.nazwa)))
         return None, uwagi
     return f, uwagi
 

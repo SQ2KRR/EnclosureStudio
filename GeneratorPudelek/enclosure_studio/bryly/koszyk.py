@@ -13,6 +13,7 @@ from math import sqrt
 import Part
 
 from .prymitywy import W, oczysc
+from enclosure_studio.jezyk import T
 
 
 @dataclass(frozen=True)
@@ -179,7 +180,7 @@ def obejma(w):
     wyciete = [_walec_x(y, 0, w.r_luku, -1, w.obejma_dl + 1) for y in w.osie]
     for y in (-w.y_wkreta, w.y_wkreta):
         wyciete += [_walec(w.obejma_dl / 2, y, w.wkret_leb / 2 + 0.3, w.obejma_ucho, 30), _walec(w.obejma_dl / 2, y, w.wkret_przelot / 2, -1, 30)]
-    return oczysc(s.cut(wyciete), "obejma koszyka")
+    return oczysc(s.cut(wyciete), T("obejma koszyka"))
 
 
 def czesci(u):
@@ -205,4 +206,4 @@ def probka(w=Wymiary()):
     # Obejma na boku: warstwy biegną wzdłuż łuku, więc docisk ich nie rozrywa.
     pasek.rotate(W(), W(0, 1, 0), -90)
     pasek.translate(W(0, 0, -pasek.BoundBox.ZMin))
-    return oczysc(kawalek, "próbka łoża"), oczysc(pasek, "próbka obejmy")
+    return oczysc(kawalek, T("próbka łoża")), oczysc(pasek, T("próbka obejmy"))

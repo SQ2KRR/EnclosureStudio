@@ -14,6 +14,7 @@ import math
 
 from .ksztalty import DODAJ, OTWOR, gwint, pryzmat, pudlo, walec
 from .przestrzen import Uklad, suma, wektorowy
+from enclosure_studio.jezyk import T
 
 RODZAJ = "antena"
 SCIANKA_MUFY = 2.6
@@ -86,17 +87,17 @@ def ksztalty(p, z, wew, czesc, faza_dna=0.0):
     rdzen, szczyt, mufa = _promienie(p, q)
     wynik = _pole_w_pokrywie(p, z, wew, czolo, u) if czesc == "pokrywa" else _pole_na_sciance(p, z, wew, czolo, u, faza_dna)
     if wew - tyl > 0.05:
-        wynik.append(walec(czesc, DODAJ, 0, 0, mufa, tyl, wew + 0.3, u, "mufa anteny", e, min(wew - tyl, STOZEK)))
+        wynik.append(walec(czesc, DODAJ, 0, 0, mufa, tyl, wew + 0.3, u, T("mufa anteny"), e, min(wew - tyl, STOZEK)))
         if czesc == "korpus":
             b = PODPORA * mufa
-            wynik.append(pudlo(czesc, DODAJ, -b, -z.punkt[2] - 0.3, b, 0.0, tyl, wew + 0.3, u, "podpora mufy", e))
+            wynik.append(pudlo(czesc, DODAJ, -b, -z.punkt[2] - 0.3, b, 0.0, tyl, wew + 0.3, u, T("podpora mufy"), e))
     # Początek helisy leży o całkowitą liczbę skoków pod polem: to ustala fazę zwojów.
     od = czolo - (math.ceil(q["mufa_dl"] / q["gwint_skok"]) + 1) * q["gwint_skok"]
     glebokosc = szczyt - rdzen + FAZA
     return wynik + [
-        gwint(czesc, 0, 0, rdzen, szczyt, q["gwint_skok"], od, czolo + q["gwint_skok"], u, f"gwint {z.nazwa}", e, zarys(q)),
-        walec(czesc, OTWOR, 0, 0, rdzen, tyl - 1, czolo + 1, u, f"rdzeń {z.nazwa}", e),
-        walec(czesc, OTWOR, 0, 0, rdzen, czolo - glebokosc, czolo + 0.01, u, f"faza {z.nazwa}", e, glebokosc)]
+        gwint(czesc, 0, 0, rdzen, szczyt, q["gwint_skok"], od, czolo + q["gwint_skok"], u, T("gwint {0}").format(z.nazwa), e, zarys(q)),
+        walec(czesc, OTWOR, 0, 0, rdzen, tyl - 1, czolo + 1, u, T("rdzeń {0}").format(z.nazwa), e),
+        walec(czesc, OTWOR, 0, 0, rdzen, czolo - glebokosc, czolo + 0.01, u, T("faza {0}").format(z.nazwa), e, glebokosc)]
 
 
 def zarys(q):
@@ -108,7 +109,7 @@ def _pole_w_pokrywie(p, z, wew, czolo, u):
     zew = wew + p["pokrywa"]
     if czolo <= zew + 0.05:
         return []
-    return [walec("pokrywa", DODAJ, 0, 0, promien_pola(z), zew - 0.3, czolo, u, "pole anteny", z.element)]
+    return [walec("pokrywa", DODAJ, 0, 0, promien_pola(z), zew - 0.3, czolo, u, T("pole anteny"), z.element)]
 
 
 def _pole_na_sciance(p, z, wew, czolo, u, faza):
@@ -116,7 +117,7 @@ def _pole_na_sciance(p, z, wew, czolo, u, faza):
     r, zew, dol = promien_pola(z), wew + p["sciana"], -p["dno"] - z.punkt[2]
     k = r * math.tan(math.pi / 8)
     zarys_pola = [(-r, dol + faza), (r, dol + faza), (r, k), (k, r), (-k, r), (-r, k)]
-    wynik = [pryzmat("korpus", DODAJ, zarys_pola, zew - 0.3, czolo, u, "pole anteny", z.element)]
+    wynik = [pryzmat("korpus", DODAJ, zarys_pola, zew - 0.3, czolo, u, T("pole anteny"), z.element)]
     if faza > 0.05:
         wynik.append(_stopa_pola(z, r, zew, czolo, dol, faza))
     return wynik
@@ -128,27 +129,27 @@ def _stopa_pola(z, r, zew, czolo, dol, faza):
     w_bok = Uklad(tuple((z.os[i], gora[i], bok[i]) for i in range(3)), z.punkt)
     skos = min(faza, czolo - zew)
     profil = [(zew - 0.3, dol), (czolo - skos, dol), (czolo, dol + skos), (czolo, dol + faza + 0.01), (zew - 0.3, dol + faza + 0.01)]
-    return pryzmat("korpus", DODAJ, profil, -r, r, w_bok, "cokół pola anteny", z.element)
+    return pryzmat("korpus", DODAJ, profil, -r, r, w_bok, T("cokół pola anteny"), z.element)
 
 
 def uszczelka(z, wew):
     """Pierścień TPU do rowka w kołnierzu anteny; leży na polu gniazda."""
     q, u, czolo, nazwa = z.panel, uklad(z), wew + z.panel["lico"], f"uszczelka_zlacza_{z.element}"
-    return [walec(nazwa, DODAJ, 0, 0, q["usz_zew"] / 2, czolo, czolo + q["usz_gr"], u, "uszczelka anteny", z.element),
-            walec(nazwa, OTWOR, 0, 0, q["usz_wew"] / 2, czolo - 1, czolo + q["usz_gr"] + 1, u, "otwór uszczelki anteny", z.element)]
+    return [walec(nazwa, DODAJ, 0, 0, q["usz_zew"] / 2, czolo, czolo + q["usz_gr"], u, T("uszczelka anteny"), z.element),
+            walec(nazwa, OTWOR, 0, 0, q["usz_wew"] / 2, czolo - 1, czolo + q["usz_gr"] + 1, u, T("otwór uszczelki anteny"), z.element)]
 
 
 def uwagi(p, z, brzeg):
     """[(poziom, treść)] o położeniu gniazda w ściance."""
     wynik, r = [], promien_pola(z)
     if z.panel["pole_sr"] / 2 < z.panel["usz_zew"] / 2 + 1.0:
-        wynik.append(("blad", f"{z.nazwa}: pole Ø{z.panel['pole_sr']:g} mm jest za małe dla uszczelki Ø{z.panel['usz_zew']:g} mm"))
+        wynik.append(("blad", T("{0}: pole Ø{1:g} mm jest za małe dla uszczelki Ø{2:g} mm").format(z.nazwa, z.panel['pole_sr'], z.panel['usz_zew'])))
     if z.punkt[2] + r > brzeg + 0.05:
-        wynik.append(("blad", f"{z.nazwa}: pole sięga {z.punkt[2] + r - brzeg:.1f} mm nad styk z pokrywą i uszczelka anteny nie miałaby oparcia; opuść gniazdo"))
+        wynik.append(("blad", T("{0}: pole sięga {1:.1f} mm nad styk z pokrywą i uszczelka anteny nie miałaby oparcia; opuść gniazdo").format(z.nazwa, z.punkt[2] + r - brzeg)))
     pod_dnem = z.panel["kolnierz_sr"] / 2 - p["dno"] - z.punkt[2]
     if pod_dnem > 0.05:
-        rada = " Z łapami do przykręcenia wybierz podparcie „Cały kołnierz”." if p["uszy"] != "brak" else ""
-        wynik.append(("ostrzezenie" if rada else "informacja", f"{z.nazwa}: kołnierz anteny wystaje {pod_dnem:.1f} mm poniżej dna, więc obudowa z anteną nie położy się na płasko.{rada}"))
+        rada = T(" Z łapami do przykręcenia wybierz podparcie „Cały kołnierz”.") if p["uszy"] != "brak" else ""
+        wynik.append(("ostrzezenie" if rada else "informacja", T("{0}: kołnierz anteny wystaje {1:.1f} mm poniżej dna, więc obudowa z anteną nie położy się na płasko.{2}").format(z.nazwa, pod_dnem, rada)))
     return wynik
 
 

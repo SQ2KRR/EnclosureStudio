@@ -9,6 +9,7 @@ from ..rdzen.przestrzen import SWIAT
 from ..rdzen.wnetrze import LISTWA_GR, LUZ_LISTWY
 from . import gwint, napisy
 from .prymitywy import BLAD_JADRA, W, bryla, grupy, oczysc, otwory, polacz, slup_prostokata
+from enclosure_studio.jezyk import T
 
 WYS_KOLNIERZA = 4.0
 
@@ -43,9 +44,9 @@ def _wykoncz(s, rodzaj, wielkosc, z, uwagi, nazwa):
             continue
         if wynik.isValid() and wynik.Volume > 0:
             if czesc < 1.0:
-                uwagi.append(("ostrzezenie", "", f"{nazwa}: przy tym promieniu naroży krawędź zmniejszono z {wielkosc:.2f} do {wielkosc * czesc:.2f} mm"))
+                uwagi.append(("ostrzezenie", "", T("{0}: przy tym promieniu naroży krawędź zmniejszono z {1:.2f} do {2:.2f} mm").format(nazwa, wielkosc, wielkosc * czesc)))
             return wynik
-    uwagi.append(("ostrzezenie", "", f"{nazwa}: krawędzi {wielkosc:.2f} mm nie da się wykonać przy tym promieniu, została ostra"))
+    uwagi.append(("ostrzezenie", "", T("{0}: krawędzi {1:.2f} mm nie da się wykonać przy tym promieniu, została ostra").format(nazwa, wielkosc)))
     return s
 
 
@@ -59,7 +60,7 @@ def korpus(plan, uwagi):
     if p["uszczelnienie"]:
         zewn = _z_kolnierzem(plan, zewn, brzeg)
     if p["rodzaj_pokrywy"] != "wsuwana":
-        zewn = _wykoncz(zewn, "faza", p["krawedz_styku"], brzeg, uwagi, "styk korpusu")
+        zewn = _wykoncz(zewn, "faza", p["krawedz_styku"], brzeg, uwagi, T("styk korpusu"))
     if p["rodzaj_pokrywy"] == "wsuwana":
         zewn = zewn.fuse(slup(plan, p["sciana"], brzeg - 1, brzeg + p["pokrywa"]))
     skorupa = zewn.cut(_komora(plan, brzeg + p["pokrywa"] + 1))
@@ -170,7 +171,7 @@ def pokrywa(plan, uwagi):
     else:
         s = slup(plan, plan.pas, h, h + p["pokrywa"])
         s = _wykoncz(s, p["krawedz_pokrywy"], plan.krawedz_pokrywy, h + p["pokrywa"], uwagi, "pokrywa")
-        s = _wykoncz(s, "faza", p["krawedz_styku"], h, uwagi, "styk pokrywy")
+        s = _wykoncz(s, "faza", p["krawedz_styku"], h, uwagi, T("styk pokrywy"))
     swoje = [k for k in plan.ksztalty if k.czesc == "pokrywa"]
     dodatki = grupy([k for k in swoje if k.dzialanie in (DODAJ, PODCIECIE)])
     listwa = _listwa_pokrywy(plan)
@@ -252,5 +253,5 @@ def narozniki_tpu(plan, bryla_korpusu, bryla_pokrywy):
     bloki = [Part.makeBox(zasieg, zasieg, z1 - z0 + 4 * g, W(x, y, z0 - 2 * g))
              for x in (w.x0 - d - g, w.x1 + d + g - zasieg) for y in (w.y0 - d - g, w.y1 + d + g - zasieg)]
     czesci = [skorupa.common(b) for b in bloki]
-    czesci = [oczysc(c.cut([bryla_korpusu, bryla_pokrywy]), "narożnik TPU") for c in czesci]
+    czesci = [oczysc(c.cut([bryla_korpusu, bryla_pokrywy]), T("narożnik TPU")) for c in czesci]
     return Part.makeCompound(czesci)

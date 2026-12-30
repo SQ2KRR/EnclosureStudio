@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
+from enclosure_studio.jezyk import T
 
 KAT_ZEBA = 90.0              # kąt wierzchołkowy zęba moletu, jak w Surface Studio
 KAT_POCHYLENIA = 30.0        # pochylenie rowków moletu rombowego od pionu
@@ -231,16 +232,16 @@ def drobne_ziarno(x, y, p):
 # ------------------------------------------------------------------ katalog
 
 WZORY = {
-    "molet_rombowy": Wzor("Molet rombowy", "Wypukłe romby po moletowaniu krzyżowym. Pewny chwyt na bokach.",
+    "molet_rombowy": Wzor(T("Molet rombowy"), T("Wypukłe romby po moletowaniu krzyżowym. Pewny chwyt na bokach."),
                           molet_rombowy, 2.0, 0.6, (1.0, 6.0), 12, 0.35, True),
-    "kratka": Wzor("Kratka", "Wypukłe kwadraty w równych rzędach.", kratka, 2.4, 0.6, (1.0, 8.0), 12, 0.35, True),
-    "skora_bydleca": Wzor("Skóra bydlęca", "Lico skóry jak w tapicerce samochodowej. Najlepsza na panel czołowy.",
+    "kratka": Wzor(T("Kratka"), T("Wypukłe kwadraty w równych rzędach."), kratka, 2.4, 0.6, (1.0, 8.0), 12, 0.35, True),
+    "skora_bydleca": Wzor(T("Skóra bydlęca"), T("Lico skóry jak w tapicerce samochodowej. Najlepsza na panel czołowy."),
                           skora_bydleca, 2.2, 0.35, (1.2, 6.0), 12, 0.22),
-    "plaster_miodu": Wzor("Plaster miodu", "Regularne wypukłe sześciokąty z równym rowkiem.", plaster_miodu, 4.0, 0.6, (2.0, 12.0), 20, 0.11, True),
-    "zebra_pionowe": Wzor("Żebra pionowe", "Zaokrąglone żebra od dołu do góry.", zebra_pionowe, 2.4, 0.7, (1.2, 8.0), 14, 0.35),
-    "drobne_ziarno": Wzor("Drobne ziarno", "Równy mat jak na obudowach z formy; ukrywa warstwy druku.",
+    "plaster_miodu": Wzor(T("Plaster miodu"), T("Regularne wypukłe sześciokąty z równym rowkiem."), plaster_miodu, 4.0, 0.6, (2.0, 12.0), 20, 0.11, True),
+    "zebra_pionowe": Wzor(T("Żebra pionowe"), T("Zaokrąglone żebra od dołu do góry."), zebra_pionowe, 2.4, 0.7, (1.2, 8.0), 14, 0.35),
+    "drobne_ziarno": Wzor(T("Drobne ziarno"), T("Równy mat jak na obudowach z formy; ukrywa warstwy druku."),
                           drobne_ziarno, 1.1, 0.25, (0.7, 3.0), 7, 0.4),
-    "splot_techniczny": Wzor("Splot techniczny", "Płaskie pasma w splocie skośnym, jak tkanina węglowa.",
+    "splot_techniczny": Wzor(T("Splot techniczny"), T("Płaskie pasma w splocie skośnym, jak tkanina węglowa."),
                              splot_techniczny, 2.6, 0.45, (1.4, 8.0), 14, 0.25),
 }
 _SRODKI = {"molet_rombowy": _srodki_rombow, "kratka": _srodki_kratki, "plaster_miodu": _srodki_plastra}

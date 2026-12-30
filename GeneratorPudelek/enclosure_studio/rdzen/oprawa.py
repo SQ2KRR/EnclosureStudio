@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from . import styk, uszczelka, wkrety
 from .ksztalty import DODAJ, OTWOR, obrecz, pudlo, slup, walec
+from enclosure_studio.jezyk import T
 
 WYPELNIENIE_ROWKA = 90.0
 PRZY_OKNIE, PRZY_BRZEGU = 0.9, 0.8      # gładkie pasy pod szybką po obu stronach rowka
@@ -148,29 +149,29 @@ def _pole(czesc, dzialanie, o, d, z0, z1, u, opis, e, rozszerzenie=0.0):
 def w_pokrywie(o, z, wew, u):
     e, rowek = z.element, o.os_uszczelki + o.rowek.szerokosc / 2
     wynik = [_pole("pokrywa", OTWOR, o, o.margines, wew - 0.5, o.siedzisko + 0.5, u, z.nazwa, e),
-             _pole("pokrywa", OTWOR, o, o.kieszen, o.siedzisko, o.podstawa + 1.0, u, "gniazdo szybki", e),
-             obrecz("pokrywa", OTWOR, *o.prostokat(rowek), o.promien(rowek), o.rowek.szerokosc, o.siedzisko - o.rowek.glebokosc, o.siedzisko + 0.5, u, "rowek uszczelki szybki", e)]
+             _pole("pokrywa", OTWOR, o, o.kieszen, o.siedzisko, o.podstawa + 1.0, u, T("gniazdo szybki"), e),
+             obrecz("pokrywa", OTWOR, *o.prostokat(rowek), o.promien(rowek), o.rowek.szerokosc, o.siedzisko - o.rowek.glebokosc, o.siedzisko + 0.5, u, T("rowek uszczelki szybki"), e)]
     if o.podest:
-        wynik += slup("pokrywa", _osmiokat(o, o.zewnatrz, SCIECIE), o.podstawa - o.podest - 0.4, o.podstawa, "ramka okna", uklad=u, wlasciciel=e)
+        wynik += slup("pokrywa", _osmiokat(o, o.zewnatrz, SCIECIE), o.podstawa - o.podest - 0.4, o.podstawa, T("ramka okna"), uklad=u, wlasciciel=e)
     r = o.polaczenie.wkret["otwor"] / 2
-    return wynik + [walec("pokrywa", OTWOR, x, y, r, o.podstawa - o.polaczenie.glebokosc, o.podstawa + 0.5, u, "otwór wkręta ramki", e) for x, y in o.wkrety]
+    return wynik + [walec("pokrywa", OTWOR, x, y, r, o.podstawa - o.polaczenie.glebokosc, o.podstawa + 0.5, u, T("otwór wkręta ramki"), e) for x, y in o.wkrety]
 
 
 def ramka(o, z, u, kompensacja=0.0):
     czesc, e, dol = f"oprawa_{z.element}", z.element, o.podstawa + SZCZELINA
     wkret = o.polaczenie.wkret
-    wynik = slup(czesc, _osmiokat(o, o.zewnatrz, SCIECIE), dol, o.szczyt, "ramka szybki", faza_gora=FAZA, uklad=u, wlasciciel=e)
+    wynik = slup(czesc, _osmiokat(o, o.zewnatrz, SCIECIE), dol, o.szczyt, T("ramka szybki"), faza_gora=FAZA, uklad=u, wlasciciel=e)
     if o.docisk < dol - 0.01:
-        wynik.append(_pole(czesc, DODAJ, o, o.kieszen - LUZ_DOCISKU, o.docisk, dol + 0.3, u, "ramka szybki", e))
+        wynik.append(_pole(czesc, DODAJ, o, o.kieszen - LUZ_DOCISKU, o.docisk, dol + 0.3, u, T("ramka szybki"), e))
     elif o.docisk > dol + 0.01:
-        wynik.append(_pole(czesc, OTWOR, o, o.kieszen, dol - 1.0, o.docisk, u, "miejsce na szybkę", e))
+        wynik.append(_pole(czesc, OTWOR, o, o.kieszen, dol - 1.0, o.docisk, u, T("miejsce na szybkę"), e))
     # Okno ramki rozchyla się ku górze, żeby ekran było widać także z ukosa.
     od, leb = o.margines + 0.4, wkret["srednica_lba"] / 2 + wkrety.LUZ_LBA
     do = min(o.os_wkretow - leb - 1.0, od + 0.8 * (o.szczyt - o.docisk))
-    wynik.append(_pole(czesc, OTWOR, o, od, min(o.docisk, dol) - 0.1, o.szczyt + 0.01, u, "światło ramki", e, max(do - od, 0.0)))
+    wynik.append(_pole(czesc, OTWOR, o, od, min(o.docisk, dol) - 0.1, o.szczyt + 0.01, u, T("światło ramki"), e, max(do - od, 0.0)))
     for x, y in o.wkrety:
-        wynik += [walec(czesc, OTWOR, x, y, (wkret["przelot"] + kompensacja) / 2, dol - 1.0, o.szczyt + 1.0, u, "przelot wkręta", e),
-                  walec(czesc, OTWOR, x, y, leb, o.szczyt - wkret["wysokosc_lba"] - 0.3, o.szczyt + 1.0, u, "zagłębienie łba", e)]
+        wynik += [walec(czesc, OTWOR, x, y, (wkret["przelot"] + kompensacja) / 2, dol - 1.0, o.szczyt + 1.0, u, T("przelot wkręta"), e),
+                  walec(czesc, OTWOR, x, y, leb, o.szczyt - wkret["wysokosc_lba"] - 0.3, o.szczyt + 1.0, u, T("zagłębienie łba"), e)]
     return wynik
 
 
@@ -181,18 +182,16 @@ def szybka(o, z, u):
 def uwagi(p, z, o):
     pogrub = o.polaczenie.wkret["min_zazebienie"] - o.polaczenie.zazebienie
     if pogrub > 1e-6:
-        yield "blad", (f"{z.nazwa}: wkręt ramki trzyma w pokrywie tylko na {o.polaczenie.zazebienie:.1f} mm; pogrub pokrywę do "
-                       f"{p['pokrywa'] + pogrub:.1f} mm albo wybierz styk „Grzbiet i płaska pokrywa”, który dodaje podest")
+        yield "blad", (T("{0}: wkręt ramki trzyma w pokrywie tylko na {1:.1f} mm; pogrub pokrywę do {2:.1f} mm albo wybierz styk „Grzbiet i płaska pokrywa”, który dodaje podest").format(z.nazwa, o.polaczenie.zazebienie, p['pokrywa'] + pogrub))
     if o.podstawa - o.siedzisko < 0.3:
-        yield "blad", f"{z.nazwa}: pokrywa jest za cienka na rowek uszczelki szybki; pogrub ją"
+        yield "blad", T("{0}: pokrywa jest za cienka na rowek uszczelki szybki; pogrub ją").format(z.nazwa)
     if o.uszczelka.szer < uszczelka.NAJWEZSZA:
-        yield "ostrzezenie", f"{z.nazwa}: pogrubiona uszczelka szybki ma tylko {o.uszczelka.szer:.1f} mm szerokości, żeby zmieścić się w rowku; dodaj mniej wysokości"
+        yield "ostrzezenie", T("{0}: pogrubiona uszczelka szybki ma tylko {1:.1f} mm szerokości, żeby zmieścić się w rowku; dodaj mniej wysokości").format(z.nazwa, o.uszczelka.szer)
     na_wkret = nacisk(p, o) * _obwod(o) / len(o.wkrety)
     if na_wkret > uszczelka.SILA_WKRETA.get(o.polaczenie.wkret["srednica"], 90.0):
-        yield "ostrzezenie", f"{z.nazwa}: uszczelka szybki odpycha ramkę z siłą ok. {na_wkret:.0f} N na wkręt; zmniejsz jej ścisk albo szerokość"
+        yield "ostrzezenie", T("{0}: uszczelka szybki odpycha ramkę z siłą ok. {1:.0f} N na wkręt; zmniejsz jej ścisk albo szerokość").format(z.nazwa, na_wkret)
     if p["szybka_gr"] < 0.8:
-        yield "informacja", (f"{z.nazwa}: szybkę {p['szybka_gr']:.2f} mm wytnij według wzornika z eksportu, z gładkiego miejsca: "
-                             "przetłoczenie butelki biegnące nad uszczelką będzie przeciekać")
+        yield "informacja", (T("{0}: szybkę {1:.2f} mm wytnij według wzornika z eksportu, z gładkiego miejsca: przetłoczenie butelki biegnące nad uszczelką będzie przeciekać").format(z.nazwa, p['szybka_gr']))
 
 
 def nacisk(p, o):

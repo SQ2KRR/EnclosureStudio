@@ -6,16 +6,17 @@ uszczelką zbyt sztywną dla cienkiej pokrywy, nie zastępują próby.
 
 import math
 from dataclasses import dataclass, replace
+from enclosure_studio.jezyk import T
 
 # Moduł Younga litego materiału w MPa; wartości typowe, do szacunku siły.
 MATERIALY = {
     "tpu95a": ("TPU 95A", 26.0),
     "tpu85a": ("TPU 85A", 12.0),
-    "silikon": ("Silikon 40A", 1.7),
+    "silikon": (T("Silikon 40A"), 1.7),
 }
 MODUL_OBUDOWY = {"PLA": 2800.0, "PETG": 1900.0, "ASA": 1900.0, "ABS": 1900.0}
 PRZEKROJE = {
-    "prostokatny": "Prostokątna", "daszkowy": "Z daszkiem", "plaski": "Płaska (bez rowka)", "okragly": "Okrągła", "owalny": "Owalna",
+    "prostokatny": T("Prostokątna"), "daszkowy": T("Z daszkiem"), "plaski": T("Płaska (bez rowka)"), "okragly": T("Okrągła"), "owalny": T("Owalna"),
 }
 PODSTAWA_DASZKA, GRZBIET_DASZKA = 0.5, 0.35     # ułamek wysokości prostej części i ułamek szerokości grzbietu
 SILA_WKRETA = {2.0: 90.0, 2.5: 200.0, 3.0: 220.0}   # N, ostrożnie, dla wkręta w tworzywie
@@ -147,15 +148,12 @@ def ocen(p, dx, dy, promien, liczba_srub, rozstaw, srednica_wkreta=3.0, pas=10.0
 
 def _uwagi(p, r, q, na_srube, ugiecie, promien, srednica, liczba_srub):
     if promien < p["uszczelka_szer"]:
-        yield "blad", (f"promień osi uszczelki {promien:.1f} mm jest mniejszy od jej szerokości; "
-                       "uszczelka się pofałduje, zwiększ promień naroży")
+        yield "blad", (T("promień osi uszczelki {0:.1f} mm jest mniejszy od jej szerokości; uszczelka się pofałduje, zwiększ promień naroży").format(promien))
     if q.szer < NAJWEZSZA:
-        yield "ostrzezenie", f"pogrubiona uszczelka ma tylko {q.szer:.1f} mm szerokości, żeby zmieścić się w rowku; dodaj mniej wysokości"
+        yield "ostrzezenie", T("pogrubiona uszczelka ma tylko {0:.1f} mm szerokości, żeby zmieścić się w rowku; dodaj mniej wysokości").format(q.szer)
     if r.wypelnienie > PELNY_ROWEK + 0.5:
-        yield "ostrzezenie", f"rowek jest wypełniony w {r.wypelnienie:.0f}%, materiał nie ma gdzie się rozejść"
+        yield "ostrzezenie", T("rowek jest wypełniony w {0:.0f}%, materiał nie ma gdzie się rozejść").format(r.wypelnienie)
     if liczba_srub and na_srube > SILA_WKRETA.get(srednica, 90.0):
-        yield "ostrzezenie", (f"szacowana siła {na_srube:.0f} N na wkręt jest za duża dla tworzywa; zmniejsz ścisk, "
-                              "udział materiału w przekroju lub dodaj śruby")
+        yield "ostrzezenie", (T("szacowana siła {0:.0f} N na wkręt jest za duża dla tworzywa; zmniejsz ścisk, udział materiału w przekroju lub dodaj śruby").format(na_srube))
     if ugiecie > DOPUSZCZALNE_UGIECIE:
-        yield "ostrzezenie", (f"pokrywa ugnie się między śrubami o ok. {ugiecie:.2f} mm (dopuszczalne "
-                              f"{DOPUSZCZALNE_UGIECIE:g} mm); zmniejsz rozstaw śrub albo pogrub pokrywę")
+        yield "ostrzezenie", (T("pokrywa ugnie się między śrubami o ok. {0:.2f} mm (dopuszczalne {1:g} mm); zmniejsz rozstaw śrub albo pogrub pokrywę").format(ugiecie, DOPUSZCZALNE_UGIECIE))

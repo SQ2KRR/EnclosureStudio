@@ -5,8 +5,9 @@ import FreeCAD as App
 from ..bryly import zespol as zs
 from ..rdzen import projekt as pr
 from . import obiekty
+from enclosure_studio.jezyk import T
 
-NAZWA_GRUPY, NAZWA_PODGLADU = "Obudowa", "Podzespoly"
+NAZWA_GRUPY, NAZWA_PODGLADU = T("Obudowa"), "Podzespoly"
 
 
 def znajdz_projekt(doc):
@@ -38,7 +39,7 @@ def zastosuj(doc, projekt, gotowy=None):
     tekst = pr.do_json(projekt)
     gotowy = gotowy or zs.zbuduj(projekt)
     obiekty.zapamietaj(tekst, gotowy)
-    doc.openTransaction("Generator Pudełek: przelicz obudowę")
+    doc.openTransaction(T("Generator Pudełek: przelicz obudowę"))
     try:
         dane = znajdz_projekt(doc) or _nowy_projekt(doc)
         obiekty.wpisz_projekt(dane, projekt)
@@ -66,7 +67,7 @@ def zapisz_wydruki(doc, projekt, gotowy):
     if dane is None:
         return
     obiekty.zapamietaj(pr.do_json(projekt), gotowy)
-    doc.openTransaction("Generator Pudełek: wydrukowane części")
+    doc.openTransaction(T("Generator Pudełek: wydrukowane części"))
     obiekty.wpisz_projekt(dane, projekt)
     doc.recompute()
     doc.commitTransaction()
@@ -121,7 +122,7 @@ def _uzgodnij_faktury(dane, gotowy):
             grupa = _grupa(dane)
             if grupa:
                 grupa.addObject(o)
-        o.Label = zs.nazwa_czesci(klucz, gotowy.plan.projekt) + " z fakturą"
+        o.Label = zs.nazwa_czesci(klucz, gotowy.plan.projekt) + T(" z fakturą")
     for o in czesci(dane):
         z_faktura = o.Klucz in gotowy.faktury
         if z_faktura or o.Klucz in istniejace:
@@ -131,7 +132,7 @@ def _uzgodnij_faktury(dane, gotowy):
 def _uzgodnij_podglady(dane, projekt):
     doc, istniejace = dane.Document, {o.Klucz: o for o in podglady(dane)}
     potrzebne = {e["id"]: e["nazwa"] for e in projekt["elementy"]}
-    potrzebne.update({p["id"]: f"Przewód: {p['nazwa']}" for p in projekt["przewody"]})
+    potrzebne.update({p["id"]: T("Przewód: {0}").format(p['nazwa']) for p in projekt["przewody"]})
     for klucz, o in istniejace.items():
         if klucz not in potrzebne:
             doc.removeObject(o.Name)
@@ -152,7 +153,7 @@ def _grupa_podgladu(dane):
     if istniejaca:
         return istniejaca
     grupa = dane.Document.addObject("App::DocumentObjectGroup", NAZWA_PODGLADU)
-    grupa.Label = "Podzespoły (podgląd)"
+    grupa.Label = T("Podzespoły (podgląd)")
     nadrzedna = _grupa(dane)
     if nadrzedna:
         nadrzedna.addObject(grupa)
@@ -162,10 +163,10 @@ def _grupa_podgladu(dane):
 def _sprawdz_przeliczenie(dane):
     for o in czesci(dane):
         if "Invalid" in o.State or o.Shape.isNull() or not o.Shape.isValid():
-            raise RuntimeError(f"nie udało się przeliczyć części: {o.Label}")
+            raise RuntimeError(T("nie udało się przeliczyć części: {0}").format(o.Label))
     for o in faktury(dane):
         if "Invalid" in o.State or not o.Mesh.CountFacets:
-            raise RuntimeError(f"nie udało się przeliczyć faktury: {o.Label}")
+            raise RuntimeError(T("nie udało się przeliczyć faktury: {0}").format(o.Label))
 
 
 def _ubierz(o):
@@ -180,9 +181,9 @@ def _ubierz(o):
 def niezalezna_kopia(dane):
     """Zwykłe bryły bez związku z projektem — do dalszej ręcznej obróbki."""
     doc = dane.Document
-    doc.openTransaction("Generator Pudełek: niezależna kopia")
+    doc.openTransaction(T("Generator Pudełek: niezależna kopia"))
     grupa = doc.addObject("App::DocumentObjectGroup", "KopiaObudowy")
-    grupa.Label = "Kopia niezależna"
+    grupa.Label = T("Kopia niezależna")
     for o in czesci(dane):
         k = doc.addObject("Part::Feature", "Kopia_" + o.Klucz)
         k.Shape, k.Label = o.Shape.copy(), o.Label + " (kopia)"

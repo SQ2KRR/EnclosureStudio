@@ -20,11 +20,12 @@ from .przestrzen import NAZWY_SCIAN, obejmij
 from .projekt import element as _element
 from .umieszczenie import W_POKRYWIE, umiesc
 from .wnetrze import BOCZNE, luz_nad_elementami, obrys_elementu, pas_sruby, z_wierzchu_pokrywy
+from enclosure_studio.jezyk import T
 
 CELE = {
-    "objetosc": "Najmniejsza objętość", "wysokosc": "Najmniejsza wysokość", "podstawa": "Najmniejsza podstawa",
-    "montaz": "Łatwy montaż", "serwis": "Dostęp serwisowy", "gabaryty": "Zadane gabaryty",
-    "przewody": "Krótkie przewody", "chlodzenie": "Lepsze chłodzenie", "material": "Najmniej materiału",
+    "objetosc": T("Najmniejsza objętość"), "wysokosc": T("Najmniejsza wysokość"), "podstawa": T("Najmniejsza podstawa"),
+    "montaz": T("Łatwy montaż"), "serwis": T("Dostęp serwisowy"), "gabaryty": T("Zadane gabaryty"),
+    "przewody": T("Krótkie przewody"), "chlodzenie": T("Lepsze chłodzenie"), "material": T("Najmniej materiału"),
 }
 ODSTEPY = {"montaz": 3.0, "serwis": 4.0, "chlodzenie": 5.0}
 KARA_BLEDU, KARA_OSTRZEZENIA = 1.0, 0.03
@@ -174,7 +175,7 @@ def _warianty(zadanie, e, ostroznie):
         if all(_sciana_pasuje(zadanie, e, z, biezace) for z in w.zlacza if z.rodzaj not in W_POKRYWIE and (z.otwarte or (e["id"], z.ident) in zadanie.sciany)):
             wynik.append(w)
     if not wynik:
-        raise BrakRozwiazania(f"{e['nazwa']}: żaden dozwolony obrót nie kieruje złączy na wybrane ścianki")
+        raise BrakRozwiazania(T("{0}: żaden dozwolony obrót nie kieruje złączy na wybrane ścianki").format(e['nazwa']))
     return wynik
 
 
@@ -425,9 +426,9 @@ def szukaj(zadanie, wynik):
     poprawnego układu, druga zostawia pod nimi miejsce aż do dna, kosztem trochę większej obudowy.
     """
     if not zadanie.projekt["elementy"]:
-        raise BrakRozwiazania("projekt nie ma elementów")
+        raise BrakRozwiazania(T("projekt nie ma elementów"))
     if walidacja.braki(zadanie.projekt):
-        raise BrakRozwiazania("uzupełnij najpierw brakujące wymiary elementów")
+        raise BrakRozwiazania(T("uzupełnij najpierw brakujące wymiary elementów"))
     yield from _przebieg(zadanie, wynik)
     zapasowe = wynik.propozycje
     if not any(q.raport.bledy for q in zapasowe):
@@ -510,11 +511,11 @@ def _klucz(stan):
 def _wyjasnienie(s, i):
     e = s.elementy[i][0]
     if any(s.p[k] for k in ("max_dx", "max_dy", "max_dz")):
-        return f"nie ma układu mieszczącego się w zadanych gabarytach (zabrakło miejsca na: {e['nazwa']})"
+        return T("nie ma układu mieszczącego się w zadanych gabarytach (zabrakło miejsca na: {0})").format(e['nazwa'])
     if any(x[0]["blokady"].get("pozycja") for x in s.elementy):
-        return f"przy obecnych blokadach nie ma miejsca na: {e['nazwa']}"
+        return T("przy obecnych blokadach nie ma miejsca na: {0}").format(e['nazwa'])
     sciany = ", ".join(sorted({NAZWY_SCIAN[z.sciana] for w in s.elementy[i][1] for z, _ in w.sciany}))
-    return f"nie ma miejsca na: {e['nazwa']}" + (f" przy ściankach: {sciany}" if sciany else "")
+    return T("nie ma miejsca na: {0}").format(e['nazwa']) + (T(" przy ściankach: {0}").format(sciany) if sciany else "")
 
 
 def _dokoncz(s, stany):
@@ -524,7 +525,7 @@ def _dokoncz(s, stany):
         # Dalsze stany są gorsze, więc sięgamy po nie tylko wtedy, gdy lepsze mają błędy.
         if n >= najpierw and s.z.cel != "przewody" and any(not q.raport.bledy for q in propozycje):
             break
-        yield Postep(0.8 + 0.2 * n / len(stany), "sprawdzam konstrukcję")
+        yield Postep(0.8 + 0.2 * n / len(stany), T("sprawdzam konstrukcję"))
         projekt, plan = _na_wprost_dlawikow(_zastosuj(s, stan))
         # Płytki się przesunęły, więc stare załamania przewodów straciły sens.
         trasowanie.popraw(plan, tylko_automatyczne=False)
@@ -539,7 +540,7 @@ def _dokoncz(s, stany):
         ksztalty.add(klucz)
         propozycje.append(_oceniona(s, stan, projekt, plan, raport))
     if not propozycje:
-        raise BrakRozwiazania("po dodaniu ścianek i śrub żaden układ nie mieści się w zadanych gabarytach")
+        raise BrakRozwiazania(T("po dodaniu ścianek i śrub żaden układ nie mieści się w zadanych gabarytach"))
     # Układ z błędem pokazujemy tylko wtedy, gdy nie ma żadnego poprawnego.
     poprawne = [q for q in propozycje if not q.raport.bledy] or propozycje
     s.wynik.propozycje = sorted(poprawne, key=lambda p: p.ocena)[:s.z.ile]

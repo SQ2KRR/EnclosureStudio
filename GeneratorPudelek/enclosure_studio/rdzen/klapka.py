@@ -13,6 +13,7 @@ import math
 
 from .ksztalty import DODAJ, OTWOR, obrecz, pudlo, walec
 from .przestrzen import iloczyn
+from enclosure_studio.jezyk import T
 
 BLONA = 0.6                  # trzy warstwy: cieńsza bywa dziurawa, grubsza wymaga za dużej siły
 KOLNIERZ_GR, KOLNIERZ = 1.2, 1.6
@@ -65,14 +66,14 @@ def ksztalty(p, z, zlacza, wew, zew, u, miejsce):
     if razem[0].ident != z.ident:
         return [], []
     if brak(wew):
-        return [], [("blad", f"{z.nazwa}: brakuje {brak(wew):.1f} mm wysokości na szczelną klapkę; zwiększ luz pod pokrywą")]
+        return [], [("blad", T("{0}: brakuje {1:.1f} mm wysokości na szczelną klapkę; zwiększ luz pod pokrywą").format(z.nazwa, brak(wew)))]
     wolny = min(WOLNY, miejsce - SCIANKA_RURKI - ZADZIOR - 0.25)
     if wolny < NAJMNIEJ_WOLNY - 1e-6:
-        return [], [("blad", f"{z.nazwa}: do ścianki jest {miejsce:.1f} mm, a szczelna klapka potrzebuje {NAJMNIEJ_WOLNY + SCIANKA_RURKI + ZADZIOR + 0.25:.1f} mm; odsuń płytkę od ścianki albo wybierz przy tym przycisku „Bez uszczelki”")]
+        return [], [("blad", T("{0}: do ścianki jest {1:.1f} mm, a szczelna klapka potrzebuje {2:.1f} mm; odsuń płytkę od ścianki albo wybierz przy tym przycisku „Bez uszczelki”").format(z.nazwa, miejsce, NAJMNIEJ_WOLNY + SCIANKA_RURKI + ZADZIOR + 0.25))]
     punkty = [_lokalnie(z, q) for q in razem]
     dlugosc = zew - LUZ_SPOCZYNKOWY - min(q[2] for q in punkty)
     r = _promien_trzpienia(punkty, wolny, dlugosc)
-    uwagi = [("ostrzezenie", f"{z.nazwa}: trzpień klapki ma {dlugosc:.0f} mm i może się wygiąć zamiast nacisnąć; podnieś płytkę bliżej pokrywy")] if dlugosc > SMUKLOSC * r * r else []
+    uwagi = [("ostrzezenie", T("{0}: trzpień klapki ma {1:.0f} mm i może się wygiąć zamiast nacisnąć; podnieś płytkę bliżej pokrywy").format(z.nazwa, dlugosc))] if dlugosc > SMUKLOSC * r * r else []
     return _w_pokrywie(p, z, punkty, wolny, wew, zew, u) + _czesc(z, punkty, wolny, r, wew, zew, u), uwagi
 
 
@@ -106,13 +107,13 @@ def _czesc(z, punkty, wolny, r, wew, zew, u):
     wynik = [pudlo(czesc, DODAJ, *_obrys(punkty, kolnierz), spod, lico, u, "klapka", e, r=kolnierz),
              obrecz(czesc, DODAJ, *_obrys(punkty, kolnierz), kolnierz, SCIANKA_RURKI + KOLNIERZ, zew, spod + 0.01, u, "klapka", e),
              obrecz(czesc, DODAJ, *_obrys(punkty, rurka), rurka, SCIANKA_RURKI, wew - ZADZIOR_WYS, zew + 0.01, u, "klapka", e),
-             obrecz(czesc, DODAJ, *_obrys(punkty, rurka + ZADZIOR), rurka + ZADZIOR, SCIANKA_RURKI + ZADZIOR, wew - ZADZIOR_WYS, wew - 0.05, u, "zadzior klapki", e)]
+             obrecz(czesc, DODAJ, *_obrys(punkty, rurka + ZADZIOR), rurka + ZADZIOR, SCIANKA_RURKI + ZADZIOR, wew - ZADZIOR_WYS, wew - 0.05, u, T("zadzior klapki"), e)]
     for x, y, dz in punkty:
         stopa, stozek = dz + LUZ_SPOCZYNKOWY, spod - 0.6
         szeroki = stozek - (r - R_SZYJKI)
-        wynik += [walec(czesc, DODAJ, x, y, R_SZYJKI, stozek - 0.01, spod + 0.01, u, "trzpień klapki", e),
-                  walec(czesc, DODAJ, x, y, R_SZYJKI, stozek, szeroki, u, "trzpień klapki", e, r - R_SZYJKI),
-                  walec(czesc, DODAJ, x, y, r, stopa, szeroki + 0.01, u, "trzpień klapki", e)]
+        wynik += [walec(czesc, DODAJ, x, y, R_SZYJKI, stozek - 0.01, spod + 0.01, u, T("trzpień klapki"), e),
+                  walec(czesc, DODAJ, x, y, R_SZYJKI, stozek, szeroki, u, T("trzpień klapki"), e, r - R_SZYJKI),
+                  walec(czesc, DODAJ, x, y, r, stopa, szeroki + 0.01, u, T("trzpień klapki"), e)]
     return wynik
 
 
@@ -128,7 +129,7 @@ def kontrola(plan, przeszkody):
         z = next(q for q in zlacza if nazwa_czesci(q) == k.czesc)
         poza = max(w.x0 - brzeg - b.dol[0], b.gora[0] - w.x1 - brzeg, w.y0 - brzeg - b.dol[1], b.gora[1] - w.y1 - brzeg)
         if poza > 0.05:
-            yield "blad", k.wlasciciel, f"{z.nazwa}: kołnierz szczelnej klapki wystaje {poza:.1f} mm poza pokrywę; odsuń płytkę od ścianki"
+            yield "blad", k.wlasciciel, T("{0}: kołnierz szczelnej klapki wystaje {1:.1f} mm poza pokrywę; odsuń płytkę od ścianki").format(z.nazwa, poza)
         inne = [(c.dol[0], c.dol[1], c.gora[0], c.gora[1]) for c in (m.bryla() for m in klapki[i + 1:])]
         if any(x0 < b.gora[0] + 0.3 and x1 > b.dol[0] - 0.3 and y0 < b.gora[1] + 0.3 and y1 > b.dol[1] - 0.3 for x0, y0, x1, y1 in zajete + inne):
-            yield "blad", k.wlasciciel, f"{z.nazwa}: szczelna klapka zachodzi na okno, śrubę albo inny otwór pokrywy; przesuń płytkę albo wybierz przy tym przycisku „Bez uszczelki”"
+            yield "blad", k.wlasciciel, T("{0}: szczelna klapka zachodzi na okno, śrubę albo inny otwór pokrywy; przesuń płytkę albo wybierz przy tym przycisku „Bez uszczelki”").format(z.nazwa)

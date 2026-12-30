@@ -14,11 +14,12 @@ from ..rdzen import faktury, powierzchnie, relief
 from ..rdzen.przestrzen import iloczyn, wektorowy
 from . import napisy, relief_siatka
 from .prymitywy import W, oczysc, slup_prostokata
+from enclosure_studio.jezyk import T
 
 BOK, WYSOKOSC, SCIANKA = 32.0, 40.0, 2.4
 PAS_PODPISU = 8.0
-PODPISY = {"molet_rombowy": "MOLET", "kratka": "KRATKA", "skora_bydleca": "SKÓRA", "plaster_miodu": "PLASTER",
-           "zebra_pionowe": "ŻEBRA", "drobne_ziarno": "ZIARNO", "splot_techniczny": "SPLOT"}
+PODPISY = {"molet_rombowy": "MOLET", "kratka": "KRATKA", "skora_bydleca": T("SKÓRA"), "plaster_miodu": "PLASTER",
+           "zebra_pionowe": T("ŻEBRA"), "drobne_ziarno": "ZIARNO", "splot_techniczny": "SPLOT"}
 
 
 @dataclass(frozen=True)
@@ -66,8 +67,8 @@ def wieza(projekt=None):
         return Part.Face(Part.makePolygon(p + p[:1])).extrude(W(0, 0, WYSOKOSC))
     bryla = wielokat(promien).cut(wielokat(wewn))
     plaszczyzny = [_plaszczyzna(2 * math.pi * k / ile) for k in range(ile)]
-    podpisy = [_podpis(PODPISY.get(kod, "GŁADKA"), pl, apotema) for kod, pl in zip([*faktury.WZORY, ""], plaszczyzny)]
-    bryla = oczysc(bryla.cut(podpisy), "wieża faktur")
+    podpisy = [_podpis(PODPISY.get(kod, T("GŁADKA")), pl, apotema) for kod, pl in zip([*faktury.WZORY, ""], plaszczyzny)]
+    bryla = oczysc(bryla.cut(podpisy), T("wieża faktur"))
     siatka = relief_siatka.z_bryly(bryla)
     for kod, pl in zip(faktury.WZORY, plaszczyzny):
         _wykonaj(relief_siatka.naloz_na_plaszczyzne(siatka, bryla, pl, apotema, kod, ustawienia[kod], _klasy, _tabliczka))
@@ -109,7 +110,7 @@ def kawalek_pokrywy(projekt=None):
     bryla = slup_prostokata(-30, -23, 30, 23, 4.0, 0, gr)
     bryla = bryla.makeChamfer(0.8, [e for e in bryla.Edges if e.BoundBox.ZMin > gr - 1e-4])
     bryla = oczysc(bryla.cut([slup_prostokata(-20, -4, 8, 14, 1.0, -1, gr + 1), Part.makeCylinder(1.7, 9, W(20, 12, -1)), Part.makeCylinder(3.1, 9, W(20, 12, gr - 1.6)),
-                              napisy.bryla_napisu("RTK", 5.0, 0, -13, gr - 0.6, gr + 1)]), "kawałek pokrywy")
+                              napisy.bryla_napisu("RTK", 5.0, 0, -13, gr - 0.6, gr + 1)]), T("kawałek pokrywy"))
 
     def klasy(punkty, zewnetrzna):
         srodek = (punkty.min(axis=0) + punkty.max(axis=0)) / 2

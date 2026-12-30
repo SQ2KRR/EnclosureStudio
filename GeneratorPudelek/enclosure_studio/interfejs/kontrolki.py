@@ -5,6 +5,7 @@ import math
 
 from .qt import Qt, QtCore, QtGui, QtWidgets, Signal
 from .styl import STANY, ZNAKI
+from enclosure_studio.jezyk import T, jezyk, znak
 
 
 def wielka(tekst):
@@ -13,8 +14,8 @@ def wielka(tekst):
 
 
 def pl(wartosc, miejsca=1):
-    """Liczba z przecinkiem dziesiętnym."""
-    return f"{wartosc:.{miejsca}f}".replace(".", ",")
+    """Liczba ze znakiem dziesiętnym języka sesji."""
+    return f"{wartosc:.{miejsca}f}".replace(".", znak())
 
 
 PODPOWIEDZ = "podpowiedz"      # własność z treścią dymka: zostaje także wtedy, gdy dymki są wyłączone, i czyta ją wyszukiwarka
@@ -134,6 +135,11 @@ def oproznij(uklad):
             oproznij(poz.layout())
 
 
+def _po_swojemu(tekst):
+    """Kropka i przecinek znaczą to samo, niezależnie od języka."""
+    return tekst.replace(",", ".").replace(".", znak())
+
+
 class Liczba(QtWidgets.QDoubleSpinBox):
     """Pole liczbowe: przyjmuje przecinek i kropkę, nie reaguje na kółko, dopóki nie jest aktywne."""
 
@@ -141,11 +147,11 @@ class Liczba(QtWidgets.QDoubleSpinBox):
 
     def __init__(self, od=-1e4, do=1e4, wartosc=0.0, jednostka="mm", miejsca=2, krok=0.1):
         super().__init__()
-        self.setLocale(QtCore.QLocale(QtCore.QLocale.Polish, QtCore.QLocale.Poland))
+        self.setLocale(QtCore.QLocale("en_US" if jezyk() == "en" else "pl_PL"))
         self.setRange(od, do)
         self.setDecimals(miejsca)
         self.setSingleStep(krok)
-        self.setSuffix(f" {jednostka}" if jednostka else "")
+        self.setSuffix(f" {T(jednostka)}" if jednostka else "")
         self.setValue(wartosc)
         self.setKeyboardTracking(False)
         self.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
@@ -160,11 +166,11 @@ class Liczba(QtWidgets.QDoubleSpinBox):
             zdarzenie.ignore()
 
     def valueFromText(self, tekst):
-        return super().valueFromText(tekst.replace(".", ","))
+        return super().valueFromText(_po_swojemu(tekst))
 
     def validate(self, tekst, pozycja):
         """Liczbę spoza zakresu można dopisać do końca; poprawi ją `fixup`, zamiast po cichu nie przyjmować klawiszy."""
-        wynik = super().validate(tekst.replace(".", ","), pozycja)
+        wynik = super().validate(_po_swojemu(tekst), pozycja)
         poza_zakresem = wynik[0] == QtGui.QValidator.Invalid and self._liczba(tekst) is not None
         return (QtGui.QValidator.Intermediate, *wynik[1:]) if poza_zakresem else wynik
 
@@ -174,8 +180,8 @@ class Liczba(QtWidgets.QDoubleSpinBox):
         if wartosc is None or self.minimum() <= wartosc <= self.maximum():
             return super().fixup(tekst)
         dobra = min(max(wartosc, self.minimum()), self.maximum())
-        zakres = f"{self.textFromValue(self.minimum())} do {self.textFromValue(self.maximum())}{self.suffix()}"
-        self.poprawiono.emit(f"Dozwolone od {zakres}. Wpisano najbliższą wartość: {self.textFromValue(dobra)}{self.suffix()}.")
+        zakres = T("{0} do {1}{2}").format(self.textFromValue(self.minimum()), self.textFromValue(self.maximum()), self.suffix())
+        self.poprawiono.emit(T("Dozwolone od {0}. Wpisano najbliższą wartość: {1}{2}.").format(zakres, self.textFromValue(dobra), self.suffix()))
         return self.textFromValue(dobra) + self.suffix()
 
     def _liczba(self, tekst):
@@ -192,7 +198,7 @@ class Liczba(QtWidgets.QDoubleSpinBox):
         tekst = f"{wartosc:.{self.decimals()}f}"
         if "." in tekst:
             tekst = tekst.rstrip("0").rstrip(".")
-        return ("0" if tekst in ("-0", "") else tekst).replace(".", ",")
+        return ("0" if tekst in ("-0", "") else tekst).replace(".", znak())
 
     def ustaw_cicho(self, wartosc):
         self.blockSignals(True)
@@ -359,7 +365,7 @@ class Sekcja(QtWidgets.QWidget):
 
     przelaczono = Signal(bool)
 
-    def __init__(self, tytul, otwarta=True, podpowiedz="Zwija i rozwija tę część, żeby na ekranie zostało tylko to, czego teraz używasz."):
+    def __init__(self, tytul, otwarta=True, podpowiedz=T("Zwija i rozwija tę część, żeby na ekranie zostało tylko to, czego teraz używasz.")):
         super().__init__()
         self.tytul = tytul
         self.naglowek = guzik("", self.przelacz, "sekcja", podpowiedz)

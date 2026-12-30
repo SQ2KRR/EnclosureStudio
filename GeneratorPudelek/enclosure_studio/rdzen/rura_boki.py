@@ -13,9 +13,10 @@ from .ksztalty import DODAJ, OTWOR, Ksztalt, pryzmat, pudlo, walec
 from .przestrzen import SCIANY, SWIAT, Uklad, wektorowy
 from .rura_wnetrze import WZDLUZ
 from .umieszczenie import Umieszczony
+from enclosure_studio.jezyk import T
 
 BOKI = ("pokrywa", "y-", "y+")
-NAZWY = {"pokrywa": "z góry", "y-": "z przodu", "y+": "z tyłu"}
+NAZWY = {"pokrywa": T("z góry"), "y-": T("z przodu"), "y+": T("z tyłu")}
 NAD_RURA = 0.6
 LUZ_NAKRETKI = 0.8
 BRZEG = 2.0              # płaskie miejsce dookoła złącza
@@ -93,7 +94,7 @@ def otwory(plan, z, grubosc, zlacza):
     if z.rodzaj == gniazdo_anteny.RODZAJ:
         # „pokrywa” znaczy tu tyle, co ścianka bez wystającego pola: kołnierz anteny leży na licu dekielka.
         wynik = gniazdo_anteny.ksztalty(warunki, z, wew, "pokrywa") + (gniazdo_anteny.uszczelka(z, wew) if p["uszczelnienie"] else [])
-        return wynik, [("informacja", f"{z.nazwa}: przewód podłącz do płytki dopiero po wkręceniu anteny, bo obraca się razem z nią")]
+        return wynik, [("informacja", T("{0}: przewód podłącz do płytki dopiero po wkręceniu anteny, bo obraca się razem z nią").format(z.nazwa))]
     if z.rodzaj == "dlawik":
         warunki["sciana"] = grubosc - dlawik.MIN_WYSUNIECIE      # kołnierz chowa się w ściance, więc lico zostaje płaskie do druku
         return dlawik.ksztalty(warunki, grubosc, z, wew, wyprowadzenia.uklad_zlacza(z))
@@ -131,7 +132,7 @@ def _pole(plan, q, wybranie):
     rura.pola.append(q)
     u, h = _uklad_pola(rura, q.sciana), q.wysokosc
     dol = max(math.sqrt(max(rura.rz ** 2 - q.polowa_w ** 2, 0.0)) - 1.0, 0.0)
-    plan.ksztalty.append(pryzmat("korpus", DODAJ, _trapez(q.x, q.polowa_x, dol, h), -q.polowa_w, q.polowa_w, u, "pole na boku", q.element))
+    plan.ksztalty.append(pryzmat("korpus", DODAJ, _trapez(q.x, q.polowa_x, dol, h), -q.polowa_w, q.polowa_w, u, T("pole na boku"), q.element))
     if not wybranie:
         return
     g, w = h - rura.sciana, q.polowa_w - rura.sciana
@@ -139,7 +140,7 @@ def _pole(plan, q, wybranie):
         return
     dol = math.sqrt(max(rura.r ** 2 - w ** 2, 0.0)) - 1.0
     # Wybranie idzie od środka rury, więc rozszerza się w stronę osi tak samo, jak pole w stronę ścianki.
-    plan.ksztalty.append(pryzmat("korpus", OTWOR, _trapez(q.x, max(q.polowa_x - rura.sciana, 1.0), min(dol, g - 0.5), g), -w, w, u, "wybranie pola", q.element))
+    plan.ksztalty.append(pryzmat("korpus", OTWOR, _trapez(q.x, max(q.polowa_x - rura.sciana, 1.0), min(dol, g - 0.5), g), -w, w, u, T("wybranie pola"), q.element))
 
 
 def _trapez(x, polowa, dol, gora):
@@ -154,11 +155,11 @@ def _sprawdz(plan):
     for q in rura.pola:
         a, b = q.x - q.polowa_x - 1.0, q.x + q.polowa_x + 1.0
         if a < od - 0.05 or b > do + 0.05:
-            plan.uwagi.append(("blad", q.element, f"pole na boku wchodzi na gwint albo kołnierz dekielka; przesuń je o {max(od - a, b - do):.0f} mm w stronę środka rury albo wydłuż rurę"))
+            plan.uwagi.append(("blad", q.element, T("pole na boku wchodzi na gwint albo kołnierz dekielka; przesuń je o {0:.0f} mm w stronę środka rury albo wydłuż rurę").format(max(od - a, b - do))))
     for i, a in enumerate(rura.pola):
         for b in rura.pola[i + 1:]:
             if a.sciana == b.sciana and abs(a.x - b.x) < a.polowa_x + b.polowa_x + min(a.skos(rura.rz), b.skos(rura.rz)):
-                plan.uwagi.append(("blad", a.element or b.element, "pola na boku rury zachodzą na siebie; rozsuń je wzdłuż rury"))
+                plan.uwagi.append(("blad", a.element or b.element, T("pola na boku rury zachodzą na siebie; rozsuń je wzdłuż rury")))
 
 
 # ------------------------------------------------------------------ napis
@@ -171,19 +172,19 @@ def _napis(plan):
     szer, dol, gora = pismo.obrys(tekst, p["napis_wys"], p["napis_czcionka"])
     a, b = p["napis_wys"] / 2 + 2.0 + max(-dol, 0.0), szer / 2 + 3.0
     if a > 0.75 * rura.rz:
-        plan.uwagi.append(("ostrzezenie", "", f"litery {p['napis_wys']:g} mm są za wysokie na bok tej rury; daj najwyżej {math.floor(1.5 * rura.rz - 4 - 2 * max(-dol, 0)):g} mm"))
+        plan.uwagi.append(("ostrzezenie", "", T("litery {0:g} mm są za wysokie na bok tej rury; daj najwyżej {1:g} mm").format(p['napis_wys'], math.floor(1.5 * rura.rz - 4 - 2 * max(-dol, 0)))))
         return
     od = rura.czolo("x-") + rura.dekielki["x-"].na_rurze + b + 1.0
     do = rura.czolo("x+") - rura.dekielki["x+"].na_rurze - b - 1.0
     if od > do:
-        plan.uwagi.append(("ostrzezenie", "", f"napis ma {szer:.0f} mm i nie mieści się między dekielkami; skróć go, zmniejsz litery albo wydłuż rurę"))
+        plan.uwagi.append(("ostrzezenie", "", T("napis ma {0:.0f} mm i nie mieści się między dekielkami; skróć go, zmniejsz litery albo wydłuż rurę").format(szer)))
         return
     srodek = (rura.x0 + rura.x1) / 2
     miejsca = [srodek + p["napis_x"]] if not p["napis_auto"] else [srodek + s * k for k in range(int(do - od) + 1) for s in (1, -1)]
     zajete, skos = [q for q in rura.pola if q.sciana == "pokrywa"], Pole("pokrywa", 0.0, b, a, rura.rz + NAD_RURA).skos(rura.rz)
     x = next((m for m in miejsca if od - 0.01 <= m <= do + 0.01 and not any(abs(m - q.x) < b + q.polowa_x + q.skos(rura.rz) + skos for q in zajete)), None)
     if x is None:
-        plan.uwagi.append(("ostrzezenie", "", "na górze rury nie ma w tym miejscu wolnego pola na napis; przesuń go, przesuń przyciski albo skróć tekst"))
+        plan.uwagi.append(("ostrzezenie", "", T("na górze rury nie ma w tym miejscu wolnego pola na napis; przesuń go, przesuń przyciski albo skróć tekst")))
         return
     _pole(plan, Pole("pokrywa", x, b, a, rura.rz + NAD_RURA), wybranie=False)
     lico = rura.z + rura.rz + NAD_RURA
@@ -206,7 +207,7 @@ def _uchwyty(plan):
         if od + polowa <= x <= do - polowa and obok_pol and all(abs(x - inny) > SZER_UCHWYTU + 2 for inny in wolne):
             wolne.append(x)
     if len(wolne) < 2:
-        plan.uwagi.append(("ostrzezenie", "", "rura jest za krótka albo zajęta przez pola, więc mieści się " + ("tylko jeden uchwyt" if wolne else "żaden uchwyt") + " na ścianę"))
+        plan.uwagi.append(("ostrzezenie", "", T("rura jest za krótka albo zajęta przez pola, więc mieści się ") + (T("tylko jeden uchwyt") if wolne else T("żaden uchwyt")) + T(" na ścianę")))
     rura.uchwyty = sorted(wolne[:2])
     for x, nazwa in zip(rura.uchwyty, ("uchwyt_lewy", "uchwyt_prawy")):
         plan.ksztalty += _uchwyt(rura, x, nazwa, p["ucho_otwor"])
@@ -223,11 +224,11 @@ def _uchwyt(rura, x, czesc, otwor):
     luk = [(0.0, 0.0), (daleko * s, daleko * c), (daleko * s, daleko), (-daleko * s, daleko), (-daleko * s, daleko * c)]
     pion = Uklad(((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), (x, rura.y, rura.z))
     return [walec(czesc, DODAJ, 0, 0, zewn, z0, z1, u, "uchwyt"),
-            pudlo(czesc, DODAJ, -szer, spod, szer, spod + PODSTAWA_UCHWYTU, z0, z1, u, "podstawa uchwytu", r=1.5),
-            pudlo(czesc, DODAJ, -0.6 * zewn, spod + 0.5, 0.6 * zewn, -0.5 * r, z0, z1, u, "podstawa uchwytu"),
-            walec(czesc, OTWOR, 0, 0, r, z0 - 1, z1 + 1, u, "miejsce na rurę"),
-            pryzmat(czesc, OTWOR, luk, z0 - 1, z1 + 1, u, "otwarcie uchwytu"),
-            *(walec(czesc, OTWOR, 0.0, b * srodek_wkreta, otwor / 2, spod - 1, spod + PODSTAWA_UCHWYTU + 40, pion, "otwór uchwytu") for b in (1, -1))]
+            pudlo(czesc, DODAJ, -szer, spod, szer, spod + PODSTAWA_UCHWYTU, z0, z1, u, T("podstawa uchwytu"), r=1.5),
+            pudlo(czesc, DODAJ, -0.6 * zewn, spod + 0.5, 0.6 * zewn, -0.5 * r, z0, z1, u, T("podstawa uchwytu")),
+            walec(czesc, OTWOR, 0, 0, r, z0 - 1, z1 + 1, u, T("miejsce na rurę")),
+            pryzmat(czesc, OTWOR, luk, z0 - 1, z1 + 1, u, T("otwarcie uchwytu")),
+            *(walec(czesc, OTWOR, 0.0, b * srodek_wkreta, otwor / 2, spod - 1, spod + PODSTAWA_UCHWYTU + 40, pion, T("otwór uchwytu")) for b in (1, -1))]
 
 
 def _wystaje(b, rura):

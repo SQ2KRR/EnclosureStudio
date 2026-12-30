@@ -6,12 +6,13 @@ którego przy zwarciu nic nie odłączy.
 """
 
 from . import biblioteka
+from enclosure_studio.jezyk import T, znak
 
 ROZNICA = 0.25      # zasilanie 5 V z tolerancją 5% nie jest jeszcze pomyłką
 
 
 def liczba(v):
-    return f"{v:g}".replace(".", ",")
+    return f"{v:g}".replace(".", znak())
 
 
 def napiecie(e, definicja):
@@ -45,9 +46,9 @@ def ustawienia(plan):
         if v is None:
             continue
         nastawy = u.postac.definicja["napiecie"].get("nastawy", [])
-        czynnosc = "Sprawdź" if len(nastawy) == 1 else "Ustaw"
+        czynnosc = T("Sprawdź") if len(nastawy) == 1 else T("Ustaw")
         wynik.append((u.id, f"{czynnosc} {liczba(v)} V: {u.e['nazwa']}",
-                      jak_ustawic(u.e, u.postac.definicja) + " Zasil samo wejście i zmierz wyjście miernikiem, zanim podłączysz resztę."))
+                      jak_ustawic(u.e, u.postac.definicja) + T(" Zasil samo wejście i zmierz wyjście miernikiem, zanim podłączysz resztę.")))
     return wynik
 
 
@@ -64,8 +65,7 @@ def _o_ogniwach(plan):
         if opis and _z_zalozenia(u, wariant):
             wynik.append(("informacja", u.id, f"{u.e['nazwa']}: {opis[:1].lower()}{opis[1:]}"))
         if bez_ochrony(u.e, u.postac.definicja):
-            wynik.append(("ostrzezenie", u.id, f"{u.e['nazwa']}: ogniwo bez zabezpieczenia wymaga osobnej płytki ochronnej 1S (np. z układem DW01), "
-                                               "która odłączy je przy zwarciu i nadmiernym rozładowaniu. Jeśli ją masz, zaznacz to w panelu koszyka"))
+            wynik.append(("ostrzezenie", u.id, T("{0}: ogniwo bez zabezpieczenia wymaga osobnej płytki ochronnej 1S (np. z układem DW01), która odłączy je przy zwarciu i nadmiernym rozładowaniu. Jeśli ją masz, zaznacz to w panelu koszyka").format(u.e['nazwa'])))
     return wynik
 
 
@@ -83,8 +83,7 @@ def _o_napieciach(plan):
                 continue
             v = napiecie(zrodlo.e, zrodlo.postac.definicja)
             if v is not None and abs(v - oczekiwane) > ROZNICA:
-                wynik.append(("ostrzezenie", zrodlo.id, f"{zrodlo.e['nazwa']} da {liczba(v)} V, a wejście „{_przylacze(wejscie, do[1])['nazwa']}” "
-                                                        f"w {wejscie.e['nazwa']} jest opisane jako {liczba(oczekiwane)} V. Zmień napięcie albo sprawdź, czy płytka je wytrzyma"))
+                wynik.append(("ostrzezenie", zrodlo.id, T("{0} da {1} V, a wejście „{2}” w {3} jest opisane jako {4} V. Zmień napięcie albo sprawdź, czy płytka je wytrzyma").format(zrodlo.e['nazwa'], liczba(v), _przylacze(wejscie, do[1])['nazwa'], wejscie.e['nazwa'], liczba(oczekiwane))))
     return wynik
 
 

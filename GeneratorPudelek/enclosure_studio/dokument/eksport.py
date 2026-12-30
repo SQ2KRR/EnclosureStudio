@@ -11,8 +11,9 @@ from ..bryly import rura, uszczelki, zespol as zs
 from ..bryly.prymitywy import granice, polozenie
 from ..rdzen import montaz, styk, walidacja
 from ..rdzen import projekt as pr
+from enclosure_studio.jezyk import T, znak
 
-FORMATY = {"step": "STEP", "stl": "STL", "3mf": "3MF", "dxf": "DXF szybek i płaskich uszczelek", "fcstd": "FCStd z samymi bryłami"}
+FORMATY = {"step": "STEP", "stl": "STL", "3mf": "3MF", "dxf": T("DXF szybek i płaskich uszczelek"), "fcstd": T("FCStd z samymi bryłami")}
 WZORNIK_GR = 2.0
 DOKLADNOSCI_SIATKI = ((0.05, 0.26), (0.04, 0.26), (0.045, 0.22), (0.035, 0.23), (0.03, 0.2), (0.025, 0.17), (0.02, 0.15), (0.015, 0.12))     # odchyłka [mm] i kąt [rad]; od najlżejszego pliku
 GRANICA_NAWISU = 0.72        # składowa pionowa normalnej: ściana wychylona ponad 46° od pionu
@@ -114,7 +115,7 @@ def eksportuj_tpu(projekt, katalog, formaty=("3mf",)):
     """Każda część elastyczna w osobnym pliku, ułożona płasko. Zwraca (pliki, [(nazwa, pole nawisu)])."""
     gotowy = zs.tylko_tpu(projekt)
     if not gotowy.czesci:
-        raise ValueError("w tym projekcie nie ma części z TPU; włącz uszczelkę w zakładce Uszczelka")
+        raise ValueError(T("w tym projekcie nie ma części z TPU; włącz uszczelkę w zakładce Uszczelka"))
     os.makedirs(katalog, exist_ok=True)
     pliki, kontrola = [], []
     for klucz, bryla in gotowy.czesci.items():
@@ -215,21 +216,21 @@ def zapisz_dxf(bryla, sciezka):
     import Import
     plaskie = [e for e in bryla.Edges if e.BoundBox.ZMax < 1e-4]
     if not plaskie:
-        raise ValueError("ta część nie ma płaskiego spodu, więc nie da się jej wyciąć z arkusza")
+        raise ValueError(T("ta część nie ma płaskiego spodu, więc nie da się jej wyciąć z arkusza"))
     Import.writeDXFShape(Part.makeCompound(plaskie), sciezka, 14, False)
     return _sprawdzony(sciezka)
 
 
 def _zapisz_fcstd(projekt, gotowy, sciezka):
     aktywny = App.ActiveDocument
-    doc = App.newDocument("Eksport", hidden=True, temp=True)
+    doc = App.newDocument(T("Eksport"), hidden=True, temp=True)
     try:
         for klucz, bryla in gotowy.czesci.items():
             o = doc.addObject("Part::Feature", "Czesc_" + klucz)
             o.Shape, o.Label = bryla, zs.nazwa_czesci(klucz, projekt)
         for klucz, siatka in gotowy.faktury.items():
             o = doc.addObject("Mesh::Feature", "Faktura_" + klucz)
-            o.Mesh, o.Label = siatka.do_mesh(), zs.nazwa_czesci(klucz, projekt) + " z fakturą"
+            o.Mesh, o.Label = siatka.do_mesh(), zs.nazwa_czesci(klucz, projekt) + T(" z fakturą")
         doc.recompute()
         doc.saveCopy(sciezka)
     finally:
@@ -247,7 +248,7 @@ def _zapisz_tekst(sciezka, tekst):
 
 def _sprawdzony(sciezka):
     if not os.path.isfile(sciezka) or os.path.getsize(sciezka) == 0:
-        raise RuntimeError(f"program nie zapisał pliku {os.path.basename(sciezka)}")
+        raise RuntimeError(T("program nie zapisał pliku {0}").format(os.path.basename(sciezka)))
     return sciezka
 
 
@@ -256,24 +257,23 @@ def _sprawdzony(sciezka):
 def raport_tekstowy(projekt, gotowy, koncowy=False):
     plan, r = gotowy.plan, gotowy.raport
     dx, dy, dz = plan.gabaryty
-    wiersze = [f"{NAZWA} {WERSJA} — {projekt['nazwa']}", "Eksport końcowy" if koncowy else "EKSPORT PRÓBNY — nie jest wersją końcową", "",
-               f"Gabaryty: {dx:.1f} × {dy:.1f} × {dz:.1f} mm, objętość zewnętrzna {plan.objetosc:.0f} cm³"]
+    wiersze = [f"{NAZWA} {WERSJA} — {projekt['nazwa']}", T("Eksport końcowy") if koncowy else T("EKSPORT PRÓBNY — nie jest wersją końcową"), "",
+               T("Gabaryty: {0:.1f} × {1:.1f} × {2:.1f} mm, objętość zewnętrzna {3:.0f} cm³").format(dx, dy, dz, plan.objetosc)]
     wiersze += _wiersze_czesci(projekt, gotowy) + _wiersze_faktur(gotowy) + _wiersze_wkretow(plan) + _wiersze_uszczelki(plan) + _wiersze_montazu(plan)
-    znaki = {walidacja.BLAD: "BŁĄD", walidacja.OSTRZEZENIE: "UWAGA", walidacja.INFORMACJA: "INFO"}
-    wiersze += ["", "Kontrola:"] + [f"  [{znaki[u.poziom]}] {u.tresc}" for u in r.uwagi]
+    znaki = {walidacja.BLAD: T("BŁĄD"), walidacja.OSTRZEZENIE: "UWAGA", walidacja.INFORMACJA: "INFO"}
+    wiersze += ["", T("Kontrola:")] + [f"  [{znaki[u.poziom]}] {u.tresc}" for u in r.uwagi]
     if projekt.get("uwagi"):
-        wiersze += ["", "Uwagi do projektu:"] + [f"  {u}" for u in projekt["uwagi"]]
-    wiersze += ["", "Szczelność nie była badana; projekt nie ma nadanego stopnia ochrony IP."]
+        wiersze += ["", T("Uwagi do projektu:")] + [f"  {u}" for u in projekt["uwagi"]]
+    wiersze += ["", T("Szczelność nie była badana; projekt nie ma nadanego stopnia ochrony IP.")]
     # W nagłówku jest numer wersji, w którym kropki mają zostać kropkami.
-    return "\n".join(wiersze[:1] + [re.sub(r"(?<=\d)\.(?=\d)", ",", w) for w in wiersze[1:]])
+    return "\n".join(wiersze[:1] + [re.sub(r"(?<=\d)\.(?=\d)", znak(), w) for w in wiersze[1:]])
 
 
 def _wiersze_czesci(projekt, gotowy):
-    wynik = ["", "Części:"]
+    wynik = ["", T("Części:")]
     for klucz, s in gotowy.czesci.items():
         b = granice(s)
-        wynik.append(f"  {zs.nazwa_czesci(klucz, projekt)}: {b.XLength:.1f} × {b.YLength:.1f} × {b.ZLength:.1f} mm, "
-                     f"{s.Volume / 1000:.1f} cm³, materiał {zs.material(klucz)}")
+        wynik.append(T("  {0}: {1:.1f} × {2:.1f} × {3:.1f} mm, {4:.1f} cm³, materiał {5}").format(zs.nazwa_czesci(klucz, projekt), b.XLength, b.YLength, b.ZLength, s.Volume / 1000, zs.material(klucz)))
     return wynik
 
 
@@ -282,35 +282,34 @@ def _wiersze_faktur(gotowy):
         return []
     from ..rdzen import faktury, powierzchnie
     przypisane = powierzchnie.przypisane(gotowy.plan.projekt)
-    wynik = ["", "Faktury (w plikach STL i 3MF; STEP zawiera gładką bryłę):"]
+    wynik = ["", T("Faktury (w plikach STL i 3MF; STEP zawiera gładką bryłę):")]
     for siatka in gotowy.faktury.values():
         for o in siatka.opisy:
             f = przypisane[o["powierzchnia"]]
-            wynik.append(f"  {powierzchnie.POWIERZCHNIE[o['powierzchnia']].nazwa}: {faktury.WZORY[f['wzor']].nazwa.lower()}, podziałka {f['podzialka']:g} mm, "
-                         f"{'wypukłość' if f['kierunek'] == 'wypukla' else 'głębokość'} {f['glebokosc']:g} mm, {o['trojkaty'] // 1000} tys. trójkątów")
+            wynik.append(T("  {0}: {1}, podziałka {2:g} mm, {3} {4:g} mm, {5} tys. trójkątów").format(powierzchnie.POWIERZCHNIE[o['powierzchnia']].nazwa, faktury.WZORY[f['wzor']].nazwa.lower(), f['podzialka'], T('wypukłość') if f['kierunek'] == 'wypukla' else T('głębokość'), f['glebokosc'], o['trojkaty'] // 1000))
     if "pokrywa" in gotowy.faktury and orientacja_pokrywy(gotowy.plan, True) == "na_krawedzi":
-        wynik.append("  Pokrywa stoi na krawędzi: włącz obramowanie (brim) i podpory pod listwą zakładki oraz tulejkami diod.")
+        wynik.append(T("  Pokrywa stoi na krawędzi: włącz obramowanie (brim) i podpory pod listwą zakładki oraz tulejkami diod."))
     return wynik
 
 
 def _wiersze_wkretow(plan):
     zestaw = montaz.lista_wkretow(plan)
-    wynik = ["", "Wkręty:"] + [f"  {ile} × {n} ({rodzaj})" for n, (ile, rodzaj) in zestaw.items()] if zestaw else []
+    wynik = ["", T("Wkręty:")] + [f"  {ile} × {n} ({rodzaj})" for n, (ile, rodzaj) in zestaw.items()] if zestaw else []
     inne = montaz.lista_innych(plan)
-    return wynik + (["", "Do kupienia albo ucięcia:"] + [f"  {ile} × {opis}" for ile, opis in inne] if inne else [])
+    return wynik + (["", T("Do kupienia albo ucięcia:")] + [f"  {ile} × {opis}" for ile, opis in inne] if inne else [])
 
 
 def _wiersze_montazu(plan):
     kroki = [f"  {i}. {k.tytul}" + (f" — {k.opis}" if k.opis else "") for i, k in enumerate(montaz.kroki(plan), 1)]
-    return ["", "Kolejność montażu (demontaż w odwrotnej kolejności):"] + kroki
+    return ["", T("Kolejność montażu (demontaż w odwrotnej kolejności):")] + kroki
 
 
 def _wiersze_uszczelki(plan):
     o = plan.ocena_uszczelki
     if not o:
         return []
-    return ["", "Uszczelka obwodowa:", f"  rowek {o.rowek.szerokosc:.2f} × {o.rowek.glebokosc:.2f} mm, wypełnienie {o.rowek.wypelnienie:.0f}%",
-            f"  obwód {o.obwod:.0f} mm, szacowany docisk {o.sila:.0f} N ({o.sila_na_srube:.0f} N na wkręt), ugięcie pokrywy ok. {o.ugiecie:.2f} mm"]
+    return ["", T("Uszczelka obwodowa:"), T("  rowek {0:.2f} × {1:.2f} mm, wypełnienie {2:.0f}%").format(o.rowek.szerokosc, o.rowek.glebokosc, o.rowek.wypelnienie),
+            T("  obwód {0:.0f} mm, szacowany docisk {1:.0f} N ({2:.0f} N na wkręt), ugięcie pokrywy ok. {3:.2f} mm").format(o.obwod, o.sila, o.sila_na_srube, o.ugiecie)]
 
 
 def zapisz_projekt(projekt, sciezka):

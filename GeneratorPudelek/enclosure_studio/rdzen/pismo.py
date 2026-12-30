@@ -9,8 +9,9 @@ import json
 
 from .. import sciezka
 from .ksztalty import DODAJ, OTWOR
+from enclosure_studio.jezyk import T
 
-CZCIONKI = {"plex": ("Techniczna", "IBMPlexSans-SemiBold.ttf"), "szablonowa": ("Szablonowa, wojskowa", "SairaStencilOne-Regular.ttf")}
+CZCIONKI = {"plex": (T("Techniczna"), "IBMPlexSans-SemiBold.ttf"), "szablonowa": (T("Szablonowa, wojskowa"), "SairaStencilOne-Regular.ttf")}
 OD_KRAWEDZI = 2.5       # odstęp napisu od krawędzi pokrywy i jej fazy
 SWOBODNIE = 2.0         # poniżej tego odstępu szukamy miejsca także poza osią pokrywy
 

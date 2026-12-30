@@ -12,6 +12,7 @@ from . import wkrety
 from .ksztalty import DODAJ, OTWOR, PODCIECIE, pryzmat, pudlo, walec
 from .przestrzen import SCIANY, Bryla, Uklad, iloczyn, wektorowy, zderzenie
 from .wnetrze import BOCZNE
+from enclosure_studio.jezyk import T
 
 ZAGLEBIENIE = 0.4        # wtopienie w dno lub ściankę: suma brył nie zostawia zerowej szczeliny
 GRUBOSC_ZACZEPU = 1.2
@@ -22,13 +23,13 @@ ROZSZERZENIE_SLUPA = 1.0  # słup wysoki na kilka centymetrów potrzebuje szersz
 MIN_SZCZELINA = 1.5      # węższej szczeliny przy ściance drukarka nie odwzoruje, więc ją zalewamy
 LUZ_NAD_LBEM = 0.3
 LIMIT_ODKSZTALCENIA = {"PLA": 1.5, "PETG": 2.5, "ASA": 2.0, "ABS": 2.0}
-PODPORY_WYSOKIE = ("wspornik", "ramka", "słupek ramki")     # to, co wisi pod wyświetlaczem nad innymi elementami
+PODPORY_WYSOKIE = ("wspornik", "ramka", T("słupek ramki"))     # to, co wisi pod wyświetlaczem nad innymi elementami
 PRZY_POKRYWIE = ("wsporniki", "ramka", "przez_pokrywe")       # sposoby dla płytek zwróconych do pokrywy
 NAZWY = {
-    "slupki": "Słupki pod otwory", "wsporniki": "Wsporniki w korpusie", "ramka": "Wyjmowana ramka",
-    "przez_pokrywe": "Przez pokrywę, z listwą od tyłu", "szyny": "Szyny z ogranicznikiem", "zatrzaski": "Zatrzaski boczne",
-    "dociski": "Dociski krawędziowe", "polka": "Półka na słupkach", "pionowe": "Prowadnice pionowe",
-    "brak": "Bez mocowania",
+    "slupki": T("Słupki pod otwory"), "wsporniki": T("Wsporniki w korpusie"), "ramka": T("Wyjmowana ramka"),
+    "przez_pokrywe": T("Przez pokrywę, z listwą od tyłu"), "szyny": T("Szyny z ogranicznikiem"), "zatrzaski": T("Zatrzaski boczne"),
+    "dociski": T("Dociski krawędziowe"), "polka": T("Półka na słupkach"), "pionowe": T("Prowadnice pionowe"),
+    "brak": T("Bez mocowania"),
 }
 
 
@@ -55,7 +56,7 @@ class Wkret:
     def bryla_lba(self, zapas=0.2):
         r = self.polaczenie.wkret["srednica_lba"] / 2 + zapas
         z1 = self.z_lba - self.zwrot * self.polaczenie.wkret["wysokosc_lba"]
-        return Bryla("łeb wkręta", "wkret", (self.x - r, self.y - r, min(self.z_lba, z1)),
+        return Bryla(T("łeb wkręta"), "wkret", (self.x - r, self.y - r, min(self.z_lba, z1)),
                      (self.x + r, self.y + r, max(self.z_lba, z1)), self.uklad, "walec", 2, "#3A3F46", self.wlasciciel)
 
 
@@ -80,7 +81,7 @@ class Rama:
 
     def wymagaj_plaskiej(self):
         if not self.zwrot:
-            raise BladMocowania("płytka nie leży równolegle do powierzchni, do której jest mocowana")
+            raise BladMocowania(T("płytka nie leży równolegle do powierzchni, do której jest mocowana"))
 
     def z(self, w):
         return self.lico + self.zwrot * w
@@ -89,7 +90,7 @@ class Rama:
         return walec(self.czesc, DODAJ, x, y, r, self.z(0), self.z(self.odleglosc + ZAGLEBIENIE if do is None else do),
                      self.uklad, opis, self.e["id"])
 
-    def otwor(self, x, y, r, glebokosc, opis="otwór pod wkręt"):
+    def otwor(self, x, y, r, glebokosc, opis=T("otwór pod wkręt")):
         return walec(self.czesc, OTWOR, x, y, r, self.z(-0.01), self.z(glebokosc), self.uklad, opis, self.e["id"])
 
     def blok(self, x0, y0, x1, y1, w0, w1, opis):
@@ -120,7 +121,7 @@ def zbuduj(projekt, e, postac, uklad, granice, wkrety_dostepne):
     # Wsporniki wyrastają z korpusu, choć wysokość płytki liczy się od pokrywy.
     rama = Rama(e, postac, uklad, granice, "dno" if rodzaj in ("wsporniki", "ramka") else e["montaz"])
     if rama.odleglosc < 0.2 and rodzaj != "pionowe":
-        raise BladMocowania("płytka dotyka powierzchni, do której jest mocowana; zwiększ odstęp")
+        raise BladMocowania(T("płytka dotyka powierzchni, do której jest mocowana; zwiększ odstęp"))
     kontekst = Kontekst(projekt["parametry"], m, rama, postac, wkrety_dostepne, granice)
     return BUDOWNICZY[rodzaj](kontekst)
 
@@ -143,7 +144,7 @@ class Kontekst:
 
     def wkret_o_nazwie(self, nazwa):
         if nazwa not in self.wkrety:
-            raise BladMocowania(f"nieznany wkręt „{nazwa}”")
+            raise BladMocowania(T("nieznany wkręt „{0}”").format(nazwa))
         return self.wkrety[nazwa]
 
     @property
@@ -160,7 +161,7 @@ def _slupki(k):
     k.rama.wymagaj_plaskiej()
     otwory = k.postac.otwory()
     if not otwory:
-        raise BladMocowania("płytka nie ma otworów, wybierz szyny, zatrzaski albo dociski")
+        raise BladMocowania(T("płytka nie ma otworów, wybierz szyny, zatrzaski albo dociski"))
     wynik = Mocowanie()
     for x, y, srednica in otwory:
         _dodaj_slupek(k, wynik, x, y, srednica)
@@ -173,7 +174,7 @@ def _dodaj_slupek(k, wynik, x, y, srednica=None):
     polaczenie = wkrety.dobierz(wkret, r.grubosc, r.odleglosc + k.podloze)
     promien = float(k.m.get("srednica") or wkret["slupek"]) / 2
     otwor = wkrety.srednica_otworu(wkret, k.p["kompensacja_otworow"]) / 2
-    wynik.ksztalty += [r.slup(x, y, promien, "słupek"), r.otwor(x, y, otwor, polaczenie.glebokosc)]
+    wynik.ksztalty += [r.slup(x, y, promien, T("słupek")), r.otwor(x, y, otwor, polaczenie.glebokosc)]
     wynik.wkrety.append(Wkret(x, y, r.z(-r.grubosc), r.zwrot, polaczenie, r.uklad, r.e["id"]))
     if not polaczenie.poprawne:
         wynik.uwagi.append(("blad", polaczenie.komunikat + _rada(k, polaczenie)))
@@ -187,16 +188,16 @@ def _rada(k, polaczenie):
         return ""
     if k.rama.podstawa == "pokrywa":
         return f"; wybierz „{NAZWY['wsporniki']}”"
-    return f"; zwiększ odstęp płytki do {math.ceil((k.rama.e['z'] + polaczenie.brak) * 10 - 1e-6) / 10:g} mm"
+    return T("; zwiększ odstęp płytki do {0:g} mm").format(math.ceil((k.rama.e['z'] + polaczenie.brak) * 10 - 1e-6) / 10)
 
 
 def sprawdz_otwor_plytki(wynik, wkret, srednica):
     if not srednica:
         return
     if wkret["srednica"] > srednica - 0.2:
-        wynik.uwagi.append(("ostrzezenie", f"wkręt Ø{wkret['srednica']:g} nie przejdzie swobodnie przez otwór Ø{srednica:g}"))
+        wynik.uwagi.append(("ostrzezenie", T("wkręt Ø{0:g} nie przejdzie swobodnie przez otwór Ø{1:g}").format(wkret['srednica'], srednica)))
     if wkret["srednica_lba"] < srednica + 0.4:
-        wynik.uwagi.append(("ostrzezenie", f"łeb wkręta Ø{wkret['srednica_lba']:g} może wpaść w otwór Ø{srednica:g}"))
+        wynik.uwagi.append(("ostrzezenie", T("łeb wkręta Ø{0:g} może wpaść w otwór Ø{1:g}").format(wkret['srednica_lba'], srednica)))
 
 
 def _omin_elementy(k, wynik, x, y, promien, otwor):
@@ -207,11 +208,11 @@ def _omin_elementy(k, wynik, x, y, promien, otwor):
         if b.rola not in ("twarde", "przelotowe") or not zderzenie(slupek, b, 0.3):
             continue
         wynik.ksztalty.append(pudlo(r.czesc, PODCIECIE, b.od[0] - 0.3, b.od[1] - 0.3, b.do[0] + 0.3, b.do[1] + 0.3,
-                                    b.od[2] - 0.3, b.do[2] + 0.3, r.uklad, f"podcięcie: {b.nazwa}", r.e["id"]))
+                                    b.od[2] - 0.3, b.do[2] + 0.3, r.uklad, T("podcięcie: {0}").format(b.nazwa), r.e["id"]))
         dx = max(b.od[0] - x, x - b.do[0], 0)
         dy = max(b.od[1] - y, y - b.do[1], 0)
         if (dx * dx + dy * dy) ** 0.5 - 0.3 < otwor + 0.8:
-            wynik.uwagi.append(("blad", f"{b.nazwa} jest za blisko otworu montażowego, słupek byłby za cienki"))
+            wynik.uwagi.append(("blad", T("{0} jest za blisko otworu montażowego, słupek byłby za cienki").format(b.nazwa)))
 
 
 def _dodaj_podpory(k, wynik):
@@ -229,10 +230,10 @@ def _wsporniki(k):
     długość. Przy okazji pokrywa schodzi bez ciągnięcia za przewody.
     """
     if k.rama.e["montaz"] != "pokrywa":
-        raise BladMocowania("wsporniki w korpusie są dla płytek mocowanych przy pokrywie; wybierz słupki")
+        raise BladMocowania(T("wsporniki w korpusie są dla płytek mocowanych przy pokrywie; wybierz słupki"))
     k.rama.wymagaj_plaskiej()
     if not k.postac.otwory():
-        raise BladMocowania("płytka nie ma otworów, wybierz dociski")
+        raise BladMocowania(T("płytka nie ma otworów, wybierz dociski"))
     wynik = Mocowanie()
     for x, y, srednica in k.postac.otwory():
         _dodaj_wspornik(k, wynik, x, y, srednica)
@@ -254,7 +255,7 @@ def _wspornik_pod_wkret(k, wynik, x, y, wkret, grubosc, glebiej):
     otwor = wkrety.srednica_otworu(wkret, k.p["kompensacja_otworow"]) / 2
     glebokosc = max(polaczenie.glebokosc, wkret.get("glebokosc_wkladki", 0.0) + 1.0 if wkret.get("glebokosc_wkladki") else 0.0)
     wynik.ksztalty += _bryly_wspornika(k, x, y, promien, glebokosc + wkrety.MIN_DNO, glebiej)
-    wynik.ksztalty.append(walec(r.czesc, OTWOR, x, y, otwor, r.z(glebiej - 0.01), r.z(glebiej + glebokosc), r.uklad, "otwór pod wkręt", r.e["id"]))
+    wynik.ksztalty.append(walec(r.czesc, OTWOR, x, y, otwor, r.z(glebiej - 0.01), r.z(glebiej + glebokosc), r.uklad, T("otwór pod wkręt"), r.e["id"]))
     wynik.wkrety.append(Wkret(x, y, r.z(glebiej - grubosc), r.zwrot, polaczenie, r.uklad, r.e["id"], grubosc))
     if not polaczenie.poprawne:
         wynik.uwagi.append(("blad", polaczenie.komunikat))
@@ -303,10 +304,10 @@ def _ramka(k):
     """
     r = k.rama
     if r.e["montaz"] != "pokrywa":
-        raise BladMocowania("ramka jest dla płytek zwróconych do pokrywy; na dnie służy do tego półka")
+        raise BladMocowania(T("ramka jest dla płytek zwróconych do pokrywy; na dnie służy do tego półka"))
     r.wymagaj_plaskiej()
     if not k.postac.otwory():
-        raise BladMocowania("ramka wymaga płytki z otworami")
+        raise BladMocowania(T("ramka wymaga płytki z otworami"))
     gr, czesc = 2.4, f"ramka_{r.e['id']}"
     odstep = max(_odstep_nad_polka(k, gr), _pod_plytka(k) + 0.6)
     noga = k.wkret_nog()
@@ -315,7 +316,7 @@ def _ramka(k):
     mx, my = (0.0, margines) if os == "y" else (margines, 0.0)
     wynik = Mocowanie()
     wynik.ksztalty.append(pudlo(czesc, DODAJ, -mx, -my, r.dl + mx, r.szer + my, r.z(odstep), r.z(odstep + gr), r.uklad, "ramka", r.e["id"], 2.0))
-    _slupki_na_polce(k, wynik, czesc, odstep, gr, "słupek ramki")
+    _slupki_na_polce(k, wynik, czesc, odstep, gr, T("słupek ramki"))
     _okna_ramki(k, wynik, czesc, odstep, gr)
     for x, y in _uszy_ramki(r, mx, my, noga):
         wynik.ksztalty.append(walec(czesc, OTWOR, x, y, noga["przelot"] / 2, r.z(odstep - 0.1), r.z(odstep + gr + 0.1), r.uklad, "przelot", r.e["id"]))
@@ -345,10 +346,10 @@ def _okna_ramki(k, wynik, czesc, odstep, gr):
     for b in k.postac.bryly(r.uklad):
         if b.rola == "przewody":
             wynik.ksztalty.append(pudlo(czesc, OTWOR, b.od[0] - 1.0, b.od[1] - 1.0, b.do[0] + 1.0, b.do[1] + 1.0,
-                                        r.z(odstep - 0.1), r.z(odstep + gr + 0.1), r.uklad, "okno na przewody", r.e["id"], 1.0))
+                                        r.z(odstep - 0.1), r.z(odstep + gr + 0.1), r.uklad, T("okno na przewody"), r.e["id"], 1.0))
     if r.dl > 34 and r.szer > 26:
         wynik.ksztalty.append(pudlo(czesc, OTWOR, 12.0, 7.0, r.dl - 12.0, r.szer - 7.0, r.z(odstep - 0.1), r.z(odstep + gr + 0.1),
-                                    r.uklad, "odciążenie", r.e["id"], 3.0))
+                                    r.uklad, T("odciążenie"), r.e["id"], 3.0))
 
 
 def _przez_pokrywe(k):
@@ -359,11 +360,11 @@ def _przez_pokrywe(k):
     """
     r, wkret, p = k.rama, k.wkret(), k.p
     if r.e["montaz"] != "pokrywa":
-        raise BladMocowania("ten sposób jest dla płytek mocowanych do pokrywy")
+        raise BladMocowania(T("ten sposób jest dla płytek mocowanych do pokrywy"))
     r.wymagaj_plaskiej()
     otwory = k.postac.otwory()
     if len(otwory) < 2:
-        raise BladMocowania("listwa dociskowa wymaga płytki z co najmniej dwoma otworami")
+        raise BladMocowania(T("listwa dociskowa wymaga płytki z co najmniej dwoma otworami"))
     wgleb = wkrety.zaglebienie_lba(wkret, p["pokrywa"])
     mocowana = p["pokrywa"] - wgleb + r.odleglosc + r.grubosc
     grubosc = round(max(wkrety.potrzebny_material(wkret, mocowana), 4.0), 1)
@@ -373,15 +374,15 @@ def _przez_pokrywe(k):
         wynik.uwagi.append(("blad", polaczenie.komunikat))
     for x, y, srednica in otwory:
         wynik.ksztalty += [
-            r.slup(x, y, wkret["slupek"] / 2, "słupek"),
-            walec("pokrywa", OTWOR, x, y, wkret["przelot"] / 2, r.z(-0.01), r.z(szczyt + 1), r.uklad, "przelot śruby", r.e["id"]),
-            walec("pokrywa", OTWOR, x, y, wkret["srednica_lba"] / 2 + wkrety.LUZ_LBA, r.z(szczyt - wgleb), r.z(szczyt + 1), r.uklad, "zagłębienie łba", r.e["id"])]
+            r.slup(x, y, wkret["slupek"] / 2, T("słupek")),
+            walec("pokrywa", OTWOR, x, y, wkret["przelot"] / 2, r.z(-0.01), r.z(szczyt + 1), r.uklad, T("przelot śruby"), r.e["id"]),
+            walec("pokrywa", OTWOR, x, y, wkret["srednica_lba"] / 2 + wkrety.LUZ_LBA, r.z(szczyt - wgleb), r.z(szczyt + 1), r.uklad, T("zagłębienie łba"), r.e["id"])]
         wynik.wkrety.append(Wkret(x, y, r.z(szczyt - wgleb), -r.zwrot, polaczenie, r.uklad, r.e["id"], mocowana))
         sprawdz_otwor_plytki(wynik, wkret, srednica)
         _omin_elementy(k, wynik, x, y, wkret["slupek"] / 2, wkret["przelot"] / 2)
     _listwy_dociskowe(k, wynik, otwory, wkret, polaczenie, grubosc)
     if p["uszczelnienie"]:
-        wynik.uwagi.append(("ostrzezenie", "wkręty wyświetlacza przebijają pokrywę; w obudowie uszczelnianej wybierz wsporniki w korpusie"))
+        wynik.uwagi.append(("ostrzezenie", T("wkręty wyświetlacza przebijają pokrywę; w obudowie uszczelnianej wybierz wsporniki w korpusie")))
     return wynik
 
 
@@ -399,11 +400,11 @@ def _listwy_dociskowe(k, wynik, otwory, wkret, polaczenie, grubosc):
         wystaje = _za_plytka(k, prost(a0 + b, a1 - b))
         spod = max(grubosc, wystaje + 0.4 + 2.4)
         for o in para:
-            wynik.ksztalty.append(r.blok(*prost(o[1 - i] - b, o[1 - i] + b), -r.grubosc - spod, -r.grubosc, "listwa dociskowa"))
-        wynik.ksztalty.append(r.blok(*prost(a0, a1), -r.grubosc - spod, -r.grubosc - (wystaje + 0.4 if wystaje else 0.0), "listwa dociskowa"))
+            wynik.ksztalty.append(r.blok(*prost(o[1 - i] - b, o[1 - i] + b), -r.grubosc - spod, -r.grubosc, T("listwa dociskowa")))
+        wynik.ksztalty.append(r.blok(*prost(a0, a1), -r.grubosc - spod, -r.grubosc - (wystaje + 0.4 if wystaje else 0.0), T("listwa dociskowa")))
         for x, y, _ in para:
             wynik.ksztalty.append(walec(czesc, OTWOR, x, y, wkrety.srednica_otworu(wkret, k.p["kompensacja_otworow"]) / 2,
-                                        r.z(-r.grubosc + 0.01), r.z(-r.grubosc - polaczenie.glebokosc), r.uklad, "otwór pod wkręt", r.e["id"]))
+                                        r.z(-r.grubosc + 0.01), r.z(-r.grubosc - polaczenie.glebokosc), r.uklad, T("otwór pod wkręt"), r.e["id"]))
     wynik.ksztalty = [replace(q, czesc=czesc) if q.opis == "listwa dociskowa" else q for q in wynik.ksztalty]
 
 
@@ -430,7 +431,7 @@ def _sprawdz_miejsce_na_leb(k, wynik):
     przod = r.uklad.punkt((0, 0, r.z(-r.grubosc)))[2]
     wolne = k.granice["pokrywa"] - przod
     if wolne < leb + LUZ_NAD_LBEM - 1e-6:
-        wynik.uwagi.append(("blad", f"łeb wkręta ma {leb:g} mm, a między płytką a pokrywą jest {wolne:.1f} mm; odsuń płytkę od pokrywy"))
+        wynik.uwagi.append(("blad", T("łeb wkręta ma {0:g} mm, a między płytką a pokrywą jest {1:.1f} mm; odsuń płytkę od pokrywy").format(leb, wolne)))
 
 
 # ------------------------------------------------------------------ szyny i zatrzaski
@@ -492,8 +493,7 @@ def _sprawdz_ugiecie(k, wynik, dlugosc, ugiecie):
     e = odksztalcenie(dlugosc, GRUBOSC_ZACZEPU, ugiecie)
     limit = LIMIT_ODKSZTALCENIA.get(k.p["material"], 2.0)
     if e > limit:
-        wynik.uwagi.append(("ostrzezenie", f"zaczep odkształci się o {e:.1f}% (zalecane do {limit:g}% dla "
-                                           f"{k.p['material']}); podnieś płytkę, żeby zaczep był dłuższy"))
+        wynik.uwagi.append(("ostrzezenie", T("zaczep odkształci się o {0:.1f}% (zalecane do {1:g}% dla {2}); podnieś płytkę, żeby zaczep był dłuższy").format(e, limit, k.p['material'])))
 
 
 def _opor(k, wynik, przod):
@@ -501,7 +501,7 @@ def _opor(k, wynik, przod):
     r, luz = k.rama, k.p["luz_plytki"]
     x0, x1 = (-luz - 1.6, -luz) if przod else (r.dl + luz, r.dl + luz + 1.6)
     for y0, y1 in _strefy_ogranicznika(k, przod):
-        wynik.ksztalty.append(r.blok(x0, y0, x1, y1, -r.grubosc - 0.4, r.odleglosc + ZAGLEBIENIE, "opór"))
+        wynik.ksztalty.append(r.blok(x0, y0, x1, y1, -r.grubosc - 0.4, r.odleglosc + ZAGLEBIENIE, T("opór")))
 
 
 def _szyny(k):
@@ -514,7 +514,7 @@ def _szyny(k):
     if not tyl:
         _zaczep_koncowy(k, wynik, False)
     if przod and tyl:
-        wynik.uwagi.append(("ostrzezenie", "złącza są po obu końcach płytki, nie ma miejsca na ogranicznik wysuwania"))
+        wynik.uwagi.append(("ostrzezenie", T("złącza są po obu końcach płytki, nie ma miejsca na ogranicznik wysuwania")))
     return wynik
 
 
@@ -532,7 +532,7 @@ def _zatrzaski(k):
                   (y + kier * 0.3, -wys - 2.0), (y - kier * ugiecie, -wys - 0.5), (y - kier * ugiecie, -wys), (y, -wys)]
         wynik.ksztalty.append(r.profil(punkty, x0, x1, "x", "zatrzask"))
     _sprawdz_ugiecie(k, wynik, r.odleglosc + wys, ugiecie)
-    wynik.uwagi.append(("informacja", "zatrzaski muszą mieć ok. 1 mm miejsca na odgięcie na boki"))
+    wynik.uwagi.append(("informacja", T("zatrzaski muszą mieć ok. 1 mm miejsca na odgięcie na boki")))
     return wynik
 
 
@@ -544,7 +544,7 @@ def _dociski(k):
     wynik, r, wkret = Mocowanie(), k.rama, k.wkret()
     bok = wkret["srednica"] / 2 + 0.4
     if wkret["srednica_lba"] / 2 < bok + 0.3:
-        wynik.uwagi.append(("blad", "łeb wkręta jest za mały, żeby docisnąć krawędź płytki"))
+        wynik.uwagi.append(("blad", T("łeb wkręta jest za mały, żeby docisnąć krawędź płytki")))
     for x in (0.18 * r.dl, 0.82 * r.dl):
         for y in (-bok, r.szer + bok):
             _dodaj_slupek(k, wynik, x, y)
@@ -556,19 +556,19 @@ def _polka(k):
     r = k.rama
     r.wymagaj_plaskiej()
     if r.e["montaz"] != "dno":
-        raise BladMocowania("półka może stać tylko na dnie")
+        raise BladMocowania(T("półka może stać tylko na dnie"))
     if not k.postac.otwory():
-        raise BladMocowania("półka wymaga płytki z otworami")
+        raise BladMocowania(T("półka wymaga płytki z otworami"))
     gr, margines = 2.4, 8.0
     odstep = _odstep_nad_polka(k, gr)
     potrzeba = odstep + gr + wkrety.potrzebny_material(k.wkret_nog(), gr) - k.p["dno"]
     if r.odleglosc < potrzeba - 1e-6:
-        raise BladMocowania(f"na półkę potrzeba co najmniej {math.ceil(potrzeba * 10 - 1e-6) / 10:g} mm od dna")
+        raise BladMocowania(T("na półkę potrzeba co najmniej {0:g} mm od dna").format(math.ceil(potrzeba * 10 - 1e-6) / 10))
     czesc = f"polka_{r.e['id']}"
     os = "y" if _zlacze_na_koncu(k, 1) or _zlacze_na_koncu(k, -1) else "x"
     mx, my = (0.0, margines) if os == "y" else (margines, 0.0)
     wynik = Mocowanie()
-    plyta = pudlo(czesc, DODAJ, -mx, -my, r.dl + mx, r.szer + my, r.z(odstep), r.z(odstep + gr), r.uklad, "półka", r.e["id"], 1.5)
+    plyta = pudlo(czesc, DODAJ, -mx, -my, r.dl + mx, r.szer + my, r.z(odstep), r.z(odstep + gr), r.uklad, T("półka"), r.e["id"], 1.5)
     wynik.ksztalty.append(plyta)
     _slupki_na_polce(k, wynik, czesc, odstep, gr)
     _nogi_polki(k, wynik, czesc, odstep, gr, mx, my)
@@ -580,13 +580,13 @@ def _odstep_nad_polka(k, gr):
     return max(4.0, math.ceil((wkrety.potrzebny_material(k.wkret(), k.rama.grubosc) - gr) * 10 - 1e-6) / 10)
 
 
-def _slupki_na_polce(k, wynik, czesc, odstep, gr, opis="słupek"):
+def _slupki_na_polce(k, wynik, czesc, odstep, gr, opis=T("słupek")):
     r, wkret = k.rama, k.wkret()
     polaczenie = wkrety.dobierz(wkret, r.grubosc, odstep + gr)
     for x, y, _ in k.postac.otwory():
         wynik.ksztalty.append(walec(czesc, DODAJ, x, y, wkret["slupek"] / 2, r.z(0), r.z(odstep + 0.4), r.uklad, opis, r.e["id"]))
         wynik.ksztalty.append(walec(czesc, OTWOR, x, y, wkrety.srednica_otworu(wkret, k.p["kompensacja_otworow"]) / 2,
-                                    r.z(-0.01), r.z(polaczenie.glebokosc), r.uklad, "otwór pod wkręt", r.e["id"]))
+                                    r.z(-0.01), r.z(polaczenie.glebokosc), r.uklad, T("otwór pod wkręt"), r.e["id"]))
         wynik.wkrety.append(Wkret(x, y, r.z(-r.grubosc), r.zwrot, polaczenie, r.uklad, r.e["id"]))
     if not polaczenie.poprawne:
         wynik.uwagi.append(("blad", polaczenie.komunikat))
@@ -601,9 +601,9 @@ def _nogi_polki(k, wynik, czesc, odstep, gr, mx, my):
     ys = (-my / 2, r.szer + my / 2) if my else (promien, r.szer - promien)
     for x in xs:
         for y in ys:
-            wynik.ksztalty.append(walec("korpus", DODAJ, x, y, promien, r.z(odstep + gr), r.z(r.odleglosc + ZAGLEBIENIE), r.uklad, "noga półki", r.e["id"]))
+            wynik.ksztalty.append(walec("korpus", DODAJ, x, y, promien, r.z(odstep + gr), r.z(r.odleglosc + ZAGLEBIENIE), r.uklad, T("noga półki"), r.e["id"]))
             wynik.ksztalty.append(walec("korpus", OTWOR, x, y, wkrety.srednica_otworu(wkret, k.p["kompensacja_otworow"]) / 2,
-                                        r.z(odstep + gr - 0.01), r.z(odstep + gr + polaczenie.glebokosc), r.uklad, "otwór pod wkręt", r.e["id"]))
+                                        r.z(odstep + gr - 0.01), r.z(odstep + gr + polaczenie.glebokosc), r.uklad, T("otwór pod wkręt"), r.e["id"]))
             wynik.ksztalty.append(walec(czesc, OTWOR, x, y, wkret["przelot"] / 2, r.z(odstep - 0.1), r.z(odstep + gr + 0.1), r.uklad, "przelot", r.e["id"]))
             wynik.wkrety.append(Wkret(x, y, r.z(odstep), r.zwrot, polaczenie, r.uklad, r.e["id"], gr))
 
@@ -612,7 +612,7 @@ def _pionowe(k):
     """Dwie prowadnice w kształcie litery U, w które wsuwa się dolną krawędź stojącej płytki."""
     r, e = k.rama, k.rama.e
     if e["montaz"] != "dno" or e["postawa"] not in ("na_dlugim_boku", "na_krotkim_boku", "na_drugim_krotkim_boku"):
-        raise BladMocowania("prowadnice pionowe wymagają płytki stojącej na dnie")
+        raise BladMocowania(T("prowadnice pionowe wymagają płytki stojącej na dnie"))
     wynik, luz = Mocowanie(), max(k.p["luz_plytki"], 0.15)
     na_dlugim = e["postawa"] == "na_dlugim_boku"
     dlugosc = r.dl if na_dlugim else r.szer
@@ -623,7 +623,7 @@ def _pionowe(k):
         for z0, z1 in ((r.z0 - luz - 2.0, r.z0 - luz), (r.z1 + luz, r.z1 + luz + 2.0)):
             wynik.ksztalty.append(_blok_pionowy(k, na_dlugim, koniec, a0, a0 + 6, dol, 3.0, z0, z1))
         wynik.ksztalty.append(_blok_pionowy(k, na_dlugim, koniec, a0, a0 + 6, dol, 0.0, r.z0 - luz - 2.0, r.z1 + luz + 2.0))
-    wynik.uwagi.append(("informacja", "górną krawędź stojącej płytki musi przytrzymać pokrywa lub drugi punkt podparcia"))
+    wynik.uwagi.append(("informacja", T("górną krawędź stojącej płytki musi przytrzymać pokrywa lub drugi punkt podparcia")))
     return wynik
 
 
@@ -631,7 +631,7 @@ def _blok_pionowy(k, na_dlugim, koniec, a0, a1, b0, b1, z0, z1):
     if koniec is not None:
         b0, b1 = koniec - b1, koniec - b0
     x0, y0, x1, y1 = (a0, b0, a1, b1) if na_dlugim else (b0, a0, b1, a1)
-    return pudlo("korpus", DODAJ, x0, y0, x1, y1, z0, z1, k.rama.uklad, "prowadnica pionowa", k.rama.e["id"])
+    return pudlo("korpus", DODAJ, x0, y0, x1, y1, z0, z1, k.rama.uklad, T("prowadnica pionowa"), k.rama.e["id"])
 
 
 BUDOWNICZY = {"slupki": _slupki, "wsporniki": _wsporniki, "ramka": _ramka, "przez_pokrywe": _przez_pokrywe, "szyny": _szyny, "zatrzaski": _zatrzaski, "dociski": _dociski,

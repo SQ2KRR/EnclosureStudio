@@ -1,4 +1,8 @@
-# Stan projektu — Generator Pudełek 2.0
+# Stan projektu — Generator Pudełek 3.3
+
+## 3.3 — 30.12.2026
+
+Interfejs w trzech językach. Sprawdzono w FreeCAD 26.3: 47 zestawów brył ma te same wymiary i objętości co w 3.2, a okna po angielsku i rosyjsku nie pokazują polskich tekstów. Nie sprawdzono wydruku ani Windows.
 
 ## Poprawka 3.1 — 29.12.2026
 

@@ -7,20 +7,21 @@ from ..rdzen import krawedzie, podpowiedzi, styk, uklad_rury, wkrety
 from ..rdzen import projekt as pr
 from ..rdzen import uszczelka as obl
 from ..rdzen.pismo import CZCIONKI
-from ..rdzen.walidacja import po_polsku
+from ..rdzen.walidacja import do_pokazania
 from .kontrolki import Komunikat, Lista, PoleParametru, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom, przewijana
 from .okno_poprawek import OknoPoprawek
 from .panel_elementu import wiersz
 from .panel_rury import UstawieniaRury, sekcje_rury, wybor_ksztaltu
 from .qt import QtWidgets
+from enclosure_studio.jezyk import T, znak
 
-POKRYWY = {"wkrety": "Wkręty", "zatrzaski": "Zatrzaski", "wsuwana": "Wsuwana"}
-SRUBY = {"wewnatrz": "Wewnątrz", "na_zewnatrz": "Na zewnątrz"}
-WENTYLACJA = {"brak": "Brak", "sciany": "Ścianki", "pokrywa": "Pokrywa", "sciany_i_pokrywa": "Obie"}
-NAROZA = {"okragle": "Zaokrąglone", "pancerne": "Słupy śrub"}
-MOCOWANIE_SZYBKI = {"klejona": "Wklejana", "ramka": "Przykręcana ramka"}
-SZYBKI = {"pet": ("PET z butelki, 0,3 mm", 0.3), "1": ("1 mm", 1.0), "2": ("2 mm", 2.0), "3": ("Pleksi 3 mm", 3.0)}
-USZY = {"brak": "Brak", "2": "Dwa", "4": "Cztery"}
+POKRYWY = {"wkrety": T("Wkręty"), "zatrzaski": T("Zatrzaski"), "wsuwana": T("Wsuwana")}
+SRUBY = {"wewnatrz": T("Wewnątrz"), "na_zewnatrz": T("Na zewnątrz")}
+WENTYLACJA = {"brak": T("Brak"), "sciany": T("Ścianki"), "pokrywa": T("Pokrywa"), "sciany_i_pokrywa": T("Obie")}
+NAROZA = {"okragle": T("Zaokrąglone"), "pancerne": T("Słupy śrub")}
+MOCOWANIE_SZYBKI = {"klejona": T("Wklejana"), "ramka": T("Przykręcana ramka")}
+SZYBKI = {"pet": (T("PET z butelki, 0,3 mm"), 0.3), "1": ("1 mm", 1.0), "2": ("2 mm", 2.0), "3": (T("Pleksi 3 mm"), 3.0)}
+USZY = {"brak": T("Brak"), "2": T("Dwa"), "4": T("Cztery")}
 ZALEZNE = {"krawedz_dna_wym": ("krawedz_dna", "brak"), "krawedz_pokrywy_wym": ("krawedz_pokrywy", "brak"),
            "stopka_wym": ("stopki_slupkow", False), "pachwina_wym": ("pachwiny_dna", False), "kolnierz_wys": ("kolnierze_zlaczy", False),
            "zebro_wys": ("zebra", False), "zebro_szer": ("zebra", False), "zebro_rozstaw": ("zebra", False),
@@ -95,53 +96,53 @@ class PanelObudowy(StronaParametrow):
         super().__init__(sesja, styl)
         t, self.otwory, self.pudelkowe = self.tresc, {}, []
         self.rura = UstawieniaRury(self, True)
-        t.addWidget(Sekcja("Kształt obudowy").dodaj(wybor_ksztaltu(self), self.rura))
+        t.addWidget(Sekcja(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura))
         self.rurowe = sekcje_rury(self)
         for s in self.rurowe:
             t.addWidget(s)
-        self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, opis="Profil obudowy")
+        self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, opis=T("Profil obudowy"))
         self.profil.wybrano.connect(self._profil)
-        self.uszczelnij = QtWidgets.QCheckBox("Uszczelnij")
-        self.wzmocnij = QtWidgets.QCheckBox("Wzmocnij")
+        self.uszczelnij = QtWidgets.QCheckBox(T("Uszczelnij"))
+        self.wzmocnij = QtWidgets.QCheckBox(T("Wzmocnij"))
         for c in (self.uszczelnij, self.wzmocnij):
             c.clicked.connect(lambda _: self._profil(self.sesja.projekt["profil"]))
         for w, klucz in ((self.profil, "profil"), (self.uszczelnij, "uszczelnij"), (self.wzmocnij, "wzmocnij")):
             dymek(w, podpowiedzi.tekst(klucz))
-        self._pudelkowa(Sekcja("Profil").dodaj(self.profil, poziom(self.uszczelnij, self.wzmocnij, None)))
-        self._pudelkowa(Sekcja("Ścianki i naroża").dodaj(*(self.pole(n) for n in ("sciana", "dno", "pokrywa", "promien"))))
-        self._pudelkowa(Sekcja("Krawędzie", False).dodaj(
-            etykieta("Spód podstawy", "drugi"), self.wybor("krawedz_dna", krawedzie.RODZAJE), self.pole("krawedz_dna_wym"),
-            etykieta("Góra pokrywy", "drugi"), self.wybor("krawedz_pokrywy", krawedzie.RODZAJE), self.pole("krawedz_pokrywy_wym"),
+        self._pudelkowa(Sekcja(T("Profil")).dodaj(self.profil, poziom(self.uszczelnij, self.wzmocnij, None)))
+        self._pudelkowa(Sekcja(T("Ścianki i naroża")).dodaj(*(self.pole(n) for n in ("sciana", "dno", "pokrywa", "promien"))))
+        self._pudelkowa(Sekcja(T("Krawędzie"), False).dodaj(
+            etykieta(T("Spód podstawy"), "drugi"), self.wybor("krawedz_dna", krawedzie.RODZAJE), self.pole("krawedz_dna_wym"),
+            etykieta(T("Góra pokrywy"), "drugi"), self.wybor("krawedz_pokrywy", krawedzie.RODZAJE), self.pole("krawedz_pokrywy_wym"),
             self.pole("krawedz_styku"),
-            etykieta("Promień naroży pionowych jest niezależny; ustawisz go wyżej.", "trzeci", True)))
-        self.tolerancje = Wybor({k: v[0] for k, v in pr.TOLERANCJE.items()}, self._biezaca_tolerancja(), podpowiedz=podpowiedzi.tekst("tolerancje"), opis="Dokładność drukarki")
+            etykieta(T("Promień naroży pionowych jest niezależny; ustawisz go wyżej."), "trzeci", True)))
+        self.tolerancje = Wybor({k: v[0] for k, v in pr.TOLERANCJE.items()}, self._biezaca_tolerancja(), podpowiedz=podpowiedzi.tekst("tolerancje"), opis=T("Dokładność drukarki"))
         self.tolerancje.wybrano.connect(lambda k: self.sesja.zmien(lambda p: p["parametry"].update(pr.TOLERANCJE[k][1])))
-        t.addWidget(Sekcja("Luzy montażowe").dodaj(self.tolerancje, *(self.pole(n) for n in ("luz_plytki", "odstep_elementow", "luz_pokrywy", "luz_prowadnicy", "luz_swiatlowodu"))))
+        t.addWidget(Sekcja(T("Luzy montażowe")).dodaj(self.tolerancje, *(self.pole(n) for n in ("luz_plytki", "odstep_elementow", "luz_pokrywy", "luz_prowadnicy", "luz_swiatlowodu"))))
         self.opis_wkreta = etykieta("", "trzeci", True)
-        self._pudelkowa(Sekcja("Pokrywa").dodaj(self.wybor("rodzaj_pokrywy", POKRYWY), wiersz("Wkręt", self.lista("wkret_pokrywy", self._wkrety())), self.opis_wkreta,
-                                            etykieta("Położenie śrub", "drugi"), self.wybor("polozenie_srub", SRUBY), self.pole("rozstaw_srub"),
+        self._pudelkowa(Sekcja(T("Pokrywa")).dodaj(self.wybor("rodzaj_pokrywy", POKRYWY), wiersz(T("Wkręt"), self.lista("wkret_pokrywy", self._wkrety())), self.opis_wkreta,
+                                            etykieta(T("Położenie śrub"), "drugi"), self.wybor("polozenie_srub", SRUBY), self.pole("rozstaw_srub"),
                                             self.pole("zakladka"), self.pole("luz_zakladki")))
         self.napis = QtWidgets.QLineEdit(self.p["napis"])
-        self.napis.setPlaceholderText("Tekst na pokrywie")
+        self.napis.setPlaceholderText(T("Tekst na pokrywie"))
         self.napis.editingFinished.connect(self._napis)
         dymek(self.napis, podpowiedzi.tekst("napis"))
-        t.addWidget(Sekcja("Napis").dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()}), self.pole("napis_wys"), self.pole("napis_gleb"),
-                                          self.pstryczek("napis_auto", "Ustaw w wolnym miejscu"), etykieta("Napis można przeciągać na planszy w widoku z góry. Na rurze dostaje płaskie pole.", "trzeci", True)))
-        self._pudelkowa(Sekcja("Wentylacja", False).dodaj(self.wybor("wentylacja", WENTYLACJA, 2), *(self.pole(n) for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep"))))
-        self._pudelkowa(Sekcja("Wzmocnienia", False).dodaj(self.pstryczek("stopki_slupkow", "Stopki u nasady słupków"), self.pole("stopka_wym"),
-                                                       self.pstryczek("pachwiny_dna", "Skos w narożu ścianki i dna"), self.pole("pachwina_wym"),
-                                                       self.pstryczek("kolnierze_zlaczy", "Pogrubienie wokół złączy"), self.pole("kolnierz_wys"),
-                                                       self.pstryczek("zebra", "Żebra na ściankach"), self.pstryczek("zebra_pelne", "Żebra na całą wysokość, omijające złącza"), *(self.pole(n) for n in ("zebro_wys", "zebro_szer", "zebro_rozstaw")),
-                                                       self.pstryczek("oslony_zlaczy", "Osłony złączy"), self.pole("oslona_wys"),
-                                                       self.pstryczek("narozniki_tpu", "Nakładki TPU na naroża"), self.pole("naroznik_gr")))
-        self._pudelkowa(Sekcja("Styl terenowy", False).dodaj(etykieta("Naroża", "drugi"), self.wybor("naroza", NAROZA), self.pstryczek("cokol", "Cokół ze skosem"), self.pole("cokol_wys"),
-                                                         self.pstryczek("ramka_okna", "Ramka ochronna wokół ekranu"), self.pole("ramka_okna_wys"), self.pole("ramka_okna_szer"),
-                                                         etykieta("Cały zestaw włącza profil „Terenowa”.", "trzeci", True)))
-        t.addWidget(Sekcja("Dławiki kablowe", False).dodaj(self.pole("luz_gwintu"), self.pstryczek("podkladki_dlawikow", "Podkładka TPU pod kołnierz"), self.pole("podkladka_gr"),
-                                                           etykieta("Dławik dodasz z biblioteki, z grupy „Złącza panelowe”. Rozmiar wybierzesz w zakładce Element.", "trzeci", True)))
-        t.addWidget(Sekcja("Gniazdo anteny", False).dodaj(self.pole("luz_anteny"), etykieta("Gniazdo G 1/2 dodasz z biblioteki albo zamienisz na nie dławik: zakładka Element, „Przeznaczenie”.", "trzeci", True)))
-        t.addWidget(Sekcja("Uszy do przykręcenia", False).dodaj(self.wybor("uszy", USZY), self.pole("ucho_otwor")))
-        self._pudelkowa(Sekcja("Wymiary narzucone", False).dodaj(*(self.pole(n, suwak=False) for n in ("min_dx", "min_dy", "min_dz", "max_dx", "max_dy", "max_dz"))))
+        t.addWidget(Sekcja(T("Napis")).dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()}), self.pole("napis_wys"), self.pole("napis_gleb"),
+                                          self.pstryczek("napis_auto", T("Ustaw w wolnym miejscu")), etykieta(T("Napis można przeciągać na planszy w widoku z góry. Na rurze dostaje płaskie pole."), "trzeci", True)))
+        self._pudelkowa(Sekcja(T("Wentylacja"), False).dodaj(self.wybor("wentylacja", WENTYLACJA, 2), *(self.pole(n) for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep"))))
+        self._pudelkowa(Sekcja(T("Wzmocnienia"), False).dodaj(self.pstryczek("stopki_slupkow", T("Stopki u nasady słupków")), self.pole("stopka_wym"),
+                                                       self.pstryczek("pachwiny_dna", T("Skos w narożu ścianki i dna")), self.pole("pachwina_wym"),
+                                                       self.pstryczek("kolnierze_zlaczy", T("Pogrubienie wokół złączy")), self.pole("kolnierz_wys"),
+                                                       self.pstryczek("zebra", T("Żebra na ściankach")), self.pstryczek("zebra_pelne", T("Żebra na całą wysokość, omijające złącza")), *(self.pole(n) for n in ("zebro_wys", "zebro_szer", "zebro_rozstaw")),
+                                                       self.pstryczek("oslony_zlaczy", T("Osłony złączy")), self.pole("oslona_wys"),
+                                                       self.pstryczek("narozniki_tpu", T("Nakładki TPU na naroża")), self.pole("naroznik_gr")))
+        self._pudelkowa(Sekcja(T("Styl terenowy"), False).dodaj(etykieta(T("Naroża"), "drugi"), self.wybor("naroza", NAROZA), self.pstryczek("cokol", T("Cokół ze skosem")), self.pole("cokol_wys"),
+                                                         self.pstryczek("ramka_okna", T("Ramka ochronna wokół ekranu")), self.pole("ramka_okna_wys"), self.pole("ramka_okna_szer"),
+                                                         etykieta(T("Cały zestaw włącza profil „Terenowa”."), "trzeci", True)))
+        t.addWidget(Sekcja(T("Dławiki kablowe"), False).dodaj(self.pole("luz_gwintu"), self.pstryczek("podkladki_dlawikow", T("Podkładka TPU pod kołnierz")), self.pole("podkladka_gr"),
+                                                           etykieta(T("Dławik dodasz z biblioteki, z grupy „Złącza panelowe”. Rozmiar wybierzesz w zakładce Element."), "trzeci", True)))
+        t.addWidget(Sekcja(T("Gniazdo anteny"), False).dodaj(self.pole("luz_anteny"), etykieta(T("Gniazdo G 1/2 dodasz z biblioteki albo zamienisz na nie dławik: zakładka Element, „Przeznaczenie”."), "trzeci", True)))
+        t.addWidget(Sekcja(T("Uszy do przykręcenia"), False).dodaj(self.wybor("uszy", USZY), self.pole("ucho_otwor")))
+        self._pudelkowa(Sekcja(T("Wymiary narzucone"), False).dodaj(*(self.pole(n, suwak=False) for n in ("min_dx", "min_dy", "min_dz", "max_dx", "max_dy", "max_dz"))))
         t.addWidget(self._drukarka())
         t.addStretch(1)
         self.odswiez()
@@ -160,14 +161,14 @@ class PanelObudowy(StronaParametrow):
     def _drukarka(self):
         self.profile = dymek(QtWidgets.QComboBox(), podpowiedzi.tekst("profil_drukarki"))
         self.profile.setEditable(True)
-        self.profile.lineEdit().setPlaceholderText("Nazwa drukarki i materiału")
+        self.profile.lineEdit().setPlaceholderText(T("Nazwa drukarki i materiału"))
         self._wczytaj_profile()
-        return Sekcja("Drukarka i materiał", False).dodaj(
+        return Sekcja(T("Drukarka i materiał"), False).dodaj(
             self.wybor("material", MATERIALY), self.pole("kompensacja_otworow"),
             self._otwor_wkreta("wkret_2x10"), self._otwor_wkreta("wkret_3x10"), self._otwor_wkreta("sruba_m3x10"), self.profile,
-            poziom(guzik("Zapisz profil", self._zapisz_profil, podpowiedz=podpowiedzi.tekst("zapisz_profil")), guzik("Zastosuj profil", self._zastosuj_profil, podpowiedz=podpowiedzi.tekst("zastosuj_profil"))),
-            etykieta("Profil pamięta luzy i średnice otworów dobrane na próbnikach.", "trzeci", True),
-            guzik("Coś wyszło za ciasno albo za luźno…", self.poprawki, podpowiedz=podpowiedzi.tekst("poprawki_z_wydruku")))
+            poziom(guzik(T("Zapisz profil"), self._zapisz_profil, podpowiedz=podpowiedzi.tekst("zapisz_profil")), guzik(T("Zastosuj profil"), self._zastosuj_profil, podpowiedz=podpowiedzi.tekst("zastosuj_profil"))),
+            etykieta(T("Profil pamięta luzy i średnice otworów dobrane na próbnikach."), "trzeci", True),
+            guzik(T("Coś wyszło za ciasno albo za luźno…"), self.poprawki, podpowiedz=podpowiedzi.tekst("poprawki_z_wydruku")))
 
     def poprawki(self):
         OknoPoprawek(self.sesja, self.styl, self, self.profil.currentText().strip()).exec()
@@ -175,7 +176,7 @@ class PanelObudowy(StronaParametrow):
 
     def _otwor_wkreta(self, ident):
         w = self.sesja.projekt["wkrety"][ident]
-        pole = PoleParametru(self.styl, f"Otwór: {w['nazwa'].split(',')[0]}", "mm", 0.8, 3.4, w["otwor"], podpowiedzi.tekst("otwor_wkreta"), suwak=False)
+        pole = PoleParametru(self.styl, T("Otwór: {0}").format(w['nazwa'].split(',')[0]), "mm", 0.8, 3.4, w["otwor"], podpowiedzi.tekst("otwor_wkreta"), suwak=False)
         pole.zmieniono.connect(lambda v, _: self.sesja.zmien(lambda p: p["wkrety"][ident].update(otwor=v)))
         self.otwory[ident] = pole
         return pole
@@ -215,7 +216,7 @@ class PanelObudowy(StronaParametrow):
         self.profil.ustaw(self.sesja.projekt["profil"])
         self.tolerancje.ustaw(self._biezaca_tolerancja())
         w = self.sesja.projekt["wkrety"].get(self.p["wkret_pokrywy"])
-        self.opis_wkreta.setText(f"{wkrety.RODZAJE.get(w['rodzaj'], '')}, otwór Ø{pl(w['otwor'])} mm" if w else "")
+        self.opis_wkreta.setText(T("{0}, otwór Ø{1} mm").format(wkrety.RODZAJE.get(w['rodzaj'], ''), pl(w['otwor'])) if w else "")
         self.uszczelnij.setChecked(self.p["uszczelnienie"])
         self.wzmocnij.setChecked(self.p["zebra"] and self.p["oslony_zlaczy"])
         for ident, pole in self.otwory.items():
@@ -228,24 +229,24 @@ class PanelUszczelki(StronaParametrow):
     def __init__(self, sesja, styl, otworz_generator, otworz_pierscienie):
         super().__init__(sesja, styl)
         t = self.tresc
-        self.wlacz = dymek(QtWidgets.QCheckBox("Uszczelka między korpusem a pokrywą"), podpowiedzi.tekst("uszczelnienie"))
+        self.wlacz = dymek(QtWidgets.QCheckBox(T("Uszczelka między korpusem a pokrywą")), podpowiedzi.tekst("uszczelnienie"))
         self.wlacz.clicked.connect(self._przelacz)
         self.wynik = pion(odstep=6)
         t.addWidget(self.wlacz)
         self.pudelkowe = []
-        t.addWidget(Sekcja("Wynik").dodaj(self.wynik))
-        self._pudelkowa(Sekcja("Przekrój").dodaj(self.wybor("uszczelka_przekroj", obl.PRZEKROJE, 2), *(self.pole(n) for n in ("uszczelka_szer", "uszczelka_wys", "uszczelka_scisk"))))
+        t.addWidget(Sekcja(T("Wynik")).dodaj(self.wynik))
+        self._pudelkowa(Sekcja(T("Przekrój")).dodaj(self.wybor("uszczelka_przekroj", obl.PRZEKROJE, 2), *(self.pole(n) for n in ("uszczelka_szer", "uszczelka_wys", "uszczelka_scisk"))))
         t.addWidget(self._druk_tpu())
-        self._pudelkowa(Sekcja("Styk z pokrywą").dodaj(self.wybor("styk_pokrywy", styk.STYKI, 1)))
-        self._pudelkowa(Sekcja("Materiał").dodaj(self.wybor("uszczelka_material", {k: v[0] for k, v in obl.MATERIALY.items()}),
+        self._pudelkowa(Sekcja(T("Styk z pokrywą")).dodaj(self.wybor("styk_pokrywy", styk.STYKI, 1)))
+        self._pudelkowa(Sekcja(T("Materiał")).dodaj(self.wybor("uszczelka_material", {k: v[0] for k, v in obl.MATERIALY.items()}),
                                              self.pole("uszczelka_gestosc")))
-        self._pudelkowa(Sekcja("Rowek", False).dodaj(self.pole("uszczelka_wypelnienie_rowka"), self.pole("rowek_brzeg")))
+        self._pudelkowa(Sekcja(T("Rowek"), False).dodaj(self.pole("uszczelka_wypelnienie_rowka"), self.pole("rowek_brzeg")))
         self._pudelkowa(self._szybka())
-        t.addWidget(Sekcja("Złącza").dodaj(self.pstryczek("uszczelki_zlaczy", "Uszczelki gniazd SMA od środka"), self.pstryczek("uszczelki_otworow", "Uszczelki pozostałych otworów"), self.pstryczek("uszczelki_pokrywy", "Także w pokrywie, z klapkami TPU na przyciskach"),
-                                           guzik("Uszczelka złącza na wymiar…", otworz_pierscienie, podpowiedz=podpowiedzi.tekst("uszczelka_na_wymiar")),
-                                           etykieta("Kształt i grubość pojedynczej uszczelki zmienisz po kliknięciu złącza na planszy.", "trzeci", True)))
-        t.addWidget(guzik("Uszczelka niezależna od obudowy…", otworz_generator, podpowiedz=podpowiedzi.tekst("uszczelka_niezalezna")))
-        t.addWidget(Komunikat(styl, "informacja", "Szczelności nie da się obliczyć. Przed włożeniem elektroniki zrób próbę wodną pustej obudowy."))
+        t.addWidget(Sekcja(T("Złącza")).dodaj(self.pstryczek("uszczelki_zlaczy", T("Uszczelki gniazd SMA od środka")), self.pstryczek("uszczelki_otworow", T("Uszczelki pozostałych otworów")), self.pstryczek("uszczelki_pokrywy", T("Także w pokrywie, z klapkami TPU na przyciskach")),
+                                           guzik(T("Uszczelka złącza na wymiar…"), otworz_pierscienie, podpowiedz=podpowiedzi.tekst("uszczelka_na_wymiar")),
+                                           etykieta(T("Kształt i grubość pojedynczej uszczelki zmienisz po kliknięciu złącza na planszy."), "trzeci", True)))
+        t.addWidget(guzik(T("Uszczelka niezależna od obudowy…"), otworz_generator, podpowiedz=podpowiedzi.tekst("uszczelka_niezalezna")))
+        t.addWidget(Komunikat(styl, "informacja", T("Szczelności nie da się obliczyć. Przed włożeniem elektroniki zrób próbę wodną pustej obudowy.")))
         t.addStretch(1)
         self.odswiez()
 
@@ -254,17 +255,17 @@ class PanelUszczelki(StronaParametrow):
         self.tresc.addWidget(sekcja)
 
     def _szybka(self):
-        self.szybki = Wybor({k: v[0] for k, v in SZYBKI.items()}, None, 2, podpowiedz=podpowiedzi.tekst("gotowa_szybka"), opis="Gotowe grubości szybki")
+        self.szybki = Wybor({k: v[0] for k, v in SZYBKI.items()}, None, 2, podpowiedz=podpowiedzi.tekst("gotowa_szybka"), opis=T("Gotowe grubości szybki"))
         self.szybki.wybrano.connect(lambda k: self.sesja.zmien(lambda p: p["parametry"].update(szybka_gr=SZYBKI[k][1])))
-        mocowanie = Wybor(MOCOWANIE_SZYBKI, self.p["mocowanie_szybki"], podpowiedz=podpowiedzi.tekst("mocowanie_szybki"), opis="Mocowanie szybki")
+        mocowanie = Wybor(MOCOWANIE_SZYBKI, self.p["mocowanie_szybki"], podpowiedz=podpowiedzi.tekst("mocowanie_szybki"), opis=T("Mocowanie szybki"))
         mocowanie.wybrano.connect(lambda v: self.sesja.zmien(lambda p: pr.przykrec_szybke(p, v == "ramka")))
         self.wybory["mocowanie_szybki"] = mocowanie
         wkret = self.lista("wkret_ramki", wkrety.do_wyboru(self.sesja.projekt["wkrety"], self.p["wkret_ramki"]))
         self.tylko_ramka = QtWidgets.QWidget()
-        self.tylko_ramka.setLayout(pion(poziom(etykieta("Wkręt ramki"), wkret),
-                                        etykieta("Po zmianie grubości szybki drukujesz od nowa tylko ramkę. Pokrywa i uszczelka zostają.", "trzeci", True), odstep=4))
+        self.tylko_ramka.setLayout(pion(poziom(etykieta(T("Wkręt ramki")), wkret),
+                                        etykieta(T("Po zmianie grubości szybki drukujesz od nowa tylko ramkę. Pokrywa i uszczelka zostają."), "trzeci", True), odstep=4))
         self.opis_uszczelki_szybki = etykieta("", "drugi", True)
-        return Sekcja("Szybka wyświetlacza").dodaj(self.pstryczek("szybka", "Szybka z własną uszczelką"), mocowanie, self.szybki, self.pole("szybka_gr", suwak=False), self.tylko_ramka,
+        return Sekcja(T("Szybka wyświetlacza")).dodaj(self.pstryczek("szybka", T("Szybka z własną uszczelką")), mocowanie, self.szybki, self.pole("szybka_gr", suwak=False), self.tylko_ramka,
                                                    *(self.pole(n) for n in ("szybka_zakladka", "szybka_uszczelka", *USZCZELKA_SZYBKI)), self.opis_uszczelki_szybki, self.pole("okno_margines"))
 
     def _pokaz_zalezne(self):
@@ -283,17 +284,17 @@ class PanelUszczelki(StronaParametrow):
     def _opis_uszczelki_szybki(self):
         oprawy = list(self.sesja.plan.oprawy.values()) if self.sesja.plan else []
         if not oprawy:
-            return "Wymiary uszczelki pojawią się po dodaniu wyświetlacza."
+            return T("Wymiary uszczelki pojawią się po dodaniu wyświetlacza.")
         q, r = oprawy[0].uszczelka, oprawy[0].rowek
-        return f"Uszczelka {pl(q.szer, 2)} × {pl(q.wys, 2)} mm wystaje z rowka {pl(q.wys - r.glebokosc, 2)} mm. Ścisk {q.scisk:.0f}%."
+        return T("Uszczelka {0} × {1} mm wystaje z rowka {2} mm. Ścisk {3:.0f}%.").format(pl(q.szer, 2), pl(q.wys, 2), pl(q.wys - r.glebokosc, 2), q.scisk)
 
     def _druk_tpu(self):
-        self.zapisz_tpu = guzik("Zapisz same części z TPU (3MF)…", self._zapisz_tpu, "glowny", podpowiedzi.tekst("zapisz_tpu"))
+        self.zapisz_tpu = guzik(T("Zapisz same części z TPU (3MF)…"), self._zapisz_tpu, "glowny", podpowiedzi.tekst("zapisz_tpu"))
         self.wynik_tpu = pion(odstep=4)
-        return Sekcja("Druk uszczelki").dodaj(self.pole("uszczelka_dodatek"), self.zapisz_tpu, self.wynik_tpu)
+        return Sekcja(T("Druk uszczelki")).dodaj(self.pole("uszczelka_dodatek"), self.zapisz_tpu, self.wynik_tpu)
 
     def _zapisz_tpu(self):
-        katalog = QtWidgets.QFileDialog.getExistingDirectory(self, "Gdzie zapisać uszczelki", srodowisko.katalog_eksportu())
+        katalog = QtWidgets.QFileDialog.getExistingDirectory(self, T("Gdzie zapisać uszczelki"), srodowisko.katalog_eksportu())
         if katalog:
             srodowisko.zapamietaj_katalog_eksportu(katalog)
             self.zapisz_tpu_w(katalog)
@@ -303,13 +304,13 @@ class PanelUszczelki(StronaParametrow):
         try:
             pliki, kontrola = eksport.eksportuj_tpu(self.sesja.projekt, katalog)
         except (OSError, RuntimeError, ValueError) as blad:
-            self.wynik_tpu.addWidget(Komunikat(self.styl, "blad", f"Nie zapisano: {blad}"))
+            self.wynik_tpu.addWidget(Komunikat(self.styl, "blad", T("Nie zapisano: {0}").format(blad)))
             return []
         wiszace = [nazwa for nazwa, pole in kontrola if pole > 0.5]
         if wiszace:
-            self.wynik_tpu.addWidget(Komunikat(self.styl, "ostrzezenie", f"Te części potrzebują podpór: {', '.join(wiszace)}"))
+            self.wynik_tpu.addWidget(Komunikat(self.styl, "ostrzezenie", T("Te części potrzebują podpór: {0}").format(', '.join(wiszace))))
         nazwy = "\n".join(os.path.basename(f) for f in pliki)
-        self.wynik_tpu.addWidget(Komunikat(self.styl, "gotowe", f"Zapisano w {katalog}:\n{nazwy}\nCzęści leżą płasko i nie potrzebują podpór." if not wiszace else f"Zapisano w {katalog}:\n{nazwy}"))
+        self.wynik_tpu.addWidget(Komunikat(self.styl, "gotowe", T("Zapisano w {0}:\n{1}\nCzęści leżą płasko i nie potrzebują podpór.").format(katalog, nazwy) if not wiszace else T("Zapisano w {0}:\n{1}").format(katalog, nazwy)))
         return pliki
 
     def _przelacz(self, tak):
@@ -321,7 +322,7 @@ class PanelUszczelki(StronaParametrow):
     def odswiez(self):
         super().odswiez()
         self.wlacz.setChecked(self.p["uszczelnienie"])
-        self.wlacz.setText("Uszczelki dekielków i złączy" if self.sesja.rurowa else "Uszczelka między korpusem a pokrywą")
+        self.wlacz.setText(T("Uszczelki dekielków i złączy") if self.sesja.rurowa else T("Uszczelka między korpusem a pokrywą"))
         for s in self.pudelkowe:
             s.setVisible(not self.sesja.rurowa)
         self.zapisz_tpu.setEnabled(self.p["uszczelnienie"])
@@ -331,24 +332,24 @@ class PanelUszczelki(StronaParametrow):
             return
         o = self.sesja.plan.ocena_uszczelki if self.sesja.plan else None
         if not o:
-            self.wynik.addWidget(etykieta("Włącz uszczelkę, żeby zobaczyć rowek, siłę docisku i ugięcie pokrywy.", "drugi", True))
+            self.wynik.addWidget(etykieta(T("Włącz uszczelkę, żeby zobaczyć rowek, siłę docisku i ugięcie pokrywy."), "drugi", True))
             return
-        wiersze = (("Uszczelka", f"{o.przekroj.szer:.2f} × {o.przekroj.wys:.2f} mm"), ("Ścisk", f"{o.przekroj.scisk:.0f}%"), ("Rowek", f"{o.rowek.szerokosc:.2f} × {o.rowek.glebokosc:.2f} mm"), ("Wysokość po ścisku", f"{o.rowek.wysokosc_po:.2f} mm"),
-                   ("Wypełnienie rowka", f"{o.rowek.wypelnienie:.0f}%"), ("Obwód", f"{o.obwod:.0f} mm"),
-                   ("Docisk, szacunek", f"{o.sila:.0f} N"), ("Na jeden wkręt", f"{o.sila_na_srube:.0f} N"), ("Ugięcie pokrywy, szacunek", f"{o.ugiecie:.2f} mm"))
+        wiersze = ((T("Uszczelka"), f"{o.przekroj.szer:.2f} × {o.przekroj.wys:.2f} mm"), (T("Ścisk"), f"{o.przekroj.scisk:.0f}%"), (T("Rowek"), f"{o.rowek.szerokosc:.2f} × {o.rowek.glebokosc:.2f} mm"), (T("Wysokość po ścisku"), f"{o.rowek.wysokosc_po:.2f} mm"),
+                   (T("Wypełnienie rowka"), f"{o.rowek.wypelnienie:.0f}%"), (T("Obwód"), f"{o.obwod:.0f} mm"),
+                   (T("Docisk, szacunek"), f"{o.sila:.0f} N"), (T("Na jeden wkręt"), f"{o.sila_na_srube:.0f} N"), (T("Ugięcie pokrywy, szacunek"), f"{o.ugiecie:.2f} mm"))
         for opis, wartosc in wiersze:
-            w = poziom(etykieta(opis, "drugi"), None, etykieta(wartosc.replace(".", ","), "liczba"))
+            w = poziom(etykieta(opis, "drugi"), None, etykieta(wartosc.replace(".", znak()), "liczba"))
             self.wynik.addLayout(w)
         for poziom_, tresc in o.uwagi:
-            self.wynik.addWidget(Komunikat(self.styl, poziom_, po_polsku(tresc)))
+            self.wynik.addWidget(Komunikat(self.styl, poziom_, do_pokazania(tresc)))
 
     def _wynik_rury(self):
         rura = self.sesja.plan.rura if self.sesja.plan else None
         if not rura or not self.p["uszczelnienie"]:
-            self.wynik.addWidget(etykieta("Włącz uszczelki, a każdy dekielek dostanie płaski pierścień TPU, którego ścisk ustala stożkowy opór na rurze.", "drugi", True))
+            self.wynik.addWidget(etykieta(T("Włącz uszczelki, a każdy dekielek dostanie płaski pierścień TPU, którego ścisk ustala stożkowy opór na rurze."), "drugi", True))
             return
         for d in rura.dekielki.values():
             wew, zew = d.r_uszczelki
-            opis = f"Ø{pl(2 * wew)} / {pl(2 * zew)} × {pl(d.uszczelka)} mm, po dokręceniu {pl(d.tk)} mm"
-            self.wynik.addLayout(poziom(etykieta(f"Dekielek {d.nazwa}", "drugi"), None, etykieta(opis, "liczba")))
-        self.wynik.addWidget(etykieta("Grubość i ścisk zmienisz w zakładce Obudowa, w sekcji „Uszczelka dekielków”.", "trzeci", True))
+            opis = T("Ø{0} / {1} × {2} mm, po dokręceniu {3} mm").format(pl(2 * wew), pl(2 * zew), pl(d.uszczelka), pl(d.tk))
+            self.wynik.addLayout(poziom(etykieta(T("Dekielek {0}").format(T(d.nazwa)), "drugi"), None, etykieta(opis, "liczba")))
+        self.wynik.addWidget(etykieta(T("Grubość i ścisk zmienisz w zakładce Obudowa, w sekcji „Uszczelka dekielków”."), "trzeci", True))

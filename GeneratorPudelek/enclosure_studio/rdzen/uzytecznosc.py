@@ -13,6 +13,7 @@ from . import gniazdo_anteny, na_wprost, wyprowadzenia
 from .ksztalty import DODAJ
 from .przestrzen import BOCZNE, SWIAT, Bryla, uklad_osi, zderzenie
 from .wnetrze import sciany_zderzenia
+from enclosure_studio.jezyk import T
 
 GOTOWE, INFORMACJA, OSTRZEZENIE = "gotowe", "informacja", "ostrzezenie"
 KROTNOSC_ZGIECIA = 3.0       # promień gięcia miękkiego przewodu względem jego średnicy
@@ -20,7 +21,7 @@ NAJDALEJ = 120.0
 TRZON_WKRETAKA, DLUGOSC_TRZONU = 4.0, 75.0      # typowy PH1 × 75
 PLYTKO = 12.0                # tak blisko brzegu wkrętak można lekko pochylić, więc ścianka nie przeszkadza
 PALCE = 3.0                  # luz wokół nakrętki dławika na klucz
-STALE_NA_ZEWNATRZ = ("ucho śruby", "ucho montażowe", "osłona złącza", "ramka okna", "ramka szybki", "pole anteny")
+STALE_NA_ZEWNATRZ = (T("ucho śruby"), T("ucho montażowe"), T("osłona złącza"), T("ramka okna"), T("ramka szybki"), T("pole anteny"))
 
 
 @dataclass(frozen=True)
@@ -57,10 +58,10 @@ def _wtyczki(plan):
         wtyczka = wyprowadzenia.obwiednia_wtyczki(z)
         zawada = next((opis for opis, b in _na_zewnatrz(plan, z.element) if zderzenie(wtyczka, b, -0.05)), None)
         if zawada:
-            yield Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), f"wtyczka nie wejdzie do końca, bo zahacza o część „{zawada}”")
+            yield Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), T("wtyczka nie wejdzie do końca, bo zahacza o część „{0}”").format(zawada))
             continue
         bok, wys = (z.wtyczka.get(k, z.wtyczka.get("srednica")) for k in ("szer", "wys"))
-        yield Ocena(GOTOWE, z.element, _nazwa(plan, z), f"wtyczka do {bok:g} × {wys:g} mm dochodzi do gniazda" if bok != wys else f"wtyczka do Ø{bok:g} mm dochodzi do gniazda")
+        yield Ocena(GOTOWE, z.element, _nazwa(plan, z), T("wtyczka do {0:g} × {1:g} mm dochodzi do gniazda").format(bok, wys) if bok != wys else T("wtyczka do Ø{0:g} mm dochodzi do gniazda").format(bok))
 
 
 # ------------------------------------------------------------------ wtyczki i przewody w środku
@@ -72,7 +73,7 @@ def _tunel(z, promien, od, do):
 def _wolna_droga(plan, z, promien, od, znak):
     """(długość wolnego tunelu od położenia `od` wzdłuż osi złącza, co go kończy)."""
     przeszkody = [(u.e["nazwa"], b) for u in plan.umieszczone.values() if u.id != z.element for b in u.sztywne()]
-    przeszkody += [("ścianka", b) for n, b in sciany_zderzenia(plan.wnetrze).items() if n in BOCZNE]
+    przeszkody += [(T("ścianka"), b) for n, b in sciany_zderzenia(plan.wnetrze).items() if n in BOCZNE]
     krok, d = 1.0, 0.0
     while d < NAJDALEJ:
         tunel = _tunel(z, promien, od + znak * d, od + znak * (d + krok))
@@ -93,9 +94,9 @@ def _w_srodku(plan):
         miejsce, co = _wolna_droga(plan, z, promien, od, 1)
         trzeba = z.wtyk_od_czola + z.wtyczka["dlugosc"] - od
         if miejsce + 1.0 < trzeba:
-            yield Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), f"wtyczka z zagiętym przewodem potrzebuje {trzeba:.0f} mm, a do „{co}” jest {miejsce:.0f} mm; odsuń płytkę albo użyj wtyczki kątowej")
+            yield Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), T("wtyczka z zagiętym przewodem potrzebuje {0:.0f} mm, a do „{1}” jest {2:.0f} mm; odsuń płytkę albo użyj wtyczki kątowej").format(trzeba, co, miejsce))
         else:
-            yield Ocena(GOTOWE, z.element, _nazwa(plan, z), f"wtyczka z zagiętym przewodem mieści się w środku; potrzebuje {trzeba:.0f} mm przed czołem gniazda")
+            yield Ocena(GOTOWE, z.element, _nazwa(plan, z), T("wtyczka z zagiętym przewodem mieści się w środku; potrzebuje {0:.0f} mm przed czołem gniazda").format(trzeba))
 
 
 # ------------------------------------------------------------------ dławiki
@@ -108,11 +109,11 @@ def _dlawiki(plan):
         nakretka = Bryla("klucz", "serwis", *_kolo(z.panel["klucz"] / math.sqrt(3) + PALCE, z.wtyk_od_czola + 1.0, z.wtyk_od_czola + 20.0), uklad_osi(z.punkt, z.szerokosc, z.wysokosc, z.os))
         zawada = next((opis for opis, b in _na_zewnatrz(plan) if zderzenie(nakretka, b)), None)
         if zawada:
-            yield Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), f"klucz {z.panel['klucz']:g} mm nie obejmie nakrętki, bo przeszkadza „{zawada}”")
+            yield Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), T("klucz {0:g} mm nie obejmie nakrętki, bo przeszkadza „{1}”").format(z.panel['klucz'], zawada))
         gniazdo = pary.get(z.element)
         if gniazdo is not None:
             if na_wprost.na_osi(gniazdo, z):
-                yield Ocena(GOTOWE, z.element, _nazwa(plan, z), f"wtyczka przełożona przez dławik wchodzi prosto w {gniazdo.nazwa}")
+                yield Ocena(GOTOWE, z.element, _nazwa(plan, z), T("wtyczka przełożona przez dławik wchodzi prosto w {0}").format(gniazdo.nazwa))
             continue      # gniazdo obok osi zgłasza kontrola „przez dławik” z gotową poprawką
         yield _zgiecie(plan, z)
 
@@ -129,8 +130,8 @@ def _zgiecie(plan, z):
     miejsce, co = _wolna_droga(plan, z, (kabel / 2, kabel / 2), tyl, -1)
     trzeba = KROTNOSC_ZGIECIA * kabel + kabel / 2
     if miejsce + 1.0 < trzeba:
-        return Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), f"przewód Ø{kabel:g} mm potrzebuje za dławikiem ok. {trzeba:.0f} mm na zagięcie, a do „{co}” jest {miejsce:.0f} mm; przesuń dławik albo weź cieńszy przewód")
-    return Ocena(GOTOWE, z.element, _nazwa(plan, z), f"za dławikiem jest miejsce na zagięcie przewodu Ø{kabel:g} mm")
+        return Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), T("przewód Ø{0:g} mm potrzebuje za dławikiem ok. {1:.0f} mm na zagięcie, a do „{2}” jest {3:.0f} mm; przesuń dławik albo weź cieńszy przewód").format(kabel, trzeba, co, miejsce))
+    return Ocena(GOTOWE, z.element, _nazwa(plan, z), T("za dławikiem jest miejsce na zagięcie przewodu Ø{0:g} mm").format(kabel))
 
 
 # ------------------------------------------------------------------ anteny
@@ -142,9 +143,9 @@ def _anteny(plan):
         zawada = next((_nazwa(plan, q) for q in plan.zlacza() if q.element != z.element and q.otwarte and q.wtyczka and q.sciana in (*BOCZNE, "pokrywa")
                        and zderzenie(bryla, _bryla_anteny(q) if q in anteny else wyprowadzenia.obwiednia_wtyczki(q))), None)
         if zawada:
-            yield Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), f"antena Ø{z.panel['antena_sr']:g} mm zasłania „{zawada}”; rozsuń je albo przenieś antenę na inną ściankę")
+            yield Ocena(OSTRZEZENIE, z.element, _nazwa(plan, z), T("antena Ø{0:g} mm zasłania „{1}”; rozsuń je albo przenieś antenę na inną ściankę").format(z.panel['antena_sr'], zawada))
         else:
-            yield Ocena(GOTOWE, z.element, _nazwa(plan, z), "antena wkręci się do oporu i niczego nie zasłania")
+            yield Ocena(GOTOWE, z.element, _nazwa(plan, z), T("antena wkręci się do oporu i niczego nie zasłania"))
         yield from _sruby_przy_antenie(plan, z, bryla)
         yield from _polaczenie_anteny(plan, z)
 
@@ -159,15 +160,15 @@ def _sruby_przy_antenie(plan, z, bryla):
     if z.sciana not in BOCZNE:
         return
     gora, r = plan.wnetrze.h + plan.p["pokrywa"], TRZON_WKRETAKA / 2
-    if any(zderzenie(bryla, Bryla("wkrętak", "serwis", (x - r, y - r, gora), (x + r, y + r, gora + DLUGOSC_TRZONU), SWIAT)) for x, y in plan.sruby):
-        yield Ocena(INFORMACJA, z.element, _nazwa(plan, z), "antena zasłania śrubę pokrywy; przed otwarciem obudowy wykręć antenę")
+    if any(zderzenie(bryla, Bryla(T("wkrętak"), "serwis", (x - r, y - r, gora), (x + r, y + r, gora + DLUGOSC_TRZONU), SWIAT)) for x, y in plan.sruby):
+        yield Ocena(INFORMACJA, z.element, _nazwa(plan, z), T("antena zasłania śrubę pokrywy; przed otwarciem obudowy wykręć antenę"))
 
 
 def _polaczenie_anteny(plan, z):
     """Przewód anteny kończy się w środku, więc gniazdo SMA płytki nie potrzebuje już własnego otworu."""
     for q in plan.zlacza():
         if q.rodzaj == "sma" and not q.panelowe and q.tryb != "wewnatrz":
-            yield Ocena(INFORMACJA, q.element, _nazwa(plan, q), "przewód z gniazda anteny podłączysz w środku; ustaw przy tym złączu „Wtyczka w środku obudowy”, żeby program zostawił miejsce")
+            yield Ocena(INFORMACJA, q.element, _nazwa(plan, q), T("przewód z gniazda anteny podłączysz w środku; ustaw przy tym złączu „Wtyczka w środku obudowy”, żeby program zostawił miejsce"))
 
 
 # ------------------------------------------------------------------ wkrętak
@@ -182,16 +183,16 @@ def _wkretak(plan):
             continue
         zawady = {opis for w in pionowe for opis in [_przy_trzonie(plan, u, w)] if opis}
         if zawady:
-            yield Ocena(OSTRZEZENIE, ident, f"{u.e['nazwa']}: wkręty", f"wkrętak nie dojdzie pionowo, bo przeszkadza {', '.join(sorted(zawady))}")
+            yield Ocena(OSTRZEZENIE, ident, T("{0}: wkręty").format(u.e['nazwa']), T("wkrętak nie dojdzie pionowo, bo przeszkadza {0}").format(', '.join(sorted(zawady))))
             continue
         if plan.rura:
-            yield Ocena(GOTOWE, ident, f"{u.e['nazwa']}: wkręty", "wkrętak dochodzi do każdego wkręta, gdy szuflada albo sanki leżą na stole")
+            yield Ocena(GOTOWE, ident, T("{0}: wkręty").format(u.e['nazwa']), T("wkrętak dochodzi do każdego wkręta, gdy szuflada albo sanki leżą na stole"))
             continue
         glebokosc = max(plan.wnetrze.h - w.bryla_lba(0.0).gora[2] for w in pionowe)
         if glebokosc > DLUGOSC_TRZONU:
-            yield Ocena(OSTRZEZENIE, ident, f"{u.e['nazwa']}: wkręty", f"łby leżą {glebokosc:.0f} mm pod brzegiem; potrzebny wkrętak z trzonem dłuższym niż {DLUGOSC_TRZONU:.0f} mm")
+            yield Ocena(OSTRZEZENIE, ident, T("{0}: wkręty").format(u.e['nazwa']), T("łby leżą {0:.0f} mm pod brzegiem; potrzebny wkrętak z trzonem dłuższym niż {1:.0f} mm").format(glebokosc, DLUGOSC_TRZONU))
         else:
-            yield Ocena(GOTOWE, ident, f"{u.e['nazwa']}: wkręty", "wkrętak dochodzi do każdego wkręta")
+            yield Ocena(GOTOWE, ident, T("{0}: wkręty").format(u.e['nazwa']), T("wkrętak dochodzi do każdego wkręta"))
 
 
 def _przy_trzonie(plan, u, w):
@@ -200,7 +201,7 @@ def _przy_trzonie(plan, u, w):
     q = plan.wnetrze
     # Szufladę rury skręca się na stole, więc ścianka nie zasłania dojścia.
     if not plan.rura and q.h - leb.gora[2] > PLYTKO and min(x - q.x0, q.x1 - x, y - q.y0, q.y1 - y) < r - 0.05:
-        return "ścianka"
+        return T("ścianka")
     trzon = Bryla("trzon", "serwis", (x - r, y - r, leb.gora[2] + 0.1), (x + r, y + r, leb.gora[2] + DLUGOSC_TRZONU), SWIAT)
     return next((f"„{b.nazwa}”" for b in u.sztywne() if b.rola not in ("plytka", "przelotowe") and zderzenie(trzon, b, -0.3)), "")
 

@@ -8,7 +8,8 @@ from dataclasses import dataclass
 
 from .kontrolki import OPIS, PODPOWIEDZ, Lista, PoleParametru, Sekcja, Wybor, dymek
 from .qt import Qt, QtCore, QtWidgets, Signal
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
+from enclosure_studio.jezyk import T
 
 NAJWIECEJ = 7
 OGONKI = str.maketrans("ąćęłńóśźż", "acelnoszz")
@@ -31,7 +32,7 @@ def _uprosc(tekst):
 
 def spis(strony, narzedzia):
     """Wszystkie trafienia: pola z podanych stron {klucz: (nazwa, widzet)} i polecenia [(nazwa, podpowiedź, akcja)]."""
-    wynik = [Trafienie(nazwa.rstrip("…"), "Narzędzia", f"{nazwa} {podpowiedz}", akcja=akcja) for nazwa, podpowiedz, akcja in narzedzia]
+    wynik = [Trafienie(nazwa.rstrip("…"), T("Narzędzia"), f"{nazwa} {podpowiedz}", akcja=akcja) for nazwa, podpowiedz, akcja in narzedzia]
     for klucz, (tytul, strona) in strony.items():
         for sekcja in strona.findChildren(Sekcja):
             wynik += [_trafienie(klucz, tytul, sekcja, w) for w in _kontrolki(sekcja)]
@@ -69,8 +70,8 @@ class Wyszukiwarka(QtWidgets.QWidget):
         """`zrodlo()` zwraca aktualny spis; liczymy go dopiero przy szukaniu, bo strona elementu zmienia się z zaznaczeniem."""
         super().__init__()
         self.zrodlo, self.trafienia, self._spis = zrodlo, [], None
-        self.pole = dymek(QtWidgets.QLineEdit(), T("szukaj_ustawienia"))
-        self.pole.setPlaceholderText("Szukaj ustawienia, np. luz")
+        self.pole = dymek(QtWidgets.QLineEdit(), podp("szukaj_ustawienia"))
+        self.pole.setPlaceholderText(T("Szukaj ustawienia, np. luz"))
         self.pole.setClearButtonEnabled(True)
         self.pole.textChanged.connect(self._szukaj)
         self.pole.returnPressed.connect(lambda: self._otworz(0))
@@ -95,7 +96,7 @@ class Wyszukiwarka(QtWidgets.QWidget):
         for t in self.trafienia:
             self.wyniki.addItem(f"{t.nazwa}\n{t.gdzie}")
         if not self.trafienia:
-            self.wyniki.addItem("Nic nie pasuje. Spróbuj innego słowa.")
+            self.wyniki.addItem(T("Nic nie pasuje. Spróbuj innego słowa."))
         wysokosc = self.wyniki.sizeHintForRow(0) * self.wyniki.count() + 2 * self.wyniki.frameWidth() + 4
         self.wyniki.setFixedHeight(wysokosc)
         self.wyniki.setVisible(True)

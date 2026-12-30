@@ -6,10 +6,11 @@ from ..rdzen import dekielek, konstrukcja, projekt as pr
 from ..rdzen.ksztalty import DODAJ, OTWOR, PODCIECIE
 from . import gwint, napisy
 from .prymitywy import BladBryly, W, bryla, grupy, oczysc, otwory, polacz, polozenie
+from enclosure_studio.jezyk import T, znak
 
 GWINTY = ("gwint", "gwint_zewn")
 SCIANKA_TULEI = 2.2
-NA_WIERZCHU = ("opór dekielka", "kołnierz rury", "pole na boku", "kołnierz złącza")
+NA_WIERZCHU = (T("opór dekielka"), T("kołnierz rury"), T("pole na boku"), T("kołnierz złącza"))
 
 
 def _walec(rura, r, x0, x1):
@@ -62,7 +63,7 @@ def _napis(plan, uwagi):
     if k is None:
         return []
     if plan.p["napis_gleb"] > plan.rura.sciana - 1.0:
-        uwagi.append(("blad", "", "napis jest za głęboki: pod literami zostanie mniej niż 1 mm ścianki rury"))
+        uwagi.append(("blad", "", T("napis jest za głęboki: pod literami zostanie mniej niż 1 mm ścianki rury")))
         return []
     x, y, _, wys, tekst = k.dane
     s = napisy.bryla_napisu(tekst, wys, x, y, k.z0, k.z1, plan.p["napis_czcionka"])
@@ -86,7 +87,7 @@ def czesc(plan, nazwa, z_gwintem=True):
     zlobki = otwory([k for k in wyciecia if k.opis == "żłobek"])
     gotowa = oczysc(s.cut(zlobki) if zlobki else s, nazwa)
     if gotowa.Volume > czesc(plan, nazwa, False).Volume + 1.0:
-        raise BladBryly(f"{nazwa}: nie udało się wyciąć wnętrza")
+        raise BladBryly(T("{0}: nie udało się wyciąć wnętrza").format(nazwa))
     return gotowa
 
 
@@ -123,7 +124,7 @@ def obrot_do_druku(plan, klucz):
 def probnik_gwintu(projekt, odchylki=(-0.1, 0.0, 0.1)):
     """[(nazwa, bryła)]: krótki koniec rury i trzy nakrętki o różnym luzie, w średnicy z projektu."""
     rura = konstrukcja.zbuduj(projekt).rura if projekt["parametry"]["ksztalt"] == "rurowa" else None
-    pusty = pr.nowy("Próbnik")
+    pusty = pr.nowy(T("Próbnik"))
     pusty["wkrety"] = projekt["wkrety"]
     pusty["parametry"].update({k: projekt["parametry"][k] for k in pr.RUROWE}, ksztalt="rurowa", rura_wnetrze="pusta", dekielek_lewy="wkrecany", dekielek_prawy="dwuczesciowy", rura_dl=0.0)
     if rura:
@@ -133,13 +134,13 @@ def probnik_gwintu(projekt, odchylki=(-0.1, 0.0, 0.1)):
     koniec = q.czolo("x+") - q.dekielki["x+"].na_rurze - 3.0
     # Rurę skraca prosta płaszczyzna z dala od zwojów, bo cięcie przez gwint jądro geometrii psuje.
     dalej = Part.makeBox(1000, 1000, 1000, W(koniec - 1000, q.y - 500, q.z - 500))
-    wynik = [("Koniec rury", oczysc(korpus(plan, []).cut(dalej), "koniec rury"))]
+    wynik = [(T("Koniec rury"), oczysc(korpus(plan, []).cut(dalej), T("koniec rury")))]
     luz = projekt["parametry"]["luz_dekielka"]
     for odchylka in odchylki:
         pusty["parametry"]["luz_dekielka"] = max(luz + odchylka, 0.05)
         plan = konstrukcja.zbuduj(pusty)
         nakretka, d = czesc(plan, "nakretka_prawa"), plan.rura.dekielki["x+"]
-        wynik.append((f"Nakrętka, luz {d.luz:.2f} mm".replace(".", ","), nakretka.cut(_kreski(plan.rura, d, 1 + odchylki.index(odchylka)))))
+        wynik.append((T("Nakrętka, luz {0:.2f} mm").format(d.luz).replace(".", znak()), nakretka.cut(_kreski(plan.rura, d, 1 + odchylki.index(odchylka)))))
     for _, s in wynik:
         s.rotate(W(), W(0, 1, 0), 90)
     return wynik

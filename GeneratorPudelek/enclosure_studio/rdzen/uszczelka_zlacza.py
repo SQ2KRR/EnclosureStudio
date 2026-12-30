@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from .ksztalty import DODAJ, OTWOR, walec
 from .przestrzen import BOCZNE
+from enclosure_studio.jezyk import T
 
 OBCISK = 0.055           # o tyle otwór pierścienia jest ciaśniejszy od gwintu
 SCISK = 20.0
@@ -21,7 +22,7 @@ LUZ_NAKRETKI = 0.1       # nakrętka wtyku ma dojść do ścianki i razem z koł
 BRZEG_WNEKI, SCIANKA_WNEKI, FAZA = 0.3, 1.8, 0.5
 POD_ROWKIEM = 1.2        # tyle ścianki musi zostać między wnęką a rowkiem uszczelki pokrywy
 ZAKRESY = {"wew": (2.0, 60.0), "zew": (5.0, 80.0), "gr": (0.6, 6.0)}
-OPIS_WNEKI = "wnęka uszczelki złącza"
+OPIS_WNEKI = T("wnęka uszczelki złącza")
 
 
 @dataclass(frozen=True)
@@ -91,15 +92,15 @@ def gotowy(klucz):
 def uwagi(q, gwint=0.0):
     """[(poziom, treść)] dla pierścienia albo ramki, niezależnie od obudowy."""
     if q.szerokosc < NAJWEZSZY - 1e-6:
-        yield "blad" if q.szerokosc < 0.8 else "ostrzezenie", f"uszczelka ma tylko {max(q.szerokosc, 0):.1f} mm szerokości; daj co najmniej {NAJWEZSZY:g} mm"
+        yield "blad" if q.szerokosc < 0.8 else "ostrzezenie", T("uszczelka ma tylko {0:.1f} mm szerokości; daj co najmniej {1:g} mm").format(max(q.szerokosc, 0), NAJWEZSZY)
     if q.gr < NAJCIENSZY - 1e-6:
-        yield "ostrzezenie", f"uszczelka {q.gr:.1f} mm to za mało warstw, żeby się ścisnąć; daj co najmniej {NAJCIENSZY:g} mm"
+        yield "ostrzezenie", T("uszczelka {0:.1f} mm to za mało warstw, żeby się ścisnąć; daj co najmniej {1:g} mm").format(q.gr, NAJCIENSZY)
     if isinstance(q, Ramka):
         return
     if gwint and q.wew > gwint - 0.1:
-        yield "ostrzezenie", f"otwór {q.wew:.1f} mm nie obciśnie gwintu {gwint:.2f} mm; woda przejdzie wzdłuż złącza"
+        yield "ostrzezenie", T("otwór {0:.1f} mm nie obciśnie gwintu {1:.2f} mm; woda przejdzie wzdłuż złącza").format(q.wew, gwint)
     if gwint and q.wew < 0.8 * gwint:
-        yield "ostrzezenie", f"otwór {q.wew:.1f} mm jest za ciasny na gwint {gwint:.2f} mm; pierścień może pęknąć przy nakładaniu"
+        yield "ostrzezenie", T("otwór {0:.1f} mm jest za ciasny na gwint {1:.2f} mm; pierścień może pęknąć przy nakładaniu").format(q.wew, gwint)
 
 
 # ------------------------------------------------------------------ w ściance obudowy
@@ -132,17 +133,17 @@ def ksztalty(z, q, wew, u):
     wynik = [walec("korpus", OTWOR, 0, 0, r, min(wew, wew - wystaje) - 0.5, dno, u, OPIS_WNEKI, e)]
     if wystaje > 0.4:
         wynik = [walec("korpus", DODAJ, 0, 0, r + SCIANKA_WNEKI, wew - wystaje, wew + 0.3, u, OPIS_WNEKI, e, wystaje),
-                 *wynik, walec("korpus", OTWOR, 0, 0, r, wew - wystaje + FAZA, wew - wystaje - 0.01, u, "faza wnęki", e, FAZA)]
+                 *wynik, walec("korpus", OTWOR, 0, 0, r, wew - wystaje + FAZA, wew - wystaje - 0.01, u, T("faza wnęki"), e, FAZA)]
     nazwa = f"uszczelka_zlacza_{e}"
-    return wynik + [walec(nazwa, DODAJ, 0, 0, q.zew / 2, dno - q.gr, dno, u, "pierścień złącza", e),
-                    walec(nazwa, OTWOR, 0, 0, q.wew / 2, dno - q.gr - 1, dno + 1, u, "otwór pierścienia", e)]
+    return wynik + [walec(nazwa, DODAJ, 0, 0, q.zew / 2, dno - q.gr, dno, u, T("pierścień złącza"), e),
+                    walec(nazwa, OTWOR, 0, 0, q.wew / 2, dno - q.gr - 1, dno + 1, u, T("otwór pierścienia"), e)]
 
 
 def _w_pokrywie(z, q, wew, u):
     e, dno, nazwa = z.element, dno_wneki(z, q), f"uszczelka_zlacza_{z.element}"
     return [walec("pokrywa", OTWOR, 0, 0, (q.zew - WCISK) / 2, wew - 0.5, dno, u, OPIS_WNEKI, e),
-            walec(nazwa, DODAJ, 0, 0, q.zew / 2, dno - q.gr, dno, u, "pierścień złącza", e),
-            walec(nazwa, OTWOR, 0, 0, q.wew / 2, dno - q.gr - 1, dno + 1, u, "otwór pierścienia", e)]
+            walec(nazwa, DODAJ, 0, 0, q.zew / 2, dno - q.gr, dno, u, T("pierścień złącza"), e),
+            walec(nazwa, OTWOR, 0, 0, q.wew / 2, dno - q.gr - 1, dno + 1, u, T("otwór pierścienia"), e)]
 
 
 def miejsce_nad_osia(z, rowek, listwa):
@@ -155,5 +156,5 @@ def za_gruba(z, q, przegroda, najmniej):
     if przegroda >= najmniej - 1e-6:
         return []
     zmiesci = math.floor((q.po_dociskach + przegroda - najmniej) / (1 - SCISK / 100) * 10 + 1e-6) / 10
-    rada = f"zmniejsz jej grubość z {q.gr:.1f} do {zmiesci:.1f} mm" if zmiesci >= NAJCIENSZY else "pogrub ściankę"
-    return [("ostrzezenie", f"{z.nazwa}: uszczelka zostawia tylko {max(przegroda, 0):.1f} mm ścianki pod nakrętką; {rada}")]
+    rada = T("zmniejsz jej grubość z {0:.1f} do {1:.1f} mm").format(q.gr, zmiesci) if zmiesci >= NAJCIENSZY else T("pogrub ściankę")
+    return [("ostrzezenie", T("{0}: uszczelka zostawia tylko {1:.1f} mm ścianki pod nakrętką; {2}").format(z.nazwa, max(przegroda, 0), rada))]

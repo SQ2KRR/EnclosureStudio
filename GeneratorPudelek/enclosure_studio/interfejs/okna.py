@@ -7,40 +7,41 @@ from ..bryly import probniki
 from ..bryly.prymitywy import granice
 from ..dokument import eksport, srodowisko
 from ..rdzen import wydruki
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
 from .kontrolki import Komunikat, dymek, etykieta, guzik, pion, poziom
 from .qt import QtWidgets
+from enclosure_studio.jezyk import T
 
 
-DOKUMENT_PROBNIKOW = "Próbniki"
+DOKUMENT_PROBNIKOW = T("Próbniki")
 
 
 class OknoEksportu(QtWidgets.QDialog):
     def __init__(self, sesja, styl, rodzic):
         super().__init__(rodzic)
         self.sesja, self.styl = sesja, styl
-        self.setWindowTitle("Eksport obudowy")
+        self.setWindowTitle(T("Eksport obudowy"))
         self.setMinimumWidth(520)
-        self.formaty = {k: dymek(QtWidgets.QCheckBox(v), T(f"format_{k}")) for k, v in eksport.FORMATY.items()}
+        self.formaty = {k: dymek(QtWidgets.QCheckBox(v), podp(f"format_{k}")) for k, v in eksport.FORMATY.items()}
         ostatnie = srodowisko.ustawienia().GetString("FormatyEksportu", "step,stl,3mf").split(",")
         for k, c in self.formaty.items():
             c.setChecked(k in ostatnie)
         self.formaty["dxf"].setEnabled(any(k.startswith(("uszczelka", "szybka")) for k in sesja.zespol.czesci))
-        self.katalog = dymek(QtWidgets.QLineEdit(srodowisko.katalog_eksportu()), T("katalog_eksportu"))
+        self.katalog = dymek(QtWidgets.QLineEdit(srodowisko.katalog_eksportu()), podp("katalog_eksportu"))
         r = sesja.zespol.raport
-        uklad = pion(etykieta("Każda część trafia do osobnego pliku, ułożona do druku. STEP zachowuje położenie w złożeniu.", "drugi", True), odstep=8, margines=14)
+        uklad = pion(etykieta(T("Każda część trafia do osobnego pliku, ułożona do druku. STEP zachowuje położenie w złożeniu."), "drugi", True), odstep=8, margines=14)
         for c in self.formaty.values():
             uklad.addWidget(c)
-        self.tylko_nowe = dymek(QtWidgets.QCheckBox("Tylko części, których aktualnego wydruku jeszcze nie ma"), T("eksport_tylko_nowe"))
+        self.tylko_nowe = dymek(QtWidgets.QCheckBox(T("Tylko części, których aktualnego wydruku jeszcze nie ma")), podp("eksport_tylko_nowe"))
         self.tylko_nowe.setVisible(bool(sesja.projekt.get("wydruki")))
         uklad.addWidget(self.tylko_nowe)
-        uklad.addLayout(poziom(self.katalog, guzik("Wybierz…", self._wybierz, podpowiedz=T("wybierz_katalog"))))
+        uklad.addLayout(poziom(self.katalog, guzik(T("Wybierz…"), self._wybierz, podpowiedz=podp("wybierz_katalog"))))
         if sesja.zespol.faktury:
-            uklad.addWidget(Komunikat(styl, "informacja", "Faktury są w plikach STL i 3MF. STEP zawiera gładką bryłę, bo relief z tysięcy ścian byłby nie do edycji."))
+            uklad.addWidget(Komunikat(styl, "informacja", T("Faktury są w plikach STL i 3MF. STEP zawiera gładką bryłę, bo relief z tysięcy ścian byłby nie do edycji.")))
         uklad.addWidget(self._stan(r))
-        self.koncowy = guzik("Eksport końcowy", lambda: self._zapisz(True), "glowny" if r.mozna_zakonczyc else "", T("eksport_koncowy"))
+        self.koncowy = guzik(T("Eksport końcowy"), lambda: self._zapisz(True), "glowny" if r.mozna_zakonczyc else "", podp("eksport_koncowy"))
         self.koncowy.setEnabled(r.mozna_zakonczyc)
-        uklad.addLayout(poziom(guzik("Zamknij", self.reject, podpowiedz=T("zamknij_okno")), None, guzik("Eksport próbny", lambda: self._zapisz(False), "" if r.mozna_zakonczyc else "glowny", T("eksport_probny")), self.koncowy))
+        uklad.addLayout(poziom(guzik(T("Zamknij"), self.reject, podpowiedz=podp("zamknij_okno")), None, guzik(T("Eksport próbny"), lambda: self._zapisz(False), "" if r.mozna_zakonczyc else "glowny", podp("eksport_probny")), self.koncowy))
         self.wynik = pion()
         uklad.addLayout(self.wynik)
         self.setLayout(uklad)
@@ -48,13 +49,13 @@ class OknoEksportu(QtWidgets.QDialog):
 
     def _stan(self, r):
         if r.bledy:
-            return Komunikat(self.styl, "blad", f"Obudowa ma błędy ({len(r.bledy)}), więc da się zapisać tylko wersję próbną. Pierwszy: {r.bledy[0].tresc}")
+            return Komunikat(self.styl, "blad", T("Obudowa ma błędy ({0}), więc da się zapisać tylko wersję próbną. Pierwszy: {1}").format(len(r.bledy), r.bledy[0].tresc))
         if r.niepotwierdzone:
-            return Komunikat(self.styl, "ostrzezenie", f"Do potwierdzenia zostały wymiary: {len(r.niepotwierdzone)}. Do tego czasu pliki mają dopisek PROBNY.")
-        return Komunikat(self.styl, "gotowe", "Wszystkie wymiary potwierdzone, brak zderzeń.")
+            return Komunikat(self.styl, "ostrzezenie", T("Do potwierdzenia zostały wymiary: {0}. Do tego czasu pliki mają dopisek PROBNY.").format(len(r.niepotwierdzone)))
+        return Komunikat(self.styl, "gotowe", T("Wszystkie wymiary potwierdzone, brak zderzeń."))
 
     def _wybierz(self):
-        k = QtWidgets.QFileDialog.getExistingDirectory(self, "Katalog eksportu", self.katalog.text())
+        k = QtWidgets.QFileDialog.getExistingDirectory(self, T("Katalog eksportu"), self.katalog.text())
         if k:
             self.katalog.setText(k)
 
@@ -69,14 +70,14 @@ class OknoEksportu(QtWidgets.QDialog):
         try:
             pliki = eksport.eksportuj(self.sesja.zastosowany, self.sesja.zespol, katalog, formaty, koncowy, self._klucze())
         except (OSError, RuntimeError, ValueError) as blad:
-            self.wynik.addWidget(Komunikat(self.styl, "blad", f"Nie zapisano: {blad}"))
+            self.wynik.addWidget(Komunikat(self.styl, "blad", T("Nie zapisano: {0}").format(blad)))
             return
         srodowisko.zapamietaj_katalog_eksportu(katalog)
         srodowisko.ustawienia().SetString("FormatyEksportu", ",".join(formaty))
-        self.wynik.addWidget(Komunikat(self.styl, "gotowe", f"Zapisano pliki: {len(pliki)}, w katalogu {katalog}"))
+        self.wynik.addWidget(Komunikat(self.styl, "gotowe", T("Zapisano pliki: {0}, w katalogu {1}").format(len(pliki), katalog)))
         zle = eksport.nieszczelne(pliki)
         if zle:
-            self.wynik.addWidget(Komunikat(self.styl, "ostrzezenie", f"Te siatki mają szczeliny: {', '.join(zle)}. Przed drukiem obejrzyj warstwy w slicerze albo użyj pliku STEP."))
+            self.wynik.addWidget(Komunikat(self.styl, "ostrzezenie", T("Te siatki mają szczeliny: {0}. Przed drukiem obejrzyj warstwy w slicerze albo użyj pliku STEP.").format(', '.join(zle))))
 
 
 class OknoProbnikow(QtWidgets.QDialog):
@@ -85,19 +86,19 @@ class OknoProbnikow(QtWidgets.QDialog):
     def __init__(self, projekt, zespol, styl, rodzic):
         super().__init__(rodzic)
         self.projekt, self.zespol, self.styl = projekt, zespol, styl
-        self.setWindowTitle("Próbniki")
+        self.setWindowTitle(T("Próbniki"))
         self.setMinimumWidth(420)
-        uklad = pion(etykieta("Wydrukuj próbnik z tego samego materiału co obudowę. Dobraną wartość wpisz w zakładce Obudowa, w sekcji „Drukarka i materiał”. "
-                              "Wieża faktur stoi na stole tak, jak ścianki korpusu; kawałek pokrywy postaw na krawędzi.", "drugi", True), odstep=6, margines=14)
+        uklad = pion(etykieta(T("Wydrukuj próbnik z tego samego materiału co obudowę. Dobraną wartość wpisz w zakładce Obudowa, w sekcji „Drukarka i materiał”. "
+                              "Wieża faktur stoi na stole tak, jak ścianki korpusu; kawałek pokrywy postaw na krawędzi."), "drugi", True), odstep=6, margines=14)
         for rodzaj, opis in probniki.RODZAJE.items():
-            g = guzik(opis, lambda r=rodzaj: self._zrob(r), podpowiedz=T("probnik"))
+            g = guzik(opis, lambda r=rodzaj: self._zrob(r), podpowiedz=podp("probnik"))
             g.setEnabled(zespol is not None or rodzaj not in ("pokrywa", "zlacza"))
             if not g.isEnabled():
-                dymek(g, "Najpierw przelicz obudowę: ten próbnik to wycinek jej prawdziwej bryły.")
+                dymek(g, T("Najpierw przelicz obudowę: ten próbnik to wycinek jej prawdziwej bryły."))
             uklad.addWidget(g)
         self.wynik = pion()
         uklad.addLayout(self.wynik)
-        uklad.addLayout(poziom(None, guzik("Zamknij", self.accept, podpowiedz=T("zamknij_okno"))))
+        uklad.addLayout(poziom(None, guzik(T("Zamknij"), self.accept, podpowiedz=podp("zamknij_okno"))))
         self.setLayout(uklad)
 
     def _zrob(self, rodzaj):
@@ -106,7 +107,7 @@ class OknoProbnikow(QtWidgets.QDialog):
         except (RuntimeError, ValueError) as blad:
             self.wynik.addWidget(Komunikat(self.styl, "blad", str(blad)))
             return
-        self.wynik.addWidget(Komunikat(self.styl, "gotowe", f"Dodano do dokumentu „Próbniki”: {probniki.RODZAJE[rodzaj]}"))
+        self.wynik.addWidget(Komunikat(self.styl, "gotowe", T("Dodano do dokumentu „Próbniki”: {0}").format(probniki.RODZAJE[rodzaj])))
 
 
 def _geometria(o):

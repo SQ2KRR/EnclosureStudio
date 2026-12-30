@@ -4,7 +4,7 @@ import os
 
 from .. import NAZWA, WERSJA
 from ..dokument import srodowisko, szablony, zapis
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
 from .kontrolki import Komunikat, Wybor, dymek, dymki_wlaczone, etykieta, guzik, linia, menu, oproznij, pion, poziom, wlacz_dymki, wskaz
 from .panel_elementu import PanelElementu
 from .panel_faktury import PanelFaktury
@@ -15,13 +15,14 @@ from .panel_ukladu import PanelUkladu
 from .qt import Qt, QtCore, QtWidgets
 from .styl import ikona_studia
 from .wyszukiwarka import Wyszukiwarka, spis
+from enclosure_studio.jezyk import T
 
-TRYBY_PANELU = {"prosty": "Prosty", "zaawansowany": "Zaawansowany"}
+TRYBY_PANELU = {"prosty": T("Prosty"), "zaawansowany": T("Zaawansowany")}
 CO_ILE_SPRAWDZAC_WERSJE = 20000      # ms; instalacja nowej wersji trwa dłużej
 
 
 class PanelBoczny(QtWidgets.QWidget):
-    STRONY = {"element": "Element", "obudowa": "Obudowa", "faktura": "Faktura", "uklad": "Układ", "uszczelka": "Uszczelka", "kontrola": "Kontrola"}
+    STRONY = {"element": T("Element"), "obudowa": T("Obudowa"), "faktura": T("Faktura"), "uklad": T("Układ"), "uszczelka": T("Uszczelka"), "kontrola": T("Kontrola")}
 
     def __init__(self, studio):
         super().__init__()
@@ -42,7 +43,7 @@ class PanelBoczny(QtWidgets.QWidget):
         self.zakladki = Wybor(self.STRONY, "element", 3)
         for klucz, g in self.zakladki.przyciski.items():
             g.setStyleSheet("padding: 5px 2px;")
-            dymek(g, T(f"zakladka_{klucz}"))
+            dymek(g, podp(f"zakladka_{klucz}"))
         self.zakladki.wybrano.connect(self.pokaz_strone)
         self.widoczne = QtWidgets.QStackedWidget()
         self.widoczne.addWidget(self.prosty)
@@ -92,7 +93,7 @@ class PanelBoczny(QtWidgets.QWidget):
             nazwa = next((n for n, w in getattr(strona, "pola", {}).items() if w is cel), None)
             wlacznik = ZALEZNE.get(nazwa, (None,))[0]
             cel = next((w for zbior in ("pstryczki", "wybory") for n, w in getattr(strona, zbior, {}).items() if n == wlacznik), trafienie.sekcja.naglowek)
-            self.komunikat("informacja", f"„{trafienie.nazwa}” pojawi się po włączeniu podświetlonej opcji.")
+            self.komunikat("informacja", T("„{0}” pojawi się po włączeniu podświetlonej opcji.").format(trafienie.nazwa))
         obszar = strona.findChild(QtWidgets.QScrollArea)
         QtCore.QTimer.singleShot(60, self, lambda: wskaz(obszar, cel))
 
@@ -105,20 +106,20 @@ class PanelBoczny(QtWidgets.QWidget):
     def _naglowek(self):
         znak = QtWidgets.QLabel()
         znak.setPixmap(ikona_studia(30))
-        self.dymki = guzik("?", podpowiedz=T("dymki"), wlacznik=True)
+        self.dymki = guzik("?", podpowiedz=podp("dymki"), wlacznik=True)
         self.dymki.setStyleSheet("padding: 5px 9px; font-weight: 600;")
         self.dymki.setChecked(dymki_wlaczone())
         self.dymki.toggled.connect(self._przelacz_dymki)
-        self.wyglad = guzik("Wygląd", self.studio.zmien_motyw, podpowiedz=T("motyw"))
-        glowne = guzik("Menu", podpowiedz=T("menu"))
+        self.wyglad = guzik(T("Wygląd"), self.studio.zmien_motyw, podpowiedz=podp("motyw"))
+        glowne = guzik(T("Menu"), podpowiedz=podp("menu"))
         glowne.setMenu(self._menu())
-        tytul = pion(etykieta(NAZWA, "tytul"), etykieta(f"Obudowy do druku 3D · {WERSJA}", "trzeci"), odstep=0)
+        tytul = pion(etykieta(NAZWA, "tytul"), etykieta(T("Obudowy do druku 3D · {0}").format(WERSJA), "trzeci"), odstep=0)
         gora = poziom(znak, tytul, None, self.dymki, self.wyglad, glowne, odstep=6)
-        self.nazwa = dymek(QtWidgets.QLineEdit(self.studio.sesja.projekt["nazwa"]), T("nazwa_projektu"))
+        self.nazwa = dymek(QtWidgets.QLineEdit(self.studio.sesja.projekt["nazwa"]), podp("nazwa_projektu"))
         self.nazwa.editingFinished.connect(self._zmien_nazwe)
         self.wyszukiwarka = Wyszukiwarka(self._spis_ustawien)
         self.wyszukiwarka.wybrano.connect(self.pokaz_znalezione)
-        self.wybor_trybu = Wybor(TRYBY_PANELU, self.tryb, podpowiedz=T("tryb_panelu"))
+        self.wybor_trybu = Wybor(TRYBY_PANELU, self.tryb, podpowiedz=podp("tryb_panelu"))
         self.wybor_trybu.wybrano.connect(self.ustaw_tryb)
         self.ogloszenia = pion(odstep=6)
         p = QtWidgets.QWidget()
@@ -129,27 +130,27 @@ class PanelBoczny(QtWidgets.QWidget):
         srodowisko.ustawienia().SetBool("Dymki", tak)
         wlacz_dymki(tak)
         if not tak:
-            dymek(self.dymki, T("dymki"))
-        self.komunikat("informacja", "Podpowiedzi są włączone." if tak else "Podpowiedzi są wyłączone. Włączysz je przyciskiem „?” w nagłówku.")
+            dymek(self.dymki, podp("dymki"))
+        self.komunikat("informacja", T("Podpowiedzi są włączone.") if tak else T("Podpowiedzi są wyłączone. Włączysz je przyciskiem „?” w nagłówku."))
 
     def _menu(self):
         s = self.studio
-        self.ostatnie = QtWidgets.QMenu("Ostatnie projekty", self)
+        self.ostatnie = QtWidgets.QMenu(T("Ostatnie projekty"), self)
         self.ostatnie.setToolTipsVisible(True)
-        self.gotowe = QtWidgets.QMenu("Gotowe projekty", self)
+        self.gotowe = QtWidgets.QMenu(T("Gotowe projekty"), self)
         self.gotowe.setToolTipsVisible(True)
         m = menu(self, [
-            ("Nowa obudowa", "Zaczyna pusty projekt. Obudowa w otwartym dokumencie zostaje bez zmian, a poprzedni projekt wróci po Ctrl+Z.", s.nowy_projekt),
-            ("Obudowa krok po kroku…", "Kilka pytań o płytki, złącza i miejsce pracy, a potem automatyczny układ. Najłatwiejszy początek.", s.krok_po_kroku), None,
-            ("Otwórz projekt JSON…", "Wczytuje projekt zapisany w przenośnym pliku.", s.otworz_json),
-            ("Zapisz projekt JSON…", "Zapisuje projekt do pliku, który otworzysz na innym komputerze.", s.zapisz_json),
-            ("Zapisz jako szablon…", "Projekt pojawi się wśród gotowych projektów.", s.zapisz_szablon),
-            ("Zapisz parametry jako domyślne", "Następne nowe obudowy zaczną od obecnych ścianek, luzów i śrub.", self._zapisz_domyslne), None,
-            ("Narzędzia", "", s.narzedzia()),
-            *([None, ("Instrukcja (PDF)", "Pierwsza obudowa krok po kroku i opis każdej zakładki.", s.instrukcja)] if srodowisko.instrukcja() else [])])
-        pozycja = lambda poczatek: next(a for a in m.actions() if a.text().startswith(poczatek))
+            (T("Nowa obudowa"), T("Zaczyna pusty projekt. Obudowa w otwartym dokumencie zostaje bez zmian, a poprzedni projekt wróci po Ctrl+Z."), s.nowy_projekt),
+            (T("Obudowa krok po kroku…"), T("Kilka pytań o płytki, złącza i miejsce pracy, a potem automatyczny układ. Najłatwiejszy początek."), s.krok_po_kroku), None,
+            (T("Otwórz projekt JSON…"), T("Wczytuje projekt zapisany w przenośnym pliku."), s.otworz_json),
+            (T("Zapisz projekt JSON…"), T("Zapisuje projekt do pliku, który otworzysz na innym komputerze."), s.zapisz_json),
+            (T("Zapisz jako szablon…"), T("Projekt pojawi się wśród gotowych projektów."), s.zapisz_szablon),
+            (T("Zapisz parametry jako domyślne"), T("Następne nowe obudowy zaczną od obecnych ścianek, luzów i śrub."), self._zapisz_domyslne), None,
+            (T("Narzędzia"), "", s.narzedzia()),
+            *([None, (T("Instrukcja (PDF)"), T("Pierwsza obudowa krok po kroku i opis każdej zakładki."), s.instrukcja)] if srodowisko.instrukcja() else [])])
+        pozycja = lambda nazwa: next(a for a in m.actions() if a.text() == nazwa)
         m.insertMenu(m.actions()[2], self.gotowe)
-        m.insertMenu(pozycja("Zapisz projekt"), self.ostatnie)
+        m.insertMenu(pozycja(T("Zapisz projekt JSON…")), self.ostatnie)
         m.aboutToShow.connect(self._pokaz_ostatnie)
         m.aboutToShow.connect(self._pokaz_gotowe)
         return m
@@ -159,7 +160,7 @@ class PanelBoczny(QtWidgets.QWidget):
         self.gotowe.clear()
         for q in szablony.lista():
             a = self.gotowe.addAction(q.nazwa.replace("&", "&&"))
-            a.setToolTip(q.opis or "Otwiera gotowy projekt")
+            a.setToolTip(q.opis or T("Otwiera gotowy projekt"))
             a.triggered.connect(lambda *_, k=q.klucz: self.studio.otworz_szablon(k))
         self.gotowe.setEnabled(not self.gotowe.isEmpty())
 
@@ -175,15 +176,15 @@ class PanelBoczny(QtWidgets.QWidget):
 
     def _zapisz_domyslne(self):
         srodowisko.zapisz_domyslne_parametry(self.studio.sesja.projekt["parametry"])
-        self.komunikat("gotowe", "Nowe obudowy zaczną od tych parametrów. Otwarte projekty się nie zmienią.")
+        self.komunikat("gotowe", T("Nowe obudowy zaczną od tych parametrów. Otwarte projekty się nie zmienią."))
 
     def kopia_bryl(self):
         dane = zapis.znajdz_projekt(self.studio.sesja.doc)
         if dane is None:
-            self.komunikat("ostrzezenie", "Najpierw przelicz obudowę.")
+            self.komunikat("ostrzezenie", T("Najpierw przelicz obudowę."))
             return
         zapis.niezalezna_kopia(dane)
-        self.komunikat("gotowe", "Dodano kopię brył bez związku z projektem.")
+        self.komunikat("gotowe", T("Dodano kopię brył bez związku z projektem."))
 
     def zapisz_tpu(self):
         zapisz_tpu_do_katalogu(self, self.uszczelki)
@@ -199,12 +200,12 @@ class PanelBoczny(QtWidgets.QWidget):
         nowa = srodowisko.nowsza_wersja_na_dysku()
         if nowa:
             self.zegar_wersji.stop()
-            self.oglos("ostrzezenie", f"Zainstalowano wersję {nowa}, a działa jeszcze {WERSJA}. Zapisz pracę i uruchom FreeCAD ponownie.")
+            self.oglos("ostrzezenie", T("Zainstalowano wersję {0}, a działa jeszcze {1}. Zapisz pracę i uruchom FreeCAD ponownie.").format(nowa, WERSJA))
         return nowa
 
     def zaproponuj_odzyskanie(self, nazwa):
-        self.oglos("informacja", f"Projekt „{nazwa}” nie został zapisany.", ("Przywróć", "Wczytuje projekt taki, jaki był przed zamknięciem programu.", self.studio.odzyskaj),
-                   ("Usuń", "Usuwa kopię niezapisanego projektu.", srodowisko.zapomnij_niezapisany))
+        self.oglos("informacja", T("Projekt „{0}” nie został zapisany.").format(nazwa), (T("Przywróć"), T("Wczytuje projekt taki, jaki był przed zamknięciem programu."), self.studio.odzyskaj),
+                   (T("Usuń"), T("Usuwa kopię niezapisanego projektu."), srodowisko.zapomnij_niezapisany))
 
     def oglos(self, poziom_, tresc, *przyciski):
         oproznij(self.ogloszenia)
@@ -219,9 +220,9 @@ class PanelBoczny(QtWidgets.QWidget):
         self.wiadomosc = pion()
         self.pasek = QtWidgets.QProgressBar()
         self.pasek.setVisible(False)
-        self.przywroc = guzik("Anuluj zmiany", self.studio.sesja.przywroc_zastosowany, podpowiedz=T("anuluj_zmiany"))
-        self.eksport = guzik("Eksport…", self.studio.eksportuj, podpowiedz=T("eksport"))
-        self.przelicz = guzik("Przelicz bryły", self._glowny, "glowny", T("przelicz"))
+        self.przywroc = guzik(T("Anuluj zmiany"), self.studio.sesja.przywroc_zastosowany, podpowiedz=podp("anuluj_zmiany"))
+        self.eksport = guzik(T("Eksport…"), self.studio.eksportuj, podpowiedz=podp("eksport"))
+        self.przelicz = guzik(T("Przelicz bryły"), self._glowny, "glowny", podp("przelicz"))
         p = QtWidgets.QWidget()
         p.setLayout(pion(self.wiadomosc, self.pasek, poziom(self.przywroc, self.eksport, self.przelicz), odstep=8))
         return p
@@ -231,10 +232,10 @@ class PanelBoczny(QtWidgets.QWidget):
             return
         s = self.studio.sesja
         self.przelicz.setEnabled(not s.braki)
-        self.przelicz.setText("Przelicz bryły" if s.niezastosowane else "Bryły aktualne")
+        self.przelicz.setText(T("Przelicz bryły") if s.niezastosowane else T("Bryły aktualne"))
         self.przywroc.setEnabled(s.zastosowany is not None and s.niezastosowane)
         bledy = len(s.raport.bledy)
-        self.zakladki.przyciski["kontrola"].setText(f"Kontrola {bledy}" if bledy else "Kontrola")
+        self.zakladki.przyciski["kontrola"].setText(T("Kontrola {0}").format(bledy) if bledy else T("Kontrola"))
         if not self.nazwa.hasFocus():
             self.nazwa.setText(s.projekt["nazwa"])
 
@@ -250,7 +251,7 @@ class PanelBoczny(QtWidgets.QWidget):
             w.setEnabled(not tak)
         self.przelicz.setEnabled(True)
         if tak:
-            self.przelicz.setText("Przerwij")
+            self.przelicz.setText(T("Przerwij"))
         else:
             self._odswiez()
 
@@ -262,4 +263,4 @@ class PanelBoczny(QtWidgets.QWidget):
 
     def pokaz_postep(self, ulamek, opis):
         self.pasek.setValue(int(100 * ulamek))
-        self.pasek.setFormat(opis)
+        self.pasek.setFormat(T(opis))

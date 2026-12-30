@@ -12,6 +12,7 @@ X biegnie w prawo wzdłuż długości, Y do góry. Wszystko w milimetrach.
 import re
 
 from . import biblioteka as bib
+from enclosure_studio.jezyk import T
 
 FORMAT, WERSJA = "GeneratorPudelek.karta", "1.0"
 KATEGORIE = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Anteny", "Zasilanie", "Własne")
@@ -29,7 +30,7 @@ USB = {
     "usb_micro": ("micro-USB", (8.0, 3.0, 0.6), (10.6, 8.5, 25.6, 1.5), "norma", 0.4),
     "usb_mini": ("mini-USB", (7.5, 3.6, 0.6), (11.0, 8.5, 27.0, 1.5), "norma", 0.4),
 }
-ZLACZA = {**{k: v[0] for k, v in USB.items()}, "sma": "SMA na krawędzi płytki", "prostokatne": "Inne, prostokątne", "okragle": "Inne, okrągłe"}
+ZLACZA = {**{k: v[0] for k, v in USB.items()}, "sma": T("SMA na krawędzi płytki"), "prostokatne": T("Inne, prostokątne"), "okragle": T("Inne, okrągłe")}
 
 LICZBA, TEKST, LISTA = "liczba", "tekst", "lista"
 _POLOZENIE = {"x": (LICZBA, -20, 400), "y": (LICZBA, -20, 400)}
@@ -52,9 +53,9 @@ WYMAGANE = {"otwory": ("x", "y", "srednica"), "elementy": ("nazwa", "x", "y", "d
 _KLUCZE = {"format", "wersja", "nazwa", "skrot", "kategoria", "opis", "plytka", "gora", "dol", "ekran", "antena", "zdjecia", "uwagi", *_POLA}
 
 JAK_ZMIERZYC = {
-    "plytka.dlugosc": "zmierz suwmiarką dłuższy bok laminatu, bez wystających gniazd", "plytka.szerokosc": "zmierz suwmiarką krótszy bok laminatu",
-    "plytka.grubosc": "zmierz grubość samego laminatu, zwykle 1,0 albo 1,6 mm", "gora": "zmierz od górnej powierzchni laminatu do najwyższego elementu",
-    "dol": "zmierz od spodu laminatu do końca najdłuższego pinu albo lutu",
+    "plytka.dlugosc": T("zmierz suwmiarką dłuższy bok laminatu, bez wystających gniazd"), "plytka.szerokosc": T("zmierz suwmiarką krótszy bok laminatu"),
+    "plytka.grubosc": T("zmierz grubość samego laminatu, zwykle 1,0 albo 1,6 mm"), "gora": T("zmierz od górnej powierzchni laminatu do najwyższego elementu"),
+    "dol": T("zmierz od spodu laminatu do końca najdłuższego pinu albo lutu"),
 }
 
 
@@ -86,14 +87,14 @@ def zrodlo(pole):
 def sprawdz(k):
     """Zdania opisujące wszystkie błędy naraz, żeby poprawiać plik jeden raz, a nie po jednym polu."""
     if not isinstance(k, dict) or k.get("format") != FORMAT:
-        return [f"pole „format” musi mieć wartość „{FORMAT}”"]
-    bledy = [f"nieznane pole „{q}”; dozwolone: {', '.join(sorted(_KLUCZE))}" for q in sorted(set(k) - _KLUCZE)]
+        return [T("pole „format” musi mieć wartość „{0}”").format(FORMAT)]
+    bledy = [T("nieznane pole „{0}”; dozwolone: {1}").format(q, ', '.join(sorted(_KLUCZE))) for q in sorted(set(k) - _KLUCZE)]
     if str(k.get("wersja", "")).split(".")[0] != WERSJA.split(".")[0]:
-        bledy.append(f"pole „wersja” musi mieć wartość „{WERSJA}”")
+        bledy.append(T("pole „wersja” musi mieć wartość „{0}”").format(WERSJA))
     if not str(k.get("nazwa") or "").strip():
-        bledy.append("brakuje pola „nazwa”")
+        bledy.append(T("brakuje pola „nazwa”"))
     if k.get("kategoria", "Własne") not in KATEGORIE:
-        bledy.append(f"nieznana kategoria „{k.get('kategoria')}”; dozwolone: {', '.join(KATEGORIE)}")
+        bledy.append(T("nieznana kategoria „{0}”; dozwolone: {1}").format(k.get('kategoria'), ', '.join(KATEGORIE)))
     bledy += _sprawdz_obiekt("plytka", k.get("plytka") or {}, _OPIS_PLYTKI, ("dlugosc", "szerokosc"))
     for nazwa in ("gora", "dol"):
         bledy += _sprawdz_pole(nazwa, k.get(nazwa), (LICZBA, 0, 100))
@@ -103,38 +104,38 @@ def sprawdz(k):
         if k.get(nazwa):
             bledy += _sprawdz_obiekt(nazwa, k[nazwa], pola, wymagane)
     if not isinstance(k.get("zdjecia") or {}, dict) or set(k.get("zdjecia") or {}) - set(STRONY):
-        bledy.append("pole „zdjecia” może mieć tylko „gora” i „dol” z nazwami plików")
+        bledy.append(T("pole „zdjecia” może mieć tylko „gora” i „dol” z nazwami plików"))
     return bledy or _sprawdz_polozenia(k)
 
 
 def _sprawdz_liste(nazwa, lista, pola):
     if not isinstance(lista, list):
-        return [f"pole „{nazwa}” musi być listą"]
+        return [T("pole „{0}” musi być listą").format(nazwa)]
     return [b for i, q in enumerate(lista) for b in _sprawdz_obiekt(f"{nazwa}[{i}]", q, pola, WYMAGANE[nazwa])]
 
 
 def _sprawdz_obiekt(sciezka, q, pola, wymagane):
     if not isinstance(q, dict):
-        return [f"{sciezka}: musi być obiektem z polami {', '.join(pola)}"]
-    bledy = [f"{sciezka}: nieznane pole „{n}”; dozwolone: {', '.join(pola)}" for n in sorted(set(q) - set(pola))]
-    bledy += [f"{sciezka}.{n}: brakuje pola; gdy nie znasz wartości, wpisz null" for n in wymagane if n not in q]
+        return [T("{0}: musi być obiektem z polami {1}").format(sciezka, ', '.join(pola))]
+    bledy = [T("{0}: nieznane pole „{1}”; dozwolone: {2}").format(sciezka, n, ', '.join(pola)) for n in sorted(set(q) - set(pola))]
+    bledy += [T("{0}.{1}: brakuje pola; gdy nie znasz wartości, wpisz null").format(sciezka, n) for n in wymagane if n not in q]
     return bledy + [b for n, opis in pola.items() if n in q for b in _sprawdz_pole(f"{sciezka}.{n}", q[n], opis)]
 
 
 def _sprawdz_pole(sciezka, pole, opis):
     if opis == TEKST:
-        return [] if isinstance(pole, str) and pole.strip() else [f"{sciezka}: musi być niepustym tekstem"]
+        return [] if isinstance(pole, str) and pole.strip() else [T("{0}: musi być niepustym tekstem").format(sciezka)]
     if isinstance(opis, tuple) and opis[0] != LICZBA:
-        return [] if pole in opis else [f"{sciezka}: wartość „{pole}” jest nieznana; dozwolone: {', '.join(opis)}"]
+        return [] if pole in opis else [T("{0}: wartość „{1}” jest nieznana; dozwolone: {2}").format(sciezka, pole, ', '.join(opis))]
     if isinstance(pole, dict) and (set(pole) - {"wartosc", "zrodlo", "tolerancja", "uwaga"} or pole.get("zrodlo", "zalozenie") not in ZRODLA):
-        return [f"{sciezka}: zapis wymiaru to {{\"wartosc\": liczba, \"zrodlo\": jedno z: {', '.join(ZRODLA)}}}"]
+        return [T("{0}: zapis wymiaru to {{\"wartosc\": liczba, \"zrodlo\": jedno z: {1}}}").format(sciezka, ', '.join(ZRODLA))]
     v = wartosc(pole)
     if v is None:
         return []
     if isinstance(v, bool) or not isinstance(v, (int, float)):
-        return [f"{sciezka}: „{v}” nie jest liczbą"]
+        return [T("{0}: „{1}” nie jest liczbą").format(sciezka, v)]
     _, od, do = opis
-    return [] if od <= v <= do else [f"{sciezka}: {v:g} mm jest poza zakresem {od}–{do} mm"]
+    return [] if od <= v <= do else [T("{0}: {1:g} mm jest poza zakresem {2}–{3} mm").format(sciezka, v, od, do)]
 
 
 def _sprawdz_polozenia(k):
@@ -148,14 +149,14 @@ def _sprawdz_polozenia(k):
             x, y = wartosc(q.get("x")), wartosc(q.get("y"))
             zapas = 15.0 if nazwa == "elementy" else 0.0
             if x is not None and not -zapas <= x <= dl + zapas or y is not None and not -zapas <= y <= szer + zapas:
-                bledy.append(f"{nazwa}[{i}]: punkt ({x}, {y}) leży poza płytką {dl:g} × {szer:g} mm")
+                bledy.append(T("{0}[{1}]: punkt ({2}, {3}) leży poza płytką {4:g} × {5:g} mm").format(nazwa, i, x, y, dl, szer))
     for i, z in enumerate(k.get("zlacza") or []):
         granica, s = (szer if z["krawedz"] in ("lewa", "prawa") else dl), wartosc(z.get("srodek"))
         if s is not None and s > granica:
-            bledy.append(f"zlacza[{i}].srodek: {s:g} mm wychodzi poza krawędź „{z['krawedz']}” o długości {granica:g} mm")
+            bledy.append(T("zlacza[{0}].srodek: {1:g} mm wychodzi poza krawędź „{2}” o długości {3:g} mm").format(i, s, z['krawedz'], granica))
         for pole in {"prostokatne": ("szerokosc", "wysokosc"), "okragle": ("srednica",)}.get(z["rodzaj"], ()):
             if pole not in z:
-                bledy.append(f"zlacza[{i}]: rodzaj „{z['rodzaj']}” wymaga pola „{pole}”")
+                bledy.append(T("zlacza[{0}]: rodzaj „{1}” wymaga pola „{2}”").format(i, z['rodzaj'], pole))
     return bledy
 
 
@@ -185,12 +186,12 @@ def _wymiary(k):
 def _jak(k, sciezka):
     m = re.match(r"(\w+)\[(\d+)\]\.(\w+)", sciezka)
     if not m:
-        return "zmierz ten wymiar ekranu"
+        return T("zmierz ten wymiar ekranu")
     lista, i, pole = m.group(1), int(m.group(2)), m.group(3)
-    nazwa = k[lista][i].get("nazwa") or {"otwory": f"otwór {i + 1}", "zlacza": ZLACZA.get(k[lista][i].get("rodzaj"), "złącze")}.get(lista, f"{lista} {i + 1}")
-    opis = {"x": "odległość od lewej krawędzi płytki", "y": "odległość od dolnej krawędzi płytki", "srednica": "średnica", "wystaje": "o ile gniazdo wystaje poza krawędź laminatu",
-            "srodek": "odległość osi złącza od początku krawędzi", "wysokosc": "wysokość nad laminatem"}.get(pole, pole)
-    return f"{nazwa}: zmierz, {opis}"
+    nazwa = k[lista][i].get("nazwa") or {"otwory": T("otwór {0}").format(i + 1), "zlacza": ZLACZA.get(k[lista][i].get("rodzaj"), T("złącze"))}.get(lista, f"{lista} {i + 1}")
+    opis = {"x": T("odległość od lewej krawędzi płytki"), "y": T("odległość od dolnej krawędzi płytki"), "srednica": T("średnica"), "wystaje": T("o ile gniazdo wystaje poza krawędź laminatu"),
+            "srodek": T("odległość osi złącza od początku krawędzi"), "wysokosc": T("wysokość nad laminatem")}.get(pole, pole)
+    return T("{0}: zmierz, {1}").format(nazwa, opis)
 
 
 # ------------------------------------------------------------------ zamiana na wpis biblioteki
@@ -240,14 +241,14 @@ def definicja(k, ident=None):
     if bledy:
         raise BladKarty(bledy)
     b, plytka = _Budowa(k), k["plytka"]
-    b.wymiar("pcb_dl", plytka.get("dlugosc"), "Długość płytki", krytyczny=True)
-    b.wymiar("pcb_szer", plytka.get("szerokosc"), "Szerokość płytki", krytyczny=True)
-    b.wymiar("pcb_gr", plytka.get("grubosc"), "Grubość laminatu", 1.6)
-    b.wymiar("wys_gora", k.get("gora"), "Najwyższy element nad laminatem", krytyczny=True)
-    b.wymiar("wys_dol", k.get("dol"), "Piny i luty pod laminatem", krytyczny=True)
-    b.bryla("płytka", "plytka", [0, 0, 0], ["pcb_dl", "pcb_szer", "pcb_gr"], "#1F6B4A")
-    otwory = [{"x": b.wymiar(f"otwor{i}_x", q.get("x"), f"Otwór {i}: od lewej krawędzi"), "y": b.wymiar(f"otwor{i}_y", q.get("y"), f"Otwór {i}: od dolnej krawędzi"),
-               "srednica": b.wymiar(f"otwor{i}_sr", q.get("srednica"), f"Otwór {i}: średnica")} for i, q in enumerate(k.get("otwory") or [], 1)]
+    b.wymiar("pcb_dl", plytka.get("dlugosc"), T("Długość płytki"), krytyczny=True)
+    b.wymiar("pcb_szer", plytka.get("szerokosc"), T("Szerokość płytki"), krytyczny=True)
+    b.wymiar("pcb_gr", plytka.get("grubosc"), T("Grubość laminatu"), 1.6)
+    b.wymiar("wys_gora", k.get("gora"), T("Najwyższy element nad laminatem"), krytyczny=True)
+    b.wymiar("wys_dol", k.get("dol"), T("Piny i luty pod laminatem"), krytyczny=True)
+    b.bryla(T("płytka"), "plytka", [0, 0, 0], ["pcb_dl", "pcb_szer", "pcb_gr"], "#1F6B4A")
+    otwory = [{"x": b.wymiar(f"otwor{i}_x", q.get("x"), T("Otwór {0}: od lewej krawędzi").format(i)), "y": b.wymiar(f"otwor{i}_y", q.get("y"), T("Otwór {0}: od dolnej krawędzi").format(i)),
+               "srednica": b.wymiar(f"otwor{i}_sr", q.get("srednica"), T("Otwór {0}: średnica").format(i))} for i, q in enumerate(k.get("otwory") or [], 1)]
     _elementy(b, k)
     for i, z in enumerate(k.get("zlacza") or [], 1):
         _zlacze(b, i, z)
@@ -258,7 +259,7 @@ def definicja(k, ident=None):
         _ekran(b, k["ekran"])
     nazwa = k["nazwa"].strip()
     d = {"schemat": bib.SCHEMAT_ELEMENTU, "id": ident or identyfikator(nazwa), "nazwa": nazwa, "skrot": (k.get("skrot") or nazwa).strip()[:18], "kategoria": k.get("kategoria", "Własne"),
-         "opis": k.get("opis") or "Płytka opisana kartą podzespołu.", "wymiary": b.wymiary, "bryly": b.bryly, "otwory": otwory, "zlacza": b.zlacza, "strefy": _strefy(k), "przylacza": _przylacza(b, k),
+         "opis": k.get("opis") or T("Płytka opisana kartą podzespołu."), "wymiary": b.wymiary, "bryly": b.bryly, "otwory": otwory, "zlacza": b.zlacza, "strefy": _strefy(k), "przylacza": _przylacza(b, k),
          "mocowanie": _mocowanie(k, otwory), "nakladki": _nakladki(k), "zdjecia": [], "uwagi": [str(u) for u in k.get("uwagi") or []]}
     bib.sprawdz_podzespol(d)
     return d
@@ -266,7 +267,7 @@ def definicja(k, ident=None):
 
 def _elementy(b, k):
     """Opisane elementy trafiają na swoje miejsca; resztę płytki zajmuje jedno pudło, bo lepiej zostawić za dużo miejsca niż za mało."""
-    for strona, wys, nazwa, barwa in (("gora", "wys_gora", "elementy", "#30353C"), ("dol", "wys_dol", "piny i luty", "#B9BDC2")):
+    for strona, wys, nazwa, barwa in (("gora", "wys_gora", "elementy", "#30353C"), ("dol", "wys_dol", T("piny i luty"), "#B9BDC2")):
         # Element bez wysokości przykryje zbiorcze pudło, które sięga najwyższego punktu płytki.
         opisane = [q for q in k.get("elementy") or [] if q.get("strona", "gora") == strona and wartosc(q.get("wysokosc")) is not None]
         for q in opisane:
@@ -301,13 +302,13 @@ def _zlacze(b, i, z):
     nazwa, rodzaj = z.get("nazwa") or ZLACZA[z["rodzaj"]], z["rodzaj"]
     id_, p = b.ident(nazwa), f"zl{i}"
     os_, zwrot = KRAWEDZIE[z["krawedz"]]
-    srodek = b.wymiar(f"{p}_srodek", z.get("srodek"), f"{nazwa}: oś od początku krawędzi", krytyczny=True)
-    wystaje = b.wymiar(f"{p}_wystaje", z.get("wystaje"), f"{nazwa}: wysunięcie poza płytkę", krytyczny=True)
+    srodek = b.wymiar(f"{p}_srodek", z.get("srodek"), T("{0}: oś od początku krawędzi").format(nazwa), krytyczny=True)
+    wystaje = b.wymiar(f"{p}_wystaje", z.get("wystaje"), T("{0}: wysunięcie poza płytkę").format(nazwa), krytyczny=True)
     if rodzaj == "sma":
         _sma(b, p, id_, nazwa, z, os_, zwrot, srodek, wystaje)
         return
     ksztalt, wys = _gniazdo(b, p, nazwa, z)
-    os_z = b.wymiar(f"{p}_os_z", z.get("os_od_spodu"), f"{nazwa}: wysokość osi od spodu laminatu", f"pcb_gr + {wys}/2" if z.get("strona", "gora") == "gora" else f"-{wys}/2", krytyczny=True)
+    os_z = b.wymiar(f"{p}_os_z", z.get("os_od_spodu"), T("{0}: wysokość osi od spodu laminatu").format(nazwa), f"pcb_gr + {wys}/2" if z.get("strona", "gora") == "gora" else f"-{wys}/2", krytyczny=True)
     opis = {"id": id_, "nazwa": nazwa, "rodzaj": rodzaj, "punkt": _punkt(os_, zwrot, wystaje, srodek, os_z), "os": [zwrot if n == os_ else 0 for n in range(3)],
             "sciana_od_czola": f"-({wystaje} - {LUZ_DO_SCIANKI})", "gniazdo": ksztalt}
     wtyczka = _wtyczka(b, p, nazwa, z)
@@ -321,16 +322,16 @@ def _zlacze(b, i, z):
 def _gniazdo(b, p, nazwa, z):
     """(kształt otworu, nazwa wymiaru wysokości) gniazda."""
     if z["rodzaj"] == "okragle":
-        sr = b.wymiar(f"{p}_sr", z.get("srednica"), f"{nazwa}: średnica gniazda", krytyczny=True)
+        sr = b.wymiar(f"{p}_sr", z.get("srednica"), T("{0}: średnica gniazda").format(nazwa), krytyczny=True)
         return {"ksztalt": "okrag", "srednica": sr}, sr
     if z["rodzaj"] in USB:
         szer, wys, r = USB[z["rodzaj"]][1]
-        b.wymiar(f"{p}_szer", z.get("szerokosc"), f"{nazwa}: szerokość gniazda", szer)
-        b.wymiar(f"{p}_wys", z.get("wysokosc"), f"{nazwa}: wysokość gniazda", wys)
+        b.wymiar(f"{p}_szer", z.get("szerokosc"), T("{0}: szerokość gniazda").format(nazwa), szer)
+        b.wymiar(f"{p}_wys", z.get("wysokosc"), T("{0}: wysokość gniazda").format(nazwa), wys)
     else:
         r = 0.5
-        b.wymiar(f"{p}_szer", z.get("szerokosc"), f"{nazwa}: szerokość gniazda", krytyczny=True)
-        b.wymiar(f"{p}_wys", z.get("wysokosc"), f"{nazwa}: wysokość gniazda", krytyczny=True)
+        b.wymiar(f"{p}_szer", z.get("szerokosc"), T("{0}: szerokość gniazda").format(nazwa), krytyczny=True)
+        b.wymiar(f"{p}_wys", z.get("wysokosc"), T("{0}: wysokość gniazda").format(nazwa), krytyczny=True)
     return {"ksztalt": "prostokat", "szer": f"{p}_szer", "wys": f"{p}_wys", "r": r}, f"{p}_wys"
 
 
@@ -338,16 +339,16 @@ def _wtyczka(b, p, nazwa, z):
     if z["rodzaj"] in USB:
         szer, wys, dl, r = USB[z["rodzaj"]][2]
         zr = USB[z["rodzaj"]][3]
-        pola = (("szer", "wtyczka_szerokosc", szer, "szerokość"), ("wys", "wtyczka_wysokosc", wys, "wysokość"), ("dl", "wtyczka_dlugosc", dl, "długość"))
+        pola = (("szer", "wtyczka_szerokosc", szer, T("szerokość")), ("wys", "wtyczka_wysokosc", wys, T("wysokość")), ("dl", "wtyczka_dlugosc", dl, T("długość")))
         for krotko, pole, liczba, opis in pola:
-            tekst = f"{nazwa}: {opis} obudowy wtyczki"
+            tekst = T("{0}: {1} obudowy wtyczki").format(nazwa, opis)
             b.wymiar(f"{p}_wt_{krotko}", z[pole], tekst) if pole in z else b.stala(f"{p}_wt_{krotko}", liczba, zr, tekst)
         return {"ksztalt": "prostokat", "szer": f"{p}_wt_szer", "wys": f"{p}_wt_wys", "r": r, "dlugosc": f"{p}_wt_dl"}
     if not {"wtyczka_szerokosc", "wtyczka_wysokosc"} <= set(z):
         return None
-    b.wymiar(f"{p}_wt_szer", z["wtyczka_szerokosc"], f"{nazwa}: szerokość wtyczki", krytyczny=True)
-    b.wymiar(f"{p}_wt_wys", z["wtyczka_wysokosc"], f"{nazwa}: wysokość wtyczki", krytyczny=True)
-    b.wymiar(f"{p}_wt_dl", z.get("wtyczka_dlugosc"), f"{nazwa}: długość wtyczki", 30.0)
+    b.wymiar(f"{p}_wt_szer", z["wtyczka_szerokosc"], T("{0}: szerokość wtyczki").format(nazwa), krytyczny=True)
+    b.wymiar(f"{p}_wt_wys", z["wtyczka_wysokosc"], T("{0}: wysokość wtyczki").format(nazwa), krytyczny=True)
+    b.wymiar(f"{p}_wt_dl", z.get("wtyczka_dlugosc"), T("{0}: długość wtyczki").format(nazwa), 30.0)
     return {"ksztalt": "prostokat", "szer": f"{p}_wt_szer", "wys": f"{p}_wt_wys", "r": 1.0, "dlugosc": f"{p}_wt_dl"}
 
 
@@ -366,37 +367,37 @@ def _bryla_zlacza(b, nazwa, os_, zwrot, wystaje, srodek, szer, os_z, wys, w_glab
 
 def _sma(b, p, id_, nazwa, z, os_, zwrot, srodek, wystaje):
     """Gniazdo SMA lutowane na krawędzi: kwadratowy kołnierz za ścianką, gwint przez ściankę."""
-    os_z = b.wymiar(f"{p}_os_z", z.get("os_od_spodu"), f"{nazwa}: oś od spodu laminatu", 1.8, krytyczny=True)
-    kolnierz = b.stala(f"{p}_kolnierz", 2.25, "zalozenie", f"{nazwa}: lico kołnierza od krawędzi płytki", True)
-    bok = b.stala(f"{p}_kolnierz_bok", 6.5, "zalozenie", f"{nazwa}: bok kołnierza")
-    gwint = b.stala(f"{p}_gwint", 6.35, "norma", f"{nazwa}: średnica gwintu 1/4″-36")
-    nakretka = b.stala(f"{p}_nakretka", 9.3, "zalozenie", f"{nazwa}: nakrętka wtyku po narożnikach")
+    os_z = b.wymiar(f"{p}_os_z", z.get("os_od_spodu"), T("{0}: oś od spodu laminatu").format(nazwa), 1.8, krytyczny=True)
+    kolnierz = b.stala(f"{p}_kolnierz", 2.25, "zalozenie", T("{0}: lico kołnierza od krawędzi płytki").format(nazwa), True)
+    bok = b.stala(f"{p}_kolnierz_bok", 6.5, "zalozenie", T("{0}: bok kołnierza").format(nazwa))
+    gwint = b.stala(f"{p}_gwint", 6.35, "norma", T("{0}: średnica gwintu 1/4″-36").format(nazwa))
+    nakretka = b.stala(f"{p}_nakretka", 9.3, "zalozenie", T("{0}: nakrętka wtyku po narożnikach").format(nazwa))
     b.zlacza.append({"id": id_, "nazwa": nazwa, "rodzaj": "sma", "punkt": _punkt(os_, zwrot, wystaje, srodek, os_z), "os": [zwrot if n == os_ else 0 for n in range(3)],
                      "sciana_od_czola": f"-({wystaje} - {kolnierz} - {LUZ_DO_SCIANKI})", "wtyk_od_czola": f"-({wystaje} - {kolnierz} - 2.0)", "gniazdo": {"ksztalt": "okrag", "srednica": gwint},
                      "wtyczka": {"ksztalt": "okrag", "srednica": nakretka, "dlugosc": 39},
                      "uszczelka": {"gwint": gwint, "kolnierz": f"{bok}*1.4142", "kolnierz_od_czola": f"-({wystaje} - {kolnierz})"}})
-    _bryla_zlacza(b, f"kołnierz: {nazwa}", os_, zwrot, kolnierz, srodek, bok, os_z, bok, 0, rola="twarde")
+    _bryla_zlacza(b, T("kołnierz: {0}").format(nazwa), os_, zwrot, kolnierz, srodek, bok, os_z, bok, 0, rola="twarde")
     _bryla_zlacza(b, nazwa, os_, zwrot, wystaje, srodek, gwint, os_z, gwint, 0, "walec", od_krawedzi=-2.25)
 
 
 def _na_plytce(b, i, q, sygnal):
     p, slowo = ("dioda" if sygnal else "przycisk") + str(i), "dioda" if sygnal else "przycisk"
-    x = b.wymiar(f"{p}_x", q.get("x"), f"{slowo.capitalize()} {q['nazwa']}: od lewej krawędzi")
-    y = b.wymiar(f"{p}_y", q.get("y"), f"{slowo.capitalize()} {q['nazwa']}: od dolnej krawędzi")
-    wys = b.wymiar(f"{p}_wys", q.get("wysokosc"), f"{slowo.capitalize()} {q['nazwa']}: wysokość nad laminatem", 0.8 if sygnal else 2.0)
+    x = b.wymiar(f"{p}_x", q.get("x"), T("{0} {1}: od lewej krawędzi").format(slowo.capitalize(), q['nazwa']))
+    y = b.wymiar(f"{p}_y", q.get("y"), T("{0} {1}: od dolnej krawędzi").format(slowo.capitalize(), q['nazwa']))
+    wys = b.wymiar(f"{p}_wys", q.get("wysokosc"), T("{0} {1}: wysokość nad laminatem").format(slowo.capitalize(), q['nazwa']), 0.8 if sygnal else 2.0)
     b.zlacza.append({"id": b.ident(q["nazwa"]), "nazwa": f"{slowo} {q['nazwa']}", "rodzaj": "dostep", **({"sygnal": "dioda"} if sygnal else {}), "domyslnie": "brak", "punkt": [x, y, f"pcb_gr + {wys}"],
                      "os": [0, 0, 1], "sciana_od_czola": 0, "gniazdo": {"ksztalt": "okrag", "srednica": 2.0 if sygnal else 2.6}})
 
 
 def _ekran(b, q):
-    x, y = b.wymiar("ekran_x", q.get("x"), "Obraz ekranu: od lewej krawędzi płytki", krytyczny=True), b.wymiar("ekran_y", q.get("y"), "Obraz ekranu: od dolnej krawędzi płytki", krytyczny=True)
-    szer, wys = b.wymiar("ekran_szer", q.get("szerokosc"), "Szerokość obrazu", krytyczny=True), b.wymiar("ekran_wys", q.get("wysokosc"), "Wysokość obrazu", krytyczny=True)
-    gr = b.wymiar("ekran_gr", q.get("grubosc"), "Szkło ekranu nad laminatem", krytyczny=True)
+    x, y = b.wymiar("ekran_x", q.get("x"), T("Obraz ekranu: od lewej krawędzi płytki"), krytyczny=True), b.wymiar("ekran_y", q.get("y"), T("Obraz ekranu: od dolnej krawędzi płytki"), krytyczny=True)
+    szer, wys = b.wymiar("ekran_szer", q.get("szerokosc"), T("Szerokość obrazu"), krytyczny=True), b.wymiar("ekran_wys", q.get("wysokosc"), T("Wysokość obrazu"), krytyczny=True)
+    gr = b.wymiar("ekran_gr", q.get("grubosc"), T("Szkło ekranu nad laminatem"), krytyczny=True)
     # Bez wymiarów szkła przyjmujemy 1 mm brzegu wokół obrazu; prawdziwe szkło jest zwykle większe, więc okno na pewno się w nim zmieści.
-    sx, sy = b.wymiar("szklo_x", q.get("szklo_x"), "Szkło: od lewej krawędzi", "ekran_x - 1"), b.wymiar("szklo_y", q.get("szklo_y"), "Szkło: od dolnej krawędzi", "ekran_y - 1")
-    ss, sw = b.wymiar("szklo_szer", q.get("szklo_szerokosc"), "Szerokość szkła", "ekran_szer + 2"), b.wymiar("szklo_wys", q.get("szklo_wysokosc"), "Wysokość szkła", "ekran_wys + 2")
-    b.bryla("szkło ekranu", "twarde", [sx, sy, "pcb_gr"], [f"{sx} + {ss}", f"{sy} + {sw}", f"pcb_gr + {gr}"], "#2B3038")
-    b.zlacza.append({"id": b.ident("okno"), "nazwa": "okno wyświetlacza", "rodzaj": "okno", "punkt": [f"{x} + {szer}/2", f"{y} + {wys}/2", f"pcb_gr + {gr}"], "os": [0, 0, 1], "sciana_od_czola": 0.5,
+    sx, sy = b.wymiar("szklo_x", q.get("szklo_x"), T("Szkło: od lewej krawędzi"), "ekran_x - 1"), b.wymiar("szklo_y", q.get("szklo_y"), T("Szkło: od dolnej krawędzi"), "ekran_y - 1")
+    ss, sw = b.wymiar("szklo_szer", q.get("szklo_szerokosc"), T("Szerokość szkła"), "ekran_szer + 2"), b.wymiar("szklo_wys", q.get("szklo_wysokosc"), T("Wysokość szkła"), "ekran_wys + 2")
+    b.bryla(T("szkło ekranu"), "twarde", [sx, sy, "pcb_gr"], [f"{sx} + {ss}", f"{sy} + {sw}", f"pcb_gr + {gr}"], "#2B3038")
+    b.zlacza.append({"id": b.ident("okno"), "nazwa": T("okno wyświetlacza"), "rodzaj": "okno", "punkt": [f"{x} + {szer}/2", f"{y} + {wys}/2", f"pcb_gr + {gr}"], "os": [0, 0, 1], "sciana_od_czola": 0.5,
                      "gniazdo": {"ksztalt": "prostokat", "szer": szer, "wys": wys, "r": 0.8}, "szklo": {"szer": ss, "wys": sw}})
 
 
@@ -406,7 +407,7 @@ def _strefy(k):
         return []
     x, y, dl, szer = (wartosc(q.get(n)) or 0.0 for n in ("x", "y", "dlugosc", "szerokosc"))
     s = STREFA_ANTENY
-    return [{"rodzaj": "antena", "nazwa": "strefa anteny WiFi", "od": [x - s, y - s, f"pcb_gr - {s}"], "do": [x + dl + s, y + szer + s, f"pcb_gr + {s}"]}]
+    return [{"rodzaj": "antena", "nazwa": T("strefa anteny WiFi"), "od": [x - s, y - s, f"pcb_gr - {s}"], "do": [x + dl + s, y + szer + s, f"pcb_gr + {s}"]}]
 
 
 def _przylacza(b, k):

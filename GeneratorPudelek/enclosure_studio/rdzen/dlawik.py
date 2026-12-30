@@ -9,6 +9,7 @@ Dławiki metryczne mają ten sam kształt otworu i gwint 60°.
 import math
 
 from .ksztalty import DODAJ, OTWOR, gwint, pryzmat, walec
+from enclosure_studio.jezyk import T
 
 KAT_PG, KAT_METRYCZNY = 80.0, 60.0
 ZAPAS_GWINTU = 1.0           # tuleja dłuższa od gwintu dławika, żeby kołnierz dławika na pewno docisnął uszczelkę
@@ -24,7 +25,7 @@ def zarys_gwintu(skok, r_rdzen, r_szczyt, kat=KAT_PG, dno=None):
     bok = (r_szczyt - r1) * math.tan(math.radians(kat / 2))
     dno = min(dno or skok / 16, 0.8 * (0.49 * skok - bok))
     if r1 <= 0 or dno <= 0:
-        raise ValueError("gwint jest za głęboki na swój skok")
+        raise ValueError(T("gwint jest za głęboki na swój skok"))
     return [(r1, -dno - bok), (r_szczyt, -dno), (r_szczyt, dno), (r1, dno + bok)], (r1 + r_szczyt) / 2
 
 
@@ -69,16 +70,16 @@ def ksztalty(p, pas, z, wew, u):
     wysun, wsun, zew = wysuniecie(p, pas), wew - tyl, wew + p["sciana"]
     rdzen, szczyt = q["gwint_rdzen"] / 2 + p["luz_gwintu"], q["gwint_sr"] / 2 + p["luz_gwintu"]
     wynik = [
-        pryzmat("korpus", DODAJ, _osmiokat(promien_czola(q)), czolo, zew - 0.3, u, "kołnierz dławika", e, rozszerzenie=wysun + 0.3),
-        walec("korpus", DODAJ, 0, 0, q["gwint_sr"] / 2 + SCIANKA_TULEI, tyl, wew + 0.3, u, "tuleja dławika", e, min(wsun, 4.0)),
-        gwint("korpus", 0, 0, rdzen, szczyt, q["gwint_skok"], tyl - q["gwint_skok"], czolo + q["gwint_skok"], u, f"gwint {z.nazwa}", e, zarys(q)),
-        walec("korpus", OTWOR, 0, 0, rdzen, tyl - 1, czolo + 1, u, f"rdzeń {z.nazwa}", e),
-        walec("korpus", OTWOR, 0, 0, rdzen, czolo - (szczyt - rdzen) - FAZA, czolo + 0.01, u, f"faza {z.nazwa}", e, szczyt - rdzen + FAZA),
+        pryzmat("korpus", DODAJ, _osmiokat(promien_czola(q)), czolo, zew - 0.3, u, T("kołnierz dławika"), e, rozszerzenie=wysun + 0.3),
+        walec("korpus", DODAJ, 0, 0, q["gwint_sr"] / 2 + SCIANKA_TULEI, tyl, wew + 0.3, u, T("tuleja dławika"), e, min(wsun, 4.0)),
+        gwint("korpus", 0, 0, rdzen, szczyt, q["gwint_skok"], tyl - q["gwint_skok"], czolo + q["gwint_skok"], u, T("gwint {0}").format(z.nazwa), e, zarys(q)),
+        walec("korpus", OTWOR, 0, 0, rdzen, tyl - 1, czolo + 1, u, T("rdzeń {0}").format(z.nazwa), e),
+        walec("korpus", OTWOR, 0, 0, rdzen, czolo - (szczyt - rdzen) - FAZA, czolo + 0.01, u, T("faza {0}").format(z.nazwa), e, szczyt - rdzen + FAZA),
     ]
     if p["podkladki_dlawikow"]:
         nazwa = f"podkladka_{e}"
-        wynik += [walec(nazwa, DODAJ, 0, 0, promien_czola(q) - 0.6, czolo, czolo + p["podkladka_gr"], u, "podkładka dławika", e),
-                  walec(nazwa, OTWOR, 0, 0, q["gwint_sr"] / 2 + 0.1, czolo - 1, czolo + p["podkladka_gr"] + 1, u, "otwór podkładki", e)]
+        wynik += [walec(nazwa, DODAJ, 0, 0, promien_czola(q) - 0.6, czolo, czolo + p["podkladka_gr"], u, T("podkładka dławika"), e),
+                  walec(nazwa, OTWOR, 0, 0, q["gwint_sr"] / 2 + 0.1, czolo - 1, czolo + p["podkladka_gr"] + 1, u, T("otwór podkładki"), e)]
     return wynik, _uwagi(p, pas, z, czolo - tyl)
 
 
@@ -86,13 +87,13 @@ def _uwagi(p, pas, z, dlugosc):
     q, uwagi = z.panel, []
     zwoje = min(dlugosc, q["gwint_dl"]) / q["gwint_skok"]
     if zwoje < MIN_ZWOJOW:
-        uwagi.append(("ostrzezenie", f"{z.nazwa}: gwint ma tylko {zwoje:.1f} zwoju"))
+        uwagi.append(("ostrzezenie", T("{0}: gwint ma tylko {1:.1f} zwoju").format(z.nazwa, zwoje)))
     trzyma = (q["gwint_dl"] - p["podkladka_gr"]) / q["gwint_skok"]
     if p["podkladki_dlawikow"] and trzyma < MIN_ZWOJOW:
-        uwagi.append(("ostrzezenie", f"{z.nazwa}: podkładka {p['podkladka_gr']:.1f} mm zostawia w ściance {trzyma:.1f} zwoju; daj cieńszą"))
+        uwagi.append(("ostrzezenie", T("{0}: podkładka {1:.1f} mm zostawia w ściance {2:.1f} zwoju; daj cieńszą").format(z.nazwa, p['podkladka_gr'], trzyma)))
     dol = z.punkt[2] - zasieg(p, pas, q) + p["dno"]
     if dol < -0.05:
-        uwagi.append(("blad", f"{z.nazwa}: kołnierz wychodzi {-dol:.1f} mm poniżej dna; podnieś dławik"))
+        uwagi.append(("blad", T("{0}: kołnierz wychodzi {1:.1f} mm poniżej dna; podnieś dławik").format(z.nazwa, -dol)))
     return uwagi
 
 

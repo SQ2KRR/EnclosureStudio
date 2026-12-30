@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass
 
 from ..rdzen.przestrzen import iloczyn, wektorowy
+from enclosure_studio.jezyk import T
 
 
 @dataclass(frozen=True)
@@ -29,12 +30,12 @@ class Rzut:
 
 
 RZUTY = {
-    "gora": Rzut("Góra", (1, 0, 0), (0, 1, 0), (0, 1)),
-    "dol": Rzut("Dół", (1, 0, 0), (0, -1, 0), (0, 1)),
-    "przod": Rzut("Przód", (1, 0, 0), (0, 0, 1), (0, 2)),
-    "tyl": Rzut("Tył", (-1, 0, 0), (0, 0, 1), (0, 2)),
-    "lewo": Rzut("Lewo", (0, -1, 0), (0, 0, 1), (1, 2)),
-    "prawo": Rzut("Prawo", (0, 1, 0), (0, 0, 1), (1, 2)),
+    "gora": Rzut(T("Góra"), (1, 0, 0), (0, 1, 0), (0, 1)),
+    "dol": Rzut(T("Dół"), (1, 0, 0), (0, -1, 0), (0, 1)),
+    "przod": Rzut(T("Przód"), (1, 0, 0), (0, 0, 1), (0, 2)),
+    "tyl": Rzut(T("Tył"), (-1, 0, 0), (0, 0, 1), (0, 2)),
+    "lewo": Rzut(T("Lewo"), (0, -1, 0), (0, 0, 1), (1, 2)),
+    "prawo": Rzut(T("Prawo"), (0, 1, 0), (0, 0, 1), (1, 2)),
 }
 
 

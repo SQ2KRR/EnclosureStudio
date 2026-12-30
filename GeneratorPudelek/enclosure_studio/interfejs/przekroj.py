@@ -3,6 +3,7 @@
 import FreeCAD as App
 import MeshPart
 
+from ..jezyk import znak
 from ..bryly import elementy, zespol as zs
 from ..bryly.prymitywy import granice
 from .qt import QtCore, QtGui
@@ -38,7 +39,7 @@ class Przekroj:
         """Współrzędna płaszczyzny w układzie obudowy, np. „Z = 12,4 mm”."""
         i = next(n for n in range(3) if n not in rzut.osie)
         d = self.glebokosc(rzut) * rzut.ku_widzowi[i]
-        return f"{'XYZ'[i]} = {d:.1f} mm".replace(".", ",")
+        return f"{'XYZ'[i]} = {d:.1f} mm".replace(".", znak())
 
     def _biezacy_klucz(self, rzut):
         return id(self.zespol), rzut.nazwa, round(self.glebokosc(rzut), 2)

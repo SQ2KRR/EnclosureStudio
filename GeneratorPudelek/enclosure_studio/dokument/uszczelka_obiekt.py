@@ -12,8 +12,9 @@ from ..bryly.prymitywy import drut_prostokata
 from ..rdzen import uszczelka as obl
 from ..rdzen import uszczelka_zlacza
 from .obiekty import BARWY, WidokStudia, _Bezstanowy
+from enclosure_studio.jezyk import T
 
-GRUPA = "Uszczelka"
+GRUPA = T("Uszczelka")
 MATERIALY = {v[0]: k for k, v in obl.MATERIALY.items()}
 PRZEKROJE = {v: k for k, v in obl.PRZEKROJE.items()}
 
@@ -25,25 +26,25 @@ class UszczelkaTPU(_Bezstanowy):
 
     @staticmethod
     def _wlasciwosci(obj):
-        dane = (("App::PropertyLink", "Szkic", "Zamknięty kontur osi uszczelki; pusty = prostokąt z wymiarów", None),
-                ("App::PropertyLength", "Dlugosc", "Długość osi uszczelki", 80.0), ("App::PropertyLength", "Szerokosc", "Szerokość osi uszczelki", 50.0),
-                ("App::PropertyLength", "Promien", "Promień naroży osi", 6.0), ("App::PropertyLength", "SzerokoscPrzekroju", "Szerokość przekroju", 2.4),
-                ("App::PropertyLength", "WysokoscPrzekroju", "Wysokość przekroju w stanie swobodnym", 2.5),
-                ("App::PropertyFloat", "Scisk", "Nominalny ścisk w procentach", 20.0),
-                ("App::PropertyFloat", "WypelnienieRowka", "Największe wypełnienie rowka w procentach", 90.0),
-                ("App::PropertyFloat", "UdzialMaterialu", "Udział materiału w przekroju w procentach", 40.0))
+        dane = (("App::PropertyLink", "Szkic", T("Zamknięty kontur osi uszczelki; pusty = prostokąt z wymiarów"), None),
+                ("App::PropertyLength", "Dlugosc", T("Długość osi uszczelki"), 80.0), ("App::PropertyLength", "Szerokosc", T("Szerokość osi uszczelki"), 50.0),
+                ("App::PropertyLength", "Promien", T("Promień naroży osi"), 6.0), ("App::PropertyLength", "SzerokoscPrzekroju", T("Szerokość przekroju"), 2.4),
+                ("App::PropertyLength", "WysokoscPrzekroju", T("Wysokość przekroju w stanie swobodnym"), 2.5),
+                ("App::PropertyFloat", "Scisk", T("Nominalny ścisk w procentach"), 20.0),
+                ("App::PropertyFloat", "WypelnienieRowka", T("Największe wypełnienie rowka w procentach"), 90.0),
+                ("App::PropertyFloat", "UdzialMaterialu", T("Udział materiału w przekroju w procentach"), 40.0))
         for typ, nazwa, opis, wartosc in dane:
             obj.addProperty(typ, nazwa, GRUPA, opis)
             if wartosc is not None:
                 setattr(obj, nazwa, wartosc)
-        obj.addProperty("App::PropertyEnumeration", "Przekroj", GRUPA, "Kształt przekroju")
+        obj.addProperty("App::PropertyEnumeration", "Przekroj", GRUPA, T("Kształt przekroju"))
         obj.Przekroj = list(PRZEKROJE)
-        obj.addProperty("App::PropertyEnumeration", "Material", GRUPA, "Materiał uszczelki")
+        obj.addProperty("App::PropertyEnumeration", "Material", GRUPA, T("Materiał uszczelki"))
         obj.Material = list(MATERIALY)
-        for nazwa, opis in (("RowekSzerokosc", "Szerokość rowka"), ("RowekGlebokosc", "Głębokość rowka"), ("WysokoscPoScisku", "Wysokość po ściśnięciu")):
-            obj.addProperty("App::PropertyLength", nazwa, "Wynik", opis)
+        for nazwa, opis in (("RowekSzerokosc", T("Szerokość rowka")), ("RowekGlebokosc", T("Głębokość rowka")), ("WysokoscPoScisku", T("Wysokość po ściśnięciu"))):
+            obj.addProperty("App::PropertyLength", nazwa, T("Wynik"), opis)
             obj.setEditorMode(nazwa, 1)
-        obj.addProperty("App::PropertyString", "Docisk", "Wynik", "Szacowana siła docisku")
+        obj.addProperty("App::PropertyString", "Docisk", T("Wynik"), T("Szacowana siła docisku"))
         obj.setEditorMode("Docisk", 1)
 
     def execute(self, obj):
@@ -56,7 +57,7 @@ class UszczelkaTPU(_Bezstanowy):
             obj.Placement = obj.Szkic.Placement
         obj.RowekSzerokosc, obj.RowekGlebokosc, obj.WysokoscPoScisku = r.szerokosc, r.glebokosc, r.wysokosc_po
         q = obl.nacisk_liniowy(rodzaj, szer, wys, obj.Scisk, MATERIALY[obj.Material], _procent(obj.UdzialMaterialu, 10, 100))
-        obj.Docisk = f"ok. {q * drut.Length:.0f} N na obwodzie {drut.Length:.0f} mm (szacunek)"
+        obj.Docisk = T("ok. {0:.0f} N na obwodzie {1:.0f} mm (szacunek)").format(q * drut.Length, drut.Length)
 
 
 class RowekUszczelki(_Bezstanowy):
@@ -64,12 +65,12 @@ class RowekUszczelki(_Bezstanowy):
 
     def __init__(self, obj, uszczelka):
         obj.Proxy = self
-        obj.addProperty("App::PropertyLink", "Uszczelka", GRUPA, "Uszczelka, dla której powstaje rowek").Uszczelka = uszczelka
+        obj.addProperty("App::PropertyLink", "Uszczelka", GRUPA, T("Uszczelka, dla której powstaje rowek")).Uszczelka = uszczelka
 
     def execute(self, obj):
         u = obj.Uszczelka
         if u.RowekGlebokosc.Value < 0.01:
-            raise ValueError("uszczelka płaska nie potrzebuje rowka")
+            raise ValueError(T("uszczelka płaska nie potrzebuje rowka"))
         obj.Shape = uszczelki.rowek_narzedzie(_os_uszczelki(u), u.RowekSzerokosc.Value, u.RowekGlebokosc.Value)
         obj.Placement = u.Placement
 
@@ -79,10 +80,10 @@ class PierscienTPU(_Bezstanowy):
 
     def __init__(self, obj):
         obj.Proxy = self
-        for nazwa, opis in (("SrednicaWewnetrzna", "Otwór na gwint złącza; o ok. 5% mniejszy od gwintu"), ("SrednicaZewnetrzna", "Średnica zewnętrzna, większa od kołnierza"),
-                            ("Grubosc", "Grubość przed dociśnięciem")):
+        for nazwa, opis in (("SrednicaWewnetrzna", T("Otwór na gwint złącza; o ok. 5% mniejszy od gwintu")), ("SrednicaZewnetrzna", T("Średnica zewnętrzna, większa od kołnierza")),
+                            ("Grubosc", T("Grubość przed dociśnięciem"))):
             obj.addProperty("App::PropertyLength", nazwa, GRUPA, opis)
-        obj.addProperty("App::PropertyInteger", "Sztuk", GRUPA, "Ile sztuk ułożyć na stole")
+        obj.addProperty("App::PropertyInteger", "Sztuk", GRUPA, T("Ile sztuk ułożyć na stole"))
 
     def execute(self, obj):
         q = uszczelka_zlacza.Pierscien(obj.SrednicaWewnetrzna.Value, obj.SrednicaZewnetrzna.Value, obj.Grubosc.Value)
@@ -94,10 +95,10 @@ class RamkaTPU(_Bezstanowy):
 
     def __init__(self, obj):
         obj.Proxy = self
-        for nazwa, opis in (("SzerokoscOtworu", "Otwór na złącze: szerokość"), ("WysokoscOtworu", "Otwór na złącze: wysokość"), ("PromienNaroza", "Promień naroży otworu; połowa wysokości daje owal"),
-                            ("SzerokoscGumy", "Szerokość gumy wokół otworu"), ("Grubosc", "Grubość przed dociśnięciem")):
+        for nazwa, opis in (("SzerokoscOtworu", T("Otwór na złącze: szerokość")), ("WysokoscOtworu", T("Otwór na złącze: wysokość")), ("PromienNaroza", T("Promień naroży otworu; połowa wysokości daje owal")),
+                            ("SzerokoscGumy", T("Szerokość gumy wokół otworu")), ("Grubosc", T("Grubość przed dociśnięciem"))):
             obj.addProperty("App::PropertyLength", nazwa, GRUPA, opis)
-        obj.addProperty("App::PropertyInteger", "Sztuk", GRUPA, "Ile sztuk ułożyć na stole")
+        obj.addProperty("App::PropertyInteger", "Sztuk", GRUPA, T("Ile sztuk ułożyć na stole"))
 
     def execute(self, obj):
         q = uszczelka_zlacza.Ramka(*(getattr(obj, n).Value for n in ("SzerokoscOtworu", "WysokoscOtworu", "PromienNaroza", "SzerokoscGumy", "Grubosc")))
@@ -115,7 +116,7 @@ def _os_uszczelki(obj):
         return drut_prostokata(-dx, -dy, dx, dy, obj.Promien.Value)
     druty = [w for w in obj.Szkic.Shape.Wires if w.isClosed()]
     if len(druty) != 1:
-        raise ValueError("szkic uszczelki musi zawierać dokładnie jeden zamknięty kontur")
+        raise ValueError(T("szkic uszczelki musi zawierać dokładnie jeden zamknięty kontur"))
     s = druty[0].copy()
     s.Placement = obj.Szkic.Placement.inverse().multiply(s.Placement)
     return Part.Wire(Part.sortEdges(s.Edges)[0])
@@ -130,17 +131,17 @@ class WidokUszczelki(WidokStudia):
 
 def utworz(doc, szkic=None, z_rowkiem=True, **wartosci):
     """Dodaje uszczelkę (i narzędzie rowka) jako jedną operację do cofnięcia."""
-    doc.openTransaction("Generator Pudełek: uszczelka TPU")
+    doc.openTransaction(T("Generator Pudełek: uszczelka TPU"))
     try:
         u = doc.addObject("Part::FeaturePython", "UszczelkaTPU")
         UszczelkaTPU(u)
-        u.Label = "Uszczelka TPU"
+        u.Label = T("Uszczelka TPU")
         u.Szkic = szkic
         for nazwa, wartosc in wartosci.items():
             setattr(u, nazwa, wartosc)
         doc.recompute()
         if "Invalid" in u.State or u.Shape.isNull():
-            raise RuntimeError("z tego konturu nie da się zbudować uszczelki; zwiększ promień naroży albo zmniejsz przekrój")
+            raise RuntimeError(T("z tego konturu nie da się zbudować uszczelki; zwiększ promień naroży albo zmniejsz przekrój"))
         rowek = _dodaj_rowek(doc, u) if z_rowkiem and PRZEKROJE[u.Przekroj] != "plaski" else None
         doc.recompute()
     except Exception:
@@ -152,7 +153,7 @@ def utworz(doc, szkic=None, z_rowkiem=True, **wartosci):
 
 
 def utworz_pierscien(doc, q, sztuk, nazwa):
-    doc.openTransaction("Generator Pudełek: uszczelka złącza")
+    doc.openTransaction(T("Generator Pudełek: uszczelka złącza"))
     try:
         u = doc.addObject("Part::FeaturePython", "UszczelkaZlacza")
         if isinstance(q, uszczelka_zlacza.Ramka):
@@ -164,7 +165,7 @@ def utworz_pierscien(doc, q, sztuk, nazwa):
         u.Label, u.Grubosc, u.Sztuk = nazwa, q.gr, sztuk
         doc.recompute()
         if "Invalid" in u.State or u.Shape.isNull():
-            raise RuntimeError("średnica zewnętrzna musi być większa od wewnętrznej")
+            raise RuntimeError(T("średnica zewnętrzna musi być większa od wewnętrznej"))
     except Exception:
         doc.abortTransaction()
         raise
@@ -176,7 +177,7 @@ def utworz_pierscien(doc, q, sztuk, nazwa):
 def _dodaj_rowek(doc, u):
     r = doc.addObject("Part::FeaturePython", "RowekUszczelki")
     RowekUszczelki(r, u)
-    r.Label = "Rowek uszczelki (narzędzie)"
+    r.Label = T("Rowek uszczelki (narzędzie)")
     return r
 
 

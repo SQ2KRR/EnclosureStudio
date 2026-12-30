@@ -1,8 +1,9 @@
 """Wykończenie krawędzi poziomych: osobno dół podstawy, góra pokrywy i styk obu części."""
 
 import math
+from enclosure_studio.jezyk import T
 
-RODZAJE = {"brak": "Ostra", "faza": "Faza", "zaokraglenie": "Zaokrąglenie"}
+RODZAJE = {"brak": T("Ostra"), "faza": T("Faza"), "zaokraglenie": T("Zaokrąglenie")}
 MIN_W_NAROZU = 1.2       # tyle materiału musi zostać między krawędzią zewnętrzną a wnętrzem
 PRZY_LBIE = 0.6          # płaski pas między zagłębieniem łba a fazą lub zaokrągleniem
 ZAPAS_STYKU = 0.6        # prosta część boku pokrywy, żeby krawędź nie doszła do styku

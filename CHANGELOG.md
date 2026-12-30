@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 3.3 — 30.12.2026
+
+- Program, biblioteka części, raporty i opisy montażu po polsku, angielsku i rosyjsku. Język zmienisz w menu dodatku: „Język”. Po zmianie uruchom FreeCAD ponownie.
+- Projekty z wersji 3.2 otwierają się bez zmian, w każdym języku. Kształt i wymiary części są takie same; na próbniku faktur zmieniają się tylko napisy.
+
 ## 3.2 — 30.12.2026
 
 - Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.

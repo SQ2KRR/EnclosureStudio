@@ -9,10 +9,11 @@ import math
 from dataclasses import dataclass
 
 from .przestrzen import SWIAT, Bryla, Uklad
+from enclosure_studio.jezyk import T
 
 DODAJ, PODCIECIE, OTWOR = "dodaj", "podciecie", "otwor"
 # Kształty stojące na zewnątrz obudowy: nie zajmują wnętrza, a faktura omija je gładkim pasem.
-NA_ZEWNATRZ = ("ucho śruby", "ucho montażowe", "żebro", "osłona złącza", "kołnierz złącza", "kołnierz dławika", "pole anteny", "cokół pola anteny", "ramka okna")
+NA_ZEWNATRZ = (T("ucho śruby"), T("ucho montażowe"), T("żebro"), T("osłona złącza"), T("kołnierz złącza"), T("kołnierz dławika"), T("pole anteny"), T("cokół pola anteny"), T("ramka okna"))
 
 
 @dataclass(frozen=True)

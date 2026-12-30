@@ -29,8 +29,9 @@ from .uklad_okna import pokaz_czytelnie
 from .sesja import Sesja
 from .styl import Styl
 from .widok_freecad import WIDOKI as POLECENIA_WIDOKU, KostkaWidokow, WidokFreeCAD
+from enclosure_studio.jezyk import T
 
-FILTR_PROJEKTU = "Projekt Generatora Pudełek (*.json)"
+FILTR_PROJEKTU = T("Projekt Generatora Pudełek (*.json)")
 SRODOWISKO = "EnclosureStudioWorkbench"
 RAMKA_OKNA = 12
 CISZA_PRZED_ZACHOWANIEM = 1500      # ms bez zmian, po których niezapisany projekt trafia na dysk
@@ -80,7 +81,7 @@ def otworz_instrukcje():
     """Otwiera instrukcję PDF w programie, którego użytkownik używa do takich plików."""
     plik = sciezka("dokumentacja", "INSTRUKCJA.pdf")
     if not QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(plik)):
-        QtWidgets.QMessageBox.information(Gui.getMainWindow(), NAZWA, f"Nie udało się otworzyć instrukcji. Plik jest tutaj:\n{plik}")
+        QtWidgets.QMessageBox.information(Gui.getMainWindow(), NAZWA, T("Nie udało się otworzyć instrukcji. Plik jest tutaj:\n{0}").format(plik))
 
 
 def biezace():
@@ -300,9 +301,9 @@ class Studio(QtCore.QObject):
 
     def zapytaj_o_dokument(self, doc):
         if zapis.znajdz_projekt(doc):
-            self.panel.oglos("informacja", f"W dokumencie „{doc.Label}” jest inna obudowa. Bieżący projekt ma nieprzeliczone zmiany.",
-                             ("Otwórz tamtą", "Zamyka bieżący projekt i otwiera obudowę z aktywnego dokumentu.", lambda: _nowe(doc, None)),
-                             ("Zostań tutaj", "Zostawia bieżący projekt na planszy.", lambda: None))
+            self.panel.oglos("informacja", T("W dokumencie „{0}” jest inna obudowa. Bieżący projekt ma nieprzeliczone zmiany.").format(doc.Label),
+                             (T("Otwórz tamtą"), T("Zamyka bieżący projekt i otwiera obudowę z aktywnego dokumentu."), lambda: _nowe(doc, None)),
+                             (T("Zostań tutaj"), T("Zostawia bieżący projekt na planszy."), lambda: None))
 
     def zapisz_dokument(self, polecenie):
         """Zwykły zapis FreeCAD: najpierw bryły, żeby w pliku było to samo, co na planszy, potem jego własne okno zapisu."""
@@ -355,7 +356,7 @@ class Studio(QtCore.QObject):
 
     def nowy_projekt(self):
         self._zacznij(self.sesja.nowy_projekt())
-        self.panel.komunikat("gotowe", "Pusta plansza. Przeciągnij na nią podzespół z biblioteki.")
+        self.panel.komunikat("gotowe", T("Pusta plansza. Przeciągnij na nią podzespół z biblioteki."))
 
     def krok_po_kroku(self):
         okno = OknoPierwszej(self.sesja, self.styl, self.panel)
@@ -365,7 +366,7 @@ class Studio(QtCore.QObject):
             return
         self._zacznij(okno.projekt)
         self.panel.ustaw_tryb("prosty")
-        self.panel.komunikat("gotowe", "Obudowa jest na planszy. Popraw, co chcesz, a potem naciśnij „Przelicz bryły”.")
+        self.panel.komunikat("gotowe", T("Obudowa jest na planszy. Popraw, co chcesz, a potem naciśnij „Przelicz bryły”."))
 
     def nowy_podzespol(self):
         self.okno.biblioteka.nowy_ze_zdjecia()
@@ -373,11 +374,11 @@ class Studio(QtCore.QObject):
     def otworz_szablon(self, klucz):
         self._zacznij(szablony.wczytaj(klucz))
         self._zapisano()
-        self.panel.komunikat("gotowe", f"Otwarto: {self.sesja.projekt['nazwa']}. Naciśnij „Przelicz bryły”, żeby zbudować części.")
+        self.panel.komunikat("gotowe", T("Otwarto: {0}. Naciśnij „Przelicz bryły”, żeby zbudować części.").format(self.sesja.projekt['nazwa']))
 
     def zapisz_json(self):
         start = os.path.join(srodowisko.katalog_projektow(), eksport.nazwa_pliku(self.sesja.projekt["nazwa"]) + ".json")
-        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self.panel, "Zapisz projekt", start, FILTR_PROJEKTU)
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self.panel, T("Zapisz projekt"), start, FILTR_PROJEKTU)
         if plik:
             self.zapisz_json_w(plik if plik.endswith(".json") else plik + ".json")
 
@@ -385,20 +386,20 @@ class Studio(QtCore.QObject):
         try:
             eksport.zapisz_projekt(self.sesja.projekt, plik)
         except OSError as blad:
-            self._ostrzez("Nie zapisano projektu", f"{plik}\n\n{blad}")
+            self._ostrzez(T("Nie zapisano projektu"), f"{plik}\n\n{blad}")
             return
         srodowisko.zapamietaj_projekt(plik)
         self._zapisano()
-        self.panel.komunikat("gotowe", f"Zapisano: {plik}")
+        self.panel.komunikat("gotowe", T("Zapisano: {0}").format(plik))
 
     def zapisz_szablon(self):
-        nazwa, tak = QtWidgets.QInputDialog.getText(self.panel, "Zapisz jako szablon", "Nazwa szablonu:", text=self.sesja.projekt["nazwa"])
+        nazwa, tak = QtWidgets.QInputDialog.getText(self.panel, T("Zapisz jako szablon"), T("Nazwa szablonu:"), text=self.sesja.projekt["nazwa"])
         if tak and nazwa.strip():
             szablony.zapisz(self.sesja.projekt, nazwa.strip())
-            self.panel.komunikat("gotowe", f"Szablon „{nazwa.strip()}” jest już w „Menu”, w gotowych projektach.")
+            self.panel.komunikat("gotowe", T("Szablon „{0}” jest już w „Menu”, w gotowych projektach.").format(nazwa.strip()))
 
     def otworz_json(self):
-        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self.panel, "Otwórz projekt", srodowisko.katalog_projektow(), FILTR_PROJEKTU)
+        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self.panel, T("Otwórz projekt"), srodowisko.katalog_projektow(), FILTR_PROJEKTU)
         if plik:
             self.wczytaj_json(plik)
 
@@ -407,8 +408,8 @@ class Studio(QtCore.QObject):
         try:
             projekt = eksport.wczytaj_projekt(plik)
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as blad:
-            powod = str(blad) if isinstance(blad, (OSError, ValueError)) else "plik jest uszkodzony albo niekompletny"
-            self._ostrzez("Nie otwarto projektu", f"{os.path.basename(plik)}\n\n{powod[:1].upper()}{powod[1:]}.")
+            powod = str(blad) if isinstance(blad, (OSError, ValueError)) else T("plik jest uszkodzony albo niekompletny")
+            self._ostrzez(T("Nie otwarto projektu"), f"{os.path.basename(plik)}\n\n{powod[:1].upper()}{powod[1:]}.")
             return
         # Ta sama nazwa oznacza nowszą wersję tej samej obudowy, więc zostaje w jej dokumencie.
         poprawione = pr.popraw_zakresy(projekt)
@@ -416,9 +417,9 @@ class Studio(QtCore.QObject):
         srodowisko.zapamietaj_projekt(plik)
         self._zapisano()
         if poprawione:
-            self.panel.komunikat("ostrzezenie", f"Otwarto: {projekt['nazwa']}. Wartości spoza bezpiecznego zakresu zmieniono na najbliższe dozwolone: {'; '.join(poprawione)}.")
+            self.panel.komunikat("ostrzezenie", T("Otwarto: {0}. Wartości spoza bezpiecznego zakresu zmieniono na najbliższe dozwolone: {1}.").format(projekt['nazwa'], '; '.join(poprawione)))
         else:
-            self.panel.komunikat("gotowe", f"Otwarto: {projekt['nazwa']}. Naciśnij „Przelicz bryły”, żeby zbudować części.")
+            self.panel.komunikat("gotowe", T("Otwarto: {0}. Naciśnij „Przelicz bryły”, żeby zbudować części.").format(projekt['nazwa']))
 
     def _ostrzez(self, tytul, tresc):
         QtWidgets.QMessageBox.warning(self.panel, tytul, tresc)
@@ -436,11 +437,11 @@ class Studio(QtCore.QObject):
                 QtWidgets.QApplication.processEvents()
                 if self.panel.przerwane:
                     if self.zyje():
-                        self.panel.komunikat("ostrzezenie", "Przerwano. W dokumencie została poprzednia wersja obudowy.")
+                        self.panel.komunikat("ostrzezenie", T("Przerwano. W dokumencie została poprzednia wersja obudowy."))
                     return False
         except Exception as blad:  # noqa: BLE001 — każdy błąd geometrii ma trafić do użytkownika, nie zamknąć edytor
             App.Console.PrintError(f"{NAZWA}: {type(blad).__name__}: {blad}\n")
-            self.panel.komunikat("blad", f"Nie przeliczono obudowy: {blad}. Poprzednia wersja w dokumencie została bez zmian.")
+            self.panel.komunikat("blad", T("Nie przeliczono obudowy: {0}. Poprzednia wersja w dokumencie została bez zmian.").format(blad))
             return False
         finally:
             if self.zyje():
@@ -448,7 +449,7 @@ class Studio(QtCore.QObject):
         if not self.zyje():
             return False
         r = self.sesja.raport
-        self.panel.komunikat("blad" if r.bledy else "gotowe", f"Obudowa przeliczona, błędy: {len(r.bledy)}." if r.bledy else "Obudowa przeliczona.")
+        self.panel.komunikat("blad" if r.bledy else "gotowe", T("Obudowa przeliczona, błędy: {0}.").format(len(r.bledy)) if r.bledy else T("Obudowa przeliczona."))
         return True
 
     def bryly_do_przekroju(self):
@@ -461,12 +462,12 @@ class Studio(QtCore.QObject):
         self.panel.zajety(True)
         try:
             for ulamek, opis in s.kroki_podgladu():
-                self.panel.pokaz_postep(ulamek, f"przekrój: {opis}")
+                self.panel.pokaz_postep(ulamek, T("przekrój: {0}").format(opis))
                 QtWidgets.QApplication.processEvents()
                 if self.panel.przerwane:
                     return None
         except Exception as blad:  # noqa: BLE001 — przekrój jest tylko podglądem, więc błąd kończy się komunikatem
-            self.panel.komunikat("blad", f"Nie policzono przekroju: {blad}")
+            self.panel.komunikat("blad", T("Nie policzono przekroju: {0}").format(blad))
             return None
         finally:
             if self.zyje():
@@ -519,17 +520,17 @@ class Studio(QtCore.QObject):
     def narzedzia(self):
         """Wszystko, co dawniej było ikonami na pasku: (nazwa, podpowiedź, akcja)."""
         return [
-            ("Komora bateryjna…", "1–3 ogniwa 18650, 26650 lub AA, korek i styki.", self.komora_bateryjna),
-            ("Uszczelka z wymiarów albo szkicu…", "Uszczelka TPU na dowolny wymiar: prostokątna, okrągła albo wzdłuż zaznaczonego szkicu.", self.uszczelka),
-            ("Uszczelka złącza na wymiar…", "Pierścień albo ramka z TPU do złącza panelowego: okrągła, prostokątna lub owalna.", self.pierscienie),
-            ("Zapisz części z TPU…", "Zapisuje same uszczelki tej obudowy, każdą w osobnym pliku 3MF, bez liczenia reszty brył.", self.zapisz_tpu), None,
-            ("Próbniki i próbki faktur…", "Małe wydruki do sprawdzenia luzów, otworów, zatrzasków, uszczelek i faktur, zanim wydrukujesz całą obudowę.", self.probniki),
-            ("Poprawki z wydruku…", "Coś wyszło za ciasno albo za luźno? Podaj zmierzony wymiar albo ocenę, a program poprawi właściwy luz i zapisze go w profilu drukarki.", self.poprawki),
-            ("Wydrukowane części", "Otwiera listę wydrukowanych części. Po zmianie projektu widać na niej, które trzeba wydrukować ponownie.", self.wydruki),
-            ("Faktury powierzchni", "Otwiera zakładkę z siedmioma wzorami powierzchni.", lambda: self.panel.pokaz_strone("faktura")), None,
-            ("Kopia do Wzorów Powierzchni", "Przekazuje do Wzorów Powierzchni kopię części zaznaczonej w drzewie modelu.", przekaz),
-            ("Niezależna kopia brył", "Dodaje do dokumentu kopię części bez związku z projektem, do dalszej obróbki w FreeCAD.", lambda: self.panel.kopia_bryl()), None,
-            ("Eksport…", "Zapisuje części do STEP, STL, 3MF i DXF.", self.eksportuj),
+            (T("Komora bateryjna…"), T("1–3 ogniwa 18650, 26650 lub AA, korek i styki."), self.komora_bateryjna),
+            (T("Uszczelka z wymiarów albo szkicu…"), T("Uszczelka TPU na dowolny wymiar: prostokątna, okrągła albo wzdłuż zaznaczonego szkicu."), self.uszczelka),
+            (T("Uszczelka złącza na wymiar…"), T("Pierścień albo ramka z TPU do złącza panelowego: okrągła, prostokątna lub owalna."), self.pierscienie),
+            (T("Zapisz części z TPU…"), T("Zapisuje same uszczelki tej obudowy, każdą w osobnym pliku 3MF, bez liczenia reszty brył."), self.zapisz_tpu), None,
+            (T("Próbniki i próbki faktur…"), T("Małe wydruki do sprawdzenia luzów, otworów, zatrzasków, uszczelek i faktur, zanim wydrukujesz całą obudowę."), self.probniki),
+            (T("Poprawki z wydruku…"), T("Coś wyszło za ciasno albo za luźno? Podaj zmierzony wymiar albo ocenę, a program poprawi właściwy luz i zapisze go w profilu drukarki."), self.poprawki),
+            (T("Wydrukowane części"), T("Otwiera listę wydrukowanych części. Po zmianie projektu widać na niej, które trzeba wydrukować ponownie."), self.wydruki),
+            (T("Faktury powierzchni"), T("Otwiera zakładkę z siedmioma wzorami powierzchni."), lambda: self.panel.pokaz_strone("faktura")), None,
+            (T("Kopia do Wzorów Powierzchni"), T("Przekazuje do Wzorów Powierzchni kopię części zaznaczonej w drzewie modelu."), przekaz),
+            (T("Niezależna kopia brył"), T("Dodaje do dokumentu kopię części bez związku z projektem, do dalszej obróbki w FreeCAD."), lambda: self.panel.kopia_bryl()), None,
+            (T("Eksport…"), T("Zapisuje części do STEP, STL, 3MF i DXF."), self.eksportuj),
         ]
 
     def instrukcja(self):

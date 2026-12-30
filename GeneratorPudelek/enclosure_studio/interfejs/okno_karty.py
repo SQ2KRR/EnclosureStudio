@@ -11,27 +11,28 @@ import os
 
 from ..dokument import skrzynka, srodowisko
 from ..rdzen import karta, paczki
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
 from .kontrolki import Komunikat, Liczba, Lista, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, przewijana
 from .panel_diod import wiersz
 from .plansza_karty import PlanszaKarty, proporcja
 from .qt import QtCore, QtGui, QtWidgets
+from enclosure_studio.jezyk import T
 
-ZRODLA = {"pomiar": "zmierzone", "karta": "z karty katalogowej", "zdjecie": "ze zdjęcia", "zalozenie": "szacowane"}
-NARZEDZIA = {"zaznacz": "Zaznacz", "otwory": "Otwór", "zlacza": "Złącze", "elementy": "Element", "przyciski": "Przycisk", "diody": "Dioda", "wyprowadzenia": "Przewód", "ekran": "Ekran", "antena": "Antena"}
+ZRODLA = {"pomiar": T("zmierzone"), "karta": T("z karty katalogowej"), "zdjecie": T("ze zdjęcia"), "zalozenie": T("szacowane")}
+NARZEDZIA = {"zaznacz": T("Zaznacz"), "otwory": T("Otwór"), "zlacza": T("Złącze"), "elementy": T("Element"), "przyciski": T("Przycisk"), "diody": T("Dioda"), "wyprowadzenia": T("Przewód"), "ekran": T("Ekran"), "antena": T("Antena")}
 JAK_WSKAZAC = {
-    "zaznacz": "Kliknij coś na płytce, żeby to poprawić albo przesunąć.", "otwory": "Kliknij środek otworu montażowego.", "zlacza": "Kliknij gniazdo przy krawędzi płytki.",
-    "elementy": "Przeciągnij prostokąt wokół wysokiego elementu.", "przyciski": "Kliknij mikroprzycisk, który ma być dostępny z zewnątrz.", "diody": "Kliknij diodę, którą chcesz widzieć.",
-    "wyprowadzenia": "Kliknij pin, z którego wychodzi przewód.", "ekran": "Przeciągnij prostokąt po świecącej części ekranu.", "antena": "Przeciągnij prostokąt wokół anteny WiFi.",
+    "zaznacz": T("Kliknij coś na płytce, żeby to poprawić albo przesunąć."), "otwory": T("Kliknij środek otworu montażowego."), "zlacza": T("Kliknij gniazdo przy krawędzi płytki."),
+    "elementy": T("Przeciągnij prostokąt wokół wysokiego elementu."), "przyciski": T("Kliknij mikroprzycisk, który ma być dostępny z zewnątrz."), "diody": T("Kliknij diodę, którą chcesz widzieć."),
+    "wyprowadzenia": T("Kliknij pin, z którego wychodzi przewód."), "ekran": T("Przeciągnij prostokąt po świecącej części ekranu."), "antena": T("Przeciągnij prostokąt wokół anteny WiFi."),
 }
-POLA = {"x": "Od lewej krawędzi", "y": "Od dolnej krawędzi", "srednica": "Średnica", "dlugosc": "Długość", "szerokosc": "Szerokość", "wysokosc": "Wysokość", "srodek": "Oś od początku krawędzi", "wystaje": "Wystaje poza płytkę",
-        "os_od_spodu": "Oś od spodu płytki", "grubosc": "Szkło nad płytką", "wtyczka_szerokosc": "Szerokość wtyczki", "wtyczka_wysokosc": "Wysokość wtyczki", "wtyczka_dlugosc": "Długość wtyczki",
-        "szklo_x": "Szkło od lewej", "szklo_y": "Szkło od dołu", "szklo_szerokosc": "Szerokość szkła", "szklo_wysokosc": "Wysokość szkła"}
-NAZWY_OPCJI = {"gora": "Od góry", "dol": "Od spodu", "lewa": "Lewa", "prawa": "Prawa", "dolna": "Dolna", "gorna": "Górna", **karta.ZLACZA}
+POLA = {"x": T("Od lewej krawędzi"), "y": T("Od dolnej krawędzi"), "srednica": T("Średnica"), "dlugosc": T("Długość"), "szerokosc": T("Szerokość"), "wysokosc": T("Wysokość"), "srodek": T("Oś od początku krawędzi"), "wystaje": T("Wystaje poza płytkę"),
+        "os_od_spodu": T("Oś od spodu płytki"), "grubosc": T("Szkło nad płytką"), "wtyczka_szerokosc": T("Szerokość wtyczki"), "wtyczka_wysokosc": T("Wysokość wtyczki"), "wtyczka_dlugosc": T("Długość wtyczki"),
+        "szklo_x": T("Szkło od lewej"), "szklo_y": T("Szkło od dołu"), "szklo_szerokosc": T("Szerokość szkła"), "szklo_wysokosc": T("Wysokość szkła")}
+NAZWY_OPCJI = {"gora": T("Od góry"), "dol": T("Od spodu"), "lewa": T("Lewa"), "prawa": T("Prawa"), "dolna": T("Dolna"), "gorna": T("Górna"), **karta.ZLACZA}
 NOWE = {"otwory": {"srednica": (3.0, "zalozenie")}, "zlacza": {"rodzaj": "usb_c", "strona": "gora", "wystaje": (None, "")}, "elementy": {"nazwa": "element", "wysokosc": (None, "")},
         "przyciski": {"nazwa": "BOOT", "wysokosc": (2.0, "zalozenie")}, "diody": {"nazwa": "PWR", "wysokosc": (0.8, "zalozenie")}, "wyprowadzenia": {"nazwa": "GND", "strona": "dol"}, "ekran": {"grubosc": (None, "")}, "antena": {}}
 JAKOSC_ZDJECIA = 88
-FILTR_ZDJEC, FILTR_KARTY = "Zdjęcia (*.jpg *.jpeg *.png)", "Karta podzespołu (*.json)"
+FILTR_ZDJEC, FILTR_KARTY = T("Zdjęcia (*.jpg *.jpeg *.png)"), T("Karta podzespołu (*.json)")
 
 
 def _zapis(liczba, zrodlo):
@@ -41,12 +42,12 @@ def _zapis(liczba, zrodlo):
 class PoleWymiaru(QtWidgets.QWidget):
     """Liczba i jej źródło. Wpisana ręcznie staje się pomiarem; „podaj” znaczy, że jeszcze jej nie ma."""
 
-    def __init__(self, zakres, pole, zmieniono, pusta="podaj"):
+    def __init__(self, zakres, pole, zmieniono, pusta=T("podaj")):
         super().__init__()
         self.pusta = zakres[0] - 1.0
-        self.liczba = dymek(Liczba(self.pusta, zakres[1], self.pusta), T("karta_wymiar"))
+        self.liczba = dymek(Liczba(self.pusta, zakres[1], self.pusta), podp("karta_wymiar"))
         self.liczba.setSpecialValueText(pusta)
-        self.zrodlo = Lista(ZRODLA, "pomiar", podpowiedz=T("karta_zrodlo"))
+        self.zrodlo = Lista(ZRODLA, "pomiar", podpowiedz=podp("karta_zrodlo"))
         self.zrodlo.setMinimumContentsLength(4)
         self.setLayout(poziom(self.liczba, self.zrodlo, odstep=4))
         self.ustaw(pole)
@@ -70,7 +71,7 @@ class OknoKarty(QtWidgets.QDialog):
     def __init__(self, biblioteka, styl, rodzic, wczytana=None):
         super().__init__(rodzic)
         self.biblioteka, self.styl, self.k, self.zapisany, self.pliki_zdjec = biblioteka, styl, wczytana or karta.nowa(), None, {}
-        self.setWindowTitle("Nowy podzespół ze zdjęcia")
+        self.setWindowTitle(T("Nowy podzespół ze zdjęcia"))
         self.setStyleSheet(styl.arkusz())
         self.setMinimumSize(1080, 680)
         self.plansza = PlanszaKarty(styl)
@@ -88,12 +89,12 @@ class OknoKarty(QtWidgets.QDialog):
     # ---- budowa okna
 
     def _lewa(self):
-        self.strony = Wybor({"gora": "Widok z góry", "dol": "Widok od spodu"}, "gora", podpowiedz=T("karta_strona"), opis="Strona płytki")
+        self.strony = Wybor({"gora": T("Widok z góry"), "dol": T("Widok od spodu")}, "gora", podpowiedz=podp("karta_strona"), opis=T("Strona płytki"))
         self.strony.wybrano.connect(self._zmien_strone)
-        self.zdjecie = guzik("Wczytaj zdjęcie…", self._wczytaj_zdjecie, podpowiedz=T("karta_zdjecie"))
-        self.prostuj = guzik("Prostuj zdjęcie", self._prostuj, "glowny", T("karta_prostuj"))
-        self.naroza = guzik("Popraw naroża", self._popraw_naroza, podpowiedz=T("karta_naroza"))
-        self.narzedzia = Wybor(NARZEDZIA, "zaznacz", 9, ciasny=True, podpowiedz=T("karta_narzedzia"), opis="Co wskazujesz na płytce")
+        self.zdjecie = guzik(T("Wczytaj zdjęcie…"), self._wczytaj_zdjecie, podpowiedz=podp("karta_zdjecie"))
+        self.prostuj = guzik(T("Prostuj zdjęcie"), self._prostuj, "glowny", podp("karta_prostuj"))
+        self.naroza = guzik(T("Popraw naroża"), self._popraw_naroza, podpowiedz=podp("karta_naroza"))
+        self.narzedzia = Wybor(NARZEDZIA, "zaznacz", 9, ciasny=True, podpowiedz=podp("karta_narzedzia"), opis=T("Co wskazujesz na płytce"))
         self.narzedzia.wybrano.connect(self._zmien_narzedzie)
         self.wskazowka = etykieta("", "drugi", True)
         uklad = pion(poziom(self.strony, None, self.zdjecie, self.naroza, self.prostuj), self.narzedzia, self.wskazowka, self.plansza, odstep=6)
@@ -102,28 +103,28 @@ class OknoKarty(QtWidgets.QDialog):
 
     def _prawa(self):
         k = self.k
-        self.nazwa = dymek(QtWidgets.QLineEdit(k["nazwa"]), T("karta_nazwa"))
-        self.nazwa.setPlaceholderText("np. ESP32-C3 SuperMini")
+        self.nazwa = dymek(QtWidgets.QLineEdit(k["nazwa"]), podp("karta_nazwa"))
+        self.nazwa.setPlaceholderText(T("np. ESP32-C3 SuperMini"))
         self.nazwa.textChanged.connect(lambda t: self._ustaw(k, "nazwa", t, plansza=False))
-        self.kategoria = Lista({q: q for q in karta.KATEGORIE}, k["kategoria"])
+        self.kategoria = Lista({q: T(q) for q in karta.KATEGORIE}, k["kategoria"])
         self.kategoria.wybrano.connect(lambda v: self._ustaw(k, "kategoria", v, plansza=False))
-        plytka = Sekcja("1  Płytka").dodaj(wiersz("Nazwa", self.nazwa, "karta_nazwa"), wiersz("Grupa", self.kategoria, "karta_kategoria"))
+        plytka = Sekcja(T("1  Płytka")).dodaj(wiersz(T("Nazwa"), self.nazwa, "karta_nazwa"), wiersz(T("Grupa"), self.kategoria, "karta_kategoria"))
         self.pola = {}
-        for obiekt, n, opis, zakres in ((k["plytka"], "dlugosc", "Długość", (5, 400)), (k["plytka"], "szerokosc", "Szerokość", (5, 400)), (k["plytka"], "grubosc", "Grubość laminatu", (0.4, 6)),
-                                        (k, "gora", "Najwyżej nad płytką", (0, 100)), (k, "dol", "Najniżej pod płytką", (0, 100))):
+        for obiekt, n, opis, zakres in ((k["plytka"], "dlugosc", T("Długość"), (5, 400)), (k["plytka"], "szerokosc", T("Szerokość"), (5, 400)), (k["plytka"], "grubosc", T("Grubość laminatu"), (0.4, 6)),
+                                        (k, "gora", T("Najwyżej nad płytką"), (0, 100)), (k, "dol", T("Najniżej pod płytką"), (0, 100))):
             pole = PoleWymiaru(zakres, obiekt.get(n), lambda v, q=obiekt, m=n: self._ustaw(q, m, v))
             self.pola[n] = pole
             plytka.dodaj(wiersz(opis, pole, f"karta_{n}"))
-        self.wybrany = Sekcja("2  Wskazany element")
+        self.wybrany = Sekcja(T("2  Wskazany element"))
         self.srodek_wybranego = pion(odstep=5)
         self.wybrany.dodaj(self.srodek_wybranego)
         self.lista_brakow = pion(odstep=4)
-        self.stan = Sekcja("3  Czego brakuje").dodaj(self.lista_brakow)
+        self.stan = Sekcja(T("3  Czego brakuje")).dodaj(self.lista_brakow)
         tresc = przewijana(pion(plytka, self.wybrany, self.stan, None, odstep=8))
-        self.zapisz = guzik("Dodaj do mojej biblioteki", self._zapisz, "glowny", T("karta_zapisz"))
-        self.paczka = guzik("Zapisz jako paczkę…", self._zapisz_paczke, podpowiedz=T("karta_paczka"))
-        stopka = pion(poziom(guzik("Wczytaj kartę…", self._wczytaj_karte, podpowiedz=T("karta_wczytaj")), guzik("Zapisz kartę…", self._zapisz_karte, podpowiedz=T("karta_zapisz_plik"))), self.paczka,
-                      poziom(guzik("Zamknij", self.reject, podpowiedz=T("zamknij_okno")), self.zapisz))
+        self.zapisz = guzik(T("Dodaj do mojej biblioteki"), self._zapisz, "glowny", podp("karta_zapisz"))
+        self.paczka = guzik(T("Zapisz jako paczkę…"), self._zapisz_paczke, podpowiedz=podp("karta_paczka"))
+        stopka = pion(poziom(guzik(T("Wczytaj kartę…"), self._wczytaj_karte, podpowiedz=podp("karta_wczytaj")), guzik(T("Zapisz kartę…"), self._zapisz_karte, podpowiedz=podp("karta_zapisz_plik"))), self.paczka,
+                      poziom(guzik(T("Zamknij"), self.reject, podpowiedz=podp("zamknij_okno")), self.zapisz))
         prawa = QtWidgets.QWidget()
         prawa.setFixedWidth(400)
         prawa.setLayout(pion(tresc, stopka, odstep=8))
@@ -152,20 +153,20 @@ class OknoKarty(QtWidgets.QDialog):
         self.prostuj.setVisible(naroza)
         self.narzedzia.setEnabled(not naroza)
         self.naroza.setVisible(self.plansza.strona in self.plansza.proste and self.plansza.strona in self.plansza.zdjecia)
-        self.wskazowka.setText("Przeciągnij cztery znaczniki na rogi płytki, wpisz jej długość i naciśnij „Prostuj zdjęcie”." if naroza else JAK_WSKAZAC[self.plansza.tryb])
+        self.wskazowka.setText(T("Przeciągnij cztery znaczniki na rogi płytki, wpisz jej długość i naciśnij „Prostuj zdjęcie”.") if naroza else JAK_WSKAZAC[self.plansza.tryb])
         self.plansza.update()
 
     def _odswiez_stan(self):
         oproznij(self.lista_brakow)
         bledy, braki = karta.sprawdz(self.k), karta.braki(self.k)
         for b in bledy:
-            self.lista_brakow.addWidget(Komunikat(self.styl, "blad", "Wpisz nazwę podzespołu." if "„nazwa”" in b else b[:1].upper() + b[1:] + "."))
+            self.lista_brakow.addWidget(Komunikat(self.styl, "blad", T("Wpisz nazwę podzespołu.") if "„nazwa”" in b else b[:1].upper() + b[1:] + "."))
         for _, jak in braki:
             self.lista_brakow.addWidget(Komunikat(self.styl, "ostrzezenie", jak[:1].upper() + jak[1:] + "."))
         if not bledy and not braki:
-            self.lista_brakow.addWidget(Komunikat(self.styl, "gotowe", "Komplet. Podzespół można dodać do biblioteki."))
+            self.lista_brakow.addWidget(Komunikat(self.styl, "gotowe", T("Komplet. Podzespół można dodać do biblioteki.")))
         if not self.k["otwory"] and not bledy:
-            self.lista_brakow.addWidget(Komunikat(self.styl, "informacja", "Bez otworów montażowych płytkę przytrzymają szyny. Przy dłuższych bokach, na 3 mm od krawędzi, od spodu nie może być pinów. Jeśli są, wskaż je w widoku od spodu narzędziem Element."))
+            self.lista_brakow.addWidget(Komunikat(self.styl, "informacja", T("Bez otworów montażowych płytkę przytrzymają szyny. Przy dłuższych bokach, na 3 mm od krawędzi, od spodu nie może być pinów. Jeśli są, wskaż je w widoku od spodu narzędziem Element.")))
         for g in (self.zapisz, self.paczka):
             g.setEnabled(not bledy)
 
@@ -183,7 +184,7 @@ class OknoKarty(QtWidgets.QDialog):
         q = self._obiekt()
         if q is None:
             ile = sum(len(self.k[n]) for n in ("otwory", "zlacza", "elementy", "przyciski", "diody", "wyprowadzenia"))
-            self.srodek_wybranego.addWidget(etykieta(f"Wskazano: {ile}. Wybierz narzędzie nad zdjęciem i kliknij na płytce. Położenia program odczyta ze zdjęcia, a dokładne liczby możesz wpisać tutaj.", "drugi", True))
+            self.srodek_wybranego.addWidget(etykieta(T("Wskazano: {0}. Wybierz narzędzie nad zdjęciem i kliknij na płytce. Położenia program odczyta ze zdjęcia, a dokładne liczby możesz wpisać tutaj.").format(ile), "drugi", True))
             return
         lista = self.plansza.zaznaczone[0]
         opisy = {"ekran": karta._EKRAN, "antena": karta._ANTENA}.get(lista) or karta._POLA[lista]
@@ -193,15 +194,15 @@ class OknoKarty(QtWidgets.QDialog):
             if opis == karta.TEKST:
                 w = QtWidgets.QLineEdit(q.get(pole, ""))
                 w.textChanged.connect(lambda t, n=pole: self._ustaw_nazwe(q, n, t))
-                nazwa = "Nazwa"
+                nazwa = T("Nazwa")
             elif opis[0] != karta.LICZBA:
                 w = Lista({o: NAZWY_OPCJI[o] for o in opis}, q.get(pole, opis[0]))
                 w.wybrano.connect(lambda v, n=pole: (self._ustaw(q, n, v), self._odswiez_wybrany()))
-                nazwa = {"rodzaj": "Rodzaj", "krawedz": "Krawędź", "strona": "Strona"}[pole]
+                nazwa = {"rodzaj": T("Rodzaj"), "krawedz": T("Krawędź"), "strona": T("Strona")}[pole]
             else:
-                w, nazwa = PoleWymiaru(opis[1:], q.get(pole), lambda v, n=pole: self._ustaw_wymiar(q, n, v), "podaj" if self._wymagane(pole) else "typowo"), POLA[pole]
+                w, nazwa = PoleWymiaru(opis[1:], q.get(pole), lambda v, n=pole: self._ustaw_wymiar(q, n, v), T("podaj") if self._wymagane(pole) else T("typowo")), POLA[pole]
             self.srodek_wybranego.addLayout(wiersz(nazwa, w, "karta_pole"))
-        self.srodek_wybranego.addWidget(guzik("Usuń", self._usun, podpowiedz=T("karta_usun")))
+        self.srodek_wybranego.addWidget(guzik(T("Usuń"), self._usun, podpowiedz=podp("karta_usun")))
 
     @staticmethod
     def _zbedne(lista, q, pole):
@@ -298,7 +299,7 @@ class OknoKarty(QtWidgets.QDialog):
         self._odswiez_zdjecie()
 
     def _wczytaj_zdjecie(self):
-        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Zdjęcie płytki", srodowisko.katalog_projektow(), FILTR_ZDJEC)
+        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self, T("Zdjęcie płytki"), srodowisko.katalog_projektow(), FILTR_ZDJEC)
         if plik:
             self.wczytaj_zdjecie_z(plik)
 
@@ -307,7 +308,7 @@ class OknoKarty(QtWidgets.QDialog):
         czytnik.setAutoTransform(True)      # telefon zapisuje obrót tylko w opisie zdjęcia
         obraz = czytnik.read()
         if obraz.isNull():
-            QtWidgets.QMessageBox.warning(self, "Nie wczytano zdjęcia", f"{os.path.basename(plik)}: {czytnik.errorString()}")
+            QtWidgets.QMessageBox.warning(self, T("Nie wczytano zdjęcia"), f"{os.path.basename(plik)}: {czytnik.errorString()}")
             return
         self.plansza.ustaw_zdjecie(self.plansza.strona, obraz)
         self._proporcja_ze_zdjecia()
@@ -331,7 +332,7 @@ class OknoKarty(QtWidgets.QDialog):
     def _prostuj(self):
         self._proporcja_ze_zdjecia()
         if karta.wartosc(self.k["plytka"].get("dlugosc")) is None or karta.wartosc(self.k["plytka"].get("szerokosc")) is None:
-            self.wskazowka.setText("Wpisz długość albo szerokość płytki zmierzoną suwmiarką. Z jednej liczby program policzy skalę całego zdjęcia.")
+            self.wskazowka.setText(T("Wpisz długość albo szerokość płytki zmierzoną suwmiarką. Z jednej liczby program policzy skalę całego zdjęcia."))
             self.pola["dlugosc"].liczba.setFocus()
             return
         self.plansza.wyprostuj()
@@ -383,7 +384,7 @@ class OknoKarty(QtWidgets.QDialog):
 
     def _zapisz_paczke(self):
         start = os.path.join(srodowisko.katalog_projektow(), karta.identyfikator(self.k["nazwa"] or "podzespol", "") + ".zip")
-        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Zapisz paczkę", start, "Paczka podzespołów (*.zip)")
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, T("Zapisz paczkę"), start, T("Paczka podzespołów (*.zip)"))
         if plik:
             self.zapisz_paczke_w(plik if plik.endswith(".zip") else plik + ".zip")
 
@@ -397,13 +398,13 @@ class OknoKarty(QtWidgets.QDialog):
 
     def _zapisz_karte(self):
         start = os.path.join(srodowisko.katalog_projektow(), karta.identyfikator(self.k["nazwa"] or "podzespol", "") + ".json")
-        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Zapisz kartę", start, FILTR_KARTY)
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, T("Zapisz kartę"), start, FILTR_KARTY)
         if plik:
             with open(plik if plik.endswith(".json") else plik + ".json", "w", encoding="utf-8") as f:
                 json.dump({**self.k, "zdjecia": {}}, f, ensure_ascii=False, indent=1)
 
     def _wczytaj_karte(self):
-        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Wczytaj kartę", srodowisko.katalog_projektow(), FILTR_KARTY)
+        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self, T("Wczytaj kartę"), srodowisko.katalog_projektow(), FILTR_KARTY)
         if plik:
             self.wczytaj_karte_z(plik)
 
@@ -414,7 +415,7 @@ class OknoKarty(QtWidgets.QDialog):
         except (OSError, ValueError):
             dane = None
         if not isinstance(dane, dict) or dane.get("format") != karta.FORMAT:
-            QtWidgets.QMessageBox.warning(self, "Nie wczytano karty", f"{os.path.basename(plik)} nie jest kartą podzespołu.")
+            QtWidgets.QMessageBox.warning(self, T("Nie wczytano karty"), T("{0} nie jest kartą podzespołu.").format(os.path.basename(plik)))
             return
         # Ten sam słownik zostaje, bo pola okna trzymają do niego odwołania.
         self.k.clear()

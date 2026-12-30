@@ -1,12 +1,13 @@
 """Zakładka „Kontrola”: błędy, ostrzeżenia i wymiary do potwierdzenia."""
 
 from ..rdzen import montaz, uzytecznosc
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
 from .kontrolki import Karta, Komunikat, Sekcja, dymek, etykieta, oproznij, pion, przewijana
 from .panel_wydrukow import SekcjaWydrukow
 from .qt import Qt, QtWidgets
+from enclosure_studio.jezyk import T, znak
 
-TYTULY = {"blad": "Do poprawienia", "ostrzezenie": "Ostrzeżenia", "informacja": "Informacje"}
+TYTULY = {"blad": T("Do poprawienia"), "ostrzezenie": T("Ostrzeżenia"), "informacja": T("Informacje")}
 
 
 class PanelRaportu(QtWidgets.QWidget):
@@ -32,44 +33,44 @@ class PanelRaportu(QtWidgets.QWidget):
         oproznij(self.tresc)
         self.tresc.addWidget(self._stan(r))
         if notatki:
-            self.tresc.addWidget(etykieta("Uwagi do projektu", "drugi"))
+            self.tresc.addWidget(etykieta(T("Uwagi do projektu"), "drugi"))
             for tekst in notatki:
                 self.tresc.addWidget(Karta(pion(Komunikat(self.styl, "informacja", tekst)), 6))
         for poziom, tytul in TYTULY.items():
             uwagi = [u for u in r.uwagi if u.poziom == poziom and u.kod not in ("niepotwierdzony", "uzytecznosc")]
             self._grupa(tytul, uwagi)
         self._uzytecznosc(oceny)
-        self._grupa("Wymiary do potwierdzenia", r.niepotwierdzone)
+        self._grupa(T("Wymiary do potwierdzenia"), r.niepotwierdzone)
         self._montaz()
         if inne:
-            s = Sekcja("Do kupienia albo ucięcia", False)
-            self.tresc.addWidget(s.dodaj(*(etykieta(f"{ile} × {opis}".replace(".", ","), zawijaj=True) for ile, opis in inne)))
+            s = Sekcja(T("Do kupienia albo ucięcia"), False)
+            self.tresc.addWidget(s.dodaj(*(etykieta(f"{ile} × {opis}".replace(".", znak()), zawijaj=True) for ile, opis in inne)))
 
     def _uzytecznosc(self, oceny):
         """Także dobre wyniki: brak uwag nie mówi, czy coś w ogóle sprawdzono."""
         if not oceny:
             return
-        s = Sekcja("Czy da się tego używać")
+        s = Sekcja(T("Czy da się tego używać"))
         for o in oceny:
             karta = Karta(pion(Komunikat(self.styl, o.poziom, f"{o.tytul}: {o.opis}")), 6)
             karta.setCursor(Qt.PointingHandCursor)
-            dymek(karta, T("zaznacz_na_planszy"))
+            dymek(karta, podp("zaznacz_na_planszy"))
             karta.klik.connect(lambda i=o.element: self.sesja.zaznacz([i]))
             s.dodaj(karta)
-        self.tresc.addWidget(s.dodaj(etykieta("Sprawdzone na wymiarach z biblioteki: wtyczki, zgięcie przewodów, klucz, wkrętak i antena.", "trzeci", True)))
+        self.tresc.addWidget(s.dodaj(etykieta(T("Sprawdzone na wymiarach z biblioteki: wtyczki, zgięcie przewodów, klucz, wkrętak i antena."), "trzeci", True)))
 
     def _montaz(self):
-        s = Sekcja("Kolejność montażu", False)
+        s = Sekcja(T("Kolejność montażu"), False)
         for i, k in enumerate(self._pokazane[1], 1):
             s.dodaj(pion(etykieta(f"{i}. {k.tytul}", zawijaj=True), etykieta(k.opis, "trzeci", True), odstep=0))
-        self.tresc.addWidget(s.dodaj(etykieta("Demontaż w odwrotnej kolejności.", "trzeci", True)))
+        self.tresc.addWidget(s.dodaj(etykieta(T("Demontaż w odwrotnej kolejności."), "trzeci", True)))
 
     def _stan(self, r):
         if r.bledy:
-            return Komunikat(self.styl, "blad", f"Eksport końcowy zablokowany, błędy: {len(r.bledy)}. Eksport próbny jest możliwy.")
+            return Komunikat(self.styl, "blad", T("Eksport końcowy zablokowany, błędy: {0}. Eksport próbny jest możliwy.").format(len(r.bledy)))
         if r.niepotwierdzone:
-            return Komunikat(self.styl, "ostrzezenie", f"Geometria jest kompletna. Eksport końcowy odblokuje potwierdzenie wymiarów: {len(r.niepotwierdzone)}.")
-        return Komunikat(self.styl, "gotowe", "Obudowa gotowa do eksportu końcowego.")
+            return Komunikat(self.styl, "ostrzezenie", T("Geometria jest kompletna. Eksport końcowy odblokuje potwierdzenie wymiarów: {0}.").format(len(r.niepotwierdzone)))
+        return Komunikat(self.styl, "gotowe", T("Obudowa gotowa do eksportu końcowego."))
 
     def _grupa(self, tytul, uwagi):
         if not uwagi:
@@ -79,6 +80,6 @@ class PanelRaportu(QtWidgets.QWidget):
             karta = Karta(pion(Komunikat(self.styl, u.poziom, u.tresc)), 6)
             if u.element:
                 karta.setCursor(Qt.PointingHandCursor)
-                dymek(karta, T("zaznacz_na_planszy"))
+                dymek(karta, podp("zaznacz_na_planszy"))
                 karta.klik.connect(lambda i=u.element: self.sesja.zaznacz([i]))
             self.tresc.addWidget(karta)

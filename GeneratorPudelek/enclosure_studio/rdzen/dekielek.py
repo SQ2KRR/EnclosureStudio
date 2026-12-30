@@ -12,8 +12,9 @@ from dataclasses import dataclass, field
 from . import wkrety
 from .ksztalty import DODAJ, OTWOR, PODCIECIE, gwint, gwint_zewnetrzny, pudlo, walec, kopula
 from .przestrzen import Uklad
+from enclosure_studio.jezyk import T
 
-RODZAJE = {"auto": "Dobierz", "wkrecany": "Nakręcany", "dwuczesciowy": "Tarcza i nakrętka", "wkrety": "Na wkręty — szeroki kołnierz", "kompaktowy": "Na wkręty — kompaktowy płaski", "stozkowy": "Na wkręty — stożek", "sonda": "Na wkręty — końcówka sondy", "kopula": "Na wkręty — półkulisty"}
+RODZAJE = {"auto": T("Dobierz"), "wkrecany": T("Nakręcany"), "dwuczesciowy": T("Tarcza i nakrętka"), "wkrety": T("Na wkręty — szeroki kołnierz"), "kompaktowy": T("Na wkręty — kompaktowy płaski"), "stozkowy": T("Na wkręty — stożek"), "sonda": T("Na wkręty — końcówka sondy"), "kopula": T("Na wkręty — półkulisty")}
 KOMPAKTOWE = ("kompaktowy", "stozkowy", "sonda", "kopula")
 SRUBOWE = ("wkrety", *KOMPAKTOWE)
 KONCE = {"x-": "lewy", "x+": "prawy"}
@@ -28,12 +29,12 @@ SCIANKA_NAKRETKI = 2.4
 GLEBOKOSC_ZLOBKA, PROMIEN_ZLOBKA, ROZSTAW_ZLOBKOW = 0.8, 2.2, 9.0
 RANT_TARCZY = 1.6        # walcowa część tarczy; dalej jest stożek, na który naciska nakrętka
 LUZ_TARCZY = 0.2
-UCHWYTY = {"zlobki": "Żłobki", "gladki": "Gładki"}
+UCHWYTY = {"zlobki": T("Żłobki"), "gladki": T("Gładki")}
 FAZA_LICA = 0.8
 SZER_USZCZELKI_KOLNIERZA = 3.0      # uszczelka dekielka na wkręty leży na kołnierzu, więc może być szersza niż ścianka
 WCHODZI, POD_USZCZELKA = 0.3, 0.2
 ROZSTAW_WKRETOW = 48.0
-NA_KONCACH = ("opór dekielka", "kołnierz rury", "nakrętka", "tarcza", "dekielek", "uszczelka dekielka", "ząb tarczy")      # to, co stoi poza wnętrzem rury
+NA_KONCACH = (T("opór dekielka"), T("kołnierz rury"), T("nakrętka"), "tarcza", "dekielek", T("uszczelka dekielka"), T("ząb tarczy"))      # to, co stoi poza wnętrzem rury
 ZEBRO_SZER, ZEBRO_WYS, LUZ_ZEBRA = 2.4, 2.4, 0.3
 ZAB, ZAB_DL = 2.4, 3.5   # para zębów tarczy obejmuje żebro rury
 
@@ -186,9 +187,9 @@ def dobierz_rodzaj(wybor, ma_zlacza):
     if wybor == "auto":
         return ("dwuczesciowy" if ma_zlacza else "wkrecany"), ""
     if wybor in ("stozkowy", "sonda", "kopula") and ma_zlacza:
-        return "kompaktowy", "ma złącza; zastosowano płaskie lico kompaktowe zamiast stożka"
+        return "kompaktowy", T("ma złącza; zastosowano płaskie lico kompaktowe zamiast stożka")
     if wybor == "wkrecany" and ma_zlacza:
-        return "dwuczesciowy", "ma złącza, a nakręcany skręciłby przewody; program wziął tarczę z nakrętką"
+        return "dwuczesciowy", T("ma złącza, a nakręcany skręciłby przewody; program wziął tarczę z nakrętką")
     return wybor, ""
 
 
@@ -197,7 +198,7 @@ def policz(p, koniec, rodzaj, rw, wkret):
     if rodzaj not in SRUBOWE:
         return d
     if not wkret:
-        raise ValueError(f"nieznany wkręt pokrywy „{p['wkret_pokrywy']}”")
+        raise ValueError(T("nieznany wkręt pokrywy „{0}”").format(p['wkret_pokrywy']))
     # Łeb schodzi tak głęboko, żeby śruba złapała w kołnierzu pełne zazębienie, a nie tylko tyle, ile wystaje spod grubego dekielka.
     calosc = d.tk + d.grubosc
     zeby_zlapal = calosc - (wkret["dlugosc"] - wkret["min_zazebienie"] - 0.3)
@@ -227,18 +228,18 @@ def na_rurze(d, rura):
     if d.rodzaj == "wkrety":
         return _kolnierz(d, rura, u)
     dol = -d.dl_gwintu
-    return [walec("korpus", DODAJ, 0, 0, d.rz, dol, dol - OPOR, u, "opór dekielka", rozszerzenie=OPOR),
-            walec("korpus", DODAJ, 0, 0, d.rz + OPOR, dol - OPOR - 0.8, dol - OPOR, u, "opór dekielka"),
-            walec("korpus", DODAJ, 0, 0, d.rz, dol - 2 * OPOR - 0.8, dol - OPOR - 0.8, u, "opór dekielka", rozszerzenie=OPOR),
-            gwint_zewnetrzny("korpus", d.rz - GLEBOKOSC_ZEWN, d.rz, SKOK, dol + POCZATEK_GWINTU, 1.0, u, "gwint rury")]
+    return [walec("korpus", DODAJ, 0, 0, d.rz, dol, dol - OPOR, u, T("opór dekielka"), rozszerzenie=OPOR),
+            walec("korpus", DODAJ, 0, 0, d.rz + OPOR, dol - OPOR - 0.8, dol - OPOR, u, T("opór dekielka")),
+            walec("korpus", DODAJ, 0, 0, d.rz, dol - 2 * OPOR - 0.8, dol - OPOR - 0.8, u, T("opór dekielka"), rozszerzenie=OPOR),
+            gwint_zewnetrzny("korpus", d.rz - GLEBOKOSC_ZEWN, d.rz, SKOK, dol + POCZATEK_GWINTU, 1.0, u, T("gwint rury"))]
 
 
 def _kolnierz(d, rura, u):
     rk, h, skos = d.r_kolnierza, d.wys_kolnierza, d.r_kolnierza - d.rz
     r = wkrety.srednica_otworu(d.polaczenie.wkret, rura.kompensacja) / 2
-    return [walec("korpus", DODAJ, 0, 0, rk, -h, 0, u, "kołnierz rury"),
-            walec("korpus", DODAJ, 0, 0, d.rz, -h - skos, -h, u, "kołnierz rury", rozszerzenie=skos),
-            *(walec("korpus", OTWOR, x, y, r, -d.polaczenie.glebokosc, 0.01, u, "otwór śruby dekielka") for x, y in d.wkrety)]
+    return [walec("korpus", DODAJ, 0, 0, rk, -h, 0, u, T("kołnierz rury")),
+            walec("korpus", DODAJ, 0, 0, d.rz, -h - skos, -h, u, T("kołnierz rury"), rozszerzenie=skos),
+            *(walec("korpus", OTWOR, x, y, r, -d.polaczenie.glebokosc, 0.01, u, T("otwór śruby dekielka")) for x, y in d.wkrety)]
 
 
 def _slupki(d, rura, u):
@@ -252,8 +253,8 @@ def _slupki(d, rura, u):
         b = ((d.rw + 0.75) * math.cos(kat), (d.rw + 0.75) * math.sin(kat))
         from .ksztalty import otoczka
         wynik += [otoczka("korpus", DODAJ, a, d.r_slupka, b, 0.5,
-                          -d.wys_kolnierza, 0, u, "słupek kompaktowego dekielka"),
-                  walec("korpus", OTWOR, x, y, r_otworu, -d.polaczenie.glebokosc, 0.05, u, "otwór śruby dekielka")]
+                          -d.wys_kolnierza, 0, u, T("słupek kompaktowego dekielka")),
+                  walec("korpus", OTWOR, x, y, r_otworu, -d.polaczenie.glebokosc, 0.05, u, T("otwór śruby dekielka"))]
     return wynik
 
 
@@ -266,13 +267,13 @@ def ksztalty(d, rura):
     if d.uszczelka:
         nazwa, (od, do) = czesc_uszczelki(d.koniec), d.r_uszczelki
         # Rysujemy ją w grubości przed ściśnięciem, bo taka trafia do druku.
-        wynik += [walec(nazwa, DODAJ, 0, 0, do, 0.0, d.uszczelka, u, "uszczelka dekielka"), walec(nazwa, OTWOR, 0, 0, od, -1.0, d.uszczelka + 1.0, u, "światło uszczelki")]
+        wynik += [walec(nazwa, DODAJ, 0, 0, do, 0.0, d.uszczelka, u, T("uszczelka dekielka")), walec(nazwa, OTWOR, 0, 0, od, -1.0, d.uszczelka + 1.0, u, T("światło uszczelki"))]
     return wynik
 
 
 def _nakrecany(d, rura, u):
     czesc = czesc_tarczy(d.koniec)
-    return _obudowa_nakretki(d, rura, u, czesc) + [walec(czesc, OTWOR, 0, 0, d.rdzen, _dol(d) - 1, d.tk, u, "wnętrze dekielka")]
+    return _obudowa_nakretki(d, rura, u, czesc) + [walec(czesc, OTWOR, 0, 0, d.rdzen, _dol(d) - 1, d.tk, u, T("wnętrze dekielka"))]
 
 
 def _z_nakretka(d, rura, u):
@@ -280,9 +281,9 @@ def _z_nakretka(d, rura, u):
     stozek = d.grubosc - RANT_TARCZY
     rant = d.tk + RANT_TARCZY
     return _obudowa_nakretki(d, rura, u, nakretka) + [
-        walec(nakretka, OTWOR, 0, 0, d.rdzen, _dol(d) - 1, rant, u, "wnętrze nakrętki"),
-        walec(nakretka, OTWOR, 0, 0, d.r_tarczy - stozek, d.lico, rant, u, "stożek nakrętki", rozszerzenie=stozek),
-        walec(nakretka, OTWOR, 0, 0, d.r_tarczy - stozek, d.lico - 0.01, d.lico + 1, u, "okno nakrętki"),
+        walec(nakretka, OTWOR, 0, 0, d.rdzen, _dol(d) - 1, rant, u, T("wnętrze nakrętki")),
+        walec(nakretka, OTWOR, 0, 0, d.r_tarczy - stozek, d.lico, rant, u, T("stożek nakrętki"), rozszerzenie=stozek),
+        walec(nakretka, OTWOR, 0, 0, d.r_tarczy - stozek, d.lico - 0.01, d.lico + 1, u, T("okno nakrętki")),
         walec(tarcza, DODAJ, 0, 0, d.r_tarczy, d.tk, rant, u, "tarcza"),
         walec(tarcza, DODAJ, 0, 0, d.r_tarczy - stozek, d.lico, rant, u, "tarcza", rozszerzenie=stozek),
         *_zeby(d, rura, tarcza)]
@@ -295,16 +296,16 @@ def _dol(d):
 def _obudowa_nakretki(d, rura, u, czesc):
     """Pełny walec z gwintem, podcięciem i wejściem na opór rury; rdzeń wycina dopiero dana część."""
     r, dol = d.r_nakretki, _dol(d)
-    wynik = [walec(czesc, DODAJ, 0, 0, r, dol, d.lico - FAZA_LICA, u, "nakrętka"),
-             walec(czesc, DODAJ, 0, 0, r - FAZA_LICA, d.lico, d.lico - FAZA_LICA, u, "nakrętka", rozszerzenie=FAZA_LICA),
+    wynik = [walec(czesc, DODAJ, 0, 0, r, dol, d.lico - FAZA_LICA, u, T("nakrętka")),
+             walec(czesc, DODAJ, 0, 0, r - FAZA_LICA, d.lico, d.lico - FAZA_LICA, u, T("nakrętka"), rozszerzenie=FAZA_LICA),
              # Pół skoku różnicy względem gwintu rury: w złożeniu wierzchołek wypada wtedy w bruździe.
-             gwint(czesc, 0, 0, d.rdzen, d.rz + d.luz, SKOK, -d.dl_gwintu + POCZATEK_GWINTU - 2.5 * SKOK, d.tk - 0.2, u, "gwint nakrętki", zarys=(60.0, None)),
-             walec(czesc, OTWOR, 0, 0, d.rz + d.luz + 0.05, dol - 1, dol + WEJSCIE_OPORU + PODTOCZENIE, u, "podcięcie gwintu"),
-             walec(czesc, OTWOR, 0, 0, d.rz, -d.dl_gwintu, dol, u, "wejście na opór", rozszerzenie=WEJSCIE_OPORU)]
+             gwint(czesc, 0, 0, d.rdzen, d.rz + d.luz, SKOK, -d.dl_gwintu + POCZATEK_GWINTU - 2.5 * SKOK, d.tk - 0.2, u, T("gwint nakrętki"), zarys=(60.0, None)),
+             walec(czesc, OTWOR, 0, 0, d.rz + d.luz + 0.05, dol - 1, dol + WEJSCIE_OPORU + PODTOCZENIE, u, T("podcięcie gwintu")),
+             walec(czesc, OTWOR, 0, 0, d.rz, -d.dl_gwintu, dol, u, T("wejście na opór"), rozszerzenie=WEJSCIE_OPORU)]
     if rura.uchwyt == "zlobki":
         ile = round(2 * math.pi * r / ROZSTAW_ZLOBKOW)
         osie = [(r + PROMIEN_ZLOBKA - GLEBOKOSC_ZLOBKA, 2 * math.pi * k / ile) for k in range(ile)]
-        wynik += [walec(czesc, OTWOR, q * math.cos(t), q * math.sin(t), PROMIEN_ZLOBKA, dol - 1, d.lico + 1, u, "żłobek") for q, t in osie]
+        wynik += [walec(czesc, OTWOR, q * math.cos(t), q * math.sin(t), PROMIEN_ZLOBKA, dol - 1, d.lico + 1, u, T("żłobek")) for q, t in osie]
     return wynik
 
 
@@ -314,10 +315,10 @@ def _na_wkrety(d, rura, u):
     wynik = [walec(czesc, DODAJ, 0, 0, r, 0.0, d.lico - FAZA_LICA, u, "dekielek", grupa),
              walec(czesc, DODAJ, 0, 0, r - FAZA_LICA, d.lico, d.lico - FAZA_LICA, u, "dekielek", grupa, FAZA_LICA)]
     if d.tk:
-        wynik.append(walec(czesc, PODCIECIE, 0, 0, d.rw + SZER_USZCZELKI_KOLNIERZA, -1.0, d.tk, u, "gniazdo uszczelki", grupa))
+        wynik.append(walec(czesc, PODCIECIE, 0, 0, d.rw + SZER_USZCZELKI_KOLNIERZA, -1.0, d.tk, u, T("gniazdo uszczelki"), grupa))
     for x, y in d.wkrety:
-        wynik += [walec(czesc, OTWOR, x, y, w["przelot"] / 2, -1.0, d.lico + 1, u, "przelot śruby dekielka"),
-                  walec(czesc, OTWOR, x, y, w["srednica_lba"] / 2 + wkrety.LUZ_LBA, d.lico - d.wglebienie, d.lico + 1, u, "zagłębienie łba")]
+        wynik += [walec(czesc, OTWOR, x, y, w["przelot"] / 2, -1.0, d.lico + 1, u, T("przelot śruby dekielka")),
+                  walec(czesc, OTWOR, x, y, w["srednica_lba"] / 2 + wkrety.LUZ_LBA, d.lico - d.wglebienie, d.lico + 1, u, T("zagłębienie łba"))]
     return wynik
 
 
@@ -328,7 +329,7 @@ def _kompaktowy(d, rura, u):
     if d.tk:
         # Pełne wewnętrzne lico opiera się o słupki, a zewnętrzny pierścień
         # pozostawia miejsce na TPU. Duże płaskie lico ułatwia druk od środka.
-        wynik.append(walec(czesc, DODAJ, 0, 0, d.rw - 0.1, 0, d.tk + 0.05, u, "opór ścisku dekielka"))
+        wynik.append(walec(czesc, DODAJ, 0, 0, d.rw - 0.1, 0, d.tk + 0.05, u, T("opór ścisku dekielka")))
     if d.rodzaj == "kopula":
         wynik.append(kopula(czesc, 0, 0, d.rz, baza - 0.02, d.lico, u, "dekielek"))
     elif d.dodatkowa_dl:
@@ -336,10 +337,10 @@ def _kompaktowy(d, rura, u):
         wynik.append(walec(czesc, DODAJ, 0, 0, d.r_nosa, koniec, baza - 0.05, u, "dekielek", rozszerzenie=d.rz - d.r_nosa))
         if d.rodzaj == "sonda":
             wynik += [walec(czesc, DODAJ, 0, 0, d.r_nosa, koniec - 0.05, d.lico, u, "dekielek"),
-                       walec(czesc, OTWOR, 0, 0, d.r_kieszeni, d.tk - 0.1, d.lico - 1.2, u, "kieszeń czujnika sondy")]
+                       walec(czesc, OTWOR, 0, 0, d.r_kieszeni, d.tk - 0.1, d.lico - 1.2, u, T("kieszeń czujnika sondy"))]
     for x, y in d.wkrety:
-        wynik += [walec(czesc, OTWOR, x, y, w["przelot"] / 2, -1.0, d.lico + 1, u, "przelot śruby dekielka"),
-                  walec(czesc, OTWOR, x, y, d.r_lba, baza - d.wglebienie, d.lico + 1, u, "zagłębienie łba")]
+        wynik += [walec(czesc, OTWOR, x, y, w["przelot"] / 2, -1.0, d.lico + 1, u, T("przelot śruby dekielka")),
+                  walec(czesc, OTWOR, x, y, d.r_lba, baza - d.wglebienie, d.lico + 1, u, T("zagłębienie łba"))]
     return wynik
 
 
@@ -354,7 +355,7 @@ def uklad_promienia(rura, kat, x=0.0):
 def zebro(rura):
     """Żebro wzdłuż rury, na które wchodzą zęby tarczy: bez niego tarcza obróciłaby się przy dokręcaniu nakrętki."""
     u = uklad_promienia(rura, rura.kat_zebra)
-    return [pudlo("korpus", DODAJ, rura.r - ZEBRO_WYS, -ZEBRO_SZER / 2, rura.r + 1.0, ZEBRO_SZER / 2, rura.czolo("x-"), rura.czolo("x+"), u, "żebro ustalające")]
+    return [pudlo("korpus", DODAJ, rura.r - ZEBRO_WYS, -ZEBRO_SZER / 2, rura.r + 1.0, ZEBRO_SZER / 2, rura.czolo("x-"), rura.czolo("x+"), u, T("żebro ustalające"))]
 
 
 def _zeby(d, rura, czesc):
@@ -363,7 +364,7 @@ def _zeby(d, rura, czesc):
     u, od = uklad_promienia(rura, rura.kat_zebra), ZEBRO_SZER / 2 + LUZ_ZEBRA
     czolo, znak = rura.czolo(d.koniec), 1.0 if d.koniec == "x+" else -1.0
     z0, z1 = sorted((czolo - znak * ZAB_DL, czolo + znak * (d.tk + 0.4)))
-    return [pudlo(czesc, DODAJ, rura.r - ZEBRO_WYS, min(b * od, b * (od + ZAB)), rura.r - WCHODZI - 0.1, max(b * od, b * (od + ZAB)), z0, z1, u, "ząb tarczy") for b in (1, -1)]
+    return [pudlo(czesc, DODAJ, rura.r - ZEBRO_WYS, min(b * od, b * (od + ZAB)), rura.r - WCHODZI - 0.1, max(b * od, b * (od + ZAB)), z0, z1, u, T("ząb tarczy")) for b in (1, -1)]
 
 
 def polowa_zeba():

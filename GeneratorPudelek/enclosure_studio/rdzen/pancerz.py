@@ -8,6 +8,7 @@ z nich wprost, bez zawodnego zaokrąglania krawędzi gotowej bryły.
 from . import wkrety
 from .ksztalty import DODAJ, OTWOR, pudlo, slup, walec
 from .przestrzen import BOCZNE, SWIAT
+from enclosure_studio.jezyk import T
 
 PRZY_LBIE = 1.2              # materiał wokół zagłębienia łba
 LUZ_ZA_KOLNIERZEM = 0.2      # otwór śruby tuż za kołnierzem uszczelki
@@ -83,8 +84,8 @@ def slupy(plan, wkret):
     p, w = plan.p, plan.wnetrze
     brzeg, szczyt = w.h - plan.szczelina, w.h + p["pokrywa"]
     for zarys in _zarysy(plan, wkret):
-        plan.ksztalty += slup("korpus", zarys, -p["dno"], brzeg, "ucho śruby", faza_dol=plan.krawedz_dna)
-        plan.ksztalty += slup("pokrywa", zarys, w.h, szczyt, "ucho śruby", faza_gora=plan.krawedz_pokrywy)
+        plan.ksztalty += slup("korpus", zarys, -p["dno"], brzeg, T("ucho śruby"), faza_dol=plan.krawedz_dna)
+        plan.ksztalty += slup("pokrywa", zarys, w.h, szczyt, T("ucho śruby"), faza_gora=plan.krawedz_pokrywy)
 
 
 def _zarysy(plan, wkret):
@@ -115,7 +116,7 @@ def zebra(plan, zlacza, wkret):
     gora = plan.wnetrze.h - plan.szczelina - (3.0 if p["uszczelnienie"] else 1.5 + p["krawedz_styku"])
     for sciana in BOCZNE:
         for a in _miejsca_zeber(plan, sciana, zlacza.get(sciana, []), wkret):
-            plan.ksztalty += slup("korpus", _zarys_zebra(plan, sciana, a), dol, gora, "żebro", faza_dol=0.0 if p["cokol"] else plan.krawedz_dna)
+            plan.ksztalty += slup("korpus", _zarys_zebra(plan, sciana, a), dol, gora, T("żebro"), faza_dol=0.0 if p["cokol"] else plan.krawedz_dna)
 
 
 def _zarys_zebra(plan, sciana, a):
@@ -167,9 +168,9 @@ def ramka_okna(p, z, otwor, zew, uklad):
     s, w, r = otwor
     b, h = p["ramka_okna_szer"], p["ramka_okna_wys"]
     skos = min(h * 0.8, b * 0.5)
-    return [pudlo("pokrywa", DODAJ, -s - b + skos, -w - b + skos, s + b - skos, w + b - skos, zew + h, zew + h - skos, uklad, "ramka okna", z.element,
+    return [pudlo("pokrywa", DODAJ, -s - b + skos, -w - b + skos, s + b - skos, w + b - skos, zew + h, zew + h - skos, uklad, T("ramka okna"), z.element,
                   max(r + b - skos, 0.5), skos),
-            pudlo("pokrywa", DODAJ, -s - b, -w - b, s + b, w + b, zew - ZATOPIENIE, zew + h - skos, uklad, "ramka okna", z.element, r + b)]
+            pudlo("pokrywa", DODAJ, -s - b, -w - b, s + b, w + b, zew - ZATOPIENIE, zew + h - skos, uklad, T("ramka okna"), z.element, r + b)]
 
 
 def ucho_montazowe(plan, os_x, a, lico, znak, dl, szer, gr):
@@ -179,5 +180,5 @@ def ucho_montazowe(plan, os_x, a, lico, znak, dl, szer, gr):
     zarys = [(a - szer, -1.0), (a - szer, kraj - c), (a - szer + c, kraj), (a + szer - c, kraj), (a + szer, kraj - c), (a + szer, -1.0)]
     punkty = [(q, lico + znak * v) if os_x else (lico + znak * v, q) for q, v in zarys]
     srodek = (a, lico + znak * (dl - p["ucho_otwor"] / 2 - 4.0)) if os_x else (lico + znak * (dl - p["ucho_otwor"] / 2 - 4.0), a)
-    ksztalty = slup("korpus", punkty, z0, z0 + gr, "ucho montażowe", faza_gora=1.0)
-    return ksztalty + [walec("korpus", OTWOR, *srodek, p["ucho_otwor"] / 2, z0 - 1, z0 + gr + 1, SWIAT, "otwór ucha")]
+    ksztalty = slup("korpus", punkty, z0, z0 + gr, T("ucho montażowe"), faza_gora=1.0)
+    return ksztalty + [walec("korpus", OTWOR, *srodek, p["ucho_otwor"] / 2, z0 - 1, z0 + gr + 1, SWIAT, T("otwór ucha"))]

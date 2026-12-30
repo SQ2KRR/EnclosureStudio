@@ -13,19 +13,21 @@ import re
 from .. import sciezka
 from . import wyrazenia
 from .przestrzen import Bryla, Uklad
+from enclosure_studio.jezyk import T
 
 SCHEMAT_ELEMENTU = 2
 ZRODLA = {
-    "pomiar": "pomiar użytkownika",
-    "potwierdzone": "potwierdzone przez użytkownika",
-    "zdjecie": "szacunek ze zdjęcia",
-    "zalozenie": "założenie",
-    "wyliczenie": "wyliczone",
-    "norma": "wymiar z normy",
-    "karta": "karta katalogowa",
-    "model": "z pliku modelu",
-    "brak": "brak wymiaru",
+    "pomiar": T("pomiar użytkownika"),
+    "potwierdzone": T("potwierdzone przez użytkownika"),
+    "zdjecie": T("szacunek ze zdjęcia"),
+    "zalozenie": T("założenie"),
+    "wyliczenie": T("wyliczone"),
+    "norma": T("wymiar z normy"),
+    "karta": T("karta katalogowa"),
+    "model": T("z pliku modelu"),
+    "brak": T("brak wymiaru"),
 }
+POLA_TEKSTU = {"nazwa", "skrot", "opis", "uwaga", "uwagi", "podgrupa", "montaz_opis", "jak", "inne", "kroki", "kroki_koncowe", "nastawy", "warianty_nazwa", "wariant"}
 KOLEJNOSC = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Elementy sterujące", "Złącza panelowe", "Anteny", "Zasilanie", "Własne")
 OBUDOWA_DOMYSLNA = {"lico_dlawika": 6.0, "lico_anteny": 3.6, "mufa_na_zewnatrz": 0.0}      # do miniatur w bibliotece, zanim element trafi do obudowy
 PEWNE = ("pomiar", "potwierdzone", "wyliczenie", "norma", "model")
@@ -33,6 +35,22 @@ PEWNE = ("pomiar", "potwierdzone", "wyliczenie", "norma", "model")
 
 class BladBiblioteki(ValueError):
     pass
+
+
+def w_jezyku(o, pole=""):
+    """Opis fabrycznego podzespołu z tekstami w języku sesji. Kategorii nie ruszamy, bo program po niej rozpoznaje grupę."""
+    if isinstance(o, dict):
+        return {k: w_jezyku(v, k) for k, v in o.items()}
+    if isinstance(o, list):
+        return [w_jezyku(v, pole) for v in o]
+    return T(o) if isinstance(o, str) and pole in POLA_TEKSTU else o
+
+
+def bez_tekstow(o):
+    """Sam opis techniczny: dwa takie same podzespoły w różnych językach mają być równe."""
+    if isinstance(o, dict):
+        return {k: bez_tekstow(v) for k, v in o.items() if k not in POLA_TEKSTU}
+    return [bez_tekstow(v) for v in o] if isinstance(o, list) else o
 
 
 class Biblioteka:
@@ -65,12 +83,12 @@ class Biblioteka:
                 self.pominiete.append((plik, str(blad)))
                 continue
             dane["wlasny"] = wlasny
-            cel[dane["id"]] = dane
+            cel[dane["id"]] = dane if wlasny else w_jezyku(dane)
 
     def zapisz_podzespol(self, definicja):
         """Zapisuje podzespół w bibliotece użytkownika i od razu go udostępnia."""
         if not self.katalog_uzytkownika:
-            raise BladBiblioteki("brak katalogu biblioteki użytkownika")
+            raise BladBiblioteki(T("brak katalogu biblioteki użytkownika"))
         dane = {k: v for k, v in definicja.items() if k != "wlasny"}
         sprawdz_podzespol(dane)
         katalog = os.path.join(self.katalog_uzytkownika, "podzespoly")
@@ -100,16 +118,16 @@ class Biblioteka:
 
 def sprawdz_podzespol(d):
     if d.get("schemat") != SCHEMAT_ELEMENTU:
-        raise BladBiblioteki(f"nieobsługiwany schemat podzespołu: {d.get('schemat')}")
+        raise BladBiblioteki(T("nieobsługiwany schemat podzespołu: {0}").format(d.get('schemat')))
     if not str(d["id"]).replace("_", "").isalnum():
-        raise BladBiblioteki("identyfikator może zawierać tylko litery, cyfry i podkreślenia")
+        raise BladBiblioteki(T("identyfikator może zawierać tylko litery, cyfry i podkreślenia"))
     for klucz in ("nazwa", "kategoria", "wymiary", "bryly", "mocowanie"):
         if klucz not in d:
-            raise BladBiblioteki(f"brak pola „{klucz}”")
+            raise BladBiblioteki(T("brak pola „{0}”").format(klucz))
     if not d["bryly"] or d["bryly"][0]["rola"] != "plytka":
         # Pierwsza bryła jest bazą położenia; w złączach panelowych jest nią korpus.
         if d["kategoria"] not in ("Złącza panelowe", "Elementy sterujące"):
-            raise BladBiblioteki("pierwsza bryła musi mieć rolę „plytka”")
+            raise BladBiblioteki(T("pierwsza bryła musi mieć rolę „plytka”"))
 
 
 def uzupelnij_uszczelki(d):
@@ -125,7 +143,7 @@ def uzupelnij_uszczelki(d):
 def sprawdz_wkret(d):
     for klucz in ("id", "nazwa", "srednica", "dlugosc", "srednica_lba", "wysokosc_lba", "przelot", "otwor", "slupek"):
         if klucz not in d:
-            raise BladBiblioteki(f"brak pola „{klucz}”")
+            raise BladBiblioteki(T("brak pola „{0}”").format(klucz))
 
 
 # ------------------------------------------------------------------ wymiary
@@ -140,7 +158,7 @@ def wartosci(definicja, zmiany=None, obudowa=None):
     while zalezne:
         nowe = {n: _sprobuj(v, gotowe) for n, v in zalezne.items() if wyrazenia.nazwy(v) <= set(gotowe)}
         if not nowe:
-            raise BladBiblioteki("wymiary odwołują się do siebie w kółko: " + ", ".join(sorted(zalezne)))
+            raise BladBiblioteki(T("wymiary odwołują się do siebie w kółko: ") + ", ".join(sorted(zalezne)))
         gotowe.update(nowe)
         zalezne = {n: v for n, v in zalezne.items() if n not in nowe}
     return gotowe

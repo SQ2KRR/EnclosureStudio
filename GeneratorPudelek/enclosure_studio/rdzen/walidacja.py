@@ -9,6 +9,7 @@ from . import biblioteka, dekielek, montaz, na_wprost, przewody, rura_boki, styk
 from .ksztalty import DODAJ, NA_ZEWNATRZ
 from .przestrzen import NAZWY_SCIAN, iloczyn, obejmij, pudlo_swiata, suma, zderzenie
 from .wnetrze import BOCZNE, LISTWA_GR, LUZ_LISTWY, nad_soba, sciany_zderzenia
+from enclosure_studio.jezyk import T, znak
 
 BLAD, OSTRZEZENIE, INFORMACJA = "blad", "ostrzezenie", "informacja"
 NAJDALEJ_DO_NAKRETKI = 80.0      # tak głęboko w wąskiej rurze da się jeszcze pracować palcami
@@ -23,15 +24,15 @@ class Uwaga:
     kod: str = ""
 
 
-def po_polsku(tresc):
-    """Przecinek dziesiętny i wielka litera na początku; kody obliczeń nie muszą o tym pamiętać."""
-    tresc = re.sub(r"(?<=\d)\.(?=\d)", ",", tresc)
+def do_pokazania(tresc):
+    """Znak dziesiętny języka sesji i wielka litera na początku; kody obliczeń nie muszą o tym pamiętać."""
+    tresc = re.sub(r"(?<=\d)\.(?=\d)", znak(), tresc)
     return tresc[:1].upper() + tresc[1:]
 
 
 class Raport:
     def __init__(self, uwagi):
-        jedyne = list(dict.fromkeys(replace(u, tresc=po_polsku(u.tresc)) for u in uwagi))
+        jedyne = list(dict.fromkeys(replace(u, tresc=do_pokazania(u.tresc)) for u in uwagi))
         self.uwagi = sorted(jedyne, key=lambda u: KOLEJNOSC[u.poziom])
 
     def _z(self, poziom):
@@ -67,7 +68,7 @@ def braki(projekt):
         d = projekt["definicje"][e["typ"]]
         for nazwa in biblioteka.brakujace(d, e["wymiary"]):
             opis = d["wymiary"][nazwa]["opis"]
-            wynik.append(Uwaga(BLAD, e["id"], f"{e['nazwa']}: brak wymiaru „{opis}”", "brak"))
+            wynik.append(Uwaga(BLAD, e["id"], T("{0}: brak wymiaru „{1}”").format(e['nazwa'], opis), "brak"))
     return wynik
 
 
@@ -90,8 +91,8 @@ def _w_rurze(plan):
             koncami = max(rura.x0 - b.dol[0], b.gora[0] - rura.x1)
             if wystaje > 0.05 or koncami > 0.05:
                 miekka = b.rola == "przewody"
-                czesc = "ściankę rury" if wystaje > 0.05 else "dekielek"
-                yield Uwaga(OSTRZEZENIE if miekka else BLAD, u.id, f"{u.e['nazwa']}: {b.nazwa} wchodzi w {czesc} o {max(wystaje, koncami):.1f} mm", "sciana")
+                czesc = T("ściankę rury") if wystaje > 0.05 else "dekielek"
+                yield Uwaga(OSTRZEZENIE if miekka else BLAD, u.id, T("{0}: {1} wchodzi w {2} o {3:.1f} mm").format(u.e['nazwa'], b.nazwa, czesc, max(wystaje, koncami)), "sciana")
                 break
 
 
@@ -99,10 +100,10 @@ def _elementy_boku(plan):
     """Przycisk na boku wchodzi do środka rury, więc szuflada może się wsunąć tylko przed jego założeniem."""
     for q in plan.rura.pola:
         if q.element and plan.p["rura_wnetrze"] != "pusta" and rura_boki.zaslania(plan, plan.umieszczone[q.element]):
-            yield Uwaga(INFORMACJA, q.element, f"{plan.umieszczone[q.element].e['nazwa']}: załóż po wsunięciu elektroniki, a zdejmij przed jej wyjęciem, bo stoi na jej drodze", "montaz")
+            yield Uwaga(INFORMACJA, q.element, T("{0}: załóż po wsunięciu elektroniki, a zdejmij przed jej wyjęciem, bo stoi na jej drodze").format(plan.umieszczone[q.element].e['nazwa']), "montaz")
         blizej = min(q.x - plan.rura.x0, plan.rura.x1 - q.x) if q.element else 0.0
         if blizej > NAJDALEJ_DO_NAKRETKI:
-            yield Uwaga(OSTRZEZENIE, q.element, f"{plan.umieszczone[q.element].e['nazwa']}: jest {blizej:.0f} mm od końca rury i trudno będzie dokręcić od środka nakrętkę; przesuń go bliżej dekielka", "montaz")
+            yield Uwaga(OSTRZEZENIE, q.element, T("{0}: jest {1:.0f} mm od końca rury i trudno będzie dokręcić od środka nakrętkę; przesuń go bliżej dekielka").format(plan.umieszczone[q.element].e['nazwa'], blizej), "montaz")
 
 
 def _z_nazwa(plan, ident, tresc):
@@ -118,7 +119,7 @@ def _niepotwierdzone(plan):
         for nazwa in biblioteka.niepewne(d, u.e["wymiary"], u.e["zlacza"]):
             w = d["wymiary"][nazwa]
             zrodlo = biblioteka.ZRODLA[biblioteka.zrodlo_wymiaru(d, u.e["wymiary"], nazwa)]
-            yield Uwaga(OSTRZEZENIE, u.id, f"{u.e['nazwa']}: „{w['opis']}” = {u.postac.w[nazwa]:g} mm to {zrodlo}; zmierz i potwierdź", "niepotwierdzony")
+            yield Uwaga(OSTRZEZENIE, u.id, T("{0}: „{1}” = {2:g} mm to {3}; zmierz i potwierdź").format(u.e['nazwa'], w['opis'], u.postac.w[nazwa], zrodlo), "niepotwierdzony")
 
 
 def _zakresy(plan):
@@ -127,7 +128,7 @@ def _zakresy(plan):
         for nazwa, w in u.postac.definicja["wymiary"].items():
             od, do = w.get("zakres", (-math.inf, math.inf))
             if not od <= u.postac.w[nazwa] <= do:
-                yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: „{w['opis']}” = {u.postac.w[nazwa]:g} mm, a może być od {od:g} do {do:g} mm", "zakres")
+                yield Uwaga(BLAD, u.id, T("{0}: „{1}” = {2:g} mm, a może być od {3:g} do {4:g} mm").format(u.e['nazwa'], w['opis'], u.postac.w[nazwa], od, do), "zakres")
 
 
 def _polaczone_przez_dlawik(plan):
@@ -140,16 +141,16 @@ def _zderzenia_elementow(plan):
     for a, b in combinations(plan.umieszczone.values(), 2):
         sztywne = _pierwsze_zderzenie(a.sztywne(), b.sztywne(), 0.0)
         if sztywne:
-            yield Uwaga(BLAD, a.id, f"zderzenie: {a.e['nazwa']} ({sztywne[0].nazwa}) i {b.e['nazwa']} ({sztywne[1].nazwa})", "zderzenie")
+            yield Uwaga(BLAD, a.id, T("zderzenie: {0} ({1}) i {2} ({3})").format(a.e['nazwa'], sztywne[0].nazwa, b.e['nazwa'], sztywne[1].nazwa), "zderzenie")
             continue
         razem = (a.id, b.id) in polaczone or (b.id, a.id) in polaczone
         przewody_ = None if razem else _pierwsze_zderzenie(a.wewnetrzne(), b.wewnetrzne(), 0.0)
         if przewody_:
             miekkie = all(x.rola == "przewody" for x in przewody_)
             poziom = INFORMACJA if miekkie else OSTRZEZENIE
-            yield Uwaga(poziom, a.id, f"przewody: {a.e['nazwa']} ({przewody_[0].nazwa}) zachodzą na {b.e['nazwa']} ({przewody_[1].nazwa})", "przewody")
+            yield Uwaga(poziom, a.id, T("przewody: {0} ({1}) zachodzą na {2} ({3})").format(a.e['nazwa'], przewody_[0].nazwa, b.e['nazwa'], przewody_[1].nazwa), "przewody")
         elif _pierwsze_zderzenie(a.sztywne(), b.sztywne(), odstep):
-            yield Uwaga(INFORMACJA, a.id, f"{a.e['nazwa']} i {b.e['nazwa']} są bliżej niż {odstep:g} mm")
+            yield Uwaga(INFORMACJA, a.id, T("{0} i {1} są bliżej niż {2:g} mm").format(a.e['nazwa'], b.e['nazwa'], odstep))
 
 
 def _pierwsze_zderzenie(a, b, luz):
@@ -164,9 +165,9 @@ def _przy_sciankach(plan):
             if not trafiona:
                 continue
             miekka = trafiona.rola == "przewody"
-            opis = "przewody są ściskane przez" if miekka else f"{trafiona.nazwa} wchodzi w"
-            czesc = nazwa if nazwa in ("dno", "pokrywa") else f"ściankę {NAZWY_SCIAN[nazwa]}"
-            yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: {opis} {czesc.replace('pokrywa', 'pokrywę')}", "sciana")
+            opis = T("przewody są ściskane przez") if miekka else T("{0} wchodzi w").format(trafiona.nazwa)
+            czesc = {"dno": T("dno"), "pokrywa": T("pokrywę")}.get(nazwa) or T("ściankę {0}").format(NAZWY_SCIAN[nazwa])
+            yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: {opis} {czesc}", "sciana")
         if styk.z_listwa(plan.p):
             yield from _przy_listwie(plan, u)
         if plan.p["pachwiny_dna"]:
@@ -179,7 +180,7 @@ def _przy_pachwinie(plan, u):
     for b in u.wewnetrzne():
         do_scianki = min(b.dol[0] - w.x0, b.dol[1] - w.y0, w.x1 - b.gora[0], w.y1 - b.gora[1])
         if b.rola not in ("przewody", "rezerwa") and b.dol[2] + do_scianki < plan.p["pachwina_wym"] - 0.05:
-            yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: {b.nazwa} zahacza o pachwinę przy dnie; zmniejsz ją albo podnieś element", "mocowanie")
+            yield Uwaga(BLAD, u.id, T("{0}: {1} zahacza o pachwinę przy dnie; zmniejsz ją albo podnieś element").format(u.e['nazwa'], b.nazwa), "mocowanie")
             return
 
 
@@ -189,7 +190,7 @@ def _przy_listwie(plan, u):
         if b.gora[2] <= w.h - plan.p["zakladka"]:
             continue
         if b.dol[0] < w.x0 + m or b.dol[1] < w.y0 + m or b.gora[0] > w.x1 - m or b.gora[1] > w.y1 - m:
-            yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: {b.nazwa} zderza się z listwą usztywniającą pokrywę", "listwa")
+            yield Uwaga(BLAD, u.id, T("{0}: {1} zderza się z listwą usztywniającą pokrywę").format(u.e['nazwa'], b.nazwa), "listwa")
             return
 
 
@@ -206,13 +207,13 @@ def _mocowania_z_elementami(plan):
                 continue
             widziane.add(klucz)
             miekkie = b.rola == "przewody"
-            zdarzenie = "zahaczają o część" if miekkie else "zderza się z częścią"
+            zdarzenie = T("zahaczają o część") if miekkie else T("zderza się z częścią")
             yield Uwaga(OSTRZEZENIE if miekkie else BLAD, b.wlasciciel,
                         f"{plan.umieszczone[b.wlasciciel].e['nazwa']}: {b.nazwa} {zdarzenie} „{k.opis}”", "mocowanie")
 
 
 # Skosy szyn sprawdza osobna kontrola wsuwania, bo ich prostopadłościan jest dwa razy większy od samego trójkąta.
-POZA_KONTROLA_RURY = ("pole na boku", "skos szyny", "uchwyt", "podstawa uchwytu")
+POZA_KONTROLA_RURY = (T("pole na boku"), T("skos szyny"), "uchwyt", T("podstawa uchwytu"))
 
 
 def _we_wcieciu(plan, k, b):
@@ -262,13 +263,13 @@ def _wkrety(plan):
             leb = w.bryla_lba()
             kolizja = next((b for b in u.sztywne() if b.rola != "plytka" and zderzenie(leb, b)), None)
             if kolizja:
-                yield Uwaga(BLAD, ident, f"{u.e['nazwa']}: łeb wkręta zderza się z elementem „{kolizja.nazwa}”", "leb")
+                yield Uwaga(BLAD, ident, T("{0}: łeb wkręta zderza się z elementem „{1}”").format(u.e['nazwa'], kolizja.nazwa), "leb")
             if any(b.wlasciciel != ident and zderzenie(montaz.droga_wkretaka(w), b) for b in wsporniki):
-                yield Uwaga(BLAD, ident, f"{u.e['nazwa']}: wspornik zasłania wkręt; przesuń płytkę", "dostep")
+                yield Uwaga(BLAD, ident, T("{0}: wspornik zasłania wkręt; przesuń płytkę").format(u.e['nazwa']), "dostep")
             dostep = next((b for b in obce if zderzenie(montaz.droga_wkretaka(w), b)), None)
             if dostep:
                 nazwa = plan.umieszczone[dostep.wlasciciel].e["nazwa"]
-                yield Uwaga(INFORMACJA, ident, f"{u.e['nazwa']}: przykręć przed {nazwa}, bo potem nie ma dojścia do wkręta", "dostep")
+                yield Uwaga(INFORMACJA, ident, T("{0}: przykręć przed {1}, bo potem nie ma dojścia do wkręta").format(u.e['nazwa'], nazwa), "dostep")
 
 
 def _strefy_anten(plan):
@@ -278,7 +279,7 @@ def _strefy_anten(plan):
             blisko = next((b for b in metal if b.wlasciciel != u.id and zderzenie(strefa, b)), None)
             if blisko:
                 nazwa = plan.umieszczone[blisko.wlasciciel].e["nazwa"]
-                yield Uwaga(OSTRZEZENIE, u.id, f"{u.e['nazwa']}: {nazwa} jest w strefie anteny WiFi", "antena")
+                yield Uwaga(OSTRZEZENIE, u.id, T("{0}: {1} jest w strefie anteny WiFi").format(u.e['nazwa'], nazwa), "antena")
 
 
 def _przewody(plan):
@@ -286,13 +287,13 @@ def _przewody(plan):
     for p in plan.projekt["przewody"]:
         punkty = przewody.trasa(p, plan.umieszczone)
         if punkty is None:
-            yield Uwaga(OSTRZEZENIE, "", f"{p['nazwa']}: przewód nie ma już obu końców", "przewody")
+            yield Uwaga(OSTRZEZENIE, "", T("{0}: przewód nie ma już obu końców").format(p['nazwa']), "przewody")
             continue
         for poziom, tresc in przewody.ocen(p, punkty)[1]:
             yield Uwaga(poziom, "", tresc, "przewody")
         trafione = przewody.kolizje(p, punkty, bryly)
         if trafione:
-            yield Uwaga(OSTRZEZENIE, "", f"{p['nazwa']}: trasa przecina {', '.join(trafione[:3])}", "przewody")
+            yield Uwaga(OSTRZEZENIE, "", T("{0}: trasa przecina {1}").format(p['nazwa'], ', '.join(trafione[:3])), "przewody")
         yield from _przewod_w_srodku(plan, p, punkty)
 
 
@@ -301,11 +302,11 @@ def _przewod_w_srodku(plan, p, punkty):
     if plan.rura:
         q = plan.rura
         if any(math.hypot(y - q.y, z - q.z) > q.r - r or not q.x0 + r <= x <= q.x1 - r for x, y, z in punkty[1:-1]):
-            yield Uwaga(OSTRZEZENIE, "", f"{p['nazwa']}: trasa wychodzi poza wnętrze rury", "przewody")
+            yield Uwaga(OSTRZEZENIE, "", T("{0}: trasa wychodzi poza wnętrze rury").format(p['nazwa']), "przewody")
         return
     for x, y, z in punkty[1:-1]:
         if not (w.x0 + r <= x <= w.x1 - r and w.y0 + r <= y <= w.y1 - r and r <= z <= w.h - r):
-            yield Uwaga(OSTRZEZENIE, "", f"{p['nazwa']}: trasa wychodzi poza wnętrze lub jest ściskana pokrywą", "przewody")
+            yield Uwaga(OSTRZEZENIE, "", T("{0}: trasa wychodzi poza wnętrze lub jest ściskana pokrywą").format(p['nazwa']), "przewody")
             return
 
 
@@ -327,13 +328,13 @@ def _cofniecie(plan, u, z, wysuniecie, w):
     droga = _przeciagnij(obejmij(u.sztywne()), v)
     sciana = {"x-": "x+", "x+": "x-", "y-": "y+", "y+": "y-"}[z.sciana]
     if zderzenie(droga, sciany_zderzenia(w)[sciana]):
-        yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: brak {wysuniecie:.0f} mm miejsca za płytką, żeby wsunąć {z.nazwa} w otwór", "montaz")
+        yield Uwaga(BLAD, u.id, T("{0}: brak {1:.0f} mm miejsca za płytką, żeby wsunąć {2} w otwór").format(u.e['nazwa'], wysuniecie, z.nazwa), "montaz")
         return
     if any(k.opis == "słupek pokrywy" and k.dzialanie == DODAJ and zderzenie(droga, k.bryla()) for k in plan.ksztalty):
-        yield Uwaga(BLAD, u.id, f"{u.e['nazwa']}: słupek pokrywy przeszkadza przy wsuwaniu {z.nazwa} w otwór", "montaz")
+        yield Uwaga(BLAD, u.id, T("{0}: słupek pokrywy przeszkadza przy wsuwaniu {1} w otwór").format(u.e['nazwa'], z.nazwa), "montaz")
     for inny in plan.umieszczone.values():
         if inny.id != u.id and any(zderzenie(droga, b) for b in inny.sztywne()):
-            yield Uwaga(INFORMACJA, u.id, f"{u.e['nazwa']}: zamontuj przed {inny.e['nazwa']}, bo płytkę trzeba cofnąć o {wysuniecie:.0f} mm", "montaz")
+            yield Uwaga(INFORMACJA, u.id, T("{0}: zamontuj przed {1}, bo płytkę trzeba cofnąć o {2:.0f} mm").format(u.e['nazwa'], inny.e['nazwa'], wysuniecie), "montaz")
 
 
 def _wkladanie(plan):
@@ -344,9 +345,9 @@ def _wkladanie(plan):
             continue
         droga = _przesuniecie_wkladania(plan, u, wsporniki)
         if droga:
-            yield Uwaga(INFORMACJA, u.id, f"{u.e['nazwa']}: wkładaj odsunięty o ok. {droga} mm i dosuń na miejsce, bo nad nim jest wspornik", "montaz")
+            yield Uwaga(INFORMACJA, u.id, T("{0}: wkładaj odsunięty o ok. {1} mm i dosuń na miejsce, bo nad nim jest wspornik").format(u.e['nazwa'], droga), "montaz")
         else:
-            yield Uwaga(OSTRZEZENIE, u.id, f"{u.e['nazwa']}: wsporniki zasłaniają drogę wkładania z góry; przesuń płytkę", "montaz")
+            yield Uwaga(OSTRZEZENIE, u.id, T("{0}: wsporniki zasłaniają drogę wkładania z góry; przesuń płytkę").format(u.e['nazwa']), "montaz")
 
 
 def _kolejnosc(plan):
@@ -354,7 +355,7 @@ def _kolejnosc(plan):
     zaplatane = montaz.kolejnosc(plan)[1]
     if zaplatane:
         nazwy = ", ".join(plan.umieszczone[i].e["nazwa"] for i in zaplatane)
-        yield Uwaga(BLAD, zaplatane[0], f"nie da się zmontować: {nazwy} zasłaniają się nawzajem; rozsuń je", "montaz")
+        yield Uwaga(BLAD, zaplatane[0], T("nie da się zmontować: {0} zasłaniają się nawzajem; rozsuń je").format(nazwy), "montaz")
 
 
 def _pod_wspornikiem(bryly, wsporniki):
@@ -389,12 +390,11 @@ def _wtyczki(plan):
     for (za, a), (zb, b) in combinations(otwarte, 2):
         if zderzenie(a, b):
             rozstaw = math.dist(za.punkt, zb.punkt)
-            yield Uwaga(INFORMACJA, za.element, f"{za.nazwa} i {zb.nazwa}: obie wtyczki wejdą naraz, jeśli każda ma najwyżej "
-                                                f"{rozstaw:.1f} mm szerokości (w projekcie {za.wtyczka.get('szer', za.wtyczka.get('srednica')):g} mm)", "wtyczki")
+            yield Uwaga(INFORMACJA, za.element, T("{0} i {1}: obie wtyczki wejdą naraz, jeśli każda ma najwyżej {2:.1f} mm szerokości (w projekcie {3:g} mm)").format(za.nazwa, zb.nazwa, rozstaw, za.wtyczka.get('szer', za.wtyczka.get('srednica'))), "wtyczki")
     for z, b in otwarte if not plan.rura else ():
         dol = b.dol[2] + plan.p["dno"]
         if iloczyn(z.os, (0, 0, 1)) == 0 and dol < 0 and z.rodzaj != "antena":
-            yield Uwaga(INFORMACJA, z.element, f"{z.nazwa}: wtyczka wystaje {-dol:.1f} mm poniżej dna obudowy", "wtyczki")
+            yield Uwaga(INFORMACJA, z.element, T("{0}: wtyczka wystaje {1:.1f} mm poniżej dna obudowy").format(z.nazwa, -dol), "wtyczki")
 
 
 def _uzytecznosc(plan):
@@ -407,8 +407,7 @@ def _przez_dlawik(plan):
     for gniazdo, dlawik in na_wprost.pary(plan.zlacza()):
         if not na_wprost.na_osi(gniazdo, dlawik):
             nazwy = [plan.umieszczone[z.element].e["nazwa"] for z in (gniazdo, dlawik)]
-            yield Uwaga(OSTRZEZENIE, gniazdo.element, f"{nazwy[0]}: {gniazdo.nazwa} jest {na_wprost.opis_odchylki(gniazdo, dlawik)} dławika {nazwy[1]}, więc wtyczka wejdzie skosem; "
-                                                      "użyj „Na wprost dławika” w zakładce Element", "dlawik")
+            yield Uwaga(OSTRZEZENIE, gniazdo.element, T("{0}: {1} jest {2} dławika {3}, więc wtyczka wejdzie skosem; użyj „Na wprost dławika” w zakładce Element").format(nazwy[0], gniazdo.nazwa, na_wprost.opis_odchylki(gniazdo, dlawik), nazwy[1]), "dlawik")
 
 
 def _zasilanie(plan):
@@ -428,12 +427,11 @@ def _faktury(plan):
         wzor, opis = faktury.WZORY[f["wzor"]], powierzchnie.POWIERZCHNIE[nazwa].nazwa
         potrzeba = math.ceil(dysza / wzor.szczegol * 10 - 1e-6) / 10
         if f["podzialka"] < potrzeba - 1e-6:
-            yield Uwaga(OSTRZEZENIE, "", f"faktura „{opis}”: przy podziałce {f['podzialka']:g} mm najdrobniejszy szczegół ma "
-                                         f"{f['podzialka'] * wzor.szczegol:.2f} mm; dla dyszy {dysza:g} mm daj co najmniej {potrzeba:g} mm", "faktura")
+            yield Uwaga(OSTRZEZENIE, "", T("faktura „{0}”: przy podziałce {1:g} mm najdrobniejszy szczegół ma {2:.2f} mm; dla dyszy {3:g} mm daj co najmniej {4:g} mm").format(opis, f['podzialka'], f['podzialka'] * wzor.szczegol, dysza, potrzeba), "faktura")
     if "dno" in przypisane and przypisane["dno"]["kierunek"] == "wypukla":
-        yield Uwaga(OSTRZEZENIE, "", "wypukła faktura dna leży na stole drukarki i ogranicza przyczepność; wybierz wklęsłą", "faktura")
+        yield Uwaga(OSTRZEZENIE, "", T("wypukła faktura dna leży na stole drukarki i ogranicza przyczepność; wybierz wklęsłą"), "faktura")
     if "pokrywa" in przypisane and plan.p["orientacja_pokrywy"] == "licem_w_dol":
-        yield Uwaga(OSTRZEZENIE, "", "faktura pokrywy drukowanej licem na stole straci szczegóły; ustaw druk na krawędzi", "faktura")
+        yield Uwaga(OSTRZEZENIE, "", T("faktura pokrywy drukowanej licem na stole straci szczegóły; ustaw druk na krawędzi"), "faktura")
 
 
 def _gabaryty(plan):
@@ -441,13 +439,13 @@ def _gabaryty(plan):
     for wymiar, nazwa in zip(plan.gabaryty, "xyz"):
         granica = p[f"max_d{nazwa}"]
         if granica and wymiar > granica + 0.05:
-            yield Uwaga(BLAD, "", f"wymiar {nazwa.upper()} = {wymiar:.1f} mm przekracza zadane {granica:g} mm", "gabaryt")
+            yield Uwaga(BLAD, "", T("wymiar {0} = {1:.1f} mm przekracza zadane {2:g} mm").format(nazwa.upper(), wymiar, granica), "gabaryt")
 
 
 def _faktury_na_rurze(plan):
     """Relief powstaje na płaskich ścianach pudełka; walec wymagałby osobnego odwzorowania wzoru."""
     if plan.projekt.get("faktury"):
-        yield Uwaga(INFORMACJA, "", "faktury działają tylko na pudełku, więc rura zostaje gładka; wybrane wzory wrócą po zmianie kształtu", "faktura")
+        yield Uwaga(INFORMACJA, "", T("faktury działają tylko na pudełku, więc rura zostaje gładka; wybrane wzory wrócą po zmianie kształtu"), "faktura")
 
 
 _KONTROLE_RURY = (_niepotwierdzone, _zakresy, _zderzenia_elementow, _w_rurze, _mocowania_z_elementami, _wkrety, _strefy_anten, _przewody,

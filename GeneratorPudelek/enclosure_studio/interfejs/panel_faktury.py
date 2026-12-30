@@ -4,16 +4,17 @@ import copy
 
 from ..dokument import srodowisko
 from ..rdzen import faktury, powierzchnie as pw
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
 from .kontrolki import Karta, Komunikat, PoleParametru, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom
 from .panel_obudowy import StronaParametrow
 from .podglad_faktury import miniatura
 from .qt import Qt, QtCore, QtGui, QtWidgets, Signal
+from enclosure_studio.jezyk import T
 
-SKROTY = {"pokrywa": "Pokrywa", "przod": "Przód", "tyl": "Tył", "lewa": "Lewa", "prawa": "Prawa", "dno": "Dno"}
+SKROTY = {"pokrywa": T("Pokrywa"), "przod": T("Przód"), "tyl": T("Tył"), "lewa": T("Lewa"), "prawa": T("Prawa"), "dno": T("Dno")}
 BOKI = ("przod", "tyl", "lewa", "prawa")
-DOKLADNOSCI = {"szkic": "Szkic", "normalna": "Normalna", "wysoka": "Wysoka"}
-ORIENTACJE = {"auto": "Automatycznie", "na_krawedzi": "Na krawędzi", "licem_w_dol": "Licem w dół", "licem_w_gore": "Licem w górę"}
+DOKLADNOSCI = {"szkic": T("Szkic"), "normalna": T("Normalna"), "wysoka": T("Wysoka")}
+ORIENTACJE = {"auto": T("Automatycznie"), "na_krawedzi": T("Na krawędzi"), "licem_w_dol": T("Licem w dół"), "licem_w_gore": T("Licem w górę")}
 LOSOWE = ("skora_bydleca", "drobne_ziarno")
 KAFELEK = (76, 54)
 
@@ -53,12 +54,12 @@ class PanelFaktury(StronaParametrow):
         super().__init__(sesja, styl)
         self.nazwa, self._stan, self._motyw = "pokrywa", None, None
         t = self.tresc
-        self.wybor_powierzchni = Wybor(SKROTY, self.nazwa, 3, podpowiedz=T("powierzchnia"), opis="Powierzchnia z fakturą")
+        self.wybor_powierzchni = Wybor(SKROTY, self.nazwa, 3, podpowiedz=podp("powierzchnia"), opis=T("Powierzchnia z fakturą"))
         self.wybor_powierzchni.wybrano.connect(self._wybierz_powierzchnie)
-        self.tylko_pudelko = etykieta("Faktury działają na pudełku. Rura zostaje gładka, a wybrane wzory wrócą po zmianie kształtu.", "drugi", True)
+        self.tylko_pudelko = etykieta(T("Faktury działają na pudełku. Rura zostaje gładka, a wybrane wzory wrócą po zmianie kształtu."), "drugi", True)
         t.addWidget(self.tylko_pudelko)
-        t.addWidget(Sekcja("Powierzchnia").dodaj(self.wybor_powierzchni))
-        t.addWidget(Sekcja("Wzór").dodaj(self._galeria()))
+        t.addWidget(Sekcja(T("Powierzchnia")).dodaj(self.wybor_powierzchni))
+        t.addWidget(Sekcja(T("Wzór")).dodaj(self._galeria()))
         self.ustawienia = pion(odstep=4)
         t.addLayout(self.ustawienia)
         t.addWidget(self._druk())
@@ -71,7 +72,7 @@ class PanelFaktury(StronaParametrow):
         self.kafelki = {}
         siatka = QtWidgets.QGridLayout()
         siatka.setSpacing(5)
-        opisy = {pw.GLADKA: ("Gładka", "Bez faktury")}
+        opisy = {pw.GLADKA: (T("Gładka"), T("Bez faktury"))}
         opisy.update({k: (w.nazwa, w.opis) for k, w in faktury.WZORY.items()})
         for i, (kod, (nazwa, opis)) in enumerate(opisy.items()):
             k = KafelekWzoru(self._obraz_kafelka(kod), nazwa, opis)
@@ -161,23 +162,23 @@ class PanelFaktury(StronaParametrow):
         oproznij(self.ustawienia)
         self.szczegol = None
         if f is None:
-            self.ustawienia.addWidget(etykieta("Ta powierzchnia zostaje gładka. Wybierz wzór, aby dodać fakturę.", "drugi", True))
+            self.ustawienia.addWidget(etykieta(T("Ta powierzchnia zostaje gładka. Wybierz wzór, aby dodać fakturę."), "drugi", True))
             return
         w = faktury.WZORY[f["wzor"]]
         self.szczegol = etykieta("", "trzeci", True)
-        wzor = Sekcja("Ustawienia wzoru").dodaj(
-            self._pole("podzialka", "Podziałka", *w.zakres, podpowiedz=T("podzialka")),
-            self._pole("glebokosc", "Wysokość wzoru" if f["kierunek"] == "wypukla" else "Głębokość wzoru", 0.1, pw.MAKS_WYPUKLOSC, podpowiedz=T("glebokosc_wzoru")),
-            self.szczegol, self._wybor("kierunek", pw.KIERUNKI, f), etykieta("Zakończenie przy gładkim pasie", "drugi"),
+        wzor = Sekcja(T("Ustawienia wzoru")).dodaj(
+            self._pole("podzialka", T("Podziałka"), *w.zakres, podpowiedz=podp("podzialka")),
+            self._pole("glebokosc", T("Wysokość wzoru") if f["kierunek"] == "wypukla" else T("Głębokość wzoru"), 0.1, pw.MAKS_WYPUKLOSC, podpowiedz=podp("glebokosc_wzoru")),
+            self.szczegol, self._wybor("kierunek", pw.KIERUNKI, f), etykieta(T("Zakończenie przy gładkim pasie"), "drugi"),
             self._wybor("zakonczenie", {k: v for k, v in pw.ZAKONCZENIA.items() if k != "cale_komorki" or w.komorkowy}, f, 2))
         if f["wzor"] in LOSOWE:
-            wzor.dodaj(guzik("Inny układ", lambda: self._ustaw({"ziarno": f["ziarno"] % 997 + 1}), podpowiedz=T("inny_uklad")))
+            wzor.dodaj(guzik(T("Inny układ"), lambda: self._ustaw({"ziarno": f["ziarno"] % 997 + 1}), podpowiedz=podp("inny_uklad")))
         self.ustawienia.addWidget(wzor)
         self.ustawienia.addWidget(self._sekcja_pasow(f))
         self.ustawienia.addWidget(self._sekcja_ramki(f))
-        self.ustawienia.addWidget(Sekcja("Zastosuj ten zestaw", False).dodaj(
-            poziom(guzik("Do wszystkich boków", lambda: self._powiel(BOKI), podpowiedz=T("do_bokow")), guzik("Wszędzie poza dnem", lambda: self._powiel((*BOKI, "pokrywa")), podpowiedz=T("wszedzie"))),
-            guzik("Usuń wszystkie faktury", lambda: self.sesja.zmien(lambda p: p.update(faktury={})), podpowiedz=T("usun_faktury"))))
+        self.ustawienia.addWidget(Sekcja(T("Zastosuj ten zestaw"), False).dodaj(
+            poziom(guzik(T("Do wszystkich boków"), lambda: self._powiel(BOKI), podpowiedz=podp("do_bokow")), guzik(T("Wszędzie poza dnem"), lambda: self._powiel((*BOKI, "pokrywa")), podpowiedz=podp("wszedzie"))),
+            guzik(T("Usuń wszystkie faktury"), lambda: self.sesja.zmien(lambda p: p.update(faktury={})), podpowiedz=podp("usun_faktury"))))
 
     def _pole(self, klucz, opis, od, do, podpowiedz="", jednostka="mm"):
         f = self.faktura
@@ -191,19 +192,19 @@ class PanelFaktury(StronaParametrow):
         return w
 
     def _wybor(self, klucz, opcje, f, kolumny=0):
-        opis, podpowiedz = {"kierunek": ("Wzór wypukły albo wklęsły", "kierunek_wzoru"), "zakonczenie": ("Zakończenie wzoru", "zakonczenie"), "ramka": ("Ramka przy obramowaniach", "ramka_faktury")}[klucz]
-        w = Wybor(opcje, f[klucz], kolumny, podpowiedz=T(podpowiedz), opis=opis)
+        opis, podpowiedz = {"kierunek": (T("Wzór wypukły albo wklęsły"), "kierunek_wzoru"), "zakonczenie": (T("Zakończenie wzoru"), "zakonczenie"), "ramka": (T("Ramka przy obramowaniach"), "ramka_faktury")}[klucz]
+        w = Wybor(opcje, f[klucz], kolumny, podpowiedz=podp(podpowiedz), opis=opis)
         w.wybrano.connect(lambda v: self._ustaw({klucz: v}))
         return w
 
     def _sekcja_pasow(self, f):
         """Tylko obramowania, które na tej powierzchni coś zmieniają; reszta nie zaśmieca panelu."""
-        s = Sekcja("Gładkie obramowania")
+        s = Sekcja(T("Gładkie obramowania"))
         for k in self._obecne_klasy():
-            s.dodaj(self._pole(("pasy", k), pw.PASY[k][0], 1.0, 20.0, podpowiedz=T("pas_gladki")))
-        s.dodaj(self._pole("najwezej", "Najwęższy pas wzoru", 0.0, 20.0, podpowiedz=T("najwezej")))
+            s.dodaj(self._pole(("pasy", k), pw.PASY[k][0], 1.0, 20.0, podpowiedz=podp("pas_gladki")))
+        s.dodaj(self._pole("najwezej", T("Najwęższy pas wzoru"), 0.0, 20.0, podpowiedz=podp("najwezej")))
         if "napis" in self._obecne_klasy():
-            c = dymek(QtWidgets.QCheckBox("Jedno pole pod całym napisem"), T("tabliczka"))
+            c = dymek(QtWidgets.QCheckBox(T("Jedno pole pod całym napisem")), podp("tabliczka"))
             c.setChecked(f["tabliczka"])
             c.clicked.connect(lambda v: self._ustaw({"tabliczka": bool(v)}))
             s.dodaj(c)
@@ -220,18 +221,18 @@ class PanelFaktury(StronaParametrow):
         return [k for k in pw.PASY if k in obecne]
 
     def _sekcja_ramki(self, f):
-        s = Sekcja("Ramka przy obramowaniach").dodaj(self._wybor("ramka", pw.RAMKI, f))
+        s = Sekcja(T("Ramka przy obramowaniach")).dodaj(self._wybor("ramka", pw.RAMKI, f))
         if f["ramka"] == "plaska":
-            return s.dodaj(etykieta("Sam gładki pas, bez krawędzi.", "trzeci", True))
-        return s.dodaj(self._pole("ramka_szer", "Szerokość ramki", 0.6, 6.0, podpowiedz=T("ramka_szer")),
-                       self._pole("ramka_wys", "Wysokość ramki" if f["ramka"] == "wypukla" else "Głębokość ramki", 0.1, 1.2, podpowiedz=T("ramka_wys")))
+            return s.dodaj(etykieta(T("Sam gładki pas, bez krawędzi."), "trzeci", True))
+        return s.dodaj(self._pole("ramka_szer", T("Szerokość ramki"), 0.6, 6.0, podpowiedz=podp("ramka_szer")),
+                       self._pole("ramka_wys", T("Wysokość ramki") if f["ramka"] == "wypukla" else T("Głębokość ramki"), 0.1, 1.2, podpowiedz=podp("ramka_wys")))
 
     def _opis_szczegolu(self, f):
         if not f or self.szczegol is None:
             return
         szczegol, dysza = f["podzialka"] * faktury.WZORY[f["wzor"]].szczegol, self.p["dysza"]
-        tekst = f"Najdrobniejszy szczegół: {pl(szczegol, 2)} mm przy dyszy {pl(dysza)} mm."
-        self.szczegol.setText(tekst + ("" if szczegol >= dysza - 1e-6 else " Za drobno, zwiększ podziałkę."))
+        tekst = T("Najdrobniejszy szczegół: {0} mm przy dyszy {1} mm.").format(pl(szczegol, 2), pl(dysza))
+        self.szczegol.setText(tekst + ("" if szczegol >= dysza - 1e-6 else T(" Za drobno, zwiększ podziałkę.")))
         self.szczegol.setStyleSheet("" if szczegol >= dysza - 1e-6 else f"color: {self.styl.barwy['uwaga']};")
 
     def _powiel(self, nazwy):
@@ -241,10 +242,10 @@ class PanelFaktury(StronaParametrow):
     # ---- druk
 
     def _druk(self):
-        s = Sekcja("Siatka i druk", False)
-        return s.dodaj(etykieta("Dokładność siatki", "drugi"), self.wybor("dokladnosc_faktur", DOKLADNOSCI), self.pole("limit_trojkatow", suwak=False), self.pole("dysza", suwak=False),
-                       etykieta("Ułożenie pokrywy na stole", "drugi"), self.wybor("orientacja_pokrywy", ORIENTACJE, 2),
-                       Komunikat(self.styl, "informacja", "Fakturę pokrywy najlepiej odda druk na krawędzi, z obramowaniem i podporami. Leżąca pokrywa ma na relief tylko dwie–trzy warstwy."))
+        s = Sekcja(T("Siatka i druk"), False)
+        return s.dodaj(etykieta(T("Dokładność siatki"), "drugi"), self.wybor("dokladnosc_faktur", DOKLADNOSCI), self.pole("limit_trojkatow", suwak=False), self.pole("dysza", suwak=False),
+                       etykieta(T("Ułożenie pokrywy na stole"), "drugi"), self.wybor("orientacja_pokrywy", ORIENTACJE, 2),
+                       Komunikat(self.styl, "informacja", T("Fakturę pokrywy najlepiej odda druk na krawędzi, z obramowaniem i podporami. Leżąca pokrywa ma na relief tylko dwie–trzy warstwy.")))
 
 
 class PasekPodgladu(QtCore.QObject):

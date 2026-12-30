@@ -5,7 +5,7 @@ import os
 from ..dokument import eksport, srodowisko
 from ..rdzen import biblioteka as bib
 from ..rdzen import gniazdo_anteny, klapka, mocowania, na_wprost, projekt as pr, przewody, przycisk, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.rura_wnetrze import NIEDOSTEPNE
 from ..rdzen.przestrzen import NAZWY_POSTAW, NAZWY_SCIAN
 from ..rdzen.wnetrze import BOCZNE
@@ -15,17 +15,18 @@ from .panel_diod import SekcjaDiod, wiersz
 from .kontrolki import Karta, Komunikat, Liczba, Lista, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, przewijana, wielka, wskaz
 from .panel_rury import na_osi, wiersze_montazu
 from .qt import QtCore, QtWidgets
+from enclosure_studio.jezyk import T, znak
 
-FILTR_ZLACZA = "Złącze anteny (*.json)"
-MONTAZ = {"dno": "na dnie", "pokrywa": "na pokrywie", "x-": "na lewej ściance", "x+": "na prawej ściance",
-          "y-": "na przedniej ściance", "y+": "na tylnej ściance"}
-NAZWY_TRYBOW = {"okno": {"auto": "Okno w pokrywie", "brak": "Bez okna"}, "dostep": {"auto": "Otwór na wkrętak", "przycisk": "Drukowany przycisk", "brak": "Bez otworu"}}
-TRYBY_BOCZNE = {"dlawik": {"auto": "Gwintowany otwór", "brak": "Bez otworu"}, "regulacja": {"auto": "Otwór na wkrętak", "brak": "Bez otworu"}}
-PRZEZNACZENIA = {"dlawik_pg": "Przewód: dławik PG", "dlawik_m": "Przewód: dławik metryczny", "gniazdo_anteny_g12": "Wyjście antenowe (G 1/2)", "sma_panelowe": "Gniazdo SMA", "gniazdo_gwintowane": "Gniazdo na nakrętkę (N, BNC, GX, M)"}
-MIEJSCA_STEROWANIA = {"pokrywa": "w pokrywie", "y-": "w przedniej ściance", "y+": "w tylnej ściance", "x-": "w lewej ściance", "x+": "w prawej ściance"}
-MIEJSCA_W_RURZE = {"x-": "w lewym dekielku", "x+": "w prawym dekielku", "pokrywa": "na boku, z góry", "y-": "na boku, z przodu", "y+": "na boku, z tyłu"}
-BLOKADY = {"pozycja": "Położenie", "kat": "Obrót", "wysokosc": "Wysokość", "zlacza": "Ścianki złączy"}
-WYROWNANIA = (("lewo", "Lewe"), ("srodek_x", "Oś X"), ("prawo", "Prawe"), ("dol", "Dolne"), ("srodek_y", "Oś Y"), ("gora", "Górne"))
+FILTR_ZLACZA = T("Złącze anteny (*.json)")
+MONTAZ = {"dno": T("na dnie"), "pokrywa": T("na pokrywie"), "x-": T("na lewej ściance"), "x+": T("na prawej ściance"),
+          "y-": T("na przedniej ściance"), "y+": T("na tylnej ściance")}
+NAZWY_TRYBOW = {"okno": {"auto": T("Okno w pokrywie"), "brak": T("Bez okna")}, "dostep": {"auto": T("Otwór na wkrętak"), "przycisk": T("Drukowany przycisk"), "brak": T("Bez otworu")}}
+TRYBY_BOCZNE = {"dlawik": {"auto": T("Gwintowany otwór"), "brak": T("Bez otworu")}, "regulacja": {"auto": T("Otwór na wkrętak"), "brak": T("Bez otworu")}}
+PRZEZNACZENIA = {"dlawik_pg": T("Przewód: dławik PG"), "dlawik_m": T("Przewód: dławik metryczny"), "gniazdo_anteny_g12": T("Wyjście antenowe (G 1/2)"), "sma_panelowe": T("Gniazdo SMA"), "gniazdo_gwintowane": T("Gniazdo na nakrętkę (N, BNC, GX, M)")}
+MIEJSCA_STEROWANIA = {"pokrywa": T("w pokrywie"), "y-": T("w przedniej ściance"), "y+": T("w tylnej ściance"), "x-": T("w lewej ściance"), "x+": T("w prawej ściance")}
+MIEJSCA_W_RURZE = {"x-": T("w lewym dekielku"), "x+": T("w prawym dekielku"), "pokrywa": T("na boku, z góry"), "y-": T("na boku, z przodu"), "y+": T("na boku, z tyłu")}
+BLOKADY = {"pozycja": T("Położenie"), "kat": T("Obrót"), "wysokosc": T("Wysokość"), "zlacza": T("Ścianki złączy")}
+WYROWNANIA = (("lewo", T("Lewe")), ("srodek_x", T("Oś X")), ("prawo", T("Prawe")), ("dol", T("Dolne")), ("srodek_y", T("Oś Y")), ("gora", T("Górne")))
 
 
 def wybor_wyprowadzenia(sesja, e, z):
@@ -64,19 +65,19 @@ def wiersze_uszczelki(sesja, e, z):
     def zmien(**nowe):
         sesja.zmien(lambda _: e["zlacza"].setdefault(z.ident, {}).setdefault("uszczelka", {}).update(nowe))
 
-    wybor = Lista({"auto": uszczelki_otworow.RODZAJE.get(rodzaj, "Dopasowana do złącza"), "brak": "Bez uszczelki"}, "auto" if rodzaj else "brak")
+    wybor = Lista({"auto": uszczelki_otworow.RODZAJE.get(rodzaj, T("Dopasowana do złącza")), "brak": T("Bez uszczelki")}, "auto" if rodzaj else "brak")
     wybor.wybrano.connect(lambda v: zmien(rodzaj=v))
-    yield wiersz("Uszczelka", wybor, "uszczelka_zlacza")
+    yield wiersz(T("Uszczelka"), wybor, "uszczelka_zlacza")
     if rodzaj == "mankiet":
         ksztalt = Lista(uszczelki_otworow.KSZTALTY, z.ustawienia.get("uszczelka", {}).get("ksztalt", "dopasowany"))
         ksztalt.wybrano.connect(lambda v: zmien(ksztalt=v))
-        yield wiersz("Kształt", ksztalt, "uszczelka_ksztalt")
+        yield wiersz(T("Kształt"), ksztalt, "uszczelka_ksztalt")
     domyslne = {"mankiet": uszczelki_otworow.GR_MANKIETU, "podkladka": uszczelki_otworow.GR_PODKLADKI, "ramka": uszczelki_otworow.GR_RAMKI}
     if rodzaj in domyslne:
-        opis, klucz = ("Grubość ścianki", "uszczelka_scianka") if rodzaj == "mankiet" else ("Grubość", "uszczelka_grubosc")
+        opis, klucz = (T("Grubość ścianki"), "uszczelka_scianka") if rodzaj == "mankiet" else (T("Grubość"), "uszczelka_grubosc")
         yield _liczba_uszczelki(z, zmien, "gr", opis, domyslne[rodzaj], klucz)
     if rodzaj in ("mankiet", "podkladka"):
-        yield _liczba_uszczelki(z, zmien, "obcisk", "Obcisk", uszczelki_otworow.OBCISK, "uszczelka_obcisk")
+        yield _liczba_uszczelki(z, zmien, "obcisk", T("Obcisk"), uszczelki_otworow.OBCISK, "uszczelka_obcisk")
 
 
 def _liczba_uszczelki(z, zmien, pole, opis, domyslna, podpowiedz):
@@ -134,38 +135,38 @@ class PanelElementu(QtWidgets.QWidget):
     # ---- brak zaznaczenia i kilka elementów
 
     def _nic(self):
-        self.tresc.addWidget(etykieta("Kliknij element na planszy, żeby zmienić jego położenie, mocowanie i wymiary.", "drugi", True))
+        self.tresc.addWidget(etykieta(T("Kliknij element na planszy, żeby zmienić jego położenie, mocowanie i wymiary."), "drugi", True))
         for e in self.sesja.projekt["elementy"]:
             k = Karta(pion(etykieta(e["nazwa"]), etykieta(self.sesja.projekt["definicje"][e["typ"]]["nazwa"], "trzeci", True), odstep=0))
-            dymek(k, T("zaznacz_na_planszy"))
+            dymek(k, podp("zaznacz_na_planszy"))
             k.klik.connect(lambda i=e["id"]: self.sesja.zaznacz([i]))
             self.tresc.addWidget(k)
-        s = Sekcja("Przewody")
+        s = Sekcja(T("Przewody"))
         for p in self.sesja.projekt["przewody"]:
             k = Karta(pion(etykieta(p["nazwa"])))
-            dymek(k, T("zaznacz_na_planszy"))
+            dymek(k, podp("zaznacz_na_planszy"))
             k.klik.connect(lambda i=p["id"]: self.sesja.zaznacz([i]))
             s.dodaj(k)
-        s.dodaj(etykieta("Zaznacz dwa elementy, żeby połączyć je przewodem.", "trzeci", True))
+        s.dodaj(etykieta(T("Zaznacz dwa elementy, żeby połączyć je przewodem."), "trzeci", True))
         self.tresc.addWidget(s)
 
     def _wiele(self, zaznaczone):
-        self.tresc.addWidget(etykieta(f"Zaznaczono: {len(zaznaczone)}", "tytul"))
+        self.tresc.addWidget(etykieta(T("Zaznaczono: {0}").format(len(zaznaczone)), "tytul"))
         siatka = QtWidgets.QGridLayout()
         siatka.setSpacing(4)
         for i, (sposob, opis) in enumerate(WYROWNANIA):
-            siatka.addWidget(guzik(opis, lambda s=sposob: self.sesja.wyrownaj(s), podpowiedz=T(f"wyrownaj_{sposob}")), i // 3, i % 3)
-        self.tresc.addWidget(Sekcja("Wyrównaj").dodaj(siatka))
+            siatka.addWidget(guzik(opis, lambda s=sposob: self.sesja.wyrownaj(s), podpowiedz=podp(f"wyrownaj_{sposob}")), i // 3, i % 3)
+        self.tresc.addWidget(Sekcja(T("Wyrównaj")).dodaj(siatka))
         if len(zaznaczone) == 2:
-            self.tresc.addWidget(guzik("Połącz przewodem", lambda: self._polacz(zaznaczone), podpowiedz=T("polacz_przewodem")))
-        self.tresc.addWidget(guzik("Usuń zaznaczone", self.sesja.usun_zaznaczone, podpowiedz=T("usun")))
+            self.tresc.addWidget(guzik(T("Połącz przewodem"), lambda: self._polacz(zaznaczone), podpowiedz=podp("polacz_przewodem")))
+        self.tresc.addWidget(guzik(T("Usuń zaznaczone"), self.sesja.usun_zaznaczone, podpowiedz=podp("usun")))
 
     def _polacz(self, para):
         konce = []
         for e in para:
             przylacza = self.sesja.projekt["definicje"][e["typ"]].get("przylacza", [])
             if not przylacza:
-                self.tresc.insertWidget(1, Komunikat(self.styl, "ostrzezenie", f"{e['nazwa']} nie ma w bibliotece punktu przyłączenia przewodów."))
+                self.tresc.insertWidget(1, Komunikat(self.styl, "ostrzezenie", T("{0} nie ma w bibliotece punktu przyłączenia przewodów.").format(e['nazwa'])))
                 return
             konce.append([e["id"], przylacza[0]["id"]])
         nowy = {}
@@ -176,21 +177,21 @@ class PanelElementu(QtWidgets.QWidget):
     # ---- przewód
 
     def _przewod(self, p):
-        nazwa = dymek(QtWidgets.QLineEdit(p["nazwa"]), T("nazwa_przewodu"))
+        nazwa = dymek(QtWidgets.QLineEdit(p["nazwa"]), podp("nazwa_przewodu"))
         nazwa.editingFinished.connect(lambda: self.sesja.zmien(lambda _: p.update(nazwa=nazwa.text())))
         self.tresc.addWidget(nazwa)
         punkty = przewody.trasa(p, self.sesja.plan.umieszczone) if self.sesja.plan else None
         if punkty:
             dlugosc, _ = przewody.ocen(p, punkty)
-            self.tresc.addWidget(etykieta(f"Długość do odcięcia: {dlugosc:.0f} mm (z zapasem {p['zapas']:g} mm)", "drugi", True))
-        for klucz, opis, od, do in (("srednica", "Średnica wiązki", 0.5, 15), ("promien", "Promień gięcia", 1, 60), ("zapas", "Zapas montażowy", 0, 100)):
+            self.tresc.addWidget(etykieta(T("Długość do odcięcia: {0:.0f} mm (z zapasem {1:g} mm)").format(dlugosc, p['zapas']), "drugi", True))
+        for klucz, opis, od, do in (("srednica", T("Średnica wiązki"), 0.5, 15), ("promien", T("Promień gięcia"), 1, 60), ("zapas", T("Zapas montażowy"), 0, 100)):
             liczba = Liczba(od, do, p[klucz])
             liczba.valueChanged.connect(lambda v, k=klucz: self.sesja.zmien(lambda _: p.update({k: v})))
             self.tresc.addLayout(wiersz(opis, liczba, f"przewod_{klucz}"))
-        for koniec, opis in (("od", "Początek"), ("do", "Koniec")):
+        for koniec, opis in (("od", T("Początek")), ("do", T("Koniec"))):
             self._wybor_przylacza(p, koniec, opis)
         self._punkty_przewodu(p)
-        self.tresc.addWidget(guzik("Usuń przewód", self.sesja.usun_zaznaczone, podpowiedz=T("usun")))
+        self.tresc.addWidget(guzik(T("Usuń przewód"), self.sesja.usun_zaznaczone, podpowiedz=podp("usun")))
 
     def _wybor_przylacza(self, p, koniec, opis):
         e = self.sesja.element(p[koniec][0])
@@ -202,26 +203,26 @@ class PanelElementu(QtWidgets.QWidget):
         self.tresc.addLayout(wiersz(f"{opis}: {e['nazwa']}", lista, "przewod_koniec"))
 
     def _punkty_przewodu(self, p):
-        s = Sekcja("Trasa")
-        auto = QtWidgets.QCheckBox("Prowadź automatycznie")
+        s = Sekcja(T("Trasa"))
+        auto = QtWidgets.QCheckBox(T("Prowadź automatycznie"))
         auto.setChecked(bool(p.get("auto")))
-        dymek(auto, T("trasa_auto"))
+        dymek(auto, podp("trasa_auto"))
         auto.clicked.connect(lambda v: self.sesja.zmien(lambda _: p.update(auto=bool(v))))
-        s.dodaj(auto, etykieta("Kliknij przewód dwukrotnie, żeby dodać punkt, i przeciągnij go w dowolnym widoku. Trasa staje się wtedy ręczna.", "trzeci", True))
+        s.dodaj(auto, etykieta(T("Kliknij przewód dwukrotnie, żeby dodać punkt, i przeciągnij go w dowolnym widoku. Trasa staje się wtedy ręczna."), "trzeci", True))
         for i, punkt in enumerate(p["punkty"]):
             pola = [Liczba(-500, 500, punkt[n], "", 1, 1.0) for n in range(3)]
             for n, pole in enumerate(pola):
                 pole.setMinimumWidth(58)
-                dymek(pole, T("punkt_trasy"))
+                dymek(pole, podp("punkt_trasy"))
                 pole.valueChanged.connect(lambda v, a=i, b=n: self.sesja.zmien(lambda _: (p.update(auto=False), p["punkty"][a].__setitem__(b, v))))
-            s.dodaj(poziom(*pola, guzik("Usuń", lambda a=i: self.sesja.zmien(lambda _: (p.update(auto=False), p["punkty"].pop(a))), "lekki", T("usun_punkt")), odstep=4))
+            s.dodaj(poziom(*pola, guzik(T("Usuń"), lambda a=i: self.sesja.zmien(lambda _: (p.update(auto=False), p["punkty"].pop(a))), "lekki", podp("usun_punkt")), odstep=4))
         self.tresc.addWidget(s)
 
     # ---- jeden element
 
     def _jeden(self, e):
         d = self.sesja.projekt["definicje"][e["typ"]]
-        nazwa = dymek(QtWidgets.QLineEdit(e["nazwa"]), T("nazwa_elementu"))
+        nazwa = dymek(QtWidgets.QLineEdit(e["nazwa"]), podp("nazwa_elementu"))
         nazwa.editingFinished.connect(lambda: nazwa.text() != e["nazwa"] and self.sesja.zmien(lambda _: e.update(nazwa=nazwa.text() or d["skrot"])))
         self.tresc.addWidget(nazwa)
         self._wymiana(e, d)
@@ -243,23 +244,23 @@ class PanelElementu(QtWidgets.QWidget):
                 self.tresc.addWidget(SekcjaDiod(self.sesja, self.styl, e, diody, self.osobne_diody, self.zbuduj))
         self._wymiary(e, d)
         if d.get("uwagi"):
-            s = Sekcja("Uwagi o podzespole", False)
+            s = Sekcja(T("Uwagi o podzespole"), False)
             for u in d["uwagi"]:
                 s.dodaj(Komunikat(self.styl, "informacja", u))
             self.tresc.addWidget(s)
-        self.tresc.addLayout(poziom(guzik("Powiel", self.sesja.powiel, podpowiedz=T("powiel")), guzik("Usuń", self.sesja.usun_zaznaczone, podpowiedz=T("usun"))))
+        self.tresc.addLayout(poziom(guzik(T("Powiel"), self.sesja.powiel, podpowiedz=podp("powiel")), guzik(T("Usuń"), self.sesja.usun_zaznaczone, podpowiedz=podp("usun"))))
 
     def _wymiana(self, e, d):
         zamienniki = {q["id"]: q["nazwa"] for q in self.sesja.biblioteka.podzespoly.values()
                       if q["kategoria"] == d["kategoria"] and self.sesja.biblioteka.na_liscie(q)}
         zamienniki.setdefault(d["id"], d["nazwa"])
-        lista = Lista(zamienniki, d["id"], T("wymiana"), "Podzespół")
+        lista = Lista(zamienniki, d["id"], podp("wymiana"), T("Podzespół"))
         lista.wybrano.connect(lambda typ: typ != d["id"] and self.sesja.zmien(lambda p: pr.wymien_typ(p, e["id"], self.sesja.biblioteka.podzespoly[typ])))
         self.tresc.addWidget(lista)
         nowszy = self.sesja.biblioteka.podzespoly.get(d["id"])
         if nowszy and pr.jest_nowszy_opis(self.sesja.projekt, nowszy):
-            self.tresc.addWidget(guzik("Odśwież z biblioteki", lambda: self.sesja.zmien(lambda p: pr.odswiez_opis(p, nowszy)),
-                                       podpowiedz=T("odswiez_opis")))
+            self.tresc.addWidget(guzik(T("Odśwież z biblioteki"), lambda: self.sesja.zmien(lambda p: pr.odswiez_opis(p, nowszy)),
+                                       podpowiedz=podp("odswiez_opis")))
 
     def _przeznaczenie(self, e):
         """Przepust w ściance można przeznaczyć na przewód albo na antenę bez usuwania i dodawania elementu."""
@@ -267,18 +268,18 @@ class PanelElementu(QtWidgets.QWidget):
             return
         lista = Lista(PRZEZNACZENIA, e["typ"])
         lista.wybrano.connect(lambda typ: typ != e["typ"] and self.sesja.przeznacz_przepust(e["id"], typ))
-        self.tresc.addLayout(wiersz("Przeznaczenie", lista, "przeznaczenie"))
+        self.tresc.addLayout(wiersz(T("Przeznaczenie"), lista, "przeznaczenie"))
 
     def _wariant(self, e, d):
         if not d.get("warianty"):
             return
-        nazwa, biezacy = d.get("warianty_nazwa", "Rozmiar"), bib.wariant(d, e)
+        nazwa, biezacy = d.get("warianty_nazwa", T("Rozmiar")), bib.wariant(d, e)
         lista = Lista({w["nazwa"]: w["nazwa"] for w in d["warianty"]}, biezacy["nazwa"])
         lista.wybrano.connect(lambda n: self.sesja.zmien(lambda p: pr.ustaw_wariant(p, e["id"], n)))
         self.tresc.addLayout(wiersz(nazwa, lista, nazwa.lower()))
         if biezacy.get("ochrona") is False:
-            ochrona = QtWidgets.QCheckBox("Mam osobną płytkę ochronną")
-            dymek(ochrona, T("osobna_ochrona"))
+            ochrona = QtWidgets.QCheckBox(T("Mam osobną płytkę ochronną"))
+            dymek(ochrona, podp("osobna_ochrona"))
             ochrona.setChecked(bool(e.get("osobna_ochrona")))
             ochrona.clicked.connect(lambda v: self.sesja.zmien(lambda _: e.update(osobna_ochrona=bool(v))))
             self.tresc.addWidget(ochrona)
@@ -295,60 +296,60 @@ class PanelElementu(QtWidgets.QWidget):
             pole = Lista({f"{v:g}": f"{v:g} V" for v, _ in n["nastawy"]}, f"{wybrane:g}")
             pole.setEnabled(len(n["nastawy"]) > 1)
             pole.wybrano.connect(zmien)
-        self.tresc.addLayout(wiersz("Napięcie", pole, "napiecie"))
+        self.tresc.addLayout(wiersz(T("Napięcie"), pole, "napiecie"))
         self.tresc.addWidget(etykieta(zasilanie.jak_ustawic(e, d), "trzeci", True))
 
     def _polozenie(self, e):
-        s = Sekcja("Położenie")
-        opis_z = "Od szuflady" if self.sesja.rurowa else "Od pokrywy" if e["montaz"] == "pokrywa" else "Od dna"
-        for pole, opis, blokada in (("x", "X środka", "pozycja"), ("y", "Y środka", "pozycja"), ("z", opis_z, "wysokosc"), ("kat", "Obrót", "kat")):
+        s = Sekcja(T("Położenie"))
+        opis_z = T("Od szuflady") if self.sesja.rurowa else T("Od pokrywy") if e["montaz"] == "pokrywa" else T("Od dna")
+        for pole, opis, blokada in (("x", T("X środka"), "pozycja"), ("y", T("Y środka"), "pozycja"), ("z", opis_z, "wysokosc"), ("kat", T("Obrót"), "kat")):
             stopnie = pole == "kat"
             liczba = Liczba(-360 if stopnie else -500, 360 if stopnie else 500, e[pole], "°" if stopnie else "mm", 1 if stopnie else 2, 90 if stopnie else 1.0)
             liczba.setEnabled(not e["blokady"].get(blokada))
             liczba.valueChanged.connect(lambda v, k=pole: self.sesja.zmien(lambda _: e.update({k: v})))
             self.pozycje[pole] = liczba
             s.dodaj(wiersz(opis, liczba, f"polozenie_{pole}"))
-        s.dodaj(poziom(guzik("Obróć −90°", lambda: self.sesja.obroc(-90), podpowiedz=T("obroc")), guzik("Obróć +90°", lambda: self.sesja.obroc(90), podpowiedz=T("obroc"))))
+        s.dodaj(poziom(guzik(T("Obróć −90°"), lambda: self.sesja.obroc(-90), podpowiedz=podp("obroc")), guzik(T("Obróć +90°"), lambda: self.sesja.obroc(90), podpowiedz=podp("obroc"))))
         siatka = QtWidgets.QGridLayout()
         for i, (klucz, opis) in enumerate(BLOKADY.items()):
-            c = dymek(QtWidgets.QCheckBox(opis), T(f"blokada_{klucz}"))
+            c = dymek(QtWidgets.QCheckBox(opis), podp(f"blokada_{klucz}"))
             c.setChecked(bool(e["blokady"].get(klucz)))
             c.toggled.connect(lambda v, k=klucz: self.sesja.zmien(lambda _: e["blokady"].update({k: v})))
             siatka.addWidget(c, i // 2, i % 2)
-        s.dodaj(etykieta("Zablokuj", "drugi"), siatka)
+        s.dodaj(etykieta(T("Zablokuj"), "drugi"), siatka)
         self.tresc.addWidget(s)
 
     def _miejsce(self, e):
         """Gniazdo SMA, N albo GX siedzi w ściance, w pokrywie albo w dekielku rury."""
         z = self.sesja.plan.umieszczone[e["id"]].zlacza[0] if self.sesja.plan else None
-        s = Sekcja("Umieszczenie").dodaj(wiersz("Miejsce", wybor_miejsca(self.sesja, e, z), "miejsce_sterowania"))
+        s = Sekcja(T("Umieszczenie")).dodaj(wiersz(T("Miejsce"), wybor_miejsca(self.sesja, e, z), "miejsce_sterowania"))
         if z and self.sesja.rurowa and z.sciana in ("x-", "x+"):
             s.dodaj(na_osi(self.sesja, e))
         self.tresc.addWidget(s)
 
     def _sterowanie(self, e):
         z = self.sesja.plan.umieszczone[e["id"]].zlacza[0] if self.sesja.plan else None
-        s = Sekcja("Umieszczenie").dodaj(wiersz("Miejsce", wybor_miejsca(self.sesja, e, z), "miejsce_sterowania"))
+        s = Sekcja(T("Umieszczenie")).dodaj(wiersz(T("Miejsce"), wybor_miejsca(self.sesja, e, z), "miejsce_sterowania"))
         if z and self.sesja.rurowa and z.sciana in ("x-", "x+"):
             s.dodaj(na_osi(self.sesja, e))
         elif z and z.sciana in BOCZNE and not self.sesja.rurowa:
-            s.dodaj(guzik("Dosuń do ścianki", lambda: self.sesja.dosun_do_sciany(e["id"], z.ident), podpowiedz=T("dosun_do_scianki")))
+            s.dodaj(guzik(T("Dosuń do ścianki"), lambda: self.sesja.dosun_do_sciany(e["id"], z.ident), podpowiedz=podp("dosun_do_scianki")))
         if z and z.rodzaj == gniazdo_anteny.RODZAJ:
-            s.dodaj(etykieta("Przewód anteny podłącz do płytki dopiero po wkręceniu anteny: obraca się razem z nią. Przy złączu SMA płytki wybierz „Wtyczka w środku obudowy”.", "trzeci", True))
+            s.dodaj(etykieta(T("Przewód anteny podłącz do płytki dopiero po wkręceniu anteny: obraca się razem z nią. Przy złączu SMA płytki wybierz „Wtyczka w środku obudowy”."), "trzeci", True))
         else:
-            s.dodaj(etykieta("Otwór, wnękę i gałkę zmienisz w sekcji „Wymiary”. Wymiary z biblioteki to założenia, zmierz swój element.", "trzeci", True))
+            s.dodaj(etykieta(T("Otwór, wnękę i gałkę zmienisz w sekcji „Wymiary”. Wymiary z biblioteki to założenia, zmierz swój element."), "trzeci", True))
         if z and z.rodzaj == gniazdo_anteny.RODZAJ:
-            s.dodaj(poziom(guzik("Wczytaj z dodatku do anten…", lambda: self._wczytaj_zlacze(e), podpowiedz=T("wczytaj_zlacze_anteny")),
-                           guzik("Zapisz dla dodatku do anten…", lambda: self._zapisz_zlacze(e), podpowiedz=T("zapisz_zlacze_anteny"))))
+            s.dodaj(poziom(guzik(T("Wczytaj z dodatku do anten…"), lambda: self._wczytaj_zlacze(e), podpowiedz=podp("wczytaj_zlacze_anteny")),
+                           guzik(T("Zapisz dla dodatku do anten…"), lambda: self._zapisz_zlacze(e), podpowiedz=podp("zapisz_zlacze_anteny"))))
         self.tresc.addWidget(s)
         uszczelka = list(wiersze_uszczelki(self.sesja, e, z)) if z else []
         if uszczelka:
-            self.zlacza[z.ident] = u = Sekcja("Uszczelka TPU").dodaj(*uszczelka)
+            self.zlacza[z.ident] = u = Sekcja(T("Uszczelka TPU")).dodaj(*uszczelka)
             self.tresc.addWidget(u)
 
     def _zapisz_zlacze(self, e):
         start = os.path.join(srodowisko.katalog_projektow(), eksport.nazwa_pliku("zlacze anteny") + ".json")
-        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Zapisz złącze anteny", start, FILTR_ZLACZA)
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, T("Zapisz złącze anteny"), start, FILTR_ZLACZA)
         if plik:
             self.zapisz_zlacze_w(e, plik)
 
@@ -358,10 +359,10 @@ class PanelElementu(QtWidgets.QWidget):
             with open(plik, "w", encoding="utf-8") as f:
                 f.write(zlacze_studio.do_json(z) + "\n")
         except (OSError, zlacze_studio.BladDefinicji) as blad:
-            QtWidgets.QMessageBox.warning(self, "Nie zapisano złącza", str(blad))
+            QtWidgets.QMessageBox.warning(self, T("Nie zapisano złącza"), str(blad))
 
     def _wczytaj_zlacze(self, e):
-        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Wczytaj złącze anteny", srodowisko.katalog_projektow(), FILTR_ZLACZA)
+        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self, T("Wczytaj złącze anteny"), srodowisko.katalog_projektow(), FILTR_ZLACZA)
         if plik:
             self.wczytaj_zlacze_z(e, plik)
 
@@ -370,15 +371,15 @@ class PanelElementu(QtWidgets.QWidget):
             with open(plik, encoding="utf-8") as f:
                 z = zlacze_studio.z_json(f.read())
         except (OSError, UnicodeDecodeError, zlacze_studio.BladDefinicji) as blad:
-            QtWidgets.QMessageBox.warning(self, "Nie wczytano złącza", str(blad))
+            QtWidgets.QMessageBox.warning(self, T("Nie wczytano złącza"), str(blad))
             return
         uwagi = []
         self.sesja.zmien(lambda p: uwagi.extend(zlacze_studio.wpisz(p, e["id"], z)))
         if uwagi:
-            QtWidgets.QMessageBox.information(self, "Złącze anteny", "\n".join(q[:1].upper() + q[1:] + "." for q in uwagi))
+            QtWidgets.QMessageBox.information(self, T("Złącze anteny"), "\n".join(q[:1].upper() + q[1:] + "." for q in uwagi))
 
     def _montaz(self, e, d):
-        s, m = Sekcja("Mocowanie"), {**d["mocowanie"], **e["mocowanie"]}
+        s, m = Sekcja(T("Mocowanie")), {**d["mocowanie"], **e["mocowanie"]}
         if self.sesja.rurowa:
             self._montaz_w_rurze(s, e, d, m)
             return
@@ -388,13 +389,13 @@ class PanelElementu(QtWidgets.QWidget):
         postawa.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e.update(postawa=v)))
         rodzaj = Lista({k: mocowania.NAZWY[k] for k in mocowania.dostepne(d, e["montaz"])}, m["rodzaj"])
         rodzaj.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(rodzaj=v)))
-        s.dodaj(wiersz("Montaż", montaz, "montaz"), wiersz("Ułożenie", postawa, "postawa"), wiersz("Sposób", rodzaj, "sposob"))
+        s.dodaj(wiersz(T("Montaż"), montaz, "montaz"), wiersz(T("Ułożenie"), postawa, "postawa"), wiersz(T("Sposób"), rodzaj, "sposob"))
         if m["rodzaj"] in ("slupki", "wsporniki", "dociski", "polka", "ramka", "przez_pokrywe"):
             wkret = Lista(do_wyboru(self.sesja.projekt["wkrety"], m.get("wkret")), m.get("wkret"))
             wkret.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(wkret=v)))
-            s.dodaj(wiersz("Wkręt", wkret, "wkret"), *self._opis_wkretow(e))
+            s.dodaj(wiersz(T("Wkręt"), wkret, "wkret"), *self._opis_wkretow(e))
         if any(z.get("rodzaj") == "okno" for z in d.get("zlacza", [])):
-            dopasuj = dymek(QtWidgets.QCheckBox("Dopasuj słupki dna do okna pokrywy"), T("dopasuj_okno"))
+            dopasuj = dymek(QtWidgets.QCheckBox(T("Dopasuj słupki dna do okna pokrywy")), podp("dopasuj_okno"))
             dopasuj.setChecked(bool(e["mocowanie"].get("dopasuj_okno")))
             dopasuj.setEnabled(e["montaz"] == "dno")
             dopasuj.toggled.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(dopasuj_okno=v)))
@@ -410,11 +411,11 @@ class PanelElementu(QtWidgets.QWidget):
         dozwolone = [k for k in mocowania.dostepne(d, "dno") if k not in NIEDOSTEPNE]
         rodzaj = Lista({k: mocowania.NAZWY[k] for k in dozwolone}, m["rodzaj"] if m["rodzaj"] in dozwolone else dozwolone[0])
         rodzaj.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(rodzaj=v)))
-        s.dodaj(wiersz("Sposób", rodzaj, "sposob"))
+        s.dodaj(wiersz(T("Sposób"), rodzaj, "sposob"))
         if m["rodzaj"] in ("slupki", "dociski", "polka"):
             wkret = Lista(do_wyboru(self.sesja.projekt["wkrety"], m.get("wkret")), m.get("wkret"))
             wkret.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(wkret=v)))
-            s.dodaj(wiersz("Wkręt", wkret, "wkret"), *self._opis_wkretow(e))
+            s.dodaj(wiersz(T("Wkręt"), wkret, "wkret"), *self._opis_wkretow(e))
         self.tresc.addWidget(s)
 
     def _zmien_montaz(self, e, montaz):
@@ -429,18 +430,18 @@ class PanelElementu(QtWidgets.QWidget):
         if not m or not m.wkrety:
             return []
         w = m.wkrety[0].polaczenie
-        tekst = f"zazębienie {w.zazebienie:.1f} mm, otwór Ø{w.wkret['otwor']:.1f} na {w.glebokosc:.1f} mm"
-        return [etykieta(tekst.replace(".", ","), "trzeci", True)]
+        tekst = T("zazębienie {0:.1f} mm, otwór Ø{1:.1f} na {2:.1f} mm").format(w.zazebienie, w.wkret['otwor'], w.glebokosc)
+        return [etykieta(tekst.replace(".", znak()), "trzeci", True)]
 
     def _zlacza(self, e, zlacza):
-        s = Sekcja("Złącza")
+        s = Sekcja(T("Złącza"))
         plan = self.sesja.plan
         ustawione = {z.ident: z for z in plan.umieszczone[e["id"]].zlacza} if plan else {}
         sciany = {k: z.sciana for k, z in ustawione.items()}
         for z in zlacza:
             tryb = wybor_wyprowadzenia(self.sesja, e, z)
             self.zlacza[z["id"]] = naglowek = etykieta(wielka(z["nazwa"]))
-            s.dodaj(naglowek, wiersz("Wyprowadzenie", tryb, "wyprowadzenie"))
+            s.dodaj(naglowek, wiersz(T("Wyprowadzenie"), tryb, "wyprowadzenie"))
             if z["rodzaj"] == "okno" and tryb.currentData() != "brak":
                 self._margines_okna(s, e, z)
             if tryb.currentData() == "przycisk" and not (z["id"] in ustawione and klapka.wystepuje(self.sesja.projekt["parametry"], ustawione[z["id"]])):
@@ -452,10 +453,10 @@ class PanelElementu(QtWidgets.QWidget):
             if z["rodzaj"] in NAZWY_TRYBOW or z.get("panelowe") and z["rodzaj"] != "dlawik":
                 continue
             sciana = wybor_scianki(self.sesja, e, z, sciany.get(z["id"]))
-            dosun = guzik("Dosuń do ścianki", lambda k=z["id"]: self.sesja.dosun_do_sciany(e["id"], k), podpowiedz=T("dosun_do_scianki"))
+            dosun = guzik(T("Dosuń do ścianki"), lambda k=z["id"]: self.sesja.dosun_do_sciany(e["id"], k), podpowiedz=podp("dosun_do_scianki"))
             dosun.setEnabled(sciany.get(z["id"]) in BOCZNE and not e["blokady"].get("pozycja"))
             dosun.setVisible(not (self.sesja.rurowa and z.get("panelowe")))
-            s.dodaj(wiersz("Ścianka", sciana, "sciana_zlacza"), dosun)
+            s.dodaj(wiersz(T("Ścianka"), sciana, "sciana_zlacza"), dosun)
             if z["id"] in ustawione:
                 self._na_wprost(s, e, ustawione[z["id"]])
         self.tresc.addWidget(s)
@@ -466,16 +467,16 @@ class PanelElementu(QtWidgets.QWidget):
         if not dlawik:
             return
         opis = na_wprost.opis_odchylki(z, dlawik)
-        s.dodaj(guzik("Na wprost dławika", lambda: self.sesja.na_wprost_dlawika(e["id"], z.ident), podpowiedz=T("na_wprost_dlawika")),
-                etykieta(f"Gniazdo jest {opis} dławika.".replace(".", ",", opis.count(".")) if opis else "Gniazdo leży na osi dławika.", "trzeci", True))
+        s.dodaj(guzik(T("Na wprost dławika"), lambda: self.sesja.na_wprost_dlawika(e["id"], z.ident), podpowiedz=podp("na_wprost_dlawika")),
+                etykieta(T("Gniazdo jest {0} dławika.").format(opis).replace(".", znak(), opis.count(".")) if opis else T("Gniazdo leży na osi dławika."), "trzeci", True))
 
     def _pierscien(self, s, e, z):
         """Wymiary pierścienia TPU na gwint; puste ustawienie znaczy „dobierz do gwintu i kołnierza”."""
         if not uszczelka_zlacza.wystepuje(self.sesja.projekt["parametry"], z):
             return
         q = uszczelka_zlacza.dla_zlacza(z)
-        s.dodaj(etykieta("Uszczelka TPU na gwint", "drugi"))
-        for pole, opis in (("wew", "Średnica wewnętrzna"), ("zew", "Średnica zewnętrzna"), ("gr", "Grubość")):
+        s.dodaj(etykieta(T("Uszczelka TPU na gwint"), "drugi"))
+        for pole, opis in (("wew", T("Średnica wewnętrzna")), ("zew", T("Średnica zewnętrzna")), ("gr", T("Grubość"))):
             liczba = Liczba(*uszczelka_zlacza.ZAKRESY[pole], getattr(q, pole))
             liczba.valueChanged.connect(lambda v, k=pole: self.sesja.zmien(lambda _: e["zlacza"].setdefault(z.ident, {}).setdefault("uszczelka", {}).update({k: v})))
             s.dodaj(wiersz(opis, liczba, f"pierscien_{pole}"))
@@ -492,7 +493,7 @@ class PanelElementu(QtWidgets.QWidget):
         wartosc = e["zlacza"].get(z["id"], {}).get("margines", z.get("margines", self.sesja.projekt["parametry"]["okno_margines"]))
         liczba = Liczba(0.0, 4.0, wartosc)
         liczba.valueChanged.connect(lambda v: self.sesja.zmien(lambda _: e["zlacza"].setdefault(z["id"], {}).update(margines=v)))
-        s.dodaj(wiersz("Margines okna", liczba, "okno_margines"))
+        s.dodaj(wiersz(T("Margines okna"), liczba, "okno_margines"))
 
     def _przycisk(self, s, e, z):
         """Ustawienia drukowanego przycisku; zmiana trafia do projektu od razu, jak każda inna."""
@@ -501,26 +502,26 @@ class PanelElementu(QtWidgets.QWidget):
         def zmien(**nowe):
             self.sesja.zmien(lambda _: e["zlacza"].setdefault(z["id"], {}).setdefault("przycisk", {}).update(nowe))
 
-        rozmiar = Wybor({k: n for k, (n, _) in przycisk.ROZMIARY.items()}, next((k for k, (_, sr) in przycisk.ROZMIARY.items() if sr == q["glowka_sr"]), None), podpowiedz=T("rozmiar_przycisku"), opis="Rozmiar przycisku")
+        rozmiar = Wybor({k: n for k, (n, _) in przycisk.ROZMIARY.items()}, next((k for k, (_, sr) in przycisk.ROZMIARY.items() if sr == q["glowka_sr"]), None), podpowiedz=podp("rozmiar_przycisku"), opis=T("Rozmiar przycisku"))
         rozmiar.wybrano.connect(lambda k: zmien(glowka_sr=przycisk.ROZMIARY[k][1]))
         srednica = Liczba(przycisk.NAJMNIEJSZA_GLOWKA, przycisk.NAJWIEKSZA_GLOWKA, q["glowka_sr"])
         srednica.valueChanged.connect(lambda v: zmien(glowka_sr=v))
         polozenie = Lista(przycisk.POLOZENIA, q["polozenie"])
         polozenie.wybrano.connect(lambda v: zmien(polozenie=v))
-        regulacja = QtWidgets.QCheckBox("Regulacja wkrętem Ø2×10")
-        dymek(regulacja, T("regulacja_przycisku"))
+        regulacja = QtWidgets.QCheckBox(T("Regulacja wkrętem Ø2×10"))
+        dymek(regulacja, podp("regulacja_przycisku"))
         regulacja.setChecked(q["regulacja"])
         regulacja.setEnabled(q["glowka_sr"] >= przycisk.GLOWKA_GRUBEGO_TRZPIENIA)
         regulacja.clicked.connect(lambda v: zmien(regulacja=bool(v)))
-        s.dodaj(rozmiar, wiersz("Średnica główki", srednica, "glowka_przycisku"), wiersz("Główka", polozenie, "polozenie_glowki"), regulacja)
+        s.dodaj(rozmiar, wiersz(T("Średnica główki"), srednica, "glowka_przycisku"), wiersz(T("Główka"), polozenie, "polozenie_glowki"), regulacja)
         brak = przycisk.brak_wysokosci(self.sesja.plan, e["id"]) if self.sesja.plan else 0.0
         if brak:
             podnies = lambda p: p["parametry"].update(luz_pokrywy=round(p["parametry"]["luz_pokrywy"] + brak, 1))
-            s.dodaj(guzik(f"Podnieś pokrywę o {brak:.1f} mm".replace(".", ","), lambda: self.sesja.zmien(podnies), "glowny", T("luz_pokrywy")))
+            s.dodaj(guzik(T("Podnieś pokrywę o {0:.1f} mm").format(brak).replace(".", znak()), lambda: self.sesja.zmien(podnies), "glowny", podp("luz_pokrywy")))
 
     def _wymiary(self, e, d):
         niepewne = set(self.sesja.niepewne(e["id"])) if not self.sesja.braki else set()
-        s = Sekcja(f"Wymiary ({len(niepewne)} do potwierdzenia)" if niepewne else "Wymiary", bool(niepewne))
+        s = Sekcja(T("Wymiary ({0} do potwierdzenia)").format(len(niepewne)) if niepewne else T("Wymiary"), bool(niepewne))
         wartosci = bib.wartosci(d, e["wymiary"])
         kolejnosc = sorted(d["wymiary"], key=lambda n: n not in niepewne)
         for nazwa in kolejnosc:
@@ -530,21 +531,21 @@ class PanelElementu(QtWidgets.QWidget):
     def _wiersz_wymiaru(self, e, d, nazwa, wartosc, niepewny):
         w, zrodlo = d["wymiary"][nazwa], bib.zrodlo_wymiaru(d, e["wymiary"], nazwa)
         opis = pion(etykieta(w["opis"], zawijaj=True), odstep=0)
-        tolerancja = f" ±{w['tolerancja']:g}".replace(".", ",") if w.get("tolerancja") and zrodlo in ("zdjecie", "zalozenie") else ""
+        tolerancja = f" ±{w['tolerancja']:g}".replace(".", znak()) if w.get("tolerancja") and zrodlo in ("zdjecie", "zalozenie") else ""
         dopisek = etykieta(bib.ZRODLA[zrodlo] + tolerancja, "trzeci", True)
         if niepewny:
             dopisek.setStyleSheet(f"color: {self.styl.barwy['uwaga']};")
         opis.addWidget(dopisek)
         # Dolna granica −0,01 oznacza „nie podano”; dodatnie zero jest poprawnym wymiarem.
         liczba = Liczba(-0.01, 500, -0.01 if wartosc is None else wartosc)
-        liczba.setSpecialValueText("podaj")
+        liczba.setSpecialValueText(T("podaj"))
         liczba.valueChanged.connect(lambda v: v >= 0 and self.sesja.ustaw_wymiar(e["id"], nazwa, v))
         prawa = pion(liczba, odstep=3)
         if niepewny:
-            prawa.addWidget(guzik("Potwierdź", lambda: self.sesja.ustaw_wymiar(e["id"], nazwa, liczba.value()), "lekki", T("potwierdz_wymiar")))
+            prawa.addWidget(guzik(T("Potwierdź"), lambda: self.sesja.ustaw_wymiar(e["id"], nazwa, liczba.value()), "lekki", podp("potwierdz_wymiar")))
         uklad = poziom(opis, prawa)
         uklad.setStretch(0, 1)
         ramka = QtWidgets.QWidget()
         ramka.setLayout(uklad)
-        dymek(ramka, T("wymiar_elementu") + (f"\n{w['uwaga']}" if w.get("uwaga") else ""))
+        dymek(ramka, podp("wymiar_elementu") + (f"\n{w['uwaga']}" if w.get("uwaga") else ""))
         return ramka

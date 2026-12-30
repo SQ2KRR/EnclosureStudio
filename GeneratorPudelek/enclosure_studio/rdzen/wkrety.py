@@ -6,19 +6,20 @@ i wysokość wnętrza dopasowują się do tej liczby.
 """
 
 from dataclasses import dataclass
+from enclosure_studio.jezyk import T
 
 MIN_DNO = 0.8            # materiał pod końcem otworu: wkręt nie może przebić obudowy
 ZAPAS_CZUBKA = 0.5       # wolne miejsce na wióry i czubek wkręta
 MIN_POD_LBEM = 1.4       # pokrywa pod łbem schowanym w zagłębieniu
 LUZ_LBA = 0.3            # luz zagłębienia na stronę
-RODZAJE = {"samogwintujacy": "wkręt samogwintujący w tworzywo", "metryczna": "śruba metryczna formująca gwint w tworzywie",
-           "wkladka": "śruba metryczna w mosiężnej wkładce"}
+RODZAJE = {"samogwintujacy": T("wkręt samogwintujący w tworzywo"), "metryczna": T("śruba metryczna formująca gwint w tworzywie"),
+           "wkladka": T("śruba metryczna w mosiężnej wkładce")}
 
 
 def do_wyboru(wkrety, biezacy=""):
     """Nazwy do listy: najpierw to, co leży w szufladzie, potem reszta z dopiskiem, żeby nie kupować przez pomyłkę."""
     swoje = {k: w["nazwa"] for k, w in wkrety.items() if w.get("posiadany")}
-    obce = {k: w["nazwa"] + " (trzeba dokupić)" for k, w in wkrety.items() if k not in swoje}
+    obce = {k: w["nazwa"] + T(" (trzeba dokupić)") for k, w in wkrety.items() if k not in swoje}
     if biezacy in obce:
         obce[biezacy] = wkrety[biezacy]["nazwa"]
     return {**swoje, **obce}
@@ -51,10 +52,9 @@ def dobierz(wkret, grubosc_mocowana, material_pod):
     komunikat = ""
     if zazebienie < wkret["min_zazebienie"] - 1e-6:
         # Rada dotyczy konstrukcji, a nie zakupów: użytkownik ma pracować tymi wkrętami, które posiada.
-        komunikat = (f"{wkret['nazwa']} trzyma na {zazebienie:.1f} mm, a potrzeba co najmniej {wkret['min_zazebienie']:.1f} mm; "
-                     f"zmniejsz grubość pod łbem o {wkret['min_zazebienie'] - zazebienie:.1f} mm albo wybierz inny sposób mocowania")
+        komunikat = (T("{0} trzyma na {1:.1f} mm, a potrzeba co najmniej {2:.1f} mm; zmniejsz grubość pod łbem o {3:.1f} mm albo wybierz inny sposób mocowania").format(wkret['nazwa'], zazebienie, wkret['min_zazebienie'], wkret['min_zazebienie'] - zazebienie))
     elif brak:
-        komunikat = f"{wkret['nazwa']} przebiłby obudowę: brakuje {brak:.1f} mm materiału"
+        komunikat = T("{0} przebiłby obudowę: brakuje {1:.1f} mm materiału").format(wkret['nazwa'], brak)
     # Otwór kończy się przed licem także wtedy, gdy wkręt jest za długi.
     glebokosc = min(zazebienie + ZAPAS_CZUBKA, max(material_pod - MIN_DNO, 0.0))
     return Polaczenie(wkret, glebokosc, zazebienie, brak, komunikat)

@@ -2,7 +2,7 @@
 
 from .. import NAZWA
 from ..dokument import srodowisko
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
 from .biblioteka_panel import PanelBiblioteki
 from .kontrolki import Wybor, dymek, etykieta, guzik, menu, pion, pl, poziom
 from .plansza import Plansza
@@ -10,9 +10,10 @@ from .przekroj import Przekroj
 from .qt import Qt, QtCore, QtGui, QtWidgets
 from .rysunek_planszy import WARSTWY
 from .styl import ikona_studia
+from enclosure_studio.jezyk import T
 
-WIDOKI = {"gora": "Góra", "dol": "Dół", "przod": "Przód", "tyl": "Tył", "lewo": "Lewo", "prawo": "Prawo", "izo": "Szkic 3D"}
-TRYBY = {"rysunek": "Rysunek", "zdjecie": "Zdjęcie", "bryla": "Bryła"}
+WIDOKI = {"gora": T("Góra"), "dol": T("Dół"), "przod": T("Przód"), "tyl": T("Tył"), "lewo": T("Lewo"), "prawo": T("Prawo"), "izo": T("Szkic 3D")}
+TRYBY = {"rysunek": T("Rysunek"), "zdjecie": T("Zdjęcie"), "bryla": T("Bryła")}
 SIATKI = {"0.5": "0,5", "1.0": "1", "5.0": "5"}
 
 
@@ -20,7 +21,7 @@ class OknoPlanszy(QtWidgets.QWidget):
     def __init__(self, studio):
         super().__init__()
         self.studio, sesja, styl = studio, studio.sesja, studio.styl
-        self.setObjectName("Studio")
+        self.setObjectName(T("Studio"))
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setStyleSheet(styl.arkusz())
         self.setWindowTitle(NAZWA)
@@ -30,11 +31,11 @@ class OknoPlanszy(QtWidgets.QWidget):
         self.biblioteka = PanelBiblioteki(sesja, styl)
         self.biblioteka.dodaj.connect(studio.dodaj_element)
         self._przywroc_stan(srodowisko.stan_okna())
-        self.widoki = Wybor(WIDOKI, "gora", ciasny=True, podpowiedz=T("widok_planszy"))
+        self.widoki = Wybor(WIDOKI, "gora", ciasny=True, podpowiedz=podp("widok_planszy"))
         self.widoki.wybrano.connect(self.plansza.ustaw_widok)
         self.widoki.wybrano.connect(lambda _: self._opis_przekroju())
         self.stan = etykieta("", "drugi")
-        self.przelacznik_biblioteki = guzik("Biblioteka", wlacznik=True, podpowiedz=T("biblioteka"))
+        self.przelacznik_biblioteki = guzik(T("Biblioteka"), wlacznik=True, podpowiedz=podp("biblioteka"))
         self.przelacznik_biblioteki.setChecked(True)
         self.przelacznik_biblioteki.toggled.connect(self.biblioteka.setVisible)
         self._schowana_z_braku_miejsca = False
@@ -74,9 +75,9 @@ class OknoPlanszy(QtWidgets.QWidget):
 
     def _pasek_przekroju(self):
         self.przekroj = Przekroj()
-        self.wlacz_przekroj = guzik("Przekrój", wlacznik=True, podpowiedz=T("przekroj"))
+        self.wlacz_przekroj = guzik(T("Przekrój"), wlacznik=True, podpowiedz=podp("przekroj"))
         self.wlacz_przekroj.toggled.connect(self._przelacz_przekroj)
-        self.suwak_przekroju = dymek(QtWidgets.QSlider(Qt.Horizontal), T("suwak_przekroju"))
+        self.suwak_przekroju = dymek(QtWidgets.QSlider(Qt.Horizontal), podp("suwak_przekroju"))
         self.suwak_przekroju.setRange(0, 1000)
         self.suwak_przekroju.setValue(500)
         self.suwak_przekroju.valueChanged.connect(self._przesun_przekroj)
@@ -122,16 +123,16 @@ class OknoPlanszy(QtWidgets.QWidget):
         self.plansza.update()
 
     def _gorny_pasek(self):
-        self.cofnij = guzik("Cofnij", self.studio.sesja.cofnij, podpowiedz=T("cofnij"))
-        self.ponow = guzik("Ponów", self.studio.sesja.ponow, podpowiedz=T("ponow"))
-        dopasuj = guzik("Dopasuj", self.plansza.dopasuj, podpowiedz=T("dopasuj_widok"))
-        obok = guzik("Obok 3D", self.studio.obok_siebie, podpowiedz=T("obok_3d"))
-        widok = guzik("Widok 3D", self.studio.pokaz_3d, podpowiedz=T("widok_3d"))
-        self.narzedzia = guzik("Narzędzia", podpowiedz=T("narzedzia"))
+        self.cofnij = guzik(T("Cofnij"), self.studio.sesja.cofnij, podpowiedz=podp("cofnij"))
+        self.ponow = guzik(T("Ponów"), self.studio.sesja.ponow, podpowiedz=podp("ponow"))
+        dopasuj = guzik(T("Dopasuj"), self.plansza.dopasuj, podpowiedz=podp("dopasuj_widok"))
+        obok = guzik(T("Obok 3D"), self.studio.obok_siebie, podpowiedz=podp("obok_3d"))
+        widok = guzik(T("Widok 3D"), self.studio.pokaz_3d, podpowiedz=podp("widok_3d"))
+        self.narzedzia = guzik(T("Narzędzia"), podpowiedz=podp("narzedzia"))
         self.narzedzia.setMenu(menu(self, self.studio.narzedzia()))
-        tryb = Wybor(TRYBY, self.plansza.tryb, ciasny=True, podpowiedz=T("tryb_rysunku"))
+        tryb = Wybor(TRYBY, self.plansza.tryb, ciasny=True, podpowiedz=podp("tryb_rysunku"))
         tryb.wybrano.connect(self._ustaw_tryb)
-        warstwy = guzik("Warstwy", podpowiedz=T("warstwy"))
+        warstwy = guzik(T("Warstwy"), podpowiedz=podp("warstwy"))
         warstwy.setMenu(self._menu_warstw())
         for g in (self.narzedzia, obok, widok):
             g.setStyleSheet("padding: 5px 7px;")      # razem z widokami mają się zmieścić na ekranie 1280 px
@@ -140,13 +141,13 @@ class OknoPlanszy(QtWidgets.QWidget):
         return p
 
     def _dolny_pasek(self):
-        siatka = Wybor(SIATKI, str(self.plansza.siatka), ciasny=True, podpowiedz=T("siatka_planszy"))
+        siatka = Wybor(SIATKI, str(self.plansza.siatka), ciasny=True, podpowiedz=podp("siatka_planszy"))
         siatka.wybrano.connect(lambda v: setattr(self.plansza, "siatka", float(v)))
-        przyciagaj = dymek(QtWidgets.QCheckBox("Przyciągaj"), T("przyciagaj"))
+        przyciagaj = dymek(QtWidgets.QCheckBox(T("Przyciągaj")), podp("przyciagaj"))
         przyciagaj.setChecked(self.plansza.przyciaganie)
         przyciagaj.toggled.connect(lambda v: setattr(self.plansza, "przyciaganie", v))
         p = QtWidgets.QWidget()
-        uklad = poziom(etykieta("Siatka mm", "drugi"), siatka, przyciagaj, *self._pasek_przekroju(), self.stan, odstep=8, margines=8)
+        uklad = poziom(etykieta(T("Siatka mm"), "drugi"), siatka, przyciagaj, *self._pasek_przekroju(), self.stan, odstep=8, margines=8)
         uklad.setStretch(4, 1)
         self.suwak_przekroju.setMinimumWidth(140)
         self.stan.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
@@ -178,7 +179,7 @@ class OknoPlanszy(QtWidgets.QWidget):
         self.cofnij.setEnabled(s.historia.mozna_cofnac)
         self.ponow.setEnabled(s.historia.mozna_ponowic)
         if not s.plan:
-            self.stan.setText("Brakuje wymiarów")
+            self.stan.setText(T("Brakuje wymiarów"))
             return
         dx, dy, dz = s.plan.gabaryty
         self.stan.setText(f"{pl(dx)} × {pl(dy)} × {pl(dz)} mm   {pl(s.plan.objetosc, 0)} cm³")

@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek 3.2
+# Generator Pudełek 3.3
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 3.2 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.3 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 3.2](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.2.zip)
+### [⬇ Скачать версию 3.3](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.3.zip)
 
 <table>
 <tr>
@@ -43,10 +43,10 @@
 
 ## Первые шаги
 
-1. Выберите **Menu → Obudowa krok po kroku…** (корпус шаг за шагом) или перетащите компоненты из библиотеки на поле. Свою плату добавьте кнопкой **Nowy ze zdjęcia…** (новая по фото).
-2. В режиме **Prosty** (простой) выберите профиль, например **Terenowa** (полевой), и нажмите **Zaproponuj układ…** (предложить компоновку).
-3. Измерьте размеры, отмеченные как приблизительные, и подтвердите их в режиме **Zaawansowany** (расширенный).
-4. Нажмите **Przelicz bryły** (перестроить тела). Сначала напечатайте образцы, затем весь корпус.
+1. Выберите **Menu → Obudowa krok po kroku…** (корпус шаг за шагом) или перетащите компоненты из библиотеки на поле. Свою плату добавьте кнопкой **Новый по фото…**.
+2. В режиме **Простой** выберите профиль, например **Полевой**, и нажмите **Предложить компоновку…**.
+3. Измерьте размеры, отмеченные как приблизительные, и подтвердите их в режиме **Расширенный**.
+4. Нажмите **Рассчитать тела**. Сначала напечатайте образцы, затем весь корпус.
 5. Чтобы сначала посмотреть готовый проект, откройте **Menu → Gotowe projekty → ESP32 z akumulatorem 18650**.
 
 ## Перед использованием

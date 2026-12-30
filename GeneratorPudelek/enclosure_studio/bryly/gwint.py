@@ -11,6 +11,7 @@ import Part
 
 from ..rdzen import dlawik
 from .prymitywy import BLAD_JADRA, BladBryly, W, polozenie
+from enclosure_studio.jezyk import T
 
 NAJMNIEJSZY_UBYTEK = 0.7     # fazy zabierają część zwojów, ale mniejszy ubytek oznacza ich brak
 
@@ -25,7 +26,7 @@ def narzedzie(r_rdzen, r_szczyt, skok, dlugosc, *kat_i_dno):
     # Bez przycięcia do zakresu jądro gubi część ubytku przy wychodzeniu z materiału.
     zwoje = zwoje.common(Part.makeCylinder(r_szczyt + skok, dlugosc))
     if zwoje.isNull() or not zwoje.isValid() or len(zwoje.Solids) != 1:
-        raise BladBryly("nie udało się utworzyć zwojów gwintu")
+        raise BladBryly(T("nie udało się utworzyć zwojów gwintu"))
     return zwoje
 
 
@@ -62,7 +63,7 @@ def natnij(bryla, k):
             continue
         if wynik.isValid() and len(wynik.Solids) == 1 and bryla.cut(rdzen).Volume - wynik.cut(rdzen).Volume >= potrzeba:
             return wynik
-    raise BladBryly(f"{k.opis}: nie udało się naciąć zwojów")
+    raise BladBryly(T("{0}: nie udało się naciąć zwojów").format(k.opis))
 
 
 # ------------------------------------------------------------------ gwint na wałku
@@ -80,7 +81,7 @@ def narzedzie_zewnetrzne(r_dno, r_szczyt, skok, dlugosc, zaklad):
     zwoje = Part.Wire(sciezka.Edges).makePipeShell([Part.makePolygon(punkty + punkty[:1])], True, True)
     zwoje = zwoje.common(Part.makeCylinder(r_szczyt + 2 * skok, dlugosc))
     if zwoje.isNull() or not zwoje.isValid() or len(zwoje.Solids) != 1:
-        raise BladBryly("nie udało się utworzyć bruzd gwintu na wałku")
+        raise BladBryly(T("nie udało się utworzyć bruzd gwintu na wałku"))
     return zwoje
 
 
@@ -118,4 +119,4 @@ def natnij_na_walku(bryla, k, faza):
             continue
         if wynik.isValid() and len(wynik.Solids) == 1 and bez_zwojow - wynik.Volume >= potrzeba:
             return wynik
-    raise BladBryly(f"{k.opis}: nie udało się naciąć zwojów")
+    raise BladBryly(T("{0}: nie udało się naciąć zwojów").format(k.opis))

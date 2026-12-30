@@ -1,10 +1,11 @@
 """Parametry wymiennej komory ogniw; wszystkie wymiary w milimetrach."""
 from dataclasses import dataclass, asdict
 import math
+from enclosure_studio.jezyk import T
 
 OGNIWA = {"18650": (18.0, 65.0), "26650": (26.0, 65.0), "AA": (14.5, 50.5)}
-ZAMKNIECIA = {"gwint": "Gwint drukowany", "bagnet": "Bagnet, obrót 45°"}
-UCHWYTY = {"moneta": "Nacięcie na monetę", "uchwyt": "Uchwyt palcami", "zlobki": "Żłobki obwodowe"}
+ZAMKNIECIA = {"gwint": T("Gwint drukowany"), "bagnet": T("Bagnet, obrót 45°")}
+UCHWYTY = {"moneta": T("Nacięcie na monetę"), "uchwyt": T("Uchwyt palcami"), "zlobki": T("Żłobki obwodowe")}
 
 @dataclass(frozen=True)
 class Komora:
@@ -26,20 +27,20 @@ class Komora:
 
     def sprawdz(self):
         if self.typ not in OGNIWA or self.liczba not in (1, 2, 3):
-            raise ValueError("Wybierz 1–3 ogniwa obsługiwanego typu.")
+            raise ValueError(T("Wybierz 1–3 ogniwa obsługiwanego typu."))
         if self.zamkniecie not in ZAMKNIECIA or self.uchwyt not in UCHWYTY:
-            raise ValueError("Nieznany rodzaj zamknięcia.")
+            raise ValueError(T("Nieznany rodzaj zamknięcia."))
         for k, v in asdict(self).items():
             if isinstance(v, (int, float)) and not math.isfinite(v):
-                raise ValueError(f"Nieprawidłowa wartość: {k}")
+                raise ValueError(T("Nieprawidłowa wartość: {0}").format(k))
         if not (10 <= self.srednica <= 30 and 40 <= self.dlugosc <= 85 and 0.3 <= self.luz <= 2 and
                 2.4 <= self.scianka <= 6 and 0 <= self.sprezyna <= 20 and
                 3 <= self.styk <= self.srednica - 3 and 0.3 <= self.glebokosc_styku <= 1.5 and
                 0.8 <= self.przewod <= 3 and 0.15 <= self.luz_zamka <= 0.5 and
                 (self.oring == 0 or 1 <= self.oring <= 2.5) and 10 <= self.scisk <= 30):
-            raise ValueError("Wymiary poza zakresem albo zbyt duży styk dla wybranego ogniwa.")
+            raise ValueError(T("Wymiary poza zakresem albo zbyt duży styk dla wybranego ogniwa."))
         if self.glebokosc_styku + self.przewod / 2 > 2.6:
-            raise ValueError("Styk i przewód nie mieszczą się w krążku stykowym.")
+            raise ValueError(T("Styk i przewód nie mieszczą się w krążku stykowym."))
         return self
 
     @property

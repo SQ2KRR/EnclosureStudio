@@ -10,6 +10,7 @@ import json
 from .. import WERSJA
 from . import biblioteka as bib
 from . import styk
+from enclosure_studio.jezyk import T, jezyk, znak
 
 FORMAT = "EnclosureStudio"
 # 3: słupy, dławiki, ramka szybki i przyciski; 4: światła diod i koszyki; 5: wnęki uszczelek złączy; 6: gniazdo anteny, gwint metryczny
@@ -50,69 +51,69 @@ PARAMETRY = {
 }
 
 OPISY = {
-    "rura_sr": ("Średnica zewnętrzna rury (0 = najmniejsza)", "mm", 0.0, 200.0), "rura_dl": ("Długość rury (0 = najkrótsza)", "mm", 0.0, 400.0),
-    "rura_sciana": ("Ścianka rury", "mm", 2.4, 6.0), "szuflada_gr": ("Grubość szuflady", "mm", 2.0, 6.0), "luz_szyn": ("Luz szuflady i płytek w szynach", "mm", 0.1, 1.0),
-    "dekielek_gr": ("Grubość dekielka", "mm", 4.0, 10.0), "dekielek_gwint": ("Długość gwintu dekielka", "mm", 8.0, 25.0), "luz_dekielka": ("Luz gwintu dekielka na stronę", "mm", 0.05, 0.6),
-    "dekielek_nos_sr": ("Średnica nosa sondy/stożka", "mm", 5.0, 20.0),
-    "dekielek_nos_dl": ("Długość nosa sondy", "mm", 3.0, 30.0),
-    "dekielek_nos_otwor": ("Średnica kieszeni czujnika", "mm", 1.0, 15.0),
-    "dekielek_stozek_dl": ("Długość stożka (0 = automatyczna)", "mm", 0.0, 60.0),
-    "rura_usz_gr": ("Grubość uszczelki dekielka", "mm", 1.0, 4.0), "rura_usz_scisk": ("Ścisk uszczelki dekielka", "%", 10.0, 40.0),
-    "sciana": ("Ścianka", "mm", 1.2, 6.0), "dno": ("Dno", "mm", 1.2, 6.0), "pokrywa": ("Pokrywa", "mm", 1.6, 8.0),
-    "promien": ("Promień naroży", "mm", 0.0, 20.0), "krawedz_dna_wym": ("Krawędź podstawy", "mm", 0.2, 8.0),
-    "krawedz_pokrywy_wym": ("Krawędź pokrywy", "mm", 0.2, 6.0), "krawedz_styku": ("Faza na styku części", "mm", 0.0, 1.0),
-    "luz_plytki": ("Luz płytki na stronę", "mm", 0.0, 2.0),
-    "odstep_elementow": ("Odstęp między elementami", "mm", 0.0, 20.0),
-    "luz_pokrywy": ("Luz pod pokrywą", "mm", 0.0, 10.0),
-    "zakladka": ("Wysokość zakładki pokrywy", "mm", 0.8, 6.0), "luz_zakladki": ("Luz zakładki", "mm", 0.05, 0.6),
-    "rozstaw_srub": ("Największy rozstaw śrub", "mm", 25.0, 200.0),
-    "uszczelka_szer": ("Szerokość uszczelki", "mm", 1.0, 8.0), "uszczelka_wys": ("Wysokość uszczelki", "mm", 0.8, 8.0),
-    "uszczelka_scisk": ("Nominalny ścisk", "%", 5.0, 40.0),
-    "uszczelka_wypelnienie_rowka": ("Największe wypełnienie rowka", "%", 70.0, 98.0),
-    "uszczelka_gestosc": ("Udział materiału w przekroju", "%", 15.0, 100.0),
-    "rowek_brzeg": ("Ścianka przy rowku", "mm", 0.8, 4.0),
-    "uszczelka_dodatek": ("Pogrub uszczelkę, rowek bez zmian", "mm", 0.0, 1.5),
-    "szybka_usz_szer": ("Szerokość uszczelki szybki", "mm", 1.6, 4.0), "szybka_usz_wys": ("Wysokość uszczelki szybki", "mm", 1.2, 4.0),
-    "szybka_usz_scisk": ("Ścisk uszczelki szybki", "%", 10.0, 40.0), "szybka_usz_dodatek": ("Pogrub uszczelkę, rowek bez zmian", "mm", 0.0, 1.5),
-    "szybka_gr": ("Grubość szybki", "mm", 0.1, 5.0), "szybka_zakladka": ("Zakładka szybki", "mm", 1.5, 8.0),
-    "szybka_uszczelka": ("Uszczelka szybki", "mm", 0.4, 2.0), "okno_margines": ("Margines okna", "mm", 0.0, 4.0),
-    "szczelina_szer": ("Szerokość szczelin", "mm", 0.8, 5.0), "szczelina_dl": ("Długość szczelin", "mm", 4.0, 60.0),
-    "szczelina_odstep": ("Odstęp szczelin", "mm", 1.2, 10.0),
-    "zebro_wys": ("Wysokość żeber", "mm", 0.6, 4.0), "zebro_szer": ("Szerokość żeber", "mm", 1.0, 6.0),
-    "zebro_rozstaw": ("Rozstaw żeber", "mm", 5.0, 40.0),
-    "cokol_wys": ("Wysokość cokołu", "mm", 2.0, 20.0),
-    "ramka_okna_wys": ("Wysokość ramki ekranu", "mm", 0.6, 4.0), "ramka_okna_szer": ("Szerokość ramki ekranu", "mm", 1.5, 8.0),
-    "luz_gwintu": ("Luz gwintu dławika na stronę", "mm", 0.0, 0.5), "luz_anteny": ("Luz gwintu anteny na stronę", "mm", 0.0, 0.5), "podkladka_gr": ("Grubość podkładki dławika", "mm", 0.8, 4.0), "luz_prowadnicy": ("Luz drukowanych przycisków na stronę", "mm", 0.1, 0.6),
-    "luz_swiatlowodu": ("Luz światłowodów na stronę", "mm", 0.0, 0.4),
-    "oslona_wys": ("Wysunięcie osłon złączy", "mm", 2.0, 15.0), "naroznik_gr": ("Grubość narożników TPU", "mm", 1.2, 4.0),
-    "ucho_otwor": ("Otwór w uchu", "mm", 2.0, 8.0),
-    "stopka_wym": ("Stopka słupka", "mm", 0.5, 4.0), "pachwina_wym": ("Pachwina przy dnie", "mm", 0.6, 4.0),
-    "kolnierz_wys": ("Wysokość kołnierza", "mm", 0.6, 3.0), "dysza": ("Dysza drukarki", "mm", 0.2, 1.0),
-    "limit_trojkatow": ("Limit trójkątów na część", "tys.", 50.0, 3000.0),
-    "napis_wys": ("Wysokość liter", "mm", 3.0, 30.0), "napis_gleb": ("Głębokość liter", "mm", 0.2, 2.0),
-    "napis_x": ("Napis: przesunięcie X", "mm", -200.0, 200.0), "napis_y": ("Napis: przesunięcie Y", "mm", -200.0, 200.0),
-    "min_dx": ("Najmniejszy wymiar X (0 = dowolny)", "mm", 0.0, 400.0), "min_dy": ("Najmniejszy wymiar Y (0 = dowolny)", "mm", 0.0, 400.0),
-    "min_dz": ("Najmniejszy wymiar Z (0 = dowolny)", "mm", 0.0, 400.0), "max_dx": ("Największy wymiar X (0 = dowolny)", "mm", 0.0, 400.0),
-    "max_dy": ("Największy wymiar Y (0 = dowolny)", "mm", 0.0, 400.0), "max_dz": ("Największy wymiar Z (0 = dowolny)", "mm", 0.0, 400.0),
-    "kompensacja_otworow": ("Poprawka średnicy otworów", "mm", -0.3, 0.8),
+    "rura_sr": (T("Średnica zewnętrzna rury (0 = najmniejsza)"), "mm", 0.0, 200.0), "rura_dl": (T("Długość rury (0 = najkrótsza)"), "mm", 0.0, 400.0),
+    "rura_sciana": (T("Ścianka rury"), "mm", 2.4, 6.0), "szuflada_gr": (T("Grubość szuflady"), "mm", 2.0, 6.0), "luz_szyn": (T("Luz szuflady i płytek w szynach"), "mm", 0.1, 1.0),
+    "dekielek_gr": (T("Grubość dekielka"), "mm", 4.0, 10.0), "dekielek_gwint": (T("Długość gwintu dekielka"), "mm", 8.0, 25.0), "luz_dekielka": (T("Luz gwintu dekielka na stronę"), "mm", 0.05, 0.6),
+    "dekielek_nos_sr": (T("Średnica nosa sondy/stożka"), "mm", 5.0, 20.0),
+    "dekielek_nos_dl": (T("Długość nosa sondy"), "mm", 3.0, 30.0),
+    "dekielek_nos_otwor": (T("Średnica kieszeni czujnika"), "mm", 1.0, 15.0),
+    "dekielek_stozek_dl": (T("Długość stożka (0 = automatyczna)"), "mm", 0.0, 60.0),
+    "rura_usz_gr": (T("Grubość uszczelki dekielka"), "mm", 1.0, 4.0), "rura_usz_scisk": (T("Ścisk uszczelki dekielka"), "%", 10.0, 40.0),
+    "sciana": (T("Ścianka"), "mm", 1.2, 6.0), "dno": (T("Dno"), "mm", 1.2, 6.0), "pokrywa": (T("Pokrywa"), "mm", 1.6, 8.0),
+    "promien": (T("Promień naroży"), "mm", 0.0, 20.0), "krawedz_dna_wym": (T("Krawędź podstawy"), "mm", 0.2, 8.0),
+    "krawedz_pokrywy_wym": (T("Krawędź pokrywy"), "mm", 0.2, 6.0), "krawedz_styku": (T("Faza na styku części"), "mm", 0.0, 1.0),
+    "luz_plytki": (T("Luz płytki na stronę"), "mm", 0.0, 2.0),
+    "odstep_elementow": (T("Odstęp między elementami"), "mm", 0.0, 20.0),
+    "luz_pokrywy": (T("Luz pod pokrywą"), "mm", 0.0, 10.0),
+    "zakladka": (T("Wysokość zakładki pokrywy"), "mm", 0.8, 6.0), "luz_zakladki": (T("Luz zakładki"), "mm", 0.05, 0.6),
+    "rozstaw_srub": (T("Największy rozstaw śrub"), "mm", 25.0, 200.0),
+    "uszczelka_szer": (T("Szerokość uszczelki"), "mm", 1.0, 8.0), "uszczelka_wys": (T("Wysokość uszczelki"), "mm", 0.8, 8.0),
+    "uszczelka_scisk": (T("Nominalny ścisk"), "%", 5.0, 40.0),
+    "uszczelka_wypelnienie_rowka": (T("Największe wypełnienie rowka"), "%", 70.0, 98.0),
+    "uszczelka_gestosc": (T("Udział materiału w przekroju"), "%", 15.0, 100.0),
+    "rowek_brzeg": (T("Ścianka przy rowku"), "mm", 0.8, 4.0),
+    "uszczelka_dodatek": (T("Pogrub uszczelkę, rowek bez zmian"), "mm", 0.0, 1.5),
+    "szybka_usz_szer": (T("Szerokość uszczelki szybki"), "mm", 1.6, 4.0), "szybka_usz_wys": (T("Wysokość uszczelki szybki"), "mm", 1.2, 4.0),
+    "szybka_usz_scisk": (T("Ścisk uszczelki szybki"), "%", 10.0, 40.0), "szybka_usz_dodatek": (T("Pogrub uszczelkę, rowek bez zmian"), "mm", 0.0, 1.5),
+    "szybka_gr": (T("Grubość szybki"), "mm", 0.1, 5.0), "szybka_zakladka": (T("Zakładka szybki"), "mm", 1.5, 8.0),
+    "szybka_uszczelka": (T("Uszczelka szybki"), "mm", 0.4, 2.0), "okno_margines": (T("Margines okna"), "mm", 0.0, 4.0),
+    "szczelina_szer": (T("Szerokość szczelin"), "mm", 0.8, 5.0), "szczelina_dl": (T("Długość szczelin"), "mm", 4.0, 60.0),
+    "szczelina_odstep": (T("Odstęp szczelin"), "mm", 1.2, 10.0),
+    "zebro_wys": (T("Wysokość żeber"), "mm", 0.6, 4.0), "zebro_szer": (T("Szerokość żeber"), "mm", 1.0, 6.0),
+    "zebro_rozstaw": (T("Rozstaw żeber"), "mm", 5.0, 40.0),
+    "cokol_wys": (T("Wysokość cokołu"), "mm", 2.0, 20.0),
+    "ramka_okna_wys": (T("Wysokość ramki ekranu"), "mm", 0.6, 4.0), "ramka_okna_szer": (T("Szerokość ramki ekranu"), "mm", 1.5, 8.0),
+    "luz_gwintu": (T("Luz gwintu dławika na stronę"), "mm", 0.0, 0.5), "luz_anteny": (T("Luz gwintu anteny na stronę"), "mm", 0.0, 0.5), "podkladka_gr": (T("Grubość podkładki dławika"), "mm", 0.8, 4.0), "luz_prowadnicy": (T("Luz drukowanych przycisków na stronę"), "mm", 0.1, 0.6),
+    "luz_swiatlowodu": (T("Luz światłowodów na stronę"), "mm", 0.0, 0.4),
+    "oslona_wys": (T("Wysunięcie osłon złączy"), "mm", 2.0, 15.0), "naroznik_gr": (T("Grubość narożników TPU"), "mm", 1.2, 4.0),
+    "ucho_otwor": (T("Otwór w uchu"), "mm", 2.0, 8.0),
+    "stopka_wym": (T("Stopka słupka"), "mm", 0.5, 4.0), "pachwina_wym": (T("Pachwina przy dnie"), "mm", 0.6, 4.0),
+    "kolnierz_wys": (T("Wysokość kołnierza"), "mm", 0.6, 3.0), "dysza": (T("Dysza drukarki"), "mm", 0.2, 1.0),
+    "limit_trojkatow": (T("Limit trójkątów na część"), "tys.", 50.0, 3000.0),
+    "napis_wys": (T("Wysokość liter"), "mm", 3.0, 30.0), "napis_gleb": (T("Głębokość liter"), "mm", 0.2, 2.0),
+    "napis_x": (T("Napis: przesunięcie X"), "mm", -200.0, 200.0), "napis_y": (T("Napis: przesunięcie Y"), "mm", -200.0, 200.0),
+    "min_dx": (T("Najmniejszy wymiar X (0 = dowolny)"), "mm", 0.0, 400.0), "min_dy": (T("Najmniejszy wymiar Y (0 = dowolny)"), "mm", 0.0, 400.0),
+    "min_dz": (T("Najmniejszy wymiar Z (0 = dowolny)"), "mm", 0.0, 400.0), "max_dx": (T("Największy wymiar X (0 = dowolny)"), "mm", 0.0, 400.0),
+    "max_dy": (T("Największy wymiar Y (0 = dowolny)"), "mm", 0.0, 400.0), "max_dz": (T("Największy wymiar Z (0 = dowolny)"), "mm", 0.0, 400.0),
+    "kompensacja_otworow": (T("Poprawka średnicy otworów"), "mm", -0.3, 0.8),
 }
 
 # Profil to tylko zestaw wartości początkowych: po wyborze każdy parametr
 # pozostaje niezależny, dlatego profile dają się łączyć.
 PROFILE = {
-    "standardowa": ("Standardowa", {"sciana": 2.4, "dno": 2.4, "pokrywa": 3.0, "promien": 4.0}, "objetosc"),
-    "uszczelniana": ("Uszczelniana", {"sciana": 2.4, "dno": 2.4, "pokrywa": 4.0, "promien": 4.0}, "objetosc"),
-    "wzmocniona": ("Wzmocniona", {"sciana": 3.2, "dno": 3.2, "pokrywa": 4.0, "promien": 6.0}, "objetosc"),
-    "plaska": ("Płaska", {"sciana": 2.0, "dno": 2.0, "pokrywa": 2.6, "promien": 4.0}, "wysokosc"),
-    "kompaktowa": ("Kompaktowa", {"sciana": 2.0, "dno": 2.0, "pokrywa": 2.6, "promien": 3.0,
+    "standardowa": (T("Standardowa"), {"sciana": 2.4, "dno": 2.4, "pokrywa": 3.0, "promien": 4.0}, "objetosc"),
+    "uszczelniana": (T("Uszczelniana"), {"sciana": 2.4, "dno": 2.4, "pokrywa": 4.0, "promien": 4.0}, "objetosc"),
+    "wzmocniona": (T("Wzmocniona"), {"sciana": 3.2, "dno": 3.2, "pokrywa": 4.0, "promien": 6.0}, "objetosc"),
+    "plaska": (T("Płaska"), {"sciana": 2.0, "dno": 2.0, "pokrywa": 2.6, "promien": 4.0}, "wysokosc"),
+    "kompaktowa": (T("Kompaktowa"), {"sciana": 2.0, "dno": 2.0, "pokrywa": 2.6, "promien": 3.0,
                                   "odstep_elementow": 0.6, "luz_pokrywy": 0.3}, "objetosc"),
-    "terenowa": ("Terenowa", {"sciana": 3.0, "dno": 3.0, "pokrywa": 5.0, "promien": 6.0}, "objetosc"),
+    "terenowa": (T("Terenowa"), {"sciana": 3.0, "dno": 3.0, "pokrywa": 5.0, "promien": 6.0}, "objetosc"),
 }
 # Luzy między częściami w zależności od tego, jak dokładnie drukuje konkretna maszyna.
 TOLERANCJE = {
-    "ciasne": ("Ciasne", {"luz_zakladki": 0.12, "luz_plytki": 0.2}),
-    "standardowe": ("Standard", {"luz_zakladki": 0.2, "luz_plytki": 0.3}),
-    "luzne": ("Luźne", {"luz_zakladki": 0.3, "luz_plytki": 0.5}),
+    "ciasne": (T("Ciasne"), {"luz_zakladki": 0.12, "luz_plytki": 0.2}),
+    "standardowe": (T("Standard"), {"luz_zakladki": 0.2, "luz_plytki": 0.3}),
+    "luzne": (T("Luźne"), {"luz_zakladki": 0.3, "luz_plytki": 0.5}),
 }
 CECHY = {
     "uszczelnienie": {"uszczelnienie": True, "polozenie_srub": "na_zewnatrz", "rozstaw_srub": 55.0, "pokrywa": 4.0,
@@ -135,7 +136,7 @@ class BladProjektu(ValueError):
     pass
 
 
-def nowy(nazwa="Nowa obudowa"):
+def nowy(nazwa=T("Nowa obudowa")):
     return {"format": FORMAT, "schemat": SCHEMAT, "nazwa": nazwa, "profil": "standardowa",
             "parametry": {**PARAMETRY, **STARTOWE}, "elementy": [], "przewody": [], "definicje": {}, "wkrety": {},
             "faktury": {}, "wydruki": {}, "nastepny_numer": 1}
@@ -143,7 +144,7 @@ def nowy(nazwa="Nowa obudowa"):
 
 def zastosuj_profil(projekt, profil, uszczelnienie=False, wzmocnienie=False):
     if profil not in PROFILE:
-        raise BladProjektu(f"nieznany profil: {profil}")
+        raise BladProjektu(T("nieznany profil: {0}").format(profil))
     p = projekt["parametry"]
     cechy = ("uszczelnienie", "zebra", "oslony_zlaczy", "narozniki_tpu", "szybka", "polozenie_srub", "rozstaw_srub",
              "odstep_elementow", "luz_pokrywy", "rodzaj_pokrywy", "uszczelki_zlaczy", "uszczelki_otworow", "uszczelki_pokrywy", "stopki_slupkow", "pachwiny_dna", "kolnierze_zlaczy", *CECHY["teren"])
@@ -230,7 +231,7 @@ def element(projekt, ident):
     for e in projekt["elementy"]:
         if e["id"] == ident:
             return e
-    raise BladProjektu(f"brak elementu {ident}")
+    raise BladProjektu(T("brak elementu {0}").format(ident))
 
 
 def usun_elementy(projekt, identy):
@@ -254,7 +255,9 @@ def wymien_typ(projekt, ident, definicja):
 
 
 def jest_nowszy_opis(projekt, definicja):
-    return _opis(definicja) != projekt["definicje"].get(definicja["id"])
+    nowy, zapisany = _opis(definicja), projekt["definicje"].get(definicja["id"])
+    # Projekt zapisany w innym języku ma te same wymiary, tylko inne słowa; to nie jest nowsza wersja.
+    return nowy != zapisany if jezyk() == "pl" else bib.bez_tekstow(nowy) != bib.bez_tekstow(zapisany)
 
 
 def odswiez_opis(projekt, definicja):
@@ -268,7 +271,7 @@ def ustaw_wariant(projekt, ident, nazwa):
     d = projekt["definicje"][e["typ"]]
     wariant = next((w for w in d.get("warianty", []) if w["nazwa"] == nazwa), None)
     if wariant is None:
-        raise BladProjektu(f"podzespół nie ma wariantu „{nazwa}”")
+        raise BladProjektu(T("podzespół nie ma wariantu „{0}”").format(nazwa))
     # „PG11” to dobra nazwa elementu, ale rodzaj ogniwa opisuje zawartość koszyka, a nie sam koszyk.
     if "warianty_nazwa" not in d and e["nazwa"] in (d["skrot"], e.get("wariant")):
         e["nazwa"] = nazwa
@@ -280,7 +283,7 @@ def ustaw_wariant(projekt, ident, nazwa):
 def ustaw_wymiar(projekt, ident, nazwa, wartosc, zrodlo="potwierdzone"):
     e = element(projekt, ident)
     if nazwa not in projekt["definicje"][e["typ"]]["wymiary"]:
-        raise BladProjektu(f"element nie ma wymiaru „{nazwa}”")
+        raise BladProjektu(T("element nie ma wymiaru „{0}”").format(nazwa))
     e["wymiary"][nazwa] = {"wartosc": wartosc, "zrodlo": zrodlo}
 
 
@@ -298,24 +301,24 @@ def z_json(tekst):
     try:
         dane = json.loads(tekst)
     except ValueError:
-        raise BladProjektu("to nie jest poprawny plik JSON") from None
+        raise BladProjektu(T("to nie jest poprawny plik JSON")) from None
     if not isinstance(dane, dict) or dane.get("format") != FORMAT:
-        raise BladProjektu("to nie jest projekt Generatora Pudełek")
+        raise BladProjektu(T("to nie jest projekt Generatora Pudełek"))
     return przenies(dane)
 
 
 def przenies(dane):
     """Dostosowuje dane do bieżącego schematu, nie gubiąc pól nieznanych."""
     if dane.get("schemat", 0) > SCHEMAT:
-        potrzebna = f"wersję {dane['wersja_dodatku']}" if "wersja_dodatku" in dane else "nowszą"
-        raise BladProjektu(f"zapisała go nowsza wersja dodatku niż ta, która teraz działa ({WERSJA}). Zainstaluj {potrzebna} i uruchom FreeCAD ponownie")
+        potrzebna = T("wersję {0}").format(dane['wersja_dodatku']) if "wersja_dodatku" in dane else T("nowszą")
+        raise BladProjektu(T("zapisała go nowsza wersja dodatku niż ta, która teraz działa ({0}). Zainstaluj {1} i uruchom FreeCAD ponownie").format(WERSJA, potrzebna))
     wynik = {**nowy(), **_przenies_schemat(copy.deepcopy(dane))}
     wynik["parametry"] = {**PARAMETRY, **wynik["parametry"]}
     for e in wynik["elementy"]:
         for klucz in ("mocowanie", "zlacza", "wymiary", "blokady"):
             e.setdefault(klucz, {})
         if e["typ"] not in wynik["definicje"]:
-            raise BladProjektu(f"projekt nie zawiera definicji podzespołu „{e['typ']}”")
+            raise BladProjektu(T("projekt nie zawiera definicji podzespołu „{0}”").format(e['typ']))
     for definicja in wynik["definicje"].values():
         bib.sprawdz_podzespol(definicja)
         bib.uzupelnij_uszczelki(definicja)
@@ -352,7 +355,7 @@ def popraw_zakresy(projekt):
     for nazwa, (opis, jednostka, *_) in OPISY.items():
         poprawna, poprawiono = ogranicz_parametr(nazwa, p[nazwa])
         if poprawiono:
-            zmiany.append(f"{opis}: {p[nazwa]:g} na {poprawna:g} {jednostka}".strip().replace(".", ","))
+            zmiany.append(T("{0}: {1:g} na {2:g} {3}").format(opis, p[nazwa], poprawna, jednostka).strip().replace(".", znak()))
             p[nazwa] = poprawna
     return zmiany
 

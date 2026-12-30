@@ -3,6 +3,7 @@ import math
 import Part
 from FreeCAD import Vector as W
 from .prymitywy import oczysc
+from enclosure_studio.jezyk import T
 
 def walec(r, h, z=0, x=0, y=0):
     return Part.makeCylinder(r, h, W(x,y,z))
@@ -77,8 +78,8 @@ def zbuduj(p):
     for nazwa,b in wynik.items():
         wynik[nazwa]=oczysc(b,nazwa)
         if len(wynik[nazwa].Solids)!=1:
-            raise ValueError(f"{nazwa}: część nie jest pojedynczą bryłą.")
+            raise ValueError(T("{0}: część nie jest pojedynczą bryłą.").format(T(nazwa)))
     for a,b in (("Korpus","Korek"),("Korpus","Izolator_styku"),("Korek","Izolator_styku")):
         if wynik[a].common(wynik[b]).Volume > 0.02:
-            raise ValueError(f"{a} i {b}: bryły przenikają się. Sprawdź wymiary i luz zamka.")
+            raise ValueError(T("{0} i {1}: bryły przenikają się. Sprawdź wymiary i luz zamka.").format(T(a), T(b)))
     return wynik

@@ -9,6 +9,7 @@ from ..rdzen.przestrzen import suma
 from .qt import Qt, QtCore, Signal
 from .rysunek_planszy import RysunekPlanszy
 from .widoki import izometria
+from enclosure_studio.jezyk import T
 
 P = QtCore.QPointF
 MIME = "application/x-enclosure-podzespol"
@@ -190,7 +191,7 @@ class Plansza(RysunekPlanszy):
             return
         ruchome = [i for i in self.gest["starty"] if self._mozna_ruszyc(i)]
         if not ruchome:
-            self.komunikat.emit("Położenie tego elementu jest zablokowane.")
+            self.komunikat.emit(T("Położenie tego elementu jest zablokowane."))
             return
         self._przesun_elementy(ruchome, du, dv, swobodnie or not self.przyciaganie)
 

@@ -5,11 +5,12 @@ import math
 from ..rdzen.dekielek import KONCE, SRUBOWE
 from ..rdzen.ksztalty import DODAJ, OTWOR
 from .qt import Qt, QtCore, QtGui
+from enclosure_studio.jezyk import T
 
 P = QtCore.QPointF
 WNETRZE = ("szuflada", "sanki_", "dystans_", "tulejki_")
-SZYNY = ("szyna szuflady", "szyna płytki", "półka szyny", "żebro ustalające")
-NA_BOKU = ("pole na boku", "opór dekielka", "kołnierz rury")
+SZYNY = (T("szyna szuflady"), T("szyna płytki"), T("półka szyny"), T("żebro ustalające"))
+NA_BOKU = (T("pole na boku"), T("opór dekielka"), T("kołnierz rury"))
 
 
 class RysunekRury:

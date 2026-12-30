@@ -8,11 +8,12 @@ import time
 from ..dokument import skrzynka, srodowisko
 from ..dokument.srodowisko import sciezka_zdjecia
 from ..rdzen import biblioteka as bib, paczki
-from ..rdzen.podpowiedzi import tekst as T
+from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.przestrzen import obejmij
 from .kontrolki import Liczba, Sekcja, Wybor, dymek, etykieta, guzik, menu, oproznij, pion, poziom, przewijana
 from .plansza import MIME
 from .qt import Qt, QtCore, QtGui, QtWidgets, Signal
+from enclosure_studio.jezyk import T, znak
 
 MINIATURA = QtCore.QSize(74, 50)
 ILE_OSTATNICH = 6
@@ -65,7 +66,7 @@ class Kafel(QtWidgets.QFrame):
         self.typ, self._start = definicja["id"], None
         self.setProperty("rola", "karta")
         self.setCursor(Qt.OpenHandCursor)
-        dymek(self, f"{definicja['nazwa']}\n{definicja['opis']}\n\nPrzeciągnij na planszę albo kliknij dwukrotnie. Prawy przycisk: ulubione, własne grupy, wymiary i kopia własna.")
+        dymek(self, T("{0}\n{1}\n\nPrzeciągnij na planszę albo kliknij dwukrotnie. Prawy przycisk: ulubione, własne grupy, wymiary i kopia własna.").format(definicja['nazwa'], definicja['opis']))
         nazwa = etykieta(("★ " if ulubiony else "") + definicja["skrot"], zawijaj=True)
         nazwa.setStyleSheet("font-weight: 600;")
         opis = etykieta(self._wymiary(definicja), "trzeci", zawijaj=True)
@@ -83,12 +84,12 @@ class Kafel(QtWidgets.QFrame):
     def _wymiary(d):
         braki = bib.brakujace(d)
         if braki:
-            return f"brakuje wymiarów: {len(braki)}"
+            return T("brakuje wymiarów: {0}").format(len(braki))
         if d.get("warianty") and "warianty_nazwa" not in d:
             return ", ".join(w["nazwa"] for w in d["warianty"])
         od, do = obejmij(bib.Postac(d).bryly())
-        dopisek = " · własny" if d.get("wlasny") else ""
-        return " × ".join(f"{do[i] - od[i]:.1f}".rstrip("0").rstrip(".").replace(".", ",") for i in range(3)) + " mm" + dopisek
+        dopisek = T(" · własny") if d.get("wlasny") else ""
+        return " × ".join(f"{do[i] - od[i]:.1f}".rstrip("0").rstrip(".").replace(".", znak()) for i in range(3)) + " mm" + dopisek
 
     def mousePressEvent(self, z):
         if z.button() == Qt.LeftButton:
@@ -131,22 +132,22 @@ class Uklad:
             for d in pasujace:
                 podgrupy.setdefault(d.get("podgrupa", ""), []).append(d)
             if len(podgrupy) < 2:
-                wynik.append((kategoria, kategoria, pasujace, []))
+                wynik.append((kategoria, T(kategoria), pasujace, []))
                 continue
-            wynik.append((kategoria, kategoria, podgrupy.pop("", []), [(f"{kategoria}/{n}", n, lista) for n, lista in podgrupy.items()]))
+            wynik.append((kategoria, T(kategoria), podgrupy.pop("", []), [(f"{kategoria}/{n}", n, lista) for n, lista in podgrupy.items()]))
         return [g for g in wynik if g[2] or g[3] or (g[0].startswith("grupa:") and not fraza)]
 
     def _osobiste(self):
         znane = self.biblioteka.podzespoly
-        yield "ulubione", "Ulubione", [znane[t] for t in self.stan["ulubione"] if t in znane]
-        yield "ostatnie", "Ostatnio używane", [znane[t] for t in self.stan["ostatnie"] if t in znane]
+        yield "ulubione", T("Ulubione"), [znane[t] for t in self.stan["ulubione"] if t in znane]
+        yield "ostatnie", T("Ostatnio używane"), [znane[t] for t in self.stan["ostatnie"] if t in znane]
         for nazwa, typy in self.stan["grupy"].items():
             yield f"grupa:{nazwa}", nazwa, [znane[t] for t in typy if t in znane]
 
     @staticmethod
     def _pasujace(podzespoly, fraza):
         slowa = _uprosc(fraza).split()
-        return [d for d in podzespoly if all(s in _uprosc(f"{d['nazwa']} {d['skrot']} {d['opis']} {d.get('podgrupa', '')} {d['kategoria']}") for s in slowa)]
+        return [d for d in podzespoly if all(s in _uprosc(f"{d['nazwa']} {d['skrot']} {d['opis']} {d.get('podgrupa', '')} {T(d['kategoria'])}") for s in slowa)]
 
     # ---- zmiany
 
@@ -174,19 +175,19 @@ class PanelBiblioteki(QtWidgets.QWidget):
         super().__init__()
         self.sesja, self.styl, self._miniatury, self.sekcje = sesja, styl, {}, {}
         self.uklad = Uklad(sesja.biblioteka, srodowisko.stan_biblioteki())
-        self.szukaj = dymek(QtWidgets.QLineEdit(), T("szukaj_podzespolu"))
-        self.szukaj.setPlaceholderText("Szukaj podzespołu")
+        self.szukaj = dymek(QtWidgets.QLineEdit(), podp("szukaj_podzespolu"))
+        self.szukaj.setPlaceholderText(T("Szukaj podzespołu"))
         self.szukaj.setClearButtonEnabled(True)
         self.szukaj.textChanged.connect(self.odswiez)
-        self.widok = Wybor({"kafle": "Kafle", "lista": "Lista"}, self.uklad.stan["widok"], ciasny=True, podpowiedz=T("widok_biblioteki"))
+        self.widok = Wybor({"kafle": T("Kafle"), "lista": T("Lista")}, self.uklad.stan["widok"], ciasny=True, podpowiedz=podp("widok_biblioteki"))
         self.widok.wybrano.connect(self._zmien_widok)
-        self.zwin = guzik("Zwiń", self._zwin_wszystko, "lekki", T("zwin_biblioteke"))
+        self.zwin = guzik(T("Zwiń"), self._zwin_wszystko, "lekki", podp("zwin_biblioteke"))
         self.lista = pion(odstep=2)
         self.obszar = przewijana(self.lista)
         self.lista.setContentsMargins(10, 4, 10, 10)
-        gora = pion(etykieta("Biblioteka", "tytul"), self.szukaj, poziom(self.widok, None, self.zwin, odstep=4), margines=10)
+        gora = pion(etykieta(T("Biblioteka"), "tytul"), self.szukaj, poziom(self.widok, None, self.zwin, odstep=4), margines=10)
         self.nowosci = pion(odstep=4)
-        dol = pion(self.nowosci, guzik("Nowy ze zdjęcia…", self.nowy_ze_zdjecia, podpowiedz=T("nowy_ze_zdjecia")), self._wiecej(), odstep=6, margines=10)
+        dol = pion(self.nowosci, guzik(T("Nowy ze zdjęcia…"), self.nowy_ze_zdjecia, podpowiedz=podp("nowy_ze_zdjecia")), self._wiecej(), odstep=6, margines=10)
         self.setLayout(pion(gora, self.obszar, dol, odstep=0))
         self.setFixedWidth(238)
         self.odswiez()
@@ -194,12 +195,12 @@ class PanelBiblioteki(QtWidgets.QWidget):
         self.zegar.start()
 
     def _wiecej(self):
-        g = guzik("Więcej sposobów", podpowiedz=T("wiecej_podzespolow"))
+        g = guzik(T("Więcej sposobów"), podpowiedz=podp("wiecej_podzespolow"))
         g.setMenu(menu(g, [
-            ("Dodaj z pliku…", "Otwiera kartę podzespołu albo paczkę ZIP, pokazuje, co jest w środku, i pyta o zgodę.", self._z_pliku),
-            ("Zestaw dla AI…", "Gotowy tekst, po którym dowolne AI przygotuje podzespół ze zdjęcia i Twoich wymiarów.", self.zestaw_ai),
-            ("Z samych wymiarów…", "Prosta płytka z czterema otworami: wpisujesz wymiary i nazwę, bez zdjęcia.", self._nowy), None,
-            ("Zapisz moje podzespoły…", "Zapisuje wszystkie Twoje własne podzespoły razem ze zdjęciami w jednej paczce ZIP.", self._zapisz_moje),
+            (T("Dodaj z pliku…"), T("Otwiera kartę podzespołu albo paczkę ZIP, pokazuje, co jest w środku, i pyta o zgodę."), self._z_pliku),
+            (T("Zestaw dla AI…"), T("Gotowy tekst, po którym dowolne AI przygotuje podzespół ze zdjęcia i Twoich wymiarów."), self.zestaw_ai),
+            (T("Z samych wymiarów…"), T("Prosta płytka z czterema otworami: wpisujesz wymiary i nazwę, bez zdjęcia."), self._nowy), None,
+            (T("Zapisz moje podzespoły…"), T("Zapisuje wszystkie Twoje własne podzespoły razem ze zdjęciami w jednej paczce ZIP."), self._zapisz_moje),
         ]))
         return g
 
@@ -222,12 +223,12 @@ class PanelBiblioteki(QtWidgets.QWidget):
                     pod.dodaj(self._kafel(d))
                 sekcja.dodaj(pod)
             if not ile:
-                sekcja.dodaj(etykieta("Pusta grupa. Dodaj do niej podzespół prawym przyciskiem.", "trzeci", True))
+                sekcja.dodaj(etykieta(T("Pusta grupa. Dodaj do niej podzespół prawym przyciskiem."), "trzeci", True))
             self.lista.addWidget(sekcja)
         if not self.sekcje:
-            self.lista.addWidget(etykieta("Nic nie pasuje. Wpisz fragment nazwy albo załóż własny podzespół.", "drugi", True))
+            self.lista.addWidget(etykieta(T("Nic nie pasuje. Wpisz fragment nazwy albo załóż własny podzespół."), "drugi", True))
         for plik, blad in self.sesja.biblioteka.pominiete:
-            self.lista.addWidget(etykieta(f"Pominięto {plik}: {blad}", "trzeci", zawijaj=True))
+            self.lista.addWidget(etykieta(T("Pominięto {0}: {1}").format(plik, blad), "trzeci", zawijaj=True))
         self.lista.addStretch(1)
         self._opisz_zwin()
 
@@ -272,7 +273,7 @@ class PanelBiblioteki(QtWidgets.QWidget):
         self._opisz_zwin()
 
     def _opisz_zwin(self):
-        self.zwin.setText("Zwiń" if any(s.otwarta for s in self.sekcje.values()) else "Rozwiń")
+        self.zwin.setText(T("Zwiń") if any(s.otwarta for s in self.sekcje.values()) else T("Rozwiń"))
 
     def _zwin_wszystko(self):
         zwin = any(s.otwarta for s in self.sekcje.values())
@@ -294,28 +295,28 @@ class PanelBiblioteki(QtWidgets.QWidget):
 
     def menu_podzespolu(self, typ):
         m, stan = QtWidgets.QMenu(self), self.uklad.stan
-        m.addAction("Dodaj na środek planszy").triggered.connect(lambda *_: self.dodaj.emit(typ))
-        m.addAction("Usuń z ulubionych" if typ in stan["ulubione"] else "Dodaj do ulubionych").triggered.connect(lambda *_: (self.uklad.przelacz_ulubiony(typ), self._zapisz()))
-        grupy = m.addMenu("Moje grupy")
+        m.addAction(T("Dodaj na środek planszy")).triggered.connect(lambda *_: self.dodaj.emit(typ))
+        m.addAction(T("Usuń z ulubionych") if typ in stan["ulubione"] else T("Dodaj do ulubionych")).triggered.connect(lambda *_: (self.uklad.przelacz_ulubiony(typ), self._zapisz()))
+        grupy = m.addMenu(T("Moje grupy"))
         for nazwa, typy in stan["grupy"].items():
             a = grupy.addAction(nazwa)
             a.setCheckable(True)
             a.setChecked(typ in typy)
             a.triggered.connect(lambda *_, n=nazwa: (self.uklad.przelacz_w_grupie(n, typ), self._zapisz()))
         grupy.addSeparator()
-        grupy.addAction("Nowa grupa…").triggered.connect(lambda *_: self._nowa_grupa(typ))
+        grupy.addAction(T("Nowa grupa…")).triggered.connect(lambda *_: self._nowa_grupa(typ))
         for nazwa in stan["grupy"]:
-            grupy.addAction(f"Usuń grupę „{nazwa}”").triggered.connect(lambda *_, n=nazwa: (stan["grupy"].pop(n), self._zapisz()))
+            grupy.addAction(T("Usuń grupę „{0}”").format(nazwa)).triggered.connect(lambda *_, n=nazwa: (stan["grupy"].pop(n), self._zapisz()))
         m.addSeparator()
-        m.addAction("Wymiary i kopia własna…").triggered.connect(lambda *_: self._edytuj(typ))
+        m.addAction(T("Wymiary i kopia własna…")).triggered.connect(lambda *_: self._edytuj(typ))
         definicja = self.sesja.biblioteka.podzespoly[typ]
-        m.addAction("Zapisz jako paczkę…").triggered.connect(lambda *_: self._zapisz_paczke([definicja], typ))
+        m.addAction(T("Zapisz jako paczkę…")).triggered.connect(lambda *_: self._zapisz_paczke([definicja], typ))
         if definicja.get("wlasny"):
-            m.addAction("Usuń z mojej biblioteki").triggered.connect(lambda *_: self._usun_wlasny(typ))
+            m.addAction(T("Usuń z mojej biblioteki")).triggered.connect(lambda *_: self._usun_wlasny(typ))
         return m
 
     def _nowa_grupa(self, typ):
-        nazwa, tak = QtWidgets.QInputDialog.getText(self, "Nowa grupa", "Nazwa grupy podzespołów:")
+        nazwa, tak = QtWidgets.QInputDialog.getText(self, T("Nowa grupa"), T("Nazwa grupy podzespołów:"))
         if tak and nazwa.strip():
             self.uklad.stan["grupy"].setdefault(nazwa.strip(), [])
             self.uklad.przelacz_w_grupie(nazwa.strip(), typ)
@@ -341,7 +342,7 @@ class PanelBiblioteki(QtWidgets.QWidget):
 
     def _z_pliku(self):
         from .okno_paczki import FILTR_PACZKI
-        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Dodaj podzespoły", srodowisko.katalog_projektow(), FILTR_PACZKI)
+        plik, _ = QtWidgets.QFileDialog.getOpenFileName(self, T("Dodaj podzespoły"), srodowisko.katalog_projektow(), FILTR_PACZKI)
         if plik:
             self.pokaz_paczke(plik)
 
@@ -352,7 +353,7 @@ class PanelBiblioteki(QtWidgets.QWidget):
         try:
             skrzynka.odloz(plik, bool(zgoda))
         except OSError as blad:
-            QtWidgets.QMessageBox.warning(self, "Nie przeniesiono pliku", f"Podzespół jest już w bibliotece, ale plik został w katalogu: {blad}")
+            QtWidgets.QMessageBox.warning(self, T("Nie przeniesiono pliku"), T("Podzespół jest już w bibliotece, ale plik został w katalogu: {0}").format(blad))
         if okno.dodane:
             self._po_dodaniu([d["id"] for d in okno.dodane])
         self.sprawdz_skrzynke()
@@ -365,17 +366,17 @@ class PanelBiblioteki(QtWidgets.QWidget):
         self._widziane = pliki
         oproznij(self.nowosci)
         if pliki:
-            self.nowosci.addWidget(guzik(f"Nowe pliki: {len(pliki)}. Sprawdź", lambda: self.pokaz_paczke(pliki[0][0]), "glowny", T("skrzynka_nowe")))
+            self.nowosci.addWidget(guzik(T("Nowe pliki: {0}. Sprawdź").format(len(pliki)), lambda: self.pokaz_paczke(pliki[0][0]), "glowny", podp("skrzynka_nowe")))
 
     def _zapisz_moje(self):
         moje = [d for d in self.sesja.biblioteka.podzespoly.values() if d.get("wlasny")]
         if not moje:
-            QtWidgets.QMessageBox.information(self, "Moje podzespoły", "Nie masz jeszcze własnych podzespołów.")
+            QtWidgets.QMessageBox.information(self, T("Moje podzespoły"), T("Nie masz jeszcze własnych podzespołów."))
             return
         self._zapisz_paczke(moje, "moje_podzespoly")
 
     def _zapisz_paczke(self, definicje, nazwa):
-        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Zapisz paczkę", os.path.join(srodowisko.katalog_projektow(), nazwa + ".zip"), "Paczka podzespołów (*.zip)")
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, T("Zapisz paczkę"), os.path.join(srodowisko.katalog_projektow(), nazwa + ".zip"), T("Paczka podzespołów (*.zip)"))
         if plik:
             self.zapisz_paczke_w(plik if plik.endswith(".zip") else plik + ".zip", definicje)
 
@@ -383,7 +384,7 @@ class PanelBiblioteki(QtWidgets.QWidget):
         zdjecia = {}
         for d in definicje:
             zdjecia.update(skrzynka.zdjecia_podzespolu(d))
-        paczki.zapisz(plik, definicje, zdjecia, "Moje podzespoły" if len(definicje) > 1 else definicje[0]["nazwa"])
+        paczki.zapisz(plik, definicje, zdjecia, T("Moje podzespoły") if len(definicje) > 1 else definicje[0]["nazwa"])
 
     def _usun_wlasny(self, typ):
         self.sesja.biblioteka.usun_wlasny(typ)
@@ -407,7 +408,7 @@ class OknoWymiarow(QtWidgets.QDialog):
     def __init__(self, definicja, rodzic, zapis_do_biblioteki=False):
         super().__init__(rodzic)
         self.definicja, self.zapis = copy.deepcopy(definicja), zapis_do_biblioteki
-        self.setWindowTitle("Wymiary: " + definicja["nazwa"])
+        self.setWindowTitle(T("Wymiary: ") + definicja["nazwa"])
         self.setMinimumWidth(480)
         self.pola = {}
         uklad = pion(odstep=8)
@@ -419,22 +420,22 @@ class OknoWymiarow(QtWidgets.QDialog):
         uklad.addStretch(1)
         obszar = przewijana(uklad)
         obszar.setMinimumHeight(420)
-        self.ok = guzik("Zapisz w mojej bibliotece" if zapis_do_biblioteki else "Dodaj do projektu", self.accept, "glowny", T("zapisz_podzespol" if zapis_do_biblioteki else "dodaj_z_wymiarami"))
-        self.setLayout(pion(obszar, poziom(None, guzik("Anuluj", self.reject, podpowiedz=T("anuluj")), self.ok, margines=10), odstep=0))
+        self.ok = guzik(T("Zapisz w mojej bibliotece") if zapis_do_biblioteki else T("Dodaj do projektu"), self.accept, "glowny", podp("zapisz_podzespol" if zapis_do_biblioteki else "dodaj_z_wymiarami"))
+        self.setLayout(pion(obszar, poziom(None, guzik(T("Anuluj"), self.reject, podpowiedz=podp("anuluj")), self.ok, margines=10), odstep=0))
         self._sprawdz()
 
     def _pola_nazwy(self, uklad):
         wlasna = self.definicja.get("wlasny")
-        self.nazwa = dymek(QtWidgets.QLineEdit(self.definicja["nazwa"] + ("" if wlasna else " (moja)")), T("nazwa_podzespolu"))
+        self.nazwa = dymek(QtWidgets.QLineEdit(self.definicja["nazwa"] + ("" if wlasna else T(" (moja)"))), podp("nazwa_podzespolu"))
         self.nazwa.textChanged.connect(self._sprawdz)
-        uklad.addLayout(poziom(etykieta("Nazwa"), self.nazwa))
+        uklad.addLayout(poziom(etykieta(T("Nazwa")), self.nazwa))
 
     def _wiersz(self, nazwa, w):
         # Zero w tym polu znaczy „nie podano”; żaden wymiar biblioteki nie przyjmuje tu znaczenia zera.
         pole = Liczba(0, 500, w["wartosc"] or 0.0)
-        pole.setSpecialValueText("podaj" if w["wartosc"] is None else "")
+        pole.setSpecialValueText(T("podaj") if w["wartosc"] is None else "")
         pole.valueChanged.connect(self._sprawdz)
-        dymek(pole, T("wymiar_podzespolu"))
+        dymek(pole, podp("wymiar_podzespolu"))
         self.pola[nazwa] = pole
         opis = etykieta(w["opis"], zawijaj=True)
         dopisek = bib.ZRODLA[w["zrodlo"]] + (f" · {w['uwaga']}" if w.get("uwaga") else "")

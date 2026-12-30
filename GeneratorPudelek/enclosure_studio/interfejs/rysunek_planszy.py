@@ -17,15 +17,16 @@ from .kontrolki import ladna_podzialka, pl
 from .qt import Qt, QtCore, QtGui, QtWidgets
 from .rysunek_rury import WNETRZE, RysunekRury
 from .widoki import RZUTY, izometria
+from enclosure_studio.jezyk import T
 
 P, PF = QtCore.QPointF, QtGui.QPolygonF
 LINIAL = 24
 WARSTWY = {
-    "przewody": ("Przewody", True), "serwis": ("Wtyczki", True), "strefy": ("Strefy anten", True),
-    "uszczelki": ("Uszczelki złączy", True), "mocowania": ("Mocowania", True), "wymiary": ("Wymiary", True), "pokrywa": ("Pokrywa", False),
+    "przewody": (T("Przewody"), True), "serwis": (T("Wtyczki"), True), "strefy": (T("Strefy anten"), True),
+    "uszczelki": (T("Uszczelki złączy"), True), "mocowania": (T("Mocowania"), True), "wymiary": (T("Wymiary"), True), "pokrywa": (T("Pokrywa"), False),
 }
 # W widoku z góry widać w nich dno, wkładkę albo pręt, a nie elektronikę; światła diod rysują się osobno.
-NIEPRZELOTOWE = ("gniazdo szybki", "rowek uszczelki szybki", "otwór wkręta ramki", "komora światła", "gniazdo wkładki", "okienko", "otwór światłowodu", "gniazdo głowy", "zwężenie", "znak")
+NIEPRZELOTOWE = (T("gniazdo szybki"), T("rowek uszczelki szybki"), T("otwór wkręta ramki"), T("komora światła"), T("gniazdo wkładki"), "okienko", T("otwór światłowodu"), T("gniazdo głowy"), T("zwężenie"), "znak")
 SWIATLO, GUMA = "#FFD24A", "#E08A3C"
 
 
@@ -104,7 +105,7 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
         p.fillRect(self.rect(), self.styl["powierzchnia"])
         plan = self.sesja.plan
         if plan is None:
-            self._tekst_srodkowy(p, "Uzupełnij brakujące wymiary elementów, żeby zobaczyć obudowę.")
+            self._tekst_srodkowy(p, T("Uzupełnij brakujące wymiary elementów, żeby zobaczyć obudowę."))
             return
         if self.nazwa_rzutu == "izo":
             self._rysuj_izometrie(p, plan)
@@ -123,7 +124,7 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
         self._rysuj_dodatki(p, plan)
         self._rysuj_linialy(p)
         if not plan.umieszczone:
-            self._tekst_srodkowy(p, "Przeciągnij podzespół z biblioteki albo kliknij go dwukrotnie.")
+            self._tekst_srodkowy(p, T("Przeciągnij podzespół z biblioteki albo kliknij go dwukrotnie."))
 
     def _rysuj_przekroj(self, p):
         if not self.przekroj.gotowy(self.rzut):
@@ -481,7 +482,7 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
     def _podpis_elementu(self, p, u, ramka, zaznaczony):
         if ramka.width() < 40 or self.lico:
             return
-        tekst = u.e["nazwa"] + (" · blokada" if any(u.e["blokady"].values()) else "")
+        tekst = u.e["nazwa"] + (T(" · blokada") if any(u.e["blokady"].values()) else "")
         p.setFont(self.styl.pismo(8.5, grube=True))
         m = p.fontMetrics()
         pole = QtCore.QRectF(ramka.left() + 4, ramka.top() + 4, m.horizontalAdvance(tekst) + 10, m.height() + 3)
@@ -750,7 +751,7 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
     def _podpis_izometrii(self, p):
         p.setPen(self.styl["tekst_drugi"])
         p.setFont(self.styl.pismo(8.5))
-        p.drawText(QtCore.QRectF(12, self.height() - 26, self.width() - 24, 18), int(Qt.AlignLeft), "Przeciągnij, aby obrócić. Dokładne bryły: „Widok 3D”.")
+        p.drawText(QtCore.QRectF(12, self.height() - 26, self.width() - 24, 18), int(Qt.AlignLeft), T("Przeciągnij, aby obrócić. Dokładne bryły: „Widok 3D”."))
 
     def _sciany_bryly(self, b, barwa, alfa):
         """Ściany zwrócone do widza: (głębokość, wielokąt, barwa) ze światłem zależnym od kierunku."""

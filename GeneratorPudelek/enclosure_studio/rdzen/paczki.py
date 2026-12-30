@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from . import biblioteka as bib
 from . import karta, konstrukcja, projekt as pr, walidacja
 from .przestrzen import obejmij
+from enclosure_studio.jezyk import T
 
 FORMAT, WERSJA = "GeneratorPudelek.paczka", "1.0"
 OBRAZY = (".jpg", ".jpeg", ".png")
@@ -65,11 +66,11 @@ def wczytaj(sciezka, wkrety=None):
     nazwa = os.path.basename(sciezka)
     try:
         if os.path.getsize(sciezka) > 5 * NAJWIEKSZY_PLIK:
-            return Paczka(nazwa, bledy=["plik jest za duży na paczkę podzespołów"])
+            return Paczka(nazwa, bledy=[T("plik jest za duży na paczkę podzespołów")])
         with open(sciezka, "rb") as f:
             return z_bajtow(nazwa, f.read(), wkrety)
     except OSError as blad:
-        return Paczka(nazwa, bledy=[f"nie da się odczytać pliku: {blad.strerror or blad}"])
+        return Paczka(nazwa, bledy=[T("nie da się odczytać pliku: {0}").format(blad.strerror or blad)])
 
 
 def z_bajtow(nazwa, dane, wkrety=None):
@@ -79,18 +80,18 @@ def z_bajtow(nazwa, dane, wkrety=None):
     if isinstance(opis, dict):
         paczka.nazwa, paczka.numer = str(opis.get("nazwa", "")), str(opis.get("numer", ""))
         if opis and opis.get("format") != FORMAT:
-            paczka.bledy.append(f"paczka.json: pole „format” musi mieć wartość „{FORMAT}”")
+            paczka.bledy.append(T("paczka.json: pole „format” musi mieć wartość „{0}”").format(FORMAT))
     else:
-        paczka.bledy.append("paczka.json nie jest poprawnym plikiem JSON")
+        paczka.bledy.append(T("paczka.json nie jest poprawnym plikiem JSON"))
     for plik, tresc in sorted(pliki.items()):
         if plik.lower().endswith(OBRAZY):
             paczka.zdjecia[plik] = tresc
         elif plik.lower().endswith(".json"):
             paczka.pozycje.append(_pozycja(plik, tresc))
         else:
-            paczka.bledy.append(f"{plik}: pominięty, bo paczka może zawierać tylko pliki JSON oraz zdjęcia JPG i PNG")
+            paczka.bledy.append(T("{0}: pominięty, bo paczka może zawierać tylko pliki JSON oraz zdjęcia JPG i PNG").format(plik))
     if not paczka.pozycje and not paczka.bledy:
-        paczka.bledy.append("w pliku nie ma żadnego podzespołu")
+        paczka.bledy.append(T("w pliku nie ma żadnego podzespołu"))
     for q in paczka.pozycje:
         _dokoncz(q, paczka, wkrety or {})
     return paczka
@@ -101,7 +102,7 @@ def _z_archiwum(paczka, dane):
     with zipfile.ZipFile(io.BytesIO(dane)) as z:
         wpisy = [w for w in z.infolist() if not w.is_dir()]
         if len(wpisy) > NAJWIECEJ_PLIKOW:
-            paczka.bledy.append(f"paczka ma {len(wpisy)} plików; dozwolone jest {NAJWIECEJ_PLIKOW}")
+            paczka.bledy.append(T("paczka ma {0} plików; dozwolone jest {1}").format(len(wpisy), NAJWIECEJ_PLIKOW))
             return wynik
         for w in wpisy:
             nazwa = os.path.basename(w.filename.replace("\\", "/"))
@@ -111,10 +112,10 @@ def _z_archiwum(paczka, dane):
             with z.open(w) as f:
                 tresc = f.read(NAJWIEKSZY_PLIK + 1)
             if len(tresc) > NAJWIEKSZY_PLIK:
-                paczka.bledy.append(f"{nazwa}: plik jest za duży")
+                paczka.bledy.append(T("{0}: plik jest za duży").format(nazwa))
                 continue
             if nazwa in wynik:
-                paczka.bledy.append(f"{nazwa}: dwa pliki o tej samej nazwie")
+                paczka.bledy.append(T("{0}: dwa pliki o tej samej nazwie").format(nazwa))
             wynik[nazwa] = tresc
     return wynik
 
@@ -129,7 +130,7 @@ def _json(tresc):
 def _pozycja(plik, tresc):
     dane = _json(tresc)
     if not isinstance(dane, dict):
-        return Pozycja(plik, bledy=["to nie jest poprawny plik JSON; częste przyczyny to przecinek po ostatnim polu albo tekst przed klamrą"])
+        return Pozycja(plik, bledy=[T("to nie jest poprawny plik JSON; częste przyczyny to przecinek po ostatnim polu albo tekst przed klamrą")])
     if dane.get("format") == karta.FORMAT:
         q = Pozycja(plik, karta=dane)
         try:
@@ -144,29 +145,29 @@ def _pozycja(plik, tresc):
         if q.bledy:
             q.definicja = None
         else:
-            q.braki = [f"{q.definicja['wymiary'][n]['opis']}: brak wartości" for n in bib.brakujace(q.definicja)]
+            q.braki = [T("{0}: brak wartości").format(q.definicja['wymiary'][n]['opis']) for n in bib.brakujace(q.definicja)]
         return q
-    return Pozycja(plik, bledy=[f"nieznany rodzaj pliku; karta podzespołu zaczyna się od \"format\": \"{karta.FORMAT}\""])
+    return Pozycja(plik, bledy=[T("nieznany rodzaj pliku; karta podzespołu zaczyna się od \"format\": \"{0}\"").format(karta.FORMAT)])
 
 
 def sprawdz_pelny(d):
     """Pełny wpis biblioteki z obcej ręki: każde działanie musi dać się policzyć, zanim trafi do projektu."""
     try:
         bib.sprawdz_podzespol(d)
-        bledy = [f"wymiary.{n}: brakuje pola „{pole}”" for n, w in d["wymiary"].items() for pole in ("wartosc", "zrodlo", "opis") if pole not in w]
-        bledy += [f"wymiary.{n}: nieznane źródło „{w.get('zrodlo')}”" for n, w in d["wymiary"].items() if w.get("zrodlo") not in bib.ZRODLA]
-        bledy += [f"bryly[{i}]: nieznana rola „{b.get('rola')}”; dozwolone: {', '.join(ROLE)}" for i, b in enumerate(d["bryly"]) if b.get("rola") not in ROLE]
-        bledy += [f"zlacza[{i}]: nieznany rodzaj „{z.get('rodzaj')}”" for i, z in enumerate(d.get("zlacza", [])) if z.get("rodzaj") not in RODZAJE_ZLACZY]
+        bledy = [T("wymiary.{0}: brakuje pola „{1}”").format(n, pole) for n, w in d["wymiary"].items() for pole in ("wartosc", "zrodlo", "opis") if pole not in w]
+        bledy += [T("wymiary.{0}: nieznane źródło „{1}”").format(n, w.get('zrodlo')) for n, w in d["wymiary"].items() if w.get("zrodlo") not in bib.ZRODLA]
+        bledy += [T("bryly[{0}]: nieznana rola „{1}”; dozwolone: {2}").format(i, b.get('rola'), ', '.join(ROLE)) for i, b in enumerate(d["bryly"]) if b.get("rola") not in ROLE]
+        bledy += [T("zlacza[{0}]: nieznany rodzaj „{1}”").format(i, z.get('rodzaj')) for i, z in enumerate(d.get("zlacza", [])) if z.get("rodzaj") not in RODZAJE_ZLACZY]
         if bledy or bib.brakujace(d):
             return bledy
         p = bib.Postac(d)
         for i, b in enumerate(p.bryly()):
             if any(a > c + 1e-9 for a, c in zip(b.od, b.do)):
-                bledy.append(f"bryly[{i}] „{b.nazwa}”: pole „od” musi być mniejsze od „do”")
+                bledy.append(T("bryly[{0}] „{1}”: pole „od” musi być mniejsze od „do”").format(i, b.nazwa))
         p.strefy(), p.otwory()
         return bledy
     except (KeyError, TypeError, ValueError, AttributeError, IndexError, SyntaxError) as blad:
-        return [f"nie da się policzyć podzespołu: {type(blad).__name__}: {blad}"]
+        return [T("nie da się policzyć podzespołu: {0}: {1}").format(type(blad).__name__, blad)]
 
 
 def _dokoncz(q, paczka, wkrety):
@@ -175,7 +176,7 @@ def _dokoncz(q, paczka, wkrety):
         return
     for strona, n in list((q.definicja.get("nakladki") or {}).items()):
         if n.get("plik") not in paczka.zdjecia:
-            q.uwagi.append(f"nie ma zdjęcia „{n.get('plik')}”, więc podzespół dostanie rysunek zamiast zdjęcia")
+            q.uwagi.append(T("nie ma zdjęcia „{0}”, więc podzespół dostanie rysunek zamiast zdjęcia").format(n.get('plik')))
             del q.definicja["nakladki"][strona]
     if q.definicja.get("miniatura") and q.definicja["miniatura"] not in paczka.zdjecia:
         del q.definicja["miniatura"]
@@ -184,15 +185,15 @@ def _dokoncz(q, paczka, wkrety):
     try:
         q.uwagi += _proba(q.definicja, wkrety)
     except Exception as blad:  # noqa: BLE001 — cudzy opis może zepsuć rachunek na wiele sposobów, a każdy z nich dyskwalifikuje plik
-        q.bledy.append(f"program nie potrafi zbudować obudowy z tym podzespołem: {type(blad).__name__}: {blad}")
+        q.bledy.append(T("program nie potrafi zbudować obudowy z tym podzespołem: {0}: {1}").format(type(blad).__name__, blad))
 
 
 def _proba(d, wkrety):
-    p = pr.nowy("Próba")
+    p = pr.nowy(T("Próba"))
     p["wkrety"] = dict(wkrety)
     pr.dodaj_element(p, d)
     raport = walidacja.sprawdz(konstrukcja.zbuduj(p))
-    return [f"w próbnej obudowie: {u.tresc}" for u in raport.bledy]
+    return [T("w próbnej obudowie: {0}").format(u.tresc) for u in raport.bledy]
 
 
 # ------------------------------------------------------------------ dodawanie
@@ -249,12 +250,11 @@ def zapisz(sciezka, definicje, zdjecia, nazwa="", numer="1.0"):
 
 def opis_dla_ai(paczka):
     """Tekst do wklejenia z powrotem: co jest źle i w jakiej postaci odesłać poprawkę."""
-    wiersze = [f"Plik „{paczka.plik}” z kartą podzespołu nie przeszedł sprawdzenia. Popraw go i odeślij cały plik JSON, bez komentarzy.", ""]
+    wiersze = [T("Plik „{0}” z kartą podzespołu nie przeszedł sprawdzenia. Popraw go i odeślij cały plik JSON, bez komentarzy.").format(paczka.plik), ""]
     wiersze += [f"- {b}" for b in paczka.bledy]
     for q in paczka.pozycje:
         if q.bledy or q.braki:
             wiersze.append(f"{q.plik}:")
-            wiersze += [f"- błąd: {b}" for b in q.bledy] + [f"- brak wartości: {b}. Nie zgaduj; zapytaj mnie o ten pomiar." for b in q.braki]
-    wiersze += ["", f"Zasady: pole „format” to „{karta.FORMAT}”, wymiary w milimetrach jako {{\"wartosc\": liczba, \"zrodlo\": \"pomiar\" | \"karta\" | \"zdjecie\" | \"zalozenie\"}}. "
-                    "Źródło „pomiar” wolno wpisać tylko dla liczb, które sam Ci podałem."]
+            wiersze += [T("- błąd: {0}").format(b) for b in q.bledy] + [T("- brak wartości: {0}. Nie zgaduj; zapytaj mnie o ten pomiar.").format(b) for b in q.braki]
+    wiersze += ["", T("Zasady: pole „format” to „{0}”, wymiary w milimetrach jako {{\"wartosc\": liczba, \"zrodlo\": \"pomiar\" | \"karta\" | \"zdjecie\" | \"zalozenie\"}}. Źródło „pomiar” wolno wpisać tylko dla liczb, które sam Ci podałem.").format(karta.FORMAT)]
     return "\n".join(wiersze)

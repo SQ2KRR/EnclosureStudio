@@ -12,6 +12,7 @@ from .ksztalty import DODAJ, OTWOR, otoczka, pryzmat, pudlo, walec
 from .przestrzen import NAZWY_SCIAN, SCIANY, SWIAT, Uklad, pudlo_swiata, zderzenie
 from .umieszczenie import umiesc_wszystkie
 from .wnetrze import BOCZNE
+from enclosure_studio.jezyk import T
 
 GLEBOKOSC_ZACZEPU = 9.0
 PROMIEN_KOLNIERZA_MIN = 1.0
@@ -207,7 +208,7 @@ def _brzeg(plan):
     plan.pas = p["sciana"]
     if not p["uszczelnienie"]:
         if p["sciana"] / 2 - p["luz_zakladki"] < 0.8 - 1e-6 and p["rodzaj_pokrywy"] != "wsuwana":
-            plan.uwagi.append(("ostrzezenie", "", "zakładka pokrywy jest cieńsza niż 0,8 mm; pogrub ściankę do co najmniej 2 mm"))
+            plan.uwagi.append(("ostrzezenie", "", T("zakładka pokrywy jest cieńsza niż 0,8 mm; pogrub ściankę do co najmniej 2 mm")))
         return
     plan.pas, plan.os_rowka = styk.pas(p), styk.os_rowka(p)
     plan.szczelina = styk.rowek(p).wysokosc_po if p["uszczelka_przekroj"] == "plaski" else 0.0
@@ -227,9 +228,9 @@ def _krawedzie(plan):
     for koniec, opis in (("dna", "podstawy"), ("pokrywy", "pokrywy")):
         zadany, jest = p[f"krawedz_{koniec}_wym"], getattr(plan, "krawedz_" + koniec)
         if p[f"krawedz_{koniec}"] != "brak" and jest < zadany - 0.05:
-            plan.uwagi.append(("informacja", "", f"krawędź {opis} ma {jest:.1f} zamiast {zadany:.1f} mm, bo większa osłabiłaby naroże lub zahaczyła o łeb wkręta"))
+            plan.uwagi.append(("informacja", "", T("krawędź {0} ma {1:.1f} zamiast {2:.1f} mm, bo większa osłabiłaby naroże lub zahaczyła o łeb wkręta").format(opis, jest, zadany)))
     if p["krawedz_dna"] == "zaokraglenie" and plan.krawedz_dna > 1.5:
-        plan.uwagi.append(("informacja", "", f"zaokrąglenie podstawy {plan.krawedz_dna:.1f} mm drukuje się nad stołem z nawisem; faza wychodzi czyściej"))
+        plan.uwagi.append(("informacja", "", T("zaokrąglenie podstawy {0:.1f} mm drukuje się nad stołem z nawisem; faza wychodzi czyściej").format(plan.krawedz_dna)))
 
 
 def _do_obrysu(plan, x, y):
@@ -268,7 +269,7 @@ def _ramki_szybek(plan):
         return
     wkret = plan.projekt["wkrety"].get(p["wkret_ramki"])
     if not wkret:
-        plan.uwagi.append(("blad", "", "wybierz wkręt ramki szybki"))
+        plan.uwagi.append(("blad", "", T("wybierz wkręt ramki szybki")))
         return
     for z in plan.zlacza():
         if z.rodzaj != "okno" or not z.otwarte or z.sciana != "pokrywa":
@@ -289,16 +290,16 @@ def _ramka_na_pokrywie(plan, z, o):
     a, b = oprawa.polowy_w_swiecie(z, o)
     brak = max(w.x0 - d - z.punkt[0] + a, z.punkt[0] + a - w.x1 - d, w.y0 - d - z.punkt[1] + b, z.punkt[1] + b - w.y1 - d)
     if brak > 0.05:
-        yield "blad", z.element, f"{z.nazwa}: ramka szybki wystaje {brak:.1f} mm poza pokrywę; odsuń wyświetlacz od ścianki"
+        yield "blad", z.element, T("{0}: ramka szybki wystaje {1:.1f} mm poza pokrywę; odsuń wyświetlacz od ścianki").format(z.nazwa, brak)
 
 
 CZESCI_TPU = ("uszczelka_zlacza", "zatyczka", "klapka")
 SZCZELNOSC = {
-    "mankiet": "mankiet TPU obejmuje włożoną wtyczkę, a bez przewodu włóż zatyczkę. Samo gniazdo USB nie jest wodoszczelne",
-    "podkladka": "uszczelka TPU leży pod korpusem elementu; sam przycisk, oś albo dźwignia uszczelniają tyle, ile podaje producent",
-    "ramka": "uszczelka TPU leży pod kołnierzem elementu; sam element uszczelnia tyle, ile podaje producent",
-    "klapka": "zamiast sztywnego przycisku jest klapka TPU bez szczeliny; sprawdź ją próbą wodną",
-    "korek": "otwór zamyka korek TPU; włóż go z powrotem po każdym użyciu wkrętaka",
+    "mankiet": T("mankiet TPU obejmuje włożoną wtyczkę, a bez przewodu włóż zatyczkę. Samo gniazdo USB nie jest wodoszczelne"),
+    "podkladka": T("uszczelka TPU leży pod korpusem elementu; sam przycisk, oś albo dźwignia uszczelniają tyle, ile podaje producent"),
+    "ramka": T("uszczelka TPU leży pod kołnierzem elementu; sam element uszczelnia tyle, ile podaje producent"),
+    "klapka": T("zamiast sztywnego przycisku jest klapka TPU bez szczeliny; sprawdź ją próbą wodną"),
+    "korek": T("otwór zamyka korek TPU; włóż go z powrotem po każdym użyciu wkrętaka"),
 }
 
 
@@ -307,14 +308,14 @@ def uwaga_szczelnosci(p, z, ma_uszczelke=False):
     if rodzaj and ma_uszczelke:
         return "informacja", z.element, f"{z.nazwa}: {SZCZELNOSC[rodzaj]}"
     if uszczelka_zlacza.wystepuje(p, z):
-        return "informacja", z.element, f"{z.nazwa}: szczelność zależy od pierścienia TPU na gwincie; sprawdź go próbą wodną"
+        return "informacja", z.element, T("{0}: szczelność zależy od pierścienia TPU na gwincie; sprawdź go próbą wodną").format(z.nazwa)
     if z.uszczelka and z.tryb == "auto":
-        return "ostrzezenie", z.element, f"{z.nazwa}: wokół gwintu zostaje szczelina; włącz „Uszczelki gniazd SMA” w zakładce Uszczelka"
+        return "ostrzezenie", z.element, T("{0}: wokół gwintu zostaje szczelina; włącz „Uszczelki gniazd SMA” w zakładce Uszczelka").format(z.nazwa)
     if z.panelowe:
-        return "informacja", z.element, f"{z.nazwa}: szczelność zależy od uszczelki pod nakrętką"
+        return "informacja", z.element, T("{0}: szczelność zależy od uszczelki pod nakrętką").format(z.nazwa)
     if z.tryb == "zatyczka":
-        return "informacja", z.element, f"{z.nazwa}: zatyczka chroni tylko przy odłączonym przewodzie"
-    return "ostrzezenie", z.element, f"{z.nazwa}: otwarte złącze nie jest szczelne; wybierz zatyczkę, złącze panelowe albo „bez otworu”"
+        return "informacja", z.element, T("{0}: zatyczka chroni tylko przy odłączonym przewodzie").format(z.nazwa)
+    return "ostrzezenie", z.element, T("{0}: otwarte złącze nie jest szczelne; wybierz zatyczkę, złącze panelowe albo „bez otworu”").format(z.nazwa)
 
 
 # ------------------------------------------------------------------ pokrywa na wkręty
@@ -325,7 +326,7 @@ def _pokrywa_na_wkrety(plan):
         return
     wkret = plan.projekt["wkrety"].get(p["wkret_pokrywy"])
     if wkret is None:
-        plan.uwagi.append(("blad", "", f"nieznany wkręt pokrywy „{p['wkret_pokrywy']}”"))
+        plan.uwagi.append(("blad", "", T("nieznany wkręt pokrywy „{0}”").format(p['wkret_pokrywy'])))
         return
     na_zewnatrz = p["polozenie_srub"] == "na_zewnatrz"
     pancerne = na_zewnatrz and p["naroza"] == "pancerne"
@@ -338,7 +339,7 @@ def _pokrywa_na_wkrety(plan):
     slupek = plan.wnetrze.h - plan.szczelina + p["dno"]
     plan.polaczenie_pokrywy = pol = wkrety.dobierz(wkret, p["pokrywa"] - wglebienie + plan.szczelina, slupek)
     if not pol.poprawne:
-        plan.uwagi.append(("blad", "", f"śruby pokrywy: {pol.komunikat}"))
+        plan.uwagi.append(("blad", "", T("śruby pokrywy: {0}").format(pol.komunikat)))
     for x, y in plan.sruby:
         _slupek_pokrywy(plan, x, y, wkret, pol, wglebienie, na_zewnatrz)
 
@@ -349,16 +350,16 @@ def _slupek_pokrywy(plan, x, y, wkret, pol, wglebienie, na_zewnatrz):
     r = wkret["slupek"] / 2
     if na_zewnatrz and p["naroza"] == "okragle":
         cx, cy, rc = _oparcie_ucha(plan, x, y)
-        plan.ksztalty.append(otoczka("pokrywa", DODAJ, (x, y), r + 0.5, (cx, cy), rc, h, szczyt, SWIAT, "ucho śruby"))
+        plan.ksztalty.append(otoczka("pokrywa", DODAJ, (x, y), r + 0.5, (cx, cy), rc, h, szczyt, SWIAT, T("ucho śruby")))
         plan.ksztalty += _ucho_korpusu(plan, (x, y), r + 0.5, (cx, cy), rc, brzeg, pol.glebokosc)
     elif not na_zewnatrz:
-        plan.ksztalty.append(walec("korpus", DODAJ, x, y, r, -mocowania.ZAGLEBIENIE, brzeg, SWIAT, "słupek pokrywy"))
+        plan.ksztalty.append(walec("korpus", DODAJ, x, y, r, -mocowania.ZAGLEBIENIE, brzeg, SWIAT, T("słupek pokrywy")))
     otwor = wkrety.srednica_otworu(wkret, p["kompensacja_otworow"]) / 2
     glebokosc = max(pol.glebokosc, wkret.get("glebokosc_wkladki", 0) + 1.0)
     plan.ksztalty += [
-        walec("korpus", OTWOR, x, y, otwor, brzeg - glebokosc, brzeg + 0.01, SWIAT, "otwór śruby pokrywy"),
-        walec("pokrywa", OTWOR, x, y, wkret["przelot"] / 2, h - 5, szczyt + 1, SWIAT, "przelot śruby"),
-        walec("pokrywa", OTWOR, x, y, wkret["srednica_lba"] / 2 + wkrety.LUZ_LBA, szczyt - wglebienie, szczyt + 1, SWIAT, "zagłębienie łba"),
+        walec("korpus", OTWOR, x, y, otwor, brzeg - glebokosc, brzeg + 0.01, SWIAT, T("otwór śruby pokrywy")),
+        walec("pokrywa", OTWOR, x, y, wkret["przelot"] / 2, h - 5, szczyt + 1, SWIAT, T("przelot śruby")),
+        walec("pokrywa", OTWOR, x, y, wkret["srednica_lba"] / 2 + wkrety.LUZ_LBA, szczyt - wglebienie, szczyt + 1, SWIAT, T("zagłębienie łba")),
     ]
 
 
@@ -366,9 +367,9 @@ def _ucho_korpusu(plan, a, ra, b, rb, brzeg, glebokosc):
     """Krótkie ucho pod brzegiem, podparte skosem 45°; w bardzo niskiej obudowie słup do samego dna."""
     dol, wysieg = _dol_krotkiego_ucha(brzeg, glebokosc, a, ra, b, rb)
     if dol < -plan.p["dno"] + krawedzie.wymiar(plan.p, "dna"):
-        return [otoczka("korpus", DODAJ, a, ra, b, rb, -plan.p["dno"], brzeg, SWIAT, "ucho śruby")]
-    return [otoczka("korpus", DODAJ, a, ra, b, rb, dol + wysieg, brzeg, SWIAT, "ucho śruby"),
-            otoczka("korpus", DODAJ, a, ra, b, rb, dol, dol + wysieg, SWIAT, "ucho śruby", rozszerzenie=wysieg)]
+        return [otoczka("korpus", DODAJ, a, ra, b, rb, -plan.p["dno"], brzeg, SWIAT, T("ucho śruby"))]
+    return [otoczka("korpus", DODAJ, a, ra, b, rb, dol + wysieg, brzeg, SWIAT, T("ucho śruby")),
+            otoczka("korpus", DODAJ, a, ra, b, rb, dol, dol + wysieg, SWIAT, T("ucho śruby"), rozszerzenie=wysieg)]
 
 
 def _dol_krotkiego_ucha(brzeg, glebokosc, a, ra, b, rb):
@@ -421,7 +422,7 @@ def _sruby_boku(plan, sciana, a, b, odsuniecie, ru):
         cel = a[i] + (b[i] - a[i]) * n / (ile + 1)
         s = _wolna_pozycja(cel, a[i] + 2 * ru, b[i] - 2 * ru, zakazane)
         if s is None:
-            plan.uwagi.append(("ostrzezenie", "", f"ścianka {sciana}: złącza nie zostawiają miejsca na śrubę pośrednią"))
+            plan.uwagi.append(("ostrzezenie", "", T("ścianka {0}: złącza nie zostawiają miejsca na śrubę pośrednią").format(sciana)))
             continue
         wynik.append((s, lico) if i == 0 else (lico, s))
     return wynik
@@ -436,7 +437,7 @@ def _sruby_miedzy_slupami(plan, wkret, sciana, od, do):
     for n in range(1, ile + 1):
         s = _wolna_pozycja(od + (do - od) * n / (ile + 1), od + odstep, do - odstep, zakazane + [(a - odstep, a + odstep) for a in wynik])
         if s is None:
-            plan.uwagi.append(("ostrzezenie", "", f"ścianka {NAZWY_SCIAN[sciana]}: złącza nie zostawiają miejsca na śrubę pośrednią"))
+            plan.uwagi.append(("ostrzezenie", "", T("ścianka {0}: złącza nie zostawiają miejsca na śrubę pośrednią").format(NAZWY_SCIAN[sciana])))
         else:
             wynik.append(s)
     return wynik
@@ -489,13 +490,13 @@ def _pokrywa_na_zaczepy(plan):
         return
     w = plan.wnetrze
     if plan.p["uszczelnienie"]:
-        plan.uwagi.append(("blad", "", "uszczelka wymaga pokrywy na wkręty: zatrzaski nie utrzymają docisku"))
+        plan.uwagi.append(("blad", "", T("uszczelka wymaga pokrywy na wkręty: zatrzaski nie utrzymają docisku")))
     for x, y, sciana in w.zaczepy:
         _zaczep_pokrywy(plan, x, y, sciana)
     e = mocowania.odksztalcenie(GLEBOKOSC_ZACZEPU, 1.2, 1.0)
     limit = mocowania.LIMIT_ODKSZTALCENIA.get(plan.p["material"], 2.0)
     if e > limit:
-        plan.uwagi.append(("ostrzezenie", "", f"zaczepy pokrywy odkształcą się o {e:.1f}%, dla {plan.p['material']} zalecane do {limit:g}%"))
+        plan.uwagi.append(("ostrzezenie", "", T("zaczepy pokrywy odkształcą się o {0:.1f}%, dla {1} zalecane do {2:g}%").format(e, plan.p['material'], limit)))
 
 
 def _zaczep_pokrywy(plan, x, y, sciana):
@@ -514,8 +515,8 @@ def _zaczep_pokrywy(plan, x, y, sciana):
     dol = h - GLEBOKOSC_ZACZEPU
     belka = [(0.25, h + 0.4), (1.45, h + 0.4), (1.45, dol - 0.6), (0.6, dol - 0.6), (-0.75, dol + 0.6), (-0.75, dol + 1.0), (0.25, dol + 2.0)]
     kieszen = [(0.01, dol - 0.5), (-1.0, dol + 0.4), (-1.0, dol + 1.2), (0.01, dol + 2.3)]
-    plan.ksztalty.append(pryzmat("pokrywa", DODAJ, belka, sw - d, sw + d, u, "zaczep pokrywy"))
-    plan.ksztalty.append(pryzmat("korpus", OTWOR, kieszen, sw - d - 0.3, sw + d + 0.3, u, "gniazdo zaczepu"))
+    plan.ksztalty.append(pryzmat("pokrywa", DODAJ, belka, sw - d, sw + d, u, T("zaczep pokrywy")))
+    plan.ksztalty.append(pryzmat("korpus", OTWOR, kieszen, sw - d - 0.3, sw + d + 0.3, u, T("gniazdo zaczepu")))
 
 
 def _zwrot(a, w):
@@ -532,12 +533,12 @@ def _pokrywa_wsuwana(plan):
     if plan.p["rodzaj_pokrywy"] != "wsuwana":
         return
     if plan.p["uszczelnienie"]:
-        plan.uwagi.append(("blad", "", "pokrywy wsuwanej nie da się uszczelnić uszczelką obwodową"))
+        plan.uwagi.append(("blad", "", T("pokrywy wsuwanej nie da się uszczelnić uszczelką obwodową")))
     for u in plan.umieszczone.values():
         if u.na_pokrywie and not u.w_korpusie:
-            plan.uwagi.append(("blad", u.id, "elementu przykręconego do pokrywy nie da się wsunąć ponad ścianką; wybierz pokrywę na wkręty albo wsporniki w korpusie"))
+            plan.uwagi.append(("blad", u.id, T("elementu przykręconego do pokrywy nie da się wsunąć ponad ścianką; wybierz pokrywę na wkręty albo wsporniki w korpusie")))
     if plan.p["sciana"] < 2.0:
-        plan.uwagi.append(("blad", "", "pokrywa wsuwana wymaga ścianki co najmniej 2 mm"))
+        plan.uwagi.append(("blad", "", T("pokrywa wsuwana wymaga ścianki co najmniej 2 mm")))
 
 
 # ------------------------------------------------------------------ wentylacja, żebra, osłony, uszy
@@ -547,7 +548,7 @@ def _wentylacja(plan):
     if p["wentylacja"] == "brak":
         return
     if p["uszczelnienie"]:
-        plan.uwagi.append(("ostrzezenie", "", "szczeliny wentylacyjne przekreślają szczelność obudowy"))
+        plan.uwagi.append(("ostrzezenie", "", T("szczeliny wentylacyjne przekreślają szczelność obudowy")))
     if p["wentylacja"] in ("sciany", "sciany_i_pokrywa"):
         for sciana in BOCZNE:
             if sciana not in plan.wnetrze.zajete:
@@ -630,10 +631,10 @@ def _napis(plan):
     plan.srodek_napisu = pismo.najlepszy_srodek(plan) if p["napis_auto"] and p["napis"].strip() else (cx + p["napis_x"], cy + p["napis_y"])
     b = prostokat_napisu(plan)
     if b and any(b.dol[0] < x1 and b.gora[0] > x0 and b.dol[1] < y1 and b.gora[1] > y0 for x0, y0, x1, y1 in pismo.przeszkody(plan)):
-        plan.uwagi.append(("ostrzezenie", "", "napis wchodzi na okno, śrubę albo otwór pokrywy; przesuń go lub zmniejsz litery"))
+        plan.uwagi.append(("ostrzezenie", "", T("napis wchodzi na okno, śrubę albo otwór pokrywy; przesuń go lub zmniejsz litery")))
     miejsce = plan.wnetrze.x1 - plan.wnetrze.x0 + 2 * (plan.pas - plan.krawedz_pokrywy) - 2.0
     if b and b.gora[0] - b.dol[0] > miejsce:
-        plan.uwagi.append(("ostrzezenie", "", f"napis jest szerszy od pokrywy; zmniejsz litery do {p['napis_wys'] * miejsce / (b.gora[0] - b.dol[0]) - 0.05:.1f} mm albo skróć tekst"))
+        plan.uwagi.append(("ostrzezenie", "", T("napis jest szerszy od pokrywy; zmniejsz litery do {0:.1f} mm albo skróć tekst").format(p['napis_wys'] * miejsce / (b.gora[0] - b.dol[0]) - 0.05)))
 
 
 def prostokat_napisu(plan):
@@ -656,18 +657,18 @@ def _dlawiki(plan):
         if z.rodzaj != "dlawik" or not z.otwarte:
             continue
         if z.sciana not in BOCZNE:
-            plan.uwagi.append(("blad", z.element, f"{z.nazwa}: dławik musi patrzeć w ściankę boczną"))
+            plan.uwagi.append(("blad", z.element, T("{0}: dławik musi patrzeć w ściankę boczną").format(z.nazwa)))
             continue
         wew, _ = wyprowadzenia.licowania(z, plan.wnetrze.granice, p["sciana"])
         ksztalty, uwagi = dlawik.ksztalty(p, plan.pas, z, wew, wyprowadzenia.uklad_zlacza(z))
         plan.ksztalty += ksztalty
         plan.uwagi += [(poziom, z.element, tresc) for poziom, tresc in uwagi]
         if p["uszczelnienie"]:
-            plan.uwagi.append(("informacja", z.element, f"{z.nazwa}: szczelność zależy od podkładki pod kołnierzem i od średnicy przewodu"))
+            plan.uwagi.append(("informacja", z.element, T("{0}: szczelność zależy od podkładki pod kołnierzem i od średnicy przewodu").format(z.nazwa)))
         za_wysoko = dlawik.zmiesci_sie(p, plan.pas, z, brzeg)
         if za_wysoko:
-            plan.uwagi.append(("blad", z.element, f"{z.nazwa}: kołnierz sięga {za_wysoko:.1f} mm nad styk z pokrywą; opuść dławik albo wybierz mniejszy"))
-        plan.uwagi += _na_prostej_sciance(plan, z, dlawik.promien_czola(z.panel), "dławik")
+            plan.uwagi.append(("blad", z.element, T("{0}: kołnierz sięga {1:.1f} mm nad styk z pokrywą; opuść dławik albo wybierz mniejszy").format(z.nazwa, za_wysoko)))
+        plan.uwagi += _na_prostej_sciance(plan, z, dlawik.promien_czola(z.panel), T("dławik"))
 
 
 def _gniazda_anten(plan):
@@ -677,26 +678,26 @@ def _gniazda_anten(plan):
         if z.rodzaj != gniazdo_anteny.RODZAJ or not z.otwarte:
             continue
         if z.sciana not in (*BOCZNE, "pokrywa"):
-            plan.uwagi.append(("blad", z.element, f"{z.nazwa}: antena musi wychodzić ścianką boczną albo pokrywą"))
+            plan.uwagi.append(("blad", z.element, T("{0}: antena musi wychodzić ścianką boczną albo pokrywą").format(z.nazwa)))
             continue
         czesc = "pokrywa" if z.sciana == "pokrywa" else "korpus"
         wew, _ = wyprowadzenia.licowania(z, plan.wnetrze.granice, p["pokrywa"] if czesc == "pokrywa" else p["sciana"])
         plan.ksztalty += gniazdo_anteny.ksztalty(p, z, wew, czesc, plan.krawedz_dna)
         if p["uszczelnienie"]:
             plan.ksztalty += gniazdo_anteny.uszczelka(z, wew)
-            plan.uwagi.append(("informacja", z.element, f"{z.nazwa}: szczelność daje uszczelka w kołnierzu anteny dociśnięta do gładkiego pola, a nie gwint"))
+            plan.uwagi.append(("informacja", z.element, T("{0}: szczelność daje uszczelka w kołnierzu anteny dociśnięta do gładkiego pola, a nie gwint").format(z.nazwa)))
         if czesc == "korpus":
             plan.uwagi += [(poziom, z.element, tresc) for poziom, tresc in gniazdo_anteny.uwagi(p, z, brzeg)]
-            plan.uwagi += _na_prostej_sciance(plan, z, gniazdo_anteny.gladkie_pole(z), "antenę")
+            plan.uwagi += _na_prostej_sciance(plan, z, gniazdo_anteny.gladkie_pole(z), T("antenę"))
         elif p["rodzaj_pokrywy"] == "wsuwana":
-            plan.uwagi.append(("blad", z.element, f"{z.nazwa}: pokrywy z anteną nie da się wsunąć; wybierz pokrywę na wkręty"))
+            plan.uwagi.append(("blad", z.element, T("{0}: pokrywy z anteną nie da się wsunąć; wybierz pokrywę na wkręty").format(z.nazwa)))
 
 
 def _na_prostej_sciance(plan, z, r, co):
     i = 0 if z.sciana[0] == "y" else 1
     od, do = _prosta_czesc(plan, z.sciana)
     if z.punkt[i] - r < od - 0.05 or z.punkt[i] + r > do + 0.05:
-        yield "blad", z.element, f"{z.nazwa}: kołnierz wchodzi na zaokrąglone naroże; przesuń {co} w stronę środka ścianki"
+        yield "blad", z.element, T("{0}: kołnierz wchodzi na zaokrąglone naroże; przesuń {1} w stronę środka ścianki").format(z.nazwa, co)
 
 
 def _zebra(plan):
@@ -720,7 +721,7 @@ def _zebra(plan):
         n0, n1 = sorted((lico + znak * (p["sciana"] - 0.4), lico + znak * (p["sciana"] + p["zebro_wys"])))
         for s in _pozycje(a0 + margines, a1 - margines, p["zebro_rozstaw"], zakazane, b):
             prost = (s - b, n0, s + b, n1) if i == 0 else (n0, s - b, n1, s + b)
-            plan.ksztalty.append(pudlo("korpus", DODAJ, *prost, -p["dno"] + plan.krawedz_dna, gora, SWIAT, "żebro"))
+            plan.ksztalty.append(pudlo("korpus", DODAJ, *prost, -p["dno"] + plan.krawedz_dna, gora, SWIAT, T("żebro")))
 
 
 def _oslony(plan):
@@ -790,7 +791,7 @@ def _uszy_montazowe(plan):
         zewn, znak = _lico(plan, sciana) + SCIANY[sciana][1 - i] * p["sciana"], SCIANY[sciana][1 - i]
         # Zwykłe uszy zostają na miejscu, żeby starsze projekty dawały tę samą bryłę; mówimy tylko, że wkrętak nie dojdzie.
         if any(a < s < b for s in pozycje for a, b in _zajete_przez_zlacza(plan, sciana, p["ucho_otwor"])):
-            plan.uwagi.append(("ostrzezenie", "", f"ścianka {NAZWY_SCIAN[sciana]}: ucho do przykręcenia wypada pod złączem i wkrętak do niego nie dojdzie"))
+            plan.uwagi.append(("ostrzezenie", "", T("ścianka {0}: ucho do przykręcenia wypada pod złączem i wkrętak do niego nie dojdzie").format(NAZWY_SCIAN[sciana])))
         for s in pozycje:
             _ucho(plan, i, s, zewn, znak, szer, dl, gr)
 
@@ -808,7 +809,7 @@ def _lapy(plan, para):
         for a in [(a0 + a1) / 2] if p["uszy"] == "2" else [a0 + 0.22 * (a1 - a0), a1 - 0.22 * (a1 - a0)]:
             s = _wolna_pozycja(a, a0 + polowa, a1 - polowa, zajete)
             if s is None:
-                plan.uwagi.append(("ostrzezenie", "", f"ścianka {NAZWY_SCIAN[sciana]}: złącza nie zostawiają miejsca na łapę do przykręcenia"))
+                plan.uwagi.append(("ostrzezenie", "", T("ścianka {0}: złącza nie zostawiają miejsca na łapę do przykręcenia").format(NAZWY_SCIAN[sciana])))
                 continue
             zajete = zajete + [(s - 2 * polowa - 1, s + 2 * polowa + 1)]
             plan.ksztalty += pancerz.ucho_montazowe(plan, i == 0, s, _lico(plan, sciana) + znak * p["sciana"], znak, slup + 2 * r + 7.0, polowa, gr)
@@ -821,10 +822,10 @@ def _ucho(plan, i, s, lico, znak, szer, dl, gr):
     if i == 1:
         srodek, oparcie = srodek[::-1], oparcie[::-1]
     z0 = -p["dno"]
-    plan.ksztalty.append(otoczka("korpus", DODAJ, srodek, szer * 0.75, oparcie, szer, z0, z0 + gr, SWIAT, "ucho montażowe"))
-    plan.ksztalty.append(walec("korpus", OTWOR, *srodek, p["ucho_otwor"] / 2, z0 - 1, z0 + gr + 1, SWIAT, "otwór ucha"))
+    plan.ksztalty.append(otoczka("korpus", DODAJ, srodek, szer * 0.75, oparcie, szer, z0, z0 + gr, SWIAT, T("ucho montażowe")))
+    plan.ksztalty.append(walec("korpus", OTWOR, *srodek, p["ucho_otwor"] / 2, z0 - 1, z0 + gr + 1, SWIAT, T("otwór ucha")))
     if abs(srodek[1 - i] - lico) < p["ucho_otwor"] / 2 + 2:
-        plan.uwagi.append(("ostrzezenie", "", "otwór ucha montażowego jest za blisko ścianki"))
+        plan.uwagi.append(("ostrzezenie", "", T("otwór ucha montażowego jest za blisko ścianki")))
 
 
 # ------------------------------------------------------------------ uszczelka
@@ -841,7 +842,7 @@ def _ocen_uszczelke(plan):
     if not p["uszczelnienie"]:
         return
     if p["rodzaj_pokrywy"] == "wkrety" and p["polozenie_srub"] == "wewnatrz":
-        plan.uwagi.append(("blad", "", "śruby stoją wewnątrz obwodu uszczelki i przebijają strefę suchą; ustaw śruby na zewnątrz"))
+        plan.uwagi.append(("blad", "", T("śruby stoją wewnątrz obwodu uszczelki i przebijają strefę suchą; ustaw śruby na zewnątrz")))
     x0, y0, x1, y1, r = os_uszczelki(plan)
     rozstaw = najwiekszy_rozstaw(plan.sruby)
     wkret = plan.projekt["wkrety"].get(p["wkret_pokrywy"], {"srednica": 3.0})

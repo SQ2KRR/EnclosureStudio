@@ -14,6 +14,7 @@ from .konstrukcja import CZESCI_TPU, Plan, uwaga_szczelnosci
 from .ksztalty import DODAJ
 from .przestrzen import zderzenie
 from .umieszczenie import Umieszczony
+from enclosure_studio.jezyk import T
 
 KONCE = ("x-", "x+")
 LUZ_W_RURZE = 0.5        # między rogiem elementu a ścianką rury
@@ -22,8 +23,8 @@ NAJMNIEJSZY_PROMIEN = 10.0
 PUSTA = (29.5, 100.0)    # promień i długość rury, w której jeszcze nic nie ma
 NAJKROTSZE_WNETRZE = 20.0
 ZA_ZLACZEM = 1.0
-SZCZELNE_GWINTEM = {"antena": "szczelność daje uszczelka w kołnierzu anteny dociśnięta do lica dekielka, a nie gwint",
-                    "dlawik": "szczelność zależy od podkładki pod kołnierzem i od średnicy przewodu"}
+SZCZELNE_GWINTEM = {"antena": T("szczelność daje uszczelka w kołnierzu anteny dociśnięta do lica dekielka, a nie gwint"),
+                    "dlawik": T("szczelność zależy od podkładki pod kołnierzem i od średnicy przewodu")}
 KATY_ZEBRA = tuple(math.radians(k) for k in (90, 270, 60, 120, 240, 300, 75, 105, 255, 285, 45, 135, 225, 315, 30, 150, 210, 330, 0, 180))
 
 
@@ -202,7 +203,7 @@ class Budowa:
             self.uwagi += [(poziom, e["id"], tresc) for poziom, tresc in uwagi + wiecej]
         # Złącze skośne do rury nie trafiłoby ani w dekielek, ani w pole na boku.
         for u in [u for u in self.panelowe if u.zlacza[0].sciana in (None, "dno")]:
-            self.uwagi.append(("blad", u.id, "ustaw ten element w dekielku albo na boku rury"))
+            self.uwagi.append(("blad", u.id, T("ustaw ten element w dekielku albo na boku rury")))
             self.panelowe.remove(u)
             self.umieszczone[u.id], self.mocowania[u.id] = u, rura_wnetrze.mocowania.Mocowanie()
 
@@ -213,9 +214,9 @@ class Budowa:
         zlacza = bool(self.w_dekielkach[koniec]) or bool(self._wtyczki(koniec))
         rodzaj, uwaga = dekielek.dobierz_rodzaj(self.p[f"dekielek_{dekielek.KONCE[koniec]}"], zlacza)
         if uwaga:
-            self.uwagi.append(("informacja", "", f"dekielek {dekielek.KONCE[koniec]} {uwaga}"))
+            self.uwagi.append(("informacja", "", T("dekielek {0} {1}").format(T(dekielek.KONCE[koniec]), uwaga)))
         if rodzaj in dekielek.SRUBOWE and not self.wkret:
-            self.uwagi.append(("blad", "", f"nieznany wkręt pokrywy „{self.p['wkret_pokrywy']}”"))
+            self.uwagi.append(("blad", "", T("nieznany wkręt pokrywy „{0}”").format(self.p['wkret_pokrywy'])))
             return "dwuczesciowy"
         return rodzaj
 
@@ -246,7 +247,7 @@ class Budowa:
         s, zadana = self.p["rura_sciana"], self.p["rura_sr"]
         najmniejsza = math.ceil(2 * (potrzebny + s) / KROK_SREDNICY - 1e-6) * KROK_SREDNICY
         if zadana and zadana < najmniejsza - 0.01:
-            self.uwagi.append(("ostrzezenie", "", f"w rurze Ø{zadana:g} mm to się nie zmieści; program wziął najmniejszą pasującą, Ø{najmniejsza:g} mm"))
+            self.uwagi.append(("ostrzezenie", "", T("w rurze Ø{0:g} mm to się nie zmieści; program wziął najmniejszą pasującą, Ø{1:g} mm").format(zadana, najmniejsza)))
         return max(zadana, najmniejsza) / 2 - s
 
     def _dla_dekielkow(self, y, z):
@@ -285,9 +286,9 @@ class Budowa:
         brak = self._zadane_wnetrze() - (x1 - x0)
         wolne = [k for k in KONCE if not self.stale[k]]
         if self.p["rura_dl"] and brak < -0.05:
-            self.uwagi.append(("ostrzezenie", "", f"elektronika potrzebuje rury dłuższej niż {self.p['rura_dl']:g} mm; program wydłużył ją do {x1 - x0:.0f} mm"))
+            self.uwagi.append(("ostrzezenie", "", T("elektronika potrzebuje rury dłuższej niż {0:g} mm; program wydłużył ją do {1:.0f} mm").format(self.p['rura_dl'], x1 - x0)))
         if brak > 0 and not wolne:
-            self.uwagi.append(("ostrzezenie", "", "rury nie można wydłużyć, bo złącza płytek są w obu dekielkach"))
+            self.uwagi.append(("ostrzezenie", "", T("rury nie można wydłużyć, bo złącza płytek są w obu dekielkach")))
         for k in wolne if brak > 0 else ():
             x0, x1 = (x0 - brak / len(wolne), x1) if k == "x-" else (x0, x1 + brak / len(wolne))
         self.x0, self.x1 = x0, x1
@@ -378,7 +379,7 @@ class Budowa:
                 d.wkrety = os
                 return
         if przeszkody:
-            plan.uwagi.append(("ostrzezenie", "", f"dekielek {d.nazwa}: słupki mogą utrudnić wsunięcie podzespołów; sprawdź przekrój i w razie potrzeby zwiększ średnicę rury lub użyj innego dekielka"))
+            plan.uwagi.append(("ostrzezenie", "", T("dekielek {0}: słupki mogą utrudnić wsunięcie podzespołów; sprawdź przekrój i w razie potrzeby zwiększ średnicę rury lub użyj innego dekielka").format(T(d.nazwa))))
 
     def _szuflada(self, plan):
         rura, luz = plan.rura, self.p["luz_szyn"]
@@ -394,7 +395,7 @@ class Budowa:
         if not wybor:
             return
         if rura.dekielki[wybor].rodzaj == "wkrecany":
-            plan.uwagi.append(("ostrzezenie", "", f"dekielek {rura.dekielki[wybor].nazwa} obraca się przy wkręcaniu, więc szuflada nie może być do niego przykręcona; wybierz tarczę z nakrętką albo dekielek na wkręty"))
+            plan.uwagi.append(("ostrzezenie", "", T("dekielek {0} obraca się przy wkręcaniu, więc szuflada nie może być do niego przykręcona; wybierz tarczę z nakrętką albo dekielek na wkręty").format(rura.dekielki[wybor].nazwa)))
             return
         inne = [b for u in self.umieszczone.values() for b in u.bryly if b.rola != "rezerwa"] + self._bryly_mocowan()
         ksztalty, plan.wkrety_szuflady, uwagi = rura_wnetrze.chwyt_dekielka(self.projekt, rura, rura.dekielki[wybor], inne)
@@ -421,7 +422,7 @@ class Budowa:
         zajete += [k.bryla() for k in plan.ksztalty if k.dzialanie == DODAJ and k.czesc in ("szuflada", "korpus") or k.opis in ("chwyt szuflady", "tulejka dystansowa", "dystans", "sanki")]
         rura.kat_zebra = next((kat for kat in KATY_ZEBRA if not any(_przy_sciance(b, rura, kat) for b in zajete)), None)
         if rura.kat_zebra is None:
-            plan.uwagi.append(("ostrzezenie", "", "nie ma miejsca na żebro, które trzyma tarczę dekielka; przy dokręcaniu nakrętki przytrzymaj ją ręką albo zwiększ średnicę"))
+            plan.uwagi.append(("ostrzezenie", "", T("nie ma miejsca na żebro, które trzyma tarczę dekielka; przy dokręcaniu nakrętki przytrzymaj ją ręką albo zwiększ średnicę")))
             return
         plan.ksztalty += dekielek.zebro(rura)
 
@@ -444,19 +445,19 @@ class Budowa:
         p, rura = self.p, plan.rura
         for d in rura.dekielki.values():
             if d.rodzaj in ("stozkowy", "sonda") and d.r_nosa * 2 < d.nos_sr - 0.05:
-                plan.uwagi.append(("ostrzezenie", "", f"dekielek {d.nazwa}: średnica końcówki ograniczona do {2*d.r_nosa:.2f} mm, aby ominąć wkręty"))
+                plan.uwagi.append(("ostrzezenie", "", T("dekielek {0}: średnica końcówki ograniczona do {1:.2f} mm, aby ominąć wkręty").format(T(d.nazwa), 2*d.r_nosa)))
             if d.rodzaj == "sonda" and d.r_kieszeni * 2 < d.nos_otwor - 0.05:
-                plan.uwagi.append(("ostrzezenie", "", f"dekielek {d.nazwa}: kieszeń ograniczona do Ø{2*d.r_kieszeni:.2f} mm, aby zachować ściankę"))
+                plan.uwagi.append(("ostrzezenie", "", T("dekielek {0}: kieszeń ograniczona do Ø{1:.2f} mm, aby zachować ściankę").format(T(d.nazwa), 2*d.r_kieszeni)))
             if d.polaczenie and not d.polaczenie.poprawne:
-                plan.uwagi.append(("blad", "", f"dekielek {d.nazwa}: {d.polaczenie.komunikat}"))
+                plan.uwagi.append(("blad", "", T("dekielek {0}: {1}").format(T(d.nazwa), d.polaczenie.komunikat)))
         if rura.sciana - dekielek.GLEBOKOSC_ZEWN < 1.6 and any(d.rodzaj not in dekielek.SRUBOWE for d in rura.dekielki.values()):
-            plan.uwagi.append(("ostrzezenie", "", f"pod gwintem rury zostaje {rura.sciana - dekielek.GLEBOKOSC_ZEWN:.1f} mm ścianki; daj ściankę co najmniej 2,6 mm"))
+            plan.uwagi.append(("ostrzezenie", "", T("pod gwintem rury zostaje {0:.1f} mm ścianki; daj ściankę co najmniej 2,6 mm").format(rura.sciana - dekielek.GLEBOKOSC_ZEWN)))
         if p["rura_wnetrze"] == "pusta" and any(u.id not in self.miejsca for u in self.umieszczone.values() if u not in self.w_bokach):
             luzne = [u.e["nazwa"] for i, u in self.umieszczone.items() if i not in self.miejsca and not _panelowy(u.postac.definicja)]
             if luzne:
-                plan.uwagi.append(("ostrzezenie", "", f"bez prowadnic nic nie trzyma: {', '.join(luzne)}; obłóż je pianką albo wybierz szufladę"))
+                plan.uwagi.append(("ostrzezenie", "", T("bez prowadnic nic nie trzyma: {0}; obłóż je pianką albo wybierz szufladę").format(', '.join(luzne))))
         if rura.szuflada and rura.szuflada.gr > p["szuflada_gr"] + 0.05:
-            plan.uwagi.append(("informacja", "", f"szuflada ma {rura.szuflada.gr:g} zamiast {p['szuflada_gr']:g} mm, bo wkręty płytek pod nią potrzebują tyle materiału"))
+            plan.uwagi.append(("informacja", "", T("szuflada ma {0:g} zamiast {1:g} mm, bo wkręty płytek pod nią potrzebują tyle materiału").format(rura.szuflada.gr, p['szuflada_gr'])))
 
 
 # ------------------------------------------------------------------ pomocnicze

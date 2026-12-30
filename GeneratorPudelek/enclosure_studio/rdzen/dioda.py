@@ -14,13 +14,14 @@ from dataclasses import dataclass
 from . import pismo, styk
 from .ksztalty import DODAJ, OTWOR, Ksztalt, obrecz, pryzmat, pudlo, walec
 from .przestrzen import SWIAT, Uklad, pudlo_swiata, uklad_osi, wektorowy, zderzenie
+from enclosure_studio.jezyk import T, znak
 
 TRYBY = ("przeswit", "swiatlowod", "okienko")
 DOMYSLNE = {"przeswit_gr": 0.6, "pret": "filament", "pret_sr": 2.4, "okno_szer": 3.0, "okno_dl": 0.0, "wkladka": True, "wkladka_gr": 1.0,
             "przegroda": True, "znak": "brak", "znak_tekst": "", "znak_wys": 4.5}
-PRETY = {"filament": "Filament 1,75 mm", "drukowany": "Drukowany pręt", "pusty": "Pusty tunel"}
-ZNAKI = {"brak": "Bez znaku", "blyskawica": "Błyskawica", "bateria": "Bateria", "tekst": "Napis"}
-BARWY = {"nieznana": "Nie wiem", "jasna": "Jasny", "ciemna": "Ciemny"}
+PRETY = {"filament": T("Filament 1,75 mm"), "drukowany": T("Drukowany pręt"), "pusty": T("Pusty tunel")}
+ZNAKI = {"brak": T("Bez znaku"), "blyskawica": T("Błyskawica"), "bateria": T("Bateria"), "tekst": T("Napis")}
+BARWY = {"nieznana": T("Nie wiem"), "jasna": T("Jasny"), "ciemna": T("Ciemny")}
 FILAMENT = 1.75
 ZASIEG_GRUPY = 5.0           # dalsze diody dostają osobne światła
 PRZERWA = 0.5                # tyle zostaje między diodą a tulejką
@@ -53,7 +54,7 @@ class Grupa:
 
     @property
     def nazwa(self):
-        return self.zlacza[0].nazwa if len(self.zlacza) == 1 else f"{self.zlacza[0].nazwa} i {self.zlacza[-1].nazwa.rsplit(' ', 1)[-1]}"
+        return self.zlacza[0].nazwa if len(self.zlacza) == 1 else self.zlacza[0].nazwa + T(" i ") + self.zlacza[-1].nazwa.rsplit(' ', 1)[-1]
 
     @property
     def tulejka(self):
@@ -194,7 +195,7 @@ def ksztalty(plan, g):
     wynik = {"przeswit": _przeswit, "swiatlowod": _swiatlowod, "okienko": _okienko}[g.tryb](plan.p, g)
     if g.tulejka:
         x0, y0, x1, y1 = _obrys_tulejki(plan, g)
-        wynik.append(pudlo("pokrywa", DODAJ, x0, y0, x1, y1, g.dol, g.wew + 0.3, g.uklad, "tulejka diody", g.element, min(x1 - x0, y1 - y0) / 2))
+        wynik.append(pudlo("pokrywa", DODAJ, x0, y0, x1, y1, g.dol, g.wew + 0.3, g.uklad, T("tulejka diody"), g.element, min(x1 - x0, y1 - y0) / 2))
     return wynik
 
 
@@ -207,21 +208,21 @@ def _swiatlo(g, k, z0, z1, opis, r=0.6):
 
 
 def _przeswit(p, g):
-    return [_swiatlo(g, k, _od_dolu(g), g.zew - g.q["przeswit_gr"], "komora światła") for k in g.komory]
+    return [_swiatlo(g, k, _od_dolu(g), g.zew - g.q["przeswit_gr"], T("komora światła")) for k in g.komory]
 
 
 def _okienko(p, g):
     if not g.q["wkladka"]:
         k = _obejmij(g.komory)
         r, faza = min(k[2] - k[0], k[3] - k[1]) / 2, min(0.6, p["pokrywa"] / 3)
-        return [_swiatlo(g, q, _od_dolu(g), g.zew - faza - 0.6, "komora światła") for q in g.komory] + \
+        return [_swiatlo(g, q, _od_dolu(g), g.zew - faza - 0.6, T("komora światła")) for q in g.komory] + \
                [_swiatlo(g, k, g.zew - faza - 0.6, g.zew + 1, "okienko", r),
                 pudlo("pokrywa", OTWOR, *k, g.zew - faza, g.zew + 0.001, g.uklad, f"faza: {g.nazwa}", g.element, r, faza)]
     gr, gniazdo, wkladka = g.q["wkladka_gr"], _obejmij(g.komory, STOPIEN + LUZ_WKLADKI), _obejmij(g.komory, STOPIEN)
     r = min(wkladka[2] - wkladka[0], wkladka[3] - wkladka[1]) / 2
-    return [_swiatlo(g, k, _od_dolu(g), g.zew - gr + 0.1, "komora światła") for k in g.komory] + \
-           [_swiatlo(g, gniazdo, g.zew - gr, g.zew + 1, "gniazdo wkładki", r + LUZ_WKLADKI),
-            pudlo(f"wkladka_{g.zlacza[0].ident}_{g.element}", DODAJ, *wkladka, g.zew - gr, g.zew, g.uklad, "wkładka okienka", g.element, r)]
+    return [_swiatlo(g, k, _od_dolu(g), g.zew - gr + 0.1, T("komora światła")) for k in g.komory] + \
+           [_swiatlo(g, gniazdo, g.zew - gr, g.zew + 1, T("gniazdo wkładki"), r + LUZ_WKLADKI),
+            pudlo(f"wkladka_{g.zlacza[0].ident}_{g.element}", DODAJ, *wkladka, g.zew - gr, g.zew, g.uklad, T("wkładka okienka"), g.element, r)]
 
 
 def _swiatlowod(p, g):
@@ -229,10 +230,10 @@ def _swiatlowod(p, g):
     for x, z in zip(g.a, _wzdluz(g)):
         z_oporem = q["pret"] == "filament" and g.tulejka
         dol = g.dol + STOPIEN if z_oporem else _od_dolu(g)
-        wynik.append(walec("pokrywa", OTWOR, x, 0, r, dol, g.zew + 1, g.uklad, f"otwór światłowodu: {z.nazwa}", e))
+        wynik.append(walec("pokrywa", OTWOR, x, 0, r, dol, g.zew + 1, g.uklad, T("otwór światłowodu: {0}").format(z.nazwa), e))
         if z_oporem:
             # Zwężenie zatrzymuje filament nad diodą, choćby klej puścił.
-            wynik.append(walec("pokrywa", OTWOR, x, 0, r - 0.35, g.dol - 0.1, dol + 0.1, g.uklad, f"zwężenie: {z.nazwa}", e))
+            wynik.append(walec("pokrywa", OTWOR, x, 0, r - 0.35, g.dol - 0.1, dol + 0.1, g.uklad, T("zwężenie: {0}").format(z.nazwa), e))
         if q["pret"] == "drukowany":
             wynik += _drukowany_pret(p, g, x, z)
     return wynik
@@ -245,9 +246,9 @@ def _wzdluz(g):
 def _drukowany_pret(p, g, x, z):
     """Pręt z głową: wkłada się go od zewnątrz, a głowa opiera się na stopniu i nie pozwala mu spaść na diodę."""
     r, czesc, glowa = g.q["pret_sr"] / 2, f"swiatlowod_{z.ident}_{g.element}", g.zew - STOPIEN
-    return [walec("pokrywa", OTWOR, x, 0, r + STOPIEN + LUZ_WKLADKI, glowa, g.zew + 1, g.uklad, f"gniazdo głowy: {z.nazwa}", g.element),
-            walec(czesc, DODAJ, x, 0, r + STOPIEN, glowa, g.zew, g.uklad, "światłowód", g.element),
-            walec(czesc, DODAJ, x, 0, r, koniec_preta(g), glowa + 0.1, g.uklad, "światłowód", g.element)]
+    return [walec("pokrywa", OTWOR, x, 0, r + STOPIEN + LUZ_WKLADKI, glowa, g.zew + 1, g.uklad, T("gniazdo głowy: {0}").format(z.nazwa), g.element),
+            walec(czesc, DODAJ, x, 0, r + STOPIEN, glowa, g.zew, g.uklad, T("światłowód"), g.element),
+            walec(czesc, DODAJ, x, 0, r, koniec_preta(g), glowa + 0.1, g.uklad, T("światłowód"), g.element)]
 
 
 def koniec_preta(g):
@@ -273,7 +274,7 @@ def znaki(plan):
             continue
         srodek = next((s for s in _miejsca(g, szer, wys) if _wolne(plan, g, s, szer, wys, wynik)), None)
         if srodek is None:
-            uwagi.append(("ostrzezenie", g.element, f"{g.nazwa}: obok nie ma miejsca na znak; zmniejsz go albo przesuń płytkę"))
+            uwagi.append(("ostrzezenie", g.element, T("{0}: obok nie ma miejsca na znak; zmniejsz go albo przesuń płytkę").format(g.nazwa)))
             continue
         gora = plan.wnetrze.h + plan.p["pokrywa"]
         gleb = min(plan.p["napis_gleb"], plan.p["pokrywa"] - 0.8)
@@ -334,12 +335,12 @@ def _rysunek_znaku(g, x, y, szer, wys, z0, z1):
 
 def zalecany(plan, wew):
     """(tryb, uzasadnienie) dla diody oddalonej od pokrywy o `wew`."""
-    odleglosc = f"Do pokrywy jest {wew:.1f} mm".replace(".", ",")
+    odleglosc = T("Do pokrywy jest {0:.1f} mm").format(wew).replace(".", znak())
     if wew > _daleko(_moze_miec_tulejke(plan.p)):
-        return "swiatlowod", f"{odleglosc}, więc najlepiej widać diodę przez światłowód."
+        return "swiatlowod", T("{0}, więc najlepiej widać diodę przez światłowód.").format(odleglosc)
     if plan.p["barwa_pokrywy"] == "jasna":
-        return "przeswit", f"{odleglosc}, a pokrywa jest jasna: wystarczy prześwit, bez otworu."
-    return "okienko", f"{odleglosc}: dobrze widać diodę przez okienko. W jasnej pokrywie wystarczy prześwit."
+        return "przeswit", T("{0}, a pokrywa jest jasna: wystarczy prześwit, bez otworu.").format(odleglosc)
+    return "okienko", T("{0}: dobrze widać diodę przez okienko. W jasnej pokrywie wystarczy prześwit.").format(odleglosc)
 
 
 def _daleko(z_tulejka):
@@ -355,12 +356,12 @@ def kontrola(plan):
     p = plan.p
     for z in plan.zlacza():
         if wystepuje(z) and z.sciana != "pokrywa":
-            yield "blad", z.element, f"{z.nazwa}: dioda nie jest zwrócona do pokrywy"
+            yield "blad", z.element, T("{0}: dioda nie jest zwrócona do pokrywy").format(z.nazwa)
     for i, g in enumerate(plan.diody):
         yield from ((poziom, g.element, f"{g.nazwa}: {tresc}") for poziom, tresc in (*_przeszkadza(plan, g), *_wymiary_drukowalne(p, g), *_uwagi(p, g)))
         inna = next((x for x in plan.diody[i + 1:] if _zachodza(g.obrys, x.obrys)), None)
         if inna:
-            yield "blad", g.element, f"{g.nazwa}: zachodzi na {inna.nazwa}; zmniejsz jedno z nich"
+            yield "blad", g.element, T("{0}: zachodzi na {1}; zmniejsz jedno z nich").format(g.nazwa, inna.nazwa)
 
 
 def _przeszkadza(plan, g):
@@ -371,45 +372,45 @@ def _przeszkadza(plan, g):
         zaslona = next((b for u in plan.umieszczone.values() for b in u.sztywne() if zderzenie(b, promien)), None)
         if zaslona:
             nazwa = plan.umieszczone[zaslona.wlasciciel].e["nazwa"]
-            yield "blad", f"zasłania ją {nazwa} ({zaslona.nazwa}); przesuń płytkę"
+            yield "blad", T("zasłania ją {0} ({1}); przesuń płytkę").format(nazwa, zaslona.nazwa)
             break
     if not _na_plaskim(plan, g.obrys):
-        yield "blad", "światło wychodzi na krawędź pokrywy; odsuń płytkę od ścianki"
+        yield "blad", T("światło wychodzi na krawędź pokrywy; odsuń płytkę od ścianki")
     elif any(_zachodza(g.obrys, q) for q in pismo.przeszkody(plan, pominiete, bez_diod=True)):
-        yield "blad", "światło trafia w okno, śrubę, przycisk albo inny otwór pokrywy; przesuń płytkę"
+        yield "blad", T("światło trafia w okno, śrubę, przycisk albo inny otwór pokrywy; przesuń płytkę")
 
 
 def _wymiary_drukowalne(p, g):
     q = g.q
     if g.tryb != "swiatlowod" and any(min(k[2] - k[0], k[3] - k[1]) < 0.8 for k in g.komory):
-        yield "blad", "na światło zostaje mniej niż 0,8 mm; poszerz okienko, wyłącz przegrodę albo odsuń płytkę od ścianki"
+        yield "blad", T("na światło zostaje mniej niż 0,8 mm; poszerz okienko, wyłącz przegrodę albo odsuń płytkę od ścianki")
     if g.tryb == "przeswit" and p["pokrywa"] - q["przeswit_gr"] < 0.4:
-        yield "blad", "prześwit jest tak gruby jak pokrywa"
+        yield "blad", T("prześwit jest tak gruby jak pokrywa")
     if g.tryb == "okienko" and q["wkladka"] and p["pokrywa"] - q["wkladka_gr"] < 0.8:
-        yield "blad", f"pod wkładką zostaje {p['pokrywa'] - q['wkladka_gr']:.1f} mm pokrywy; daj cieńszą wkładkę"
+        yield "blad", T("pod wkładką zostaje {0:.1f} mm pokrywy; daj cieńszą wkładkę").format(p['pokrywa'] - q['wkladka_gr'])
     if g.tryb == "swiatlowod" and len(g.a) > 1:
         rozstaw = min(b - a for a, b in zip(g.a, g.a[1:]))
         r = _promien_otworu(p, q) + (STOPIEN + LUZ_WKLADKI if q["pret"] == "drukowany" else 0.0)
         if rozstaw - 2 * r < 0.4:
-            yield "blad", f"diody są co {rozstaw:.1f} mm, a otwory potrzebują {2 * r + 0.4:.1f} mm; wybierz filament 1,75 mm albo okienko"
+            yield "blad", T("diody są co {0:.1f} mm, a otwory potrzebują {1:.1f} mm; wybierz filament 1,75 mm albo okienko").format(rozstaw, 2 * r + 0.4)
     if g.tryb == "swiatlowod" and p["rodzaj_pokrywy"] == "wsuwana" and q["pret"] != "pusty":
-        yield "blad", "wsuwana pokrywa zahaczy światłowodem o elementy; wybierz prześwit albo okienko"
+        yield "blad", T("wsuwana pokrywa zahaczy światłowodem o elementy; wybierz prześwit albo okienko")
 
 
 def _uwagi(p, g):
     if g.tryb == "przeswit":
         if p["barwa_pokrywy"] == "ciemna":
-            yield "ostrzezenie", "przez ciemny materiał prześwitu nie będzie widać; wybierz światłowód albo okienko"
+            yield "ostrzezenie", T("przez ciemny materiał prześwitu nie będzie widać; wybierz światłowód albo okienko")
         elif g.wew > _daleko(g.tulejka):
-            yield "ostrzezenie", f"do pokrywy jest {g.wew:.1f} mm i prześwit może być słaby; lepszy będzie światłowód"
+            yield "ostrzezenie", T("do pokrywy jest {0:.1f} mm i prześwit może być słaby; lepszy będzie światłowód").format(g.wew)
         elif p["barwa_pokrywy"] == "nieznana":
-            yield "informacja", "prześwit działa tylko w jasnym materiale; grubość dobierz na próbniku"
+            yield "informacja", T("prześwit działa tylko w jasnym materiale; grubość dobierz na próbniku")
         return
     if g.tryb == "swiatlowod" and not g.tulejka and len(g.a) > 1 and g.q["pret"] == "pusty":
-        yield "ostrzezenie", "bez tulejki puste tunele zmieszają kolory sąsiednich diod"
+        yield "ostrzezenie", T("bez tulejki puste tunele zmieszają kolory sąsiednich diod")
     if p["uszczelnienie"]:
         otwarte = g.tryb == "okienko" and not g.q["wkladka"] or g.tryb == "swiatlowod" and g.q["pret"] == "pusty"
-        yield ("ostrzezenie", "otwarty otwór nie jest szczelny; wybierz prześwit albo wklej wkładkę") if otwarte else ("informacja", "szczelność zależy od wklejenia")
+        yield ("ostrzezenie", T("otwarty otwór nie jest szczelny; wybierz prześwit albo wklej wkładkę")) if otwarte else ("informacja", T("szczelność zależy od wklejenia"))
 
 
 def grupa_diody(plan, element, ident):

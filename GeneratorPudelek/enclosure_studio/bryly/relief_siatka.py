@@ -19,6 +19,7 @@ import Part
 
 from ..rdzen import faktury, powierzchnie, relief
 from .prymitywy import BLAD_JADRA
+from enclosure_studio.jezyk import T
 
 ODCHYLKA, KAT = 0.05, 0.2           # ta sama dokładność łuków co przy zwykłym eksporcie
 DOKLADNOSC = {"szkic": 1.6, "normalna": 1.0, "wysoka": 0.7}
@@ -62,7 +63,7 @@ class SiatkaCzesci:
 def z_bryly(bryla):
     m = MeshPart.meshFromShape(Shape=bryla, LinearDeflection=ODCHYLKA, AngularDeflection=KAT, Relative=False, Segments=True)
     if m.countSegments() != len(bryla.Faces):
-        raise BladReliefu("nie rozpoznano ścian części w siatce")
+        raise BladReliefu(T("nie rozpoznano ścian części w siatce"))
     punkty, trojkaty = m.Topology
     sciany = np.empty(len(trojkaty), dtype=np.int64)
     for i in range(m.countSegments()):
@@ -130,14 +131,14 @@ def _trianguluj(petle, uv):
         sciana = Part.makeFace(druty, "Part::FaceMakerBullseye")
         punkty, trojkaty = sciana.tessellate(1.0)
     except BLAD_JADRA as blad:
-        raise BladReliefu(f"nie udało się wypełnić gładkiego pasa: {blad}") from blad
+        raise BladReliefu(T("nie udało się wypełnić gładkiego pasa: {0}").format(blad)) from blad
     wszystkie = np.concatenate([np.asarray(p) for p in petle])
     mapa = {tuple(k): int(i) for k, i in zip(_klucze(uv[wszystkie]).tolist(), wszystkie)}
     p = np.array([(q.x, q.y) for q in punkty])
     try:
         nowe = np.array([_znajdz(mapa, k) for k in _klucze(p).tolist()], dtype=np.int64)
     except KeyError as blad:
-        raise BladReliefu("triangulacja pasa dodała obcy wierzchołek") from blad
+        raise BladReliefu(T("triangulacja pasa dodała obcy wierzchołek")) from blad
     t = nowe[np.array(trojkaty, dtype=np.int64)]
     a, b, c = uv[t[:, 0]], uv[t[:, 1]], uv[t[:, 2]]
     pole = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b[:, 1] - a[:, 1])
@@ -171,19 +172,19 @@ def naloz_na_plaszczyzne(siatka, bryla, pow_, c, nazwa, faktura, klasy, przeszko
     """Wspólne dla obudowy i próbek: `pow_` daje kierunki płaszczyzny, a `c` jej odległość od początku układu."""
     wybrane = np.isin(siatka.sciany, _sciany_powierzchni(bryla, pow_, c))
     if not wybrane.any():
-        raise BladReliefu("nie ma płaskiej powierzchni pod fakturę")
+        raise BladReliefu(T("nie ma płaskiej powierzchni pod fakturę"))
     petle = _petle(siatka, wybrane, pow_, klasy)
     zarysy = [z for _, z in petle]
     krok = _krok(zarysy, faktura, dokladnosc, limit)
     wezly = relief.siatka_dla(zarysy, krok)
     srodek = tuple((zarysy_min + zarysy_max) / 2 for zarysy_min, zarysy_max in zip(*_ramy(zarysy)))
-    yield f"wzór: {faktury.WZORY[faktura['wzor']].nazwa.lower()}"
+    yield T("wzór: {0}").format(faktury.WZORY[faktura['wzor']].nazwa.lower())
     r = relief.policz(wezly, zarysy, przeszkody(zarysy), faktura, srodek)
     oczka = relief.oczka_pola(r)
     if not oczka.any():
         siatka.opisy.append({"powierzchnia": nazwa, "trojkaty": 0, "krok": krok, "udzial": 0.0})
         return
-    yield "łączenie z bryłą"
+    yield T("łączenie z bryłą")
     _wymien(siatka, wybrane, petle, r, oczka, pow_, c)
     siatka.opisy.append({"powierzchnia": nazwa, "trojkaty": int(2 * oczka.sum()), "krok": krok,
                          "udzial": float(oczka.sum()) * krok * krok / max(sum(_pole_ze_znakiem(z.punkty) for z in zarysy), 1.0),
@@ -253,16 +254,15 @@ def kroki_czesci(klucz, bryla, plan, uwagi, prostokat_napisu=None):
             for krok in naloz(kopia, bryla, plan, nazwa, gotowa, prostokat_napisu, dokladnosc, limity[nazwa]):
                 yield f"faktura: {opis}, {krok}"
             if not relief.zamknieta(kopia.trojkaty):
-                raise BladReliefu("siatka nie jest szczelna")
+                raise BladReliefu(T("siatka nie jest szczelna"))
         except (BladReliefu, ValueError) as blad:
-            uwagi.append(("ostrzezenie", "", f"faktura „{powierzchnie.POWIERZCHNIE[nazwa].nazwa}” nie powstała ({blad}); powierzchnia została gładka"))
+            uwagi.append(("ostrzezenie", "", T("faktura „{0}” nie powstała ({1}); powierzchnia została gładka").format(powierzchnie.POWIERZCHNIE[nazwa].nazwa, blad)))
             continue
         siatka = kopia
         if siatka.opisy[-1]["krok"] > faktura["podzialka"] / 4 + 1e-6:
-            uwagi.append(("ostrzezenie", "", f"faktura „{powierzchnie.POWIERZCHNIE[nazwa].nazwa}”: limit trójkątów wymusił rzadką siatkę {siatka.opisy[-1]['krok']:.2f} mm "
-                                             f"przy podziałce {faktura['podzialka']:g} mm; zwiększ limit w sekcji „Siatka i druk”"))
+            uwagi.append(("ostrzezenie", "", T("faktura „{0}”: limit trójkątów wymusił rzadką siatkę {1:.2f} mm przy podziałce {2:g} mm; zwiększ limit w sekcji „Siatka i druk”").format(powierzchnie.POWIERZCHNIE[nazwa].nazwa, siatka.opisy[-1]['krok'], faktura['podzialka'])))
         if not siatka.opisy[-1]["trojkaty"]:
-            uwagi.append(("ostrzezenie", "", f"faktura „{powierzchnie.POWIERZCHNIE[nazwa].nazwa}”: gładkie pasy zajmują całą powierzchnię; zwęź je"))
+            uwagi.append(("ostrzezenie", "", T("faktura „{0}”: gładkie pasy zajmują całą powierzchnię; zwęź je").format(powierzchnie.POWIERZCHNIE[nazwa].nazwa)))
     return siatka if any(o["trojkaty"] for o in siatka.opisy) else None
 
 

@@ -3,12 +3,13 @@
 import math
 
 from .przestrzen import Bryla, Uklad, iloczyn, suma, wektorowy, zderzenie
+from enclosure_studio.jezyk import T
 
 
 KONCOWKA = 3.0
 
 
-def nowy(projekt, od, do, srednica=3.0, nazwa="wiązka"):
+def nowy(projekt, od, do, srednica=3.0, nazwa=T("wiązka")):
     """`od` i `do` to pary [element, przyłącze]."""
     numer = projekt["nastepny_numer"]
     projekt["nastepny_numer"] = numer + 1
@@ -48,7 +49,7 @@ def ocen(przewod, punkty):
         if i in (0, len(odcinki) - 1) and odcinek < KONCOWKA:
             continue      # przy samym lucie przewód zgina się tak, jak go przylutowano
         if styczne[i] + styczne[i + 1] > odcinek + 0.01:
-            uwagi.append(("ostrzezenie", f"{przewod['nazwa']}: na odcinku {i + 1} nie mieści się łuk o promieniu {r:g} mm"))
+            uwagi.append(("ostrzezenie", T("{0}: na odcinku {1} nie mieści się łuk o promieniu {2:g} mm").format(przewod['nazwa'], i + 1, r)))
     return dlugosc + przewod["zapas"], uwagi
 
 

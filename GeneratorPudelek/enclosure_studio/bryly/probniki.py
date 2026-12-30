@@ -18,15 +18,16 @@ from ..rdzen.przestrzen import SWIAT, Uklad
 from . import gwint, koszyk, napisy, rura
 from .uszczelki import odcinek as odcinek_uszczelki
 from .prymitywy import W, grupy, oczysc, otwory as wyciecia_z, polacz, slup_prostokata
+from enclosure_studio.jezyk import T, znak
 
 PODSTAWA = 2.4
 RODZAJE = {
-    "otwory_2": "Otwory pod wkręt Ø2 (1,5–2,1)", "otwory_3": "Otwory pod wkręt Ø3 (2,4–3,0)",
-    "szyny": "Szerokość szyn i luz płytki", "zatrzaski": "Wysokość zaczepów", "uszczelka": "Rowek i ścisk uszczelki",
-    "gwint": "Gwint pod dławik (trzy luzy)", "gwint_anteny": "Gniazdo do anteny G 1/2 (trzy luzy)", "gwint_dekielka": "Gwint dekielka rury (trzy luzy)", "przyciski": "Drukowane przyciski (trzy luzy, dwie grubości)",
-    "diody": "Światła diod: prześwit i światłowody", "koszyk": "Łoże i obejma koszyka 18650",
-    "pokrywa": "Plaster pokrywy (okno i otwory)", "zlacza": "Wycinek ścianki ze złączami",
-    "faktury": "Wieża siedmiu faktur", "faktura_pokrywy": "Kawałek pokrywy z fakturą i ramkami",
+    "otwory_2": T("Otwory pod wkręt Ø2 (1,5–2,1)"), "otwory_3": T("Otwory pod wkręt Ø3 (2,4–3,0)"),
+    "szyny": T("Szerokość szyn i luz płytki"), "zatrzaski": T("Wysokość zaczepów"), "uszczelka": T("Rowek i ścisk uszczelki"),
+    "gwint": T("Gwint pod dławik (trzy luzy)"), "gwint_anteny": T("Gniazdo do anteny G 1/2 (trzy luzy)"), "gwint_dekielka": T("Gwint dekielka rury (trzy luzy)"), "przyciski": T("Drukowane przyciski (trzy luzy, dwie grubości)"),
+    "diody": T("Światła diod: prześwit i światłowody"), "koszyk": T("Łoże i obejma koszyka 18650"),
+    "pokrywa": T("Plaster pokrywy (okno i otwory)"), "zlacza": T("Wycinek ścianki ze złączami"),
+    "faktury": T("Wieża siedmiu faktur"), "faktura_pokrywy": T("Kawałek pokrywy z fakturą i ramkami"),
 }
 
 
@@ -39,7 +40,7 @@ def _podpis(tekst, wys, x, y, z=PODSTAWA):
 
 
 def _liczba(x, miejsca=1):
-    return f"{x:.{miejsca}f}".replace(".", ",")
+    return f"{x:.{miejsca}f}".replace(".", znak())
 
 
 def otwory(srednice, slupek, wysokosc, kompensacja=0.0):
@@ -52,7 +53,7 @@ def otwory(srednice, slupek, wysokosc, kompensacja=0.0):
         slupki.append(Part.makeCylinder(slupek / 2, wysokosc, W(x, y, PODSTAWA - 0.4)))
         wyciecia.append(Part.makeCylinder((d + kompensacja) / 2, wysokosc, W(x, y, PODSTAWA)))
         wyciecia.append(_podpis(_liczba(d), 3.6, x, 5.0))
-    return oczysc(s.multiFuse(slupki).cut(wyciecia), "próbnik otworów")
+    return oczysc(s.multiFuse(slupki).cut(wyciecia), T("próbnik otworów"))
 
 
 def szyny(szerokosc_plytki, grubosc, luzy=(0.1, 0.2, 0.3, 0.4, 0.5)):
@@ -67,7 +68,7 @@ def szyny(szerokosc_plytki, grubosc, luzy=(0.1, 0.2, 0.3, 0.4, 0.5)):
         for y0 in (y + 4.0, y + szerokosc_plytki - 6.4):
             dodane.append(Part.makeBox(10, 2.4, 3.4, W(x, y0, PODSTAWA - 0.4)))
         wyciecia.append(_podpis(_liczba(luz), 3.2, x + 5, 4.0))
-    return oczysc(s.multiFuse(dodane).cut(wyciecia), "próbnik szyn")
+    return oczysc(s.multiFuse(dodane).cut(wyciecia), T("próbnik szyn"))
 
 
 def zatrzaski(wysokosc_zaczepu, odstep, poprawki=(-0.2, 0.0, 0.2, 0.4)):
@@ -84,7 +85,7 @@ def zatrzaski(wysokosc_zaczepu, odstep, poprawki=(-0.2, 0.0, 0.2, 0.4)):
         dodane.append(Part.makeBox(8, 2.4, odstep + 0.4, W(x, y - 8, PODSTAWA - 0.4)))
         znak = "+" if d > 0 else ""
         wyciecia.append(_podpis(znak + _liczba(d), 3.2, x + 4, 5.0))
-    return oczysc(s.multiFuse(dodane).cut(wyciecia), "próbnik zatrzasków")
+    return oczysc(s.multiFuse(dodane).cut(wyciecia), T("próbnik zatrzasków"))
 
 
 def uszczelki(p, sciski=(10, 15, 20, 25)):
@@ -100,7 +101,7 @@ def uszczelki(p, sciski=(10, 15, 20, 25)):
         wyciecia.append(_podpis(f"{scisk}%", 3.2, x, 4.0, 6.0))
     pasek = odcinek_uszczelki(p["uszczelka_przekroj"], p["uszczelka_szer"], p["uszczelka_wys"], dl - 1)
     pasek.translate(W(-10, 10.5, 0))
-    return oczysc(s.cut([w for w in wyciecia if w]), "próbnik uszczelki"), pasek
+    return oczysc(s.cut([w for w in wyciecia if w]), T("próbnik uszczelki")), pasek
 
 
 def gwinty_dlawika(q, luz):
@@ -120,12 +121,12 @@ def _gwinty(q, luz, r, dl, zarys, poprawki=(-0.1, 0.0, 0.1)):
     poziomo = ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))        # oś z układu biegnie wzdłuż +y
     for i, x in enumerate(luzy):
         u = Uklad(poziomo, (1 + krok * (i + 0.5), 0.0, PODSTAWA + r))
-        s = gwint.natnij(s, Ksztalt("korpus", OTWOR, "gwint", (0.0, 0.0, q["gwint_rdzen"] / 2 + x, q["gwint_sr"] / 2 + x, q["gwint_skok"], zarys), -q["gwint_skok"], dl + q["gwint_skok"], u, "próbnik gwintu"))
+        s = gwint.natnij(s, Ksztalt("korpus", OTWOR, "gwint", (0.0, 0.0, q["gwint_rdzen"] / 2 + x, q["gwint_sr"] / 2 + x, q["gwint_skok"], zarys), -q["gwint_skok"], dl + q["gwint_skok"], u, T("próbnik gwintu")))
         glebokosc, faza = (q["gwint_sr"] - q["gwint_rdzen"]) / 2, dlawik.FAZA
         wyciecia += wyciecia_z([Ksztalt("korpus", OTWOR, "walec", (0.0, 0.0, q["gwint_rdzen"] / 2 + x), -1.0, dl + 1.0, u),
                                 Ksztalt("korpus", OTWOR, "walec", (0.0, 0.0, q["gwint_rdzen"] / 2 + x), glebokosc + faza, -0.01, u, rozszerzenie=glebokosc + faza)])
         wyciecia.append(_podpis(_liczba(x, 2), 3.6, 1 + krok * (i + 0.5), dl / 2, wys))
-    return oczysc(s.cut(wyciecia), "próbnik gwintu")
+    return oczysc(s.cut(wyciecia), T("próbnik gwintu"))
 
 
 def przyciski(p, luzy=(0.15, 0.25, 0.35), nad_plytka=7.0):
@@ -133,18 +134,18 @@ def przyciski(p, luzy=(0.15, 0.25, 0.35), nad_plytka=7.0):
     krok, wynik, ksztalty = 18.0, [], []
     for rzad, (rozmiar, (_, glowka)) in enumerate(przycisk.ROZMIARY.items()):
         for i, luz in enumerate(luzy):
-            z = SimpleNamespace(ident=rozmiar, element=str(i), nazwa="próbnik", ustawienia={"przycisk": {"glowka_sr": glowka}})
+            z = SimpleNamespace(ident=rozmiar, element=str(i), nazwa=T("próbnik"), ustawienia={"przycisk": {"glowka_sr": glowka}})
             u = Uklad(SWIAT.obrot, (krok * (i + 0.5), krok * (rzad + 0.5) + 6.0, 0.0))
             nowe, _ = przycisk.ksztalty({**p, "luz_prowadnicy": luz, "uszczelnienie": False}, z, nad_plytka, nad_plytka + p["pokrywa"], u, krok / 2)
             ksztalty += [k for k in nowe if k.czesc == "pokrywa"]
             if i == 1:
-                wynik += [(f"{'Przycisk' if n == 0 else 'Pierścień'} {rozmiar}", _z_ksztaltow([k for k in nowe if k.czesc == czesc])) for n, czesc in enumerate(przycisk.nazwy_czesci(z))]
+                wynik += [(f"{T('Przycisk') if n == 0 else T('Pierścień')} {rozmiar}", _z_ksztaltow([k for k in nowe if k.czesc == czesc])) for n, czesc in enumerate(przycisk.nazwy_czesci(z))]
     plytka = slup_prostokata(0, 0, krok * len(luzy), 2 * krok + 6, 2.0, nad_plytka, nad_plytka + p["pokrywa"])
     podpisy = [_podpis(_liczba(luz, 2), 3.6, krok * (i + 0.5), 4.0, nad_plytka + p["pokrywa"]) for i, luz in enumerate(luzy)]
     plytka = plytka.multiFuse(grupy([k for k in ksztalty if k.dzialanie == DODAJ])).cut(wyciecia_z(ksztalty) + podpisy)
     # Licem do dołu, żeby prowadnice stały na płytce.
     plytka.rotate(W(), W(1, 0, 0), 180)
-    return [("Płytka z prowadnicami", oczysc(plytka, "próbnik przycisków")), *wynik]
+    return [(T("Płytka z prowadnicami"), oczysc(plytka, T("próbnik przycisków"))), *wynik]
 
 
 def diody(p, grubosci=(0.4, 0.6, 0.8, 1.0), luzy=(0.05, 0.1, 0.2)):
@@ -159,12 +160,12 @@ def diody(p, grubosci=(0.4, 0.6, 0.8, 1.0), luzy=(0.05, 0.1, 0.2)):
     for i, luz in enumerate(luzy):
         x = krok * (i + 0.5)
         wyciecia += [Part.makeCylinder(dioda.FILAMENT / 2 + luz + p["kompensacja_otworow"] / 2, wys + 2, W(x, 11, -1)), _podpis(_liczba(luz, 2), 3.6, x, 5.0, wys)]
-    return oczysc(s.cut(wyciecia), "próbnik diod")
+    return oczysc(s.cut(wyciecia), T("próbnik diod"))
 
 
 def _z_ksztaltow(ksztalty):
     s, wyciecia = polacz(grupy([k for k in ksztalty if k.dzialanie != OTWOR])), wyciecia_z(ksztalty)
-    return oczysc(s.cut(wyciecia) if wyciecia else s, "próbnik")
+    return oczysc(s.cut(wyciecia) if wyciecia else s, T("próbnik"))
 
 
 def plaster_pokrywy(plan, pokrywa, grubosc=1.0):
@@ -207,40 +208,40 @@ def zbuduj(rodzaj, projekt, zespol=None):
         siatka = (probki_faktur.wieza if rodzaj == "faktury" else probki_faktur.kawalek_pokrywy)(projekt)
         return [(RODZAJE[rodzaj], siatka.do_mesh())]
     if rodzaj == "otwory_2":
-        return [("Próbnik Ø2", otwory([1.5 + 0.1 * i for i in range(7)], wk["wkret_2x10"]["slupek"], 10.0, p["kompensacja_otworow"]))]
+        return [(T("Próbnik Ø2"), otwory([1.5 + 0.1 * i for i in range(7)], wk["wkret_2x10"]["slupek"], 10.0, p["kompensacja_otworow"]))]
     if rodzaj == "otwory_3":
-        return [("Próbnik Ø3", otwory([2.4 + 0.1 * i for i in range(7)], wk["wkret_3x10"]["slupek"], 11.0, p["kompensacja_otworow"]))]
+        return [(T("Próbnik Ø3"), otwory([2.4 + 0.1 * i for i in range(7)], wk["wkret_3x10"]["slupek"], 11.0, p["kompensacja_otworow"]))]
     if rodzaj == "szyny":
-        return [("Próbnik szyn", szyny(*_plytka_na_szynach(projekt)))]
+        return [(T("Próbnik szyn"), szyny(*_plytka_na_szynach(projekt)))]
     if rodzaj == "zatrzaski":
-        return [("Próbnik zatrzasków", zatrzaski(4.3, 5.0))]
+        return [(T("Próbnik zatrzasków"), zatrzaski(4.3, 5.0))]
     if rodzaj == "uszczelka":
         rowki, pasek = uszczelki(p)
-        return [("Próbnik rowków", rowki), ("Pasek uszczelki TPU", pasek)]
+        return [(T("Próbnik rowków"), rowki), (T("Pasek uszczelki TPU"), pasek)]
     if rodzaj == "gwint":
         nazwa, q = _dlawik(projekt)
-        return [(f"Próbnik gwintu {nazwa}", gwinty_dlawika(q, p["luz_gwintu"]))]
+        return [(T("Próbnik gwintu {0}").format(nazwa), gwinty_dlawika(q, p["luz_gwintu"]))]
     if rodzaj == "gwint_anteny":
         s, w_pokrywie = gwinty_anteny(_gniazdo_anteny(projekt), p["luz_anteny"]), _antena_w_pokrywie(projekt)
         if w_pokrywie:
             s.rotate(W(), W(1, 0, 0), -90)      # w pokrywie oś gwintu stoi pionowo, a zwoje drukowane inaczej wychodzą inaczej
-        return [(f"Próbnik gniazda anteny G 1/2 do {'pokrywy' if w_pokrywie else 'ścianki'}", s)]
+        return [(T("Próbnik gniazda anteny G 1/2 do {0}").format('pokrywy' if w_pokrywie else T('ścianki')), s)]
     if rodzaj == "gwint_dekielka":
         return rura.probnik_gwintu(projekt)
     if rodzaj == "przyciski":
         return przyciski(p)
     if rodzaj == "diody":
-        return [("Próbnik świateł diod", diody(p))]
+        return [(T("Próbnik świateł diod"), diody(p))]
     if rodzaj == "koszyk":
         loze, obejma = koszyk.probka()
-        return [("Próbka łoża 18650", loze), ("Próbka obejmy 18650", obejma)]
+        return [(T("Próbka łoża 18650"), loze), (T("Próbka obejmy 18650"), obejma)]
     if zespol is None:
-        raise ValueError("ten próbnik wymaga przeliczonej obudowy")
+        raise ValueError(T("ten próbnik wymaga przeliczonej obudowy"))
     if zespol.plan.rura:
-        raise ValueError("rura nie ma pokrywy ani płaskich ścianek; do przymierzenia złączy wydrukuj sam dekielek, jest wystarczająco mały")
+        raise ValueError(T("rura nie ma pokrywy ani płaskich ścianek; do przymierzenia złączy wydrukuj sam dekielek, jest wystarczająco mały"))
     if rodzaj == "pokrywa":
-        return [("Plaster pokrywy", plaster_pokrywy(zespol.plan, zespol.czesci["pokrywa"]))]
-    wycinki = [(f"Wycinek ścianki {s}", wycinek_zlaczy(zespol.plan, zespol.czesci["korpus"], s)) for s in ("x-", "x+", "y-", "y+")]
+        return [(T("Plaster pokrywy"), plaster_pokrywy(zespol.plan, zespol.czesci["pokrywa"]))]
+    wycinki = [(T("Wycinek ścianki {0}").format(s), wycinek_zlaczy(zespol.plan, zespol.czesci["korpus"], s)) for s in ("x-", "x+", "y-", "y+")]
     return [(n, s) for n, s in wycinki if s]
 
 

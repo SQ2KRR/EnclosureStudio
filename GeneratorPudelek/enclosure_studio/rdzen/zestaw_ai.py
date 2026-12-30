@@ -7,6 +7,7 @@ nie rozjedzie się z tym, co program naprawdę przyjmuje.
 import json
 
 from . import karta
+from enclosure_studio.jezyk import T
 
 
 def _w(liczba, zrodlo="pomiar"):
@@ -27,8 +28,8 @@ PRZYKLAD = {
     "zdjecia": {"gora": "przyklad_gora.jpg"}, "uwagi": ["Położenia otworów odczytane ze zdjęcia, do sprawdzenia suwmiarką."],
 }
 
-PYTANIA = ("Długość i szerokość samej płytki, bez wystających gniazd", "Grubość laminatu", "Wysokość najwyższego elementu nad płytką", "Długość pinów albo lutów pod płytką",
-           "O ile każde gniazdo wystaje poza krawędź płytki", "Średnica otworów montażowych")
+PYTANIA = (T("Długość i szerokość samej płytki, bez wystających gniazd"), T("Grubość laminatu"), T("Wysokość najwyższego elementu nad płytką"), T("Długość pinów albo lutów pod płytką"),
+           T("O ile każde gniazdo wystaje poza krawędź płytki"), T("Średnica otworów montażowych"))
 
 
 def tekst():

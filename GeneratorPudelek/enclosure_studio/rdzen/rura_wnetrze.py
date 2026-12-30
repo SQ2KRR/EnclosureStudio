@@ -12,14 +12,15 @@ from . import mocowania, wkrety
 from .ksztalty import DODAJ, OTWOR, PODCIECIE, pryzmat, pudlo, walec
 from .przestrzen import SWIAT, Uklad, pudlo_swiata, zderzenie
 from .umieszczenie import Umieszczony, umiesc
+from enclosure_studio.jezyk import T
 
-RODZAJE = {"szuflada": "Wysuwana szuflada", "szyny": "Płytki na szynach", "pusta": "Bez prowadnic"}
+RODZAJE = {"szuflada": T("Wysuwana szuflada"), "szyny": T("Płytki na szynach"), "pusta": T("Bez prowadnic")}
 NIEDOSTEPNE = ("wsporniki", "ramka", "przez_pokrywe", "pionowe")      # te sposoby opierają się o pokrywę albo płaskie ścianki
 WARGA, ZACHODZI = 1.8, 2.0                  # szyna szuflady: grubość wargi i jej zakładka na płytę
 MIN_ZAKLADKA, NAJWIEKSZA_ZAKLADKA = 1.0, 1.6      # szyna na krawędź płytki
 OD_ELEMENTU = 0.15                          # tyle zostaje między wargą rowka a elementem płytki
 GR_SANEK, SZER_WKLADKI = 3.0, 3.0
-W_SZYNACH = {"auto": "Dobierz", "krawedz": "Krawędzią w rowku", "sanki": "Na własnych sankach"}
+W_SZYNACH = {"auto": T("Dobierz"), "krawedz": T("Krawędzią w rowku"), "sanki": T("Na własnych sankach")}
 NAJWYZSZY_ROWEK = 3.0                       # tyle elementów przy krawędzi może objąć rowek, zanim płytka zacznie w nim latać
 GR_POLKI = 3.0                              # półka łącząca wargi z rurą
 OPOR = 2.5                                  # ściana na końcu rowka, o którą opiera się płytka
@@ -89,14 +90,14 @@ def bez_otworow_w_boku(u):
             zlacza.append(z)
             continue
         if z.rodzaj == "okno":
-            uwagi.append(("blad", f"{z.nazwa}: wyświetlacz nie dojdzie do okrągłej ścianki; użyj obudowy prostokątnej"))
+            uwagi.append(("blad", T("{0}: wyświetlacz nie dojdzie do okrągłej ścianki; użyj obudowy prostokątnej").format(z.nazwa)))
         elif z.rodzaj in ("dostep", "regulacja"):
             ciche.append(z.nazwa)
         else:
-            uwagi.append(("blad", f"{z.nazwa}: złącze płytki może wyjść tylko przez dekielek; obróć płytkę wzdłuż rury albo wybierz „Wtyczka w środku obudowy”"))
+            uwagi.append(("blad", T("{0}: złącze płytki może wyjść tylko przez dekielek; obróć płytkę wzdłuż rury albo wybierz „Wtyczka w środku obudowy”").format(z.nazwa)))
         zlacza.append(replace(z, tryb="brak"))
     if ciche:
-        uwagi.append(("informacja", f"{', '.join(ciche)}: zostają w środku rury, dojście jest po wysunięciu płytki"))
+        uwagi.append(("informacja", T("{0}: zostają w środku rury, dojście jest po wysunięciu płytki").format(', '.join(ciche))))
     u.zlacza = zlacza
     return u, uwagi
 
@@ -113,7 +114,7 @@ def zamocuj(projekt, u, gr, najwezej=0.0):
         if u.na_pokrywie:
             return *_na_tulejkach(projekt, u, gr, rodzaj), None, []
         if rodzaj in NIEDOSTEPNE:
-            raise mocowania.BladMocowania(f"„{mocowania.NAZWY[rodzaj]}” wymaga płaskiej ścianki albo pokrywy; w rurze wybierz słupki, szyny, zatrzaski albo dociski")
+            raise mocowania.BladMocowania(T("„{0}” wymaga płaskiej ścianki albo pokrywy; w rurze wybierz słupki, szyny, zatrzaski albo dociski").format(mocowania.NAZWY[rodzaj]))
         if wnetrze == "szuflada":
             u, m, uwagi = _na_plycie(projekt, u, gr, "szuflada")
             return u, m, None, uwagi
@@ -142,7 +143,7 @@ def _na_plycie(projekt, u, gr, czesc):
         brak = math.ceil(brak * 10 - 1e-6) / 10
         u = _podniesiona(u, brak)
         m = mocowania.zbuduj(warunki, u.e, u.postac, u.uklad, granice, projekt["wkrety"])
-        uwagi.append(("informacja", f"płytka stoi {brak:.1f} mm wyżej, niż wpisano, bo inaczej wkręt przebiłby płytę pod nią"))
+        uwagi.append(("informacja", T("płytka stoi {0:.1f} mm wyżej, niż wpisano, bo inaczej wkręt przebiłby płytę pod nią").format(brak)))
     m.ksztalty = [replace(k, czesc=czesc) if k.czesc == "korpus" else k for k in m.ksztalty]
     return u, m, uwagi + m.uwagi
 
@@ -157,21 +158,21 @@ def _na_tulejkach(projekt, u, gr, rodzaj):
     """Pod szufladą słupki wymagałyby podpór, więc płytkę odsuwają osobne tulejki nałożone na wkręty."""
     otwory = u.postac.otwory()
     if rodzaj != "slupki" or not otwory:
-        raise mocowania.BladMocowania("pod szufladą płytkę trzymają tylko wkręty z tulejkami, a do tego potrzebne są otwory; połóż ją na szufladzie")
+        raise mocowania.BladMocowania(T("pod szufladą płytkę trzymają tylko wkręty z tulejkami, a do tego potrzebne są otwory; połóż ją na szufladzie"))
     wkret = projekt["wkrety"][u.postac.mocowanie(u.e["mocowanie"]).get("wkret") or "wkret_2x10"]
     (_, _, z0), (_, _, z1) = u.postac.baza()
     odstep = wkret["dlugosc"] - (z1 - z0) - gr
     if odstep < 1.0:
-        raise mocowania.BladMocowania(f"{wkret['nazwa']} jest za krótki, żeby przejść przez płytkę, tulejkę i szufladę")
+        raise mocowania.BladMocowania(T("{0} jest za krótki, żeby przejść przez płytkę, tulejkę i szufladę").format(wkret['nazwa']))
     spod = u.uklad.punkt((0.0, 0.0, z0))[2]
     u = _podniesiona(u, -gr - odstep - spod)
     m, czesc, e = mocowania.Mocowanie(), f"tulejki_{u.id}", u.id
     polaczenie = wkrety.Polaczenie(wkret, gr, gr, 0.0)
     for x, y, srednica in otwory:
         x_, y_, _ = u.uklad.punkt((x, y, 0.0))
-        m.ksztalty += [walec(czesc, DODAJ, x_, y_, max(wkret["slupek"], wkret["przelot"] + 2.4) / 2, -gr - odstep, -gr, SWIAT, "tulejka dystansowa", e),
-                       walec(czesc, OTWOR, x_, y_, wkret["przelot"] / 2, -gr - odstep - 1, -gr + 1, SWIAT, "przelot tulejki", e),
-                       walec("szuflada", OTWOR, x_, y_, wkrety.srednica_otworu(wkret, projekt["parametry"]["kompensacja_otworow"]) / 2, -gr - 1, 1.0, SWIAT, "otwór pod wkręt", e)]
+        m.ksztalty += [walec(czesc, DODAJ, x_, y_, max(wkret["slupek"], wkret["przelot"] + 2.4) / 2, -gr - odstep, -gr, SWIAT, T("tulejka dystansowa"), e),
+                       walec(czesc, OTWOR, x_, y_, wkret["przelot"] / 2, -gr - odstep - 1, -gr + 1, SWIAT, T("przelot tulejki"), e),
+                       walec("szuflada", OTWOR, x_, y_, wkrety.srednica_otworu(wkret, projekt["parametry"]["kompensacja_otworow"]) / 2, -gr - 1, 1.0, SWIAT, T("otwór pod wkręt"), e)]
         m.wkrety.append(mocowania.Wkret(x, y, z1, -1, polaczenie, u.uklad, e))
         mocowania.sprawdz_otwor_plytki(m, wkret, srednica)
     return u, m
@@ -196,12 +197,12 @@ def polowa_szuflady(r, os_z, gr, luz):
 def ksztalty_szuflady(rura, luz):
     s, y = rura.szuflada, rura.y
     wynik = [pudlo("szuflada", DODAJ, s.x0, y - s.polowa, s.x1, y + s.polowa, -s.gr, 0.0, SWIAT, "szuflada", r=1.0)]
-    wynik += [pudlo("szuflada", OTWOR, *w, -s.gr - 1, 1.0, SWIAT, "wcięcie szuflady", r=1.0) for w in s.wciecia]
+    wynik += [pudlo("szuflada", OTWOR, *w, -s.gr - 1, 1.0, SWIAT, T("wcięcie szuflady"), r=1.0) for w in s.wciecia]
     for znak in (1, -1):
         a, b = sorted((y + znak * (s.polowa - ZACHODZI), y + znak * (rura.r + 1.0)))
         c, d = sorted((y + znak * (s.polowa - ZACHODZI - 1.0), y + znak * (s.polowa + luz)))
-        wynik += [pudlo("korpus", DODAJ, a, -s.gr - luz - WARGA, b, luz + WARGA, rura.czolo("x-"), rura.czolo("x+"), WZDLUZ, "szyna szuflady", "szyny"),
-                  pudlo("korpus", PODCIECIE, c, -s.gr - luz, d, luz, rura.czolo("x-") - 1, rura.czolo("x+") + 1, WZDLUZ, "rowek szuflady", "szyny")]
+        wynik += [pudlo("korpus", DODAJ, a, -s.gr - luz - WARGA, b, luz + WARGA, rura.czolo("x-"), rura.czolo("x+"), WZDLUZ, T("szyna szuflady"), "szyny"),
+                  pudlo("korpus", PODCIECIE, c, -s.gr - luz, d, luz, rura.czolo("x-") - 1, rura.czolo("x+") + 1, WZDLUZ, T("rowek szuflady"), "szyny")]
     return wynik
 
 
@@ -210,7 +211,7 @@ def wyciecia_plyty(czesc, zakres_x, zakres_z, wystajace):
     wynik, luz = [], 0.6
     for b in wystajace:
         if b.dol[2] < zakres_z[1] + luz and b.gora[2] > zakres_z[0] - luz and b.dol[0] < zakres_x[1] + luz and b.gora[0] > zakres_x[0] - luz:
-            wynik.append(pudlo(czesc, OTWOR, b.dol[0] - 1.0, b.dol[1] - luz, b.gora[0] + luz, b.gora[1] + luz, zakres_z[0] - 1, zakres_z[1] + 1, SWIAT, "wcięcie szuflady"))
+            wynik.append(pudlo(czesc, OTWOR, b.dol[0] - 1.0, b.dol[1] - luz, b.gora[0] + luz, b.gora[1] + luz, zakres_z[0] - 1, zakres_z[1] + 1, SWIAT, T("wcięcie szuflady")))
     return wynik
 
 
@@ -235,13 +236,13 @@ def chwyt_dekielka(projekt, rura, d, przeszkody):
         if mieszcza_sie and not any(zderzenie(k, b) for k in kostki for b in przeszkody):
             break
     else:
-        return [], [], [("blad", "", f"dekielek {d.nazwa}: nie ma miejsca na przykręcenie szuflady; wybierz drugi dekielek albo zostaw szufladę luzem")]
+        return [], [], [("blad", "", T("dekielek {0}: nie ma miejsca na przykręcenie szuflady; wybierz drugi dekielek albo zostaw szufladę luzem").format(T(d.nazwa)))]
     x, ksztalty = lico - znak * (dl - szer / 2), []
     for y in pary:
         otwor = wkrety.srednica_otworu(wkret, p["kompensacja_otworow"]) / 2
-        ksztalty += [pudlo(czesc, DODAJ, x0, y - szer / 2, x1, y + szer / 2, -s.gr - wys, -s.gr - 0.1, SWIAT, "chwyt szuflady"),
-                     walec(czesc, OTWOR, x, y, otwor, -s.gr - pol.glebokosc, -s.gr + 1, SWIAT, "otwór pod wkręt"),
-                     walec("szuflada", OTWOR, x, y, wkret["przelot"] / 2, -s.gr - 1, 1.0, SWIAT, "przelot szuflady")]
+        ksztalty += [pudlo(czesc, DODAJ, x0, y - szer / 2, x1, y + szer / 2, -s.gr - wys, -s.gr - 0.1, SWIAT, T("chwyt szuflady")),
+                     walec(czesc, OTWOR, x, y, otwor, -s.gr - pol.glebokosc, -s.gr + 1, SWIAT, T("otwór pod wkręt")),
+                     walec("szuflada", OTWOR, x, y, wkret["przelot"] / 2, -s.gr - 1, 1.0, SWIAT, T("przelot szuflady"))]
     return ksztalty, [wkret, wkret], []
 
 
@@ -286,7 +287,7 @@ def szyny(umieszczone, plyty):
     for ident, q in plyty.items():
         u = umieszczone[ident]
         if not q.sanki and any(z1 - z0 > q.z1 - q.z0 + 1.0 for *_, z0, z1 in q.boki):
-            uwagi.append(("informacja", ident, "rowek jest wyższy od płytki, bo omija elementy przy jej krawędzi; płytka może mieć w nim lekki luz"))
+            uwagi.append(("informacja", ident, T("rowek jest wyższy od płytki, bo omija elementy przy jej krawędzi; płytka może mieć w nim lekki luz")))
         koniec = koniec_wsuwania(u, srodek)
         klucz = (koniec, *(round(v, 2) for bok in q.boki for v in bok))
         do = q.x1 + 0.3 if koniec == "x-" else q.x0 - 0.3
@@ -329,23 +330,23 @@ def ksztalty_szyn(rura, luz):
     wynik = []
     for n, s in enumerate(rura.szyny):
         znak_x = 1.0 if s.koniec == "x-" else -1.0
-        czolo, koniec, grupa = rura.czolo(s.koniec), s.do + znak_x * OPOR, f"szyna {n + 1}"
+        czolo, koniec, grupa = rura.czolo(s.koniec), s.do + znak_x * OPOR, T("szyna {0}").format(n + 1)
         for krawedz, znak, zakladka, z0, z1 in s.boki:
             srodek, sciana = (z0 + z1) / 2, rura.y + znak * (rura.r + 1.0)
             tip, plecy = krawedz - znak * zakladka, krawedz + znak * (luz + 1.6)
             y0, y1 = sorted((tip, plecy))
             x0, x1 = sorted((czolo, koniec))
-            wynik.append(pudlo("korpus", DODAJ, x0, y0, x1, y1, z0 - WARGA, z1 + WARGA, SWIAT, "szyna płytki", grupa))
+            wynik.append(pudlo("korpus", DODAJ, x0, y0, x1, y1, z0 - WARGA, z1 + WARGA, SWIAT, T("szyna płytki"), grupa))
             y0, y1 = sorted((plecy - znak * 0.5, sciana))
-            wynik.append(pudlo("korpus", DODAJ, x0, y0, x1, y1, srodek - GR_POLKI / 2, srodek + GR_POLKI / 2, SWIAT, "półka szyny", grupa))
+            wynik.append(pudlo("korpus", DODAJ, x0, y0, x1, y1, srodek - GR_POLKI / 2, srodek + GR_POLKI / 2, SWIAT, T("półka szyny"), grupa))
             # Szyna zaczyna się w połowie rury, a rura drukuje się na stojąco: bez skosu 45° wisiałaby w powietrzu.
             dl = abs(sciana - tip)
-            wynik.append(pryzmat("korpus", DODAJ, _trojkat(koniec, tip, sciana, znak_x * dl), srodek - GR_POLKI / 2, srodek + GR_POLKI / 2, SWIAT, "skos szyny", grupa))
+            wynik.append(pryzmat("korpus", DODAJ, _trojkat(koniec, tip, sciana, znak_x * dl), srodek - GR_POLKI / 2, srodek + GR_POLKI / 2, SWIAT, T("skos szyny"), grupa))
             for zs, h in ((z0 - WARGA, srodek - z0 + WARGA), (srodek, z1 + WARGA - srodek)):
-                wynik.append(pryzmat("korpus", DODAJ, _trojkat(koniec, tip, plecy, znak_x * abs(plecy - tip)), zs, zs + h, SWIAT, "skos szyny", grupa))
+                wynik.append(pryzmat("korpus", DODAJ, _trojkat(koniec, tip, plecy, znak_x * abs(plecy - tip)), zs, zs + h, SWIAT, T("skos szyny"), grupa))
             y0, y1 = sorted((tip - znak * 1.0, krawedz + znak * luz))
             x0, x1 = sorted((czolo - znak_x, s.do))
-            wynik.append(pudlo("korpus", PODCIECIE, x0, y0, x1, y1, z0, z1, SWIAT, "rowek płytki", grupa))
+            wynik.append(pudlo("korpus", PODCIECIE, x0, y0, x1, y1, z0, z1, SWIAT, T("rowek płytki"), grupa))
     return wynik
 
 
@@ -394,11 +395,11 @@ def kolizje_wsuwania(rura, umieszczone):
                     continue
                 if any(_na_drodze(b, czolo, s.koniec, inna, rura) for b in u.sztywne()):
                     nazwy = ", ".join(umieszczone[i].e["nazwa"] for i in inna.elementy)
-                    yield "blad", ident, f"płytki nie da się wsunąć, bo na drodze jest szyna: {nazwy}; wsuwaj ją z drugiej strony albo zmień wysokość"
+                    yield "blad", ident, T("płytki nie da się wsunąć, bo na drodze jest szyna: {0}; wsuwaj ją z drugiej strony albo zmień wysokość").format(nazwy)
                     break
             for inny in umieszczone.values():
                 if inny.id not in s.elementy and not any(z.panelowe for z in inny.zlacza) and _mija(u, inny, s.koniec):
-                    yield "informacja", ident, f"wsuń przed „{inny.e['nazwa']}”, bo potem droga będzie zajęta"
+                    yield "informacja", ident, T("wsuń przed „{0}”, bo potem droga będzie zajęta").format(inny.e['nazwa'])
 
 
 def _na_drodze(b, czolo, koniec, inna, rura):

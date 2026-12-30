@@ -8,6 +8,7 @@ import Part
 
 from .. import sciezka
 from ..rdzen.pismo import CZCIONKI
+from enclosure_studio.jezyk import T
 
 MARGINES = 5.0
 
@@ -48,7 +49,7 @@ def do_wyciecia(plan, uwagi):
     if not p["napis"].strip():
         return []
     if p["napis_gleb"] > p["pokrywa"] - 0.8:
-        uwagi.append(("blad", "", "napis jest za głęboki: pod literami zostanie mniej niż 0,8 mm pokrywy"))
+        uwagi.append(("blad", "", T("napis jest za głęboki: pod literami zostanie mniej niż 0,8 mm pokrywy")))
         return []
     szczyt = plan.wnetrze.h + p["pokrywa"]
     s = bryla_napisu(p["napis"], p["napis_wys"], *plan.srodek_napisu, szczyt - p["napis_gleb"], szczyt + 1, p["napis_czcionka"])
@@ -57,5 +58,5 @@ def do_wyciecia(plan, uwagi):
     x0, y0, x1, y1 = plan.obrys_zewnetrzny
     b = s.BoundBox
     if b.XMin < x0 + MARGINES or b.XMax > x1 - MARGINES or b.YMin < y0 + 1.5 or b.YMax > y1 - 1.5:
-        uwagi.append(("ostrzezenie", "", f"napis ma {b.XLength:.0f} mm szerokości i dochodzi do krawędzi pokrywy; zmniejsz litery"))
+        uwagi.append(("ostrzezenie", "", T("napis ma {0:.0f} mm szerokości i dochodzi do krawędzi pokrywy; zmniejsz litery").format(b.XLength)))
     return list(s.Solids)

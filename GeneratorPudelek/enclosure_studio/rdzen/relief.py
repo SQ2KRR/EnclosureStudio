@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import faktury
+from enclosure_studio.jezyk import T
 
 GLADKO_PRZY_KRAWEDZI = 0.8    # tuż przy krawędzi powierzchnia zostaje nietknięta: tu siatka łączy się z bryłą
 NAJWIEKSZY_KROK = 0.4         # przekątna oczka musi być krótsza niż pas nietknięty
@@ -282,7 +283,7 @@ def oczka_pola(relief):
         dodatki[:-1, 1:] |= styk1
         dodatki[:-1, :-1] |= styk2
         oczka = oczka | dodatki
-    raise ValueError("nie udało się wyznaczyć brzegu pola faktury")
+    raise ValueError(T("nie udało się wyznaczyć brzegu pola faktury"))
 
 
 def trojkaty_pola(oczka, wysokosc):
@@ -309,7 +310,7 @@ def petle_z_krawedzi(krawedzie):
     """Łączy skierowane krawędzie w zamknięte pętle indeksów."""
     nastepny = dict(krawedzie.tolist())
     if len(nastepny) != len(krawedzie):
-        raise ValueError("brzeg powierzchni styka się sam ze sobą")
+        raise ValueError(T("brzeg powierzchni styka się sam ze sobą"))
     wynik = []
     while nastepny:
         poczatek, dalej = nastepny.popitem()

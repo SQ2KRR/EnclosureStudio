@@ -15,6 +15,7 @@ from .. import WERSJA, sciezka
 from ..rdzen import projekt as pr
 from ..rdzen import przewody
 from ..bryly import elementy, zespol
+from enclosure_studio.jezyk import T
 
 GRUPA = "EnclosureStudio"
 # Właściwości widoczne w panelu danych: nazwa → parametr projektu.
@@ -65,8 +66,8 @@ class _Bezstanowy:
 class ProjektObudowy(_Bezstanowy):
     def __init__(self, obj):
         obj.Proxy = self
-        obj.addProperty("App::PropertyString", "Projekt", GRUPA, "Pełny opis obudowy (JSON); edytuj go w Generatorze Pudełek")
-        obj.addProperty("App::PropertyString", "WersjaDodatku", GRUPA, "Wersja dodatku, która zapisała projekt")
+        obj.addProperty("App::PropertyString", "Projekt", GRUPA, T("Pełny opis obudowy (JSON); edytuj go w Generatorze Pudełek"))
+        obj.addProperty("App::PropertyString", "WersjaDodatku", GRUPA, T("Wersja dodatku, która zapisała projekt"))
         obj.setEditorMode("Projekt", 2)
         obj.setEditorMode("WersjaDodatku", 1)
         uzupelnij_wlasciwosci(obj)
@@ -81,7 +82,7 @@ class ProjektObudowy(_Bezstanowy):
         projekt["parametry"][WLASCIWOSCI[nazwa]] = wartosc
         obj.Projekt = pr.do_json(projekt)
         if przycieto:
-            App.Console.PrintWarning(f"Generator Pudełek: {pr.OPISY[WLASCIWOSCI[nazwa]][0]} ograniczono do {wartosc:g} mm\n")
+            App.Console.PrintWarning(T("Generator Pudełek: {0} ograniczono do {1:g} mm\n").format(pr.OPISY[WLASCIWOSCI[nazwa]][0], wartosc))
             setattr(obj, nazwa, wartosc)
 
     def execute(self, obj):
@@ -92,7 +93,7 @@ def uzupelnij_wlasciwosci(obj):
     """Dodaje właściwości nieznane starszej wersji dodatku i usuwa te, które straciły znaczenie."""
     for nazwa, parametr in WLASCIWOSCI.items():
         if nazwa not in obj.PropertiesList:
-            obj.addProperty("App::PropertyLength", nazwa, "Obudowa", pr.OPISY[parametr][0])
+            obj.addProperty("App::PropertyLength", nazwa, T("Obudowa"), pr.OPISY[parametr][0])
     if "FazaKrawedzi" in obj.PropertiesList:
         obj.removeProperty("FazaKrawedzi")
 
@@ -102,7 +103,7 @@ def wpisz_projekt(obj, projekt):
     uzupelnij_wlasciwosci(obj)
     obj.Projekt = pr.do_json(projekt)
     obj.WersjaDodatku = WERSJA
-    obj.Label = f"Obudowa: {projekt['nazwa']}"
+    obj.Label = T("Obudowa: {0}").format(projekt['nazwa'])
     for nazwa, parametr in WLASCIWOSCI.items():
         if abs(getattr(obj, nazwa).Value - projekt["parametry"][parametr]) > 1e-9:
             setattr(obj, nazwa, projekt["parametry"][parametr])
@@ -113,8 +114,8 @@ def wpisz_projekt(obj, projekt):
 class CzescObudowy(_Bezstanowy):
     def __init__(self, obj, dane, klucz):
         obj.Proxy = self
-        obj.addProperty("App::PropertyLink", "Zrodlo", GRUPA, "Projekt obudowy")
-        obj.addProperty("App::PropertyString", "Klucz", GRUPA, "Rola części w obudowie")
+        obj.addProperty("App::PropertyLink", "Zrodlo", GRUPA, T("Projekt obudowy"))
+        obj.addProperty("App::PropertyString", "Klucz", GRUPA, T("Rola części w obudowie"))
         obj.Zrodlo, obj.Klucz = dane, klucz
         for nazwa in ("Zrodlo", "Klucz"):
             obj.setEditorMode(nazwa, 1)
@@ -122,7 +123,7 @@ class CzescObudowy(_Bezstanowy):
     def execute(self, obj):
         gotowy = zespol_dla(obj.Zrodlo.Projekt)
         if obj.Klucz not in gotowy.czesci:
-            raise ValueError(f"projekt nie zawiera już części „{obj.Label}”; zastosuj zmiany w Generatorze Pudełek")
+            raise ValueError(T("projekt nie zawiera już części „{0}”; zastosuj zmiany w Generatorze Pudełek").format(obj.Label))
         obj.Shape = gotowy.czesci[obj.Klucz]
 
 
@@ -131,8 +132,8 @@ class FakturaCzesci(_Bezstanowy):
 
     def __init__(self, obj, dane, klucz):
         obj.Proxy = self
-        obj.addProperty("App::PropertyLink", "Zrodlo", GRUPA, "Projekt obudowy")
-        obj.addProperty("App::PropertyString", "Klucz", GRUPA, "Rola części w obudowie")
+        obj.addProperty("App::PropertyLink", "Zrodlo", GRUPA, T("Projekt obudowy"))
+        obj.addProperty("App::PropertyString", "Klucz", GRUPA, T("Rola części w obudowie"))
         obj.Zrodlo, obj.Klucz = dane, klucz
         for nazwa in ("Zrodlo", "Klucz"):
             obj.setEditorMode(nazwa, 1)
@@ -147,8 +148,8 @@ class PodgladElementu(_Bezstanowy):
 
     def __init__(self, obj, dane, ident):
         obj.Proxy = self
-        obj.addProperty("App::PropertyLink", "Zrodlo", GRUPA, "Projekt obudowy")
-        obj.addProperty("App::PropertyString", "Klucz", GRUPA, "Identyfikator elementu w projekcie")
+        obj.addProperty("App::PropertyLink", "Zrodlo", GRUPA, T("Projekt obudowy"))
+        obj.addProperty("App::PropertyString", "Klucz", GRUPA, T("Identyfikator elementu w projekcie"))
         obj.Zrodlo, obj.Klucz = dane, ident
         for nazwa in ("Zrodlo", "Klucz"):
             obj.setEditorMode(nazwa, 1)

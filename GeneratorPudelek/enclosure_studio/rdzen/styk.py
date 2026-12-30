@@ -5,12 +5,13 @@ generator brył i elementy biblioteki przykręcane do kołnierza.
 """
 
 from . import dlawik, gniazdo_anteny, uszczelka
+from enclosure_studio.jezyk import T
 
 WPUST_GR = 1.2           # grzbiet na korpusie, który ustawia pokrywę i zasłania uszczelkę od środka
 WPUST_WYS = 1.5
 LUZ_WPUSTU = 0.25
 PRZY_WPUSCIE = 0.6       # materiał pokrywy między rowkiem grzbietu a uszczelką
-STYKI = {"listwa": "Listwa pod pokrywą", "wpust": "Grzbiet i płaska pokrywa"}
+STYKI = {"listwa": T("Listwa pod pokrywą"), "wpust": T("Grzbiet i płaska pokrywa")}
 
 
 def z_wpustem(p):

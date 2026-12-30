@@ -7,6 +7,7 @@ import Part
 
 from ..rdzen.ksztalty import DODAJ, OTWOR, PODCIECIE, odsun_wielokat
 from . import napisy
+from enclosure_studio.jezyk import T
 
 W = App.Vector
 
@@ -181,12 +182,12 @@ def oczysc(s, nazwa):
     except BLAD_JADRA:
         pass  # Scalanie ścian jest kosmetyką; bryła pozostaje poprawna bez niego.
     if s.isNull() or not s.Solids:
-        raise BladBryly(f"{nazwa}: nie powstała żadna bryła")
+        raise BladBryly(T("{0}: nie powstała żadna bryła").format(nazwa))
     if not s.isValid():
         s = s.copy()
         s.fix(1e-4, 1e-4, 1e-3)
     if not s.isValid() or s.Volume <= 0:
-        raise BladBryly(f"{nazwa}: bryła jest niepoprawna")
+        raise BladBryly(T("{0}: bryła jest niepoprawna").format(nazwa))
     return utrwal_polozenie(s.Solids[0] if len(s.Solids) == 1 else s)
 
 

@@ -6,6 +6,7 @@ from ..rdzen import dioda, podpowiedzi
 from ..rdzen.wyprowadzenia import tryby
 from .kontrolki import Komunikat, Liczba, Lista, Sekcja, Wybor, dymek, etykieta, guzik, nazwij, poziom
 from .qt import QtWidgets
+from enclosure_studio.jezyk import T, znak
 
 
 def wiersz(opis, widzet, podpowiedz=""):
@@ -22,12 +23,12 @@ def wiersz(opis, widzet, podpowiedz=""):
 class SekcjaDiod(Sekcja):
     def __init__(self, sesja, styl, e, diody, osobne, przebuduj):
         """`osobne` to elementy, przy których użytkownik chciał ustawiać diody pojedynczo; pamięta je panel, nie projekt."""
-        super().__init__("Diody na pokrywie")
+        super().__init__(T("Diody na pokrywie"))
         self.osobne = osobne
         self.sesja, self.styl, self.e, self.przebuduj = sesja, styl, e, przebuduj
         osobno = e["id"] in self.osobne or len({str(e["zlacza"].get(z["id"])) for z in diody}) > 1
         if len(diody) > 1:
-            pole = QtWidgets.QCheckBox("Ustaw każdą osobno")
+            pole = QtWidgets.QCheckBox(T("Ustaw każdą osobno"))
             pole.setChecked(osobno)
             dymek(pole, podpowiedzi.tekst("diody_osobno"))
             pole.clicked.connect(lambda v: self._rozdziel(bool(v), diody))
@@ -49,12 +50,12 @@ class SekcjaDiod(Sekcja):
         tryb, self.q = zapis.get("tryb", z.get("domyslnie", "brak")), {**dioda.DOMYSLNE, **zapis.get("dioda", {})}
         lista = Lista(tryby("dioda"), tryb)
         lista.wybrano.connect(lambda v: self._zmien(zlacza, tryb=v))
-        self.dodaj(etykieta(", ".join(q["nazwa"] for q in zlacza), zawijaj=True), wiersz("Światło", lista, "swiatlo_diody"))
+        self.dodaj(etykieta(", ".join(q["nazwa"] for q in zlacza), zawijaj=True), wiersz(T("Światło"), lista, "swiatlo_diody"))
         self._rada(zlacza, tryb)
         if tryb in dioda.TRYBY:
             {"przeswit": self._przeswit, "swiatlowod": self._swiatlowod, "okienko": self._okienko}[tryb](zlacza)
             if len(zlacza) > 1 and tryb != "swiatlowod":
-                self._pstryczek(zlacza, "przegroda", "Przegroda między diodami")
+                self._pstryczek(zlacza, "przegroda", T("Przegroda między diodami"))
             self._znak(zlacza)
 
     def _zmien(self, zlacza, tryb=None, **nowe):
@@ -75,7 +76,7 @@ class SekcjaDiod(Sekcja):
         zalecany, opis = dioda.zalecany(plan, plan.wnetrze.h - umieszczona.punkt[2])
         self.dodaj(etykieta(opis, "trzeci", True))
         if tryb != zalecany:
-            self.dodaj(guzik(f"Użyj: {tryby('dioda')[zalecany].lower()}", lambda: self._zmien(zlacza, tryb=zalecany), "lekki", podpowiedzi.tekst("uzyj_swiatla")))
+            self.dodaj(guzik(T("Użyj: {0}").format(tryby('dioda')[zalecany].lower()), lambda: self._zmien(zlacza, tryb=zalecany), "lekki", podpowiedzi.tekst("uzyj_swiatla")))
 
     # ---- pola poszczególnych sposobów
 
@@ -94,38 +95,38 @@ class SekcjaDiod(Sekcja):
         self.dodaj(pole)
 
     def _przeswit(self, zlacza):
-        self._liczba(zlacza, "przeswit_gr", "Grubość nad diodą", 0.2, 2.0)
-        self._liczba(zlacza, "okno_szer", "Szerokość plamy", 1.5, 10.0)
-        barwa = Wybor(dioda.BARWY, self.sesja.projekt["parametry"]["barwa_pokrywy"], ciasny=True, podpowiedz=podpowiedzi.tekst("barwa_pokrywy"), opis="Materiał pokrywy")
+        self._liczba(zlacza, "przeswit_gr", T("Grubość nad diodą"), 0.2, 2.0)
+        self._liczba(zlacza, "okno_szer", T("Szerokość plamy"), 1.5, 10.0)
+        barwa = Wybor(dioda.BARWY, self.sesja.projekt["parametry"]["barwa_pokrywy"], ciasny=True, podpowiedz=podpowiedzi.tekst("barwa_pokrywy"), opis=T("Materiał pokrywy"))
         barwa.wybrano.connect(lambda v: self.sesja.zmien(lambda p: p["parametry"].update(barwa_pokrywy=v)))
-        self.dodaj(etykieta("Materiał pokrywy", "drugi"), barwa)
+        self.dodaj(etykieta(T("Materiał pokrywy"), "drugi"), barwa)
 
     def _swiatlowod(self, zlacza):
         pret = Lista(dioda.PRETY, self.q["pret"])
         pret.wybrano.connect(lambda v: self._zmien(zlacza, pret=v))
-        self.dodaj(wiersz("Pręt", pret, "pret"))
+        self.dodaj(wiersz(T("Pręt"), pret, "pret"))
         if self.q["pret"] == "drukowany":
-            self._liczba(zlacza, "pret_sr", "Średnica pręta", 1.6, 5.0)
+            self._liczba(zlacza, "pret_sr", T("Średnica pręta"), 1.6, 5.0)
         g = dioda.grupa_diody(self.sesja.plan, self.e["id"], zlacza[0]["id"]) if self.sesja.plan else None
         if g and self.q["pret"] == "filament":
-            self.dodaj(Komunikat(self.styl, "informacja", f"Utnij {len(zlacza)} × {dioda.dlugosc_preta(g):.1f} mm przezroczystego filamentu.".replace(".", ",", 1)))
+            self.dodaj(Komunikat(self.styl, "informacja", T("Utnij {0} × {1:.1f} mm przezroczystego filamentu.").format(len(zlacza), dioda.dlugosc_preta(g)).replace(".", znak(), 1)))
 
     def _okienko(self, zlacza):
-        self._liczba(zlacza, "okno_szer", "Szerokość okienka", 1.5, 10.0)
-        self._liczba(zlacza, "okno_dl", "Długość okienka", 0.0, 40.0, "dopasuj")
-        self._pstryczek(zlacza, "wkladka", "Przezroczysta wkładka")
+        self._liczba(zlacza, "okno_szer", T("Szerokość okienka"), 1.5, 10.0)
+        self._liczba(zlacza, "okno_dl", T("Długość okienka"), 0.0, 40.0, "dopasuj")
+        self._pstryczek(zlacza, "wkladka", T("Przezroczysta wkładka"))
         if self.q["wkladka"]:
-            self._liczba(zlacza, "wkladka_gr", "Grubość wkładki", 0.2, 3.0)
+            self._liczba(zlacza, "wkladka_gr", T("Grubość wkładki"), 0.2, 3.0)
 
     def _znak(self, zlacza):
         znak = Lista(dioda.ZNAKI, self.q["znak"])
         znak.wybrano.connect(lambda v: self._zmien(zlacza, znak=v))
-        self.dodaj(wiersz("Znak obok", znak, "znak"))
+        self.dodaj(wiersz(T("Znak obok"), znak, "znak"))
         if self.q["znak"] == "tekst":
             tekst = QtWidgets.QLineEdit(self.q["znak_tekst"])
-            tekst.setPlaceholderText("np. ŁADOWANIE")
+            tekst.setPlaceholderText(T("np. ŁADOWANIE"))
             dymek(tekst, podpowiedzi.tekst("podpis_swiatla"))
             tekst.editingFinished.connect(lambda: self._zmien(zlacza, znak_tekst=tekst.text()))
             self.dodaj(tekst)
         if self.q["znak"] != "brak":
-            self._liczba(zlacza, "znak_wys", "Wysokość znaku", 3.0, 12.0)
+            self._liczba(zlacza, "znak_wys", T("Wysokość znaku"), 3.0, 12.0)

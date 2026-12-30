@@ -8,6 +8,7 @@ Oba programy zostają niezależne: łączy je sam plik.
 import json
 from dataclasses import asdict, dataclass, fields
 from math import isfinite
+from enclosure_studio.jezyk import T
 
 FORMAT, WERSJA = "studio.zlacze-montazowe", "1.0"
 GWINT, WKRECANY, NAKRETKA, TPU = "gwint", "wkrecany", "nakretka", "tpu"
@@ -88,7 +89,7 @@ def z_gniazda(p, w):
     """Definicja złącza dla policzonego gniazda anteny; `w` to jego wymiary."""
     rozmiar = min(ROZMIARY, key=lambda r: abs(ROZMIARY[r][0] - w["gwint_sr"]) + abs(ROZMIARY[r][1] - w["gwint_skok"]))
     if abs(ROZMIARY[rozmiar][0] - w["gwint_sr"]) > 0.05 or abs(ROZMIARY[rozmiar][1] - w["gwint_skok"]) > 0.01:
-        raise BladDefinicji(f"gwint Ø{w['gwint_sr']:g} o skoku {w['gwint_skok']:g} mm nie należy do wspólnego standardu; dostępne są {', '.join(ROZMIARY)}")
+        raise BladDefinicji(T("gwint Ø{0:g} o skoku {1:g} mm nie należy do wspólnego standardu; dostępne są {2}").format(w['gwint_sr'], w['gwint_skok'], ', '.join(ROZMIARY)))
     return Zlacze(rozmiar=rozmiar, montaz=WKRECANY, zazebienie=round(w["mufa_dl"] - ZAPAS_MUFY, 2), luz_promieniowy=round(2 * p["luz_anteny"], 3), scianka=round(w["lico"], 2),
                   kolnierz=w["kolnierz_sr"], grubosc_kolnierza=w["kolnierz_gr"], przekroj=w["usz_gr"], kanal=w["kanal_sr"])
 
@@ -104,18 +105,18 @@ def z_json(tekst):
     try:
         dane = json.loads(tekst)
     except ValueError as blad:
-        raise BladDefinicji(f"to nie jest poprawny plik JSON: {blad}") from None
+        raise BladDefinicji(T("to nie jest poprawny plik JSON: {0}").format(blad)) from None
     if not isinstance(dane, dict) or dane.get("format") != FORMAT:
-        raise BladDefinicji("to nie jest definicja złącza z dodatku do anten")
+        raise BladDefinicji(T("to nie jest definicja złącza z dodatku do anten"))
     if str(dane.get("wersja", "")).split(".")[0] != WERSJA.split(".")[0]:
-        raise BladDefinicji(f"wersja {dane.get('wersja')} definicji nie jest obsługiwana; ten program zna {WERSJA}")
+        raise BladDefinicji(T("wersja {0} definicji nie jest obsługiwana; ten program zna {1}").format(dane.get('wersja'), WERSJA))
     if dane.get("jednostki") != "mm" or not isinstance(dane.get("zlacze"), dict):
-        raise BladDefinicji("w pliku brakuje wymiarów w milimetrach")
+        raise BladDefinicji(T("w pliku brakuje wymiarów w milimetrach"))
     z = _zlacze(dane["zlacze"])
     if z.rodzaj != GWINT:
-        raise BladDefinicji(f"obudowa robi gniazda gwintowane, a plik opisuje rodzaj „{z.rodzaj}”; w dodatku do anten wybierz gwint")
+        raise BladDefinicji(T("obudowa robi gniazda gwintowane, a plik opisuje rodzaj „{0}”; w dodatku do anten wybierz gwint").format(z.rodzaj))
     if z.rozmiar not in ROZMIARY:
-        raise BladDefinicji(f"nieznany gwint „{z.rozmiar}”; dostępne są {', '.join(ROZMIARY)}")
+        raise BladDefinicji(T("nieznany gwint „{0}”; dostępne są {1}").format(z.rozmiar, ', '.join(ROZMIARY)))
     _porownaj(z, dane.get("pochodne", {}))
     return z
 
@@ -124,13 +125,13 @@ def _zlacze(zapisane):
     znane = {f.name: type(f.default) for f in fields(Zlacze)}
     nieznane = sorted(set(zapisane) - set(znane))
     if nieznane:
-        raise BladDefinicji(f"nieznane pola: {', '.join(nieznane)}")
+        raise BladDefinicji(T("nieznane pola: {0}").format(', '.join(nieznane)))
     try:
         z = Zlacze(**{k: znane[k](v) for k, v in zapisane.items()})
     except (TypeError, ValueError):
-        raise BladDefinicji("wymiar złącza ma zły typ") from None
+        raise BladDefinicji(T("wymiar złącza ma zły typ")) from None
     if not all(isfinite(v) and 0 <= v <= 300 for v in asdict(z).values() if isinstance(v, float)):
-        raise BladDefinicji("wymiar złącza jest spoza zakresu 0–300 mm")
+        raise BladDefinicji(T("wymiar złącza jest spoza zakresu 0–300 mm"))
     return z
 
 
@@ -138,7 +139,7 @@ def _porownaj(z, pochodne):
     """Drugi program liczy te same wymiary po swojemu; różnica znaczy, że wydrukowane części by się nie zeszły."""
     for nazwa, wartosc in pochodne.items() if isinstance(pochodne, dict) else ():
         if nazwa in POCHODNE and abs(getattr(z, nazwa) - float(wartosc)) > NAJWIEKSZA_ROZNICA:
-            raise BladDefinicji(f"wymiar „{nazwa}” wynosi w pliku {wartosc}, a z definicji wychodzi {getattr(z, nazwa):.3f} mm")
+            raise BladDefinicji(T("wymiar „{0}” wynosi w pliku {1}, a z definicji wychodzi {2:.3f} mm").format(nazwa, wartosc, getattr(z, nazwa)))
 
 
 def do_gniazda(z):
@@ -149,7 +150,7 @@ def do_gniazda(z):
                "mufa_dl": round(max(z.dlugosc_trzpienia if z.montaz == WKRECANY else z.zazebienie, 4 * skok) + ZAPAS_MUFY, 2),
                "kolnierz_sr": round(2 * z.promien_kolnierza, 2), "kolnierz_gr": z.grubosc_kolnierza, "usz_wew": round(2 * z.uszczelka_wewn, 2), "usz_zew": round(2 * z.uszczelka_zewn, 2),
                "usz_gr": z.przekroj, "kanal_sr": z.kanal}
-    uwagi = [] if z.montaz == WKRECANY else ["plik opisuje antenę na nakrętkę; obudowa ma gwint w mufie, więc nakrętka nie będzie potrzebna"]
+    uwagi = [] if z.montaz == WKRECANY else [T("plik opisuje antenę na nakrętkę; obudowa ma gwint w mufie, więc nakrętka nie będzie potrzebna")]
     return wymiary, z.luz_promieniowy / 2, uwagi
 
 
