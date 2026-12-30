@@ -8,6 +8,8 @@ Fotografie wydrukowanego odbiornika z anteną QFH w osłonie, na składanym stat
 | :---: | :---: |
 | <img src="odbiornik-marmur.webp" height="330" alt="Odbiornik z wyświetlaczem i dławikiem"> | <img src="odbiornik-antena-statyw.webp" height="330" alt="Antena na statywie i odbiornik widziany z boku"> |
 
+Antena jest w obudowie z dwiema uszczelkami: wargową i płaską przy gwincie. Klasy szczelności nie zmierzono.
+
 Urządzenie jest prawdziwe, a marmurowe tło dodano cyfrowo. Zdjęcia powstały w domu, przy słabym odbiorze: wyświetlacz pokazuje zwykłą pozycję GPS, bez RTK FIX. Wynik FIX jest na zdjęciach z [próby terenowej](../proba_fix/01_zestaw_fix.webp).
 
 ## Montaż
@@ -16,4 +18,4 @@ Urządzenie jest prawdziwe, a marmurowe tło dodano cyfrowo. Zdjęcia powstały 
 
 ![Obudowa z elektroniką, pokrywa i uszczelka](../montaz/montaz_marmur.webp)
 
-[Stacja bazowa](../bs/README.md) · [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten) · [Statywy](https://github.com/SQ2KRR/Statywy)
+[Stacja bazowa](../bs/README.md) · [Uszczelki](https://github.com/SQ2KRR/Uszczelki) · [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten) · [Statywy](https://github.com/SQ2KRR/Statywy)
