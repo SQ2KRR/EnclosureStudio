@@ -1,0 +1,61 @@
+<!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
+<p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
+
+# Generator Pudełek 3.1
+
+[Polski](README.md) · [English](README.en.md) · **Русский**
+
+**Корпуса для электроники под 3D-печать, спроектированные вокруг ваших плат.**
+
+Выберите компоненты, и дополнение построит корпус с креплениями, отверстиями и уплотнениями. Работает без интернета. Прежнее название — Enclosure Studio.
+
+| Версия | Состояние | Требования | Лицензия |
+|:---:|:---:|:---:|:---:|
+| 3.1 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+
+### [⬇ Скачать версию 3.1](https://github.com/SQ2KRR/GeneratorPudelek/releases/tag/v3.1)
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="grafiki/prototyp/proba_fix/01_zestaw_fix.webp" alt="Приёмник TRAWIATOR RTK, полевое испытание"><br><sub>Приёмник TRAWIATOR RTK, полевое испытание</sub></td>
+<td width="33%" align="center"><img src="grafiki/prototyp/bs/01_widok_rozstrzelony.webp" alt="Базовая станция RTK, прототип"><br><sub>Базовая станция RTK, прототип</sub></td>
+<td width="33%" align="center"><img src="grafiki/prototyp/montaz/04_obudowa_pokrywa_uszczelka.webp" alt="Сборка электроники и уплотнения"><br><sub>Сборка электроники и уплотнения</sub></td>
+</tr>
+</table>
+
+## Возможности
+
+- Коробки и трубчатые корпуса с выдвижным шасси и крышками
+- Ручная и автоматическая компоновка, библиотека компонентов и собственные платы
+- Крепления, разъёмы, отверстия, уплотнения из TPU, надписи и рельефы
+- Отсеки для элементов 18650, 26650 и AA/NiMH
+- Работает вместе с Generator Anten
+
+## Установка
+
+1. Скачайте и распакуйте архив, затем закройте FreeCAD.
+2. Linux: запустите `bash zainstaluj_linux.sh`. Windows: запустите `zainstaluj_windows.bat`.
+3. Запустите FreeCAD и выберите верстак **Generator Pudełek**.
+
+## Перед использованием
+
+- Прототип приёмника RTK работает, но его герметичность не проверена, а класс IP не подтверждён.
+- Версия 3.1 не проверена полностью в интерфейсе FreeCAD 1.1. Новые крышки и батарейные отсеки требуют пробной печати.
+
+## Документация
+
+- [Установка (на польском)](INSTALACJA.md)
+- [Инструкция (на польском)](GeneratorPudelek/README.md)
+- [Ограничения (на польском)](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
+- [Галерея базовой станции (на польском)](grafiki/prototyp/bs/README.md)
+- [История изменений (на польском)](CHANGELOG.md)
+- [Подробное описание (на польском)](dokumentacja/OPIS_SZCZEGOLOWY.md)
+- [Сообщить об ошибке](https://github.com/SQ2KRR/GeneratorPudelek/issues)
+
+## Лицензия
+
+Код и документация проекта: [MIT](LICENSE). Библиотеки и материалы других авторов сохраняют свои лицензии.
+
+---
+
+<p align="center"><a href="https://github.com/SQ2KRR">Все проекты</a> · <a href="https://github.com/SQ2KRR/SQ2KRR/blob/main/KONSTYTUCJA.md">Правила проектов (на польском)</a></p>
