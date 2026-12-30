@@ -2,6 +2,16 @@
 
 Fotografie rzeczywistej stacji bazowej wykonanej przez autora według wcześniejszego projektu. Przekazane 28 grudnia 2026 r. To odrębna konstrukcja od odbiornika ruchomego EA.
 
+## Stacja złożona — 30.12.2026
+
+![Złożona stacja bazowa RTK na ciemnym marmurze](10_zlozona_marmur.webp)
+
+<p align="center"><img src="11_zlozona_na_maszcie.webp" height="640" alt="Złożona stacja bazowa przypięta do anteny samochodowej, zasilana przewodem USB"></p>
+
+Stacja przypięta siodłem do anteny na dachu samochodu. Zdjęcia urządzenia są prawdziwe, a tło zmieniono cyfrowo: na pierwszym całe, na drugim tylko nad dachem.
+
+## Budowa
+
 ![Stacja bazowa rozłożona na części](01_widok_rozstrzelony.webp)
 
 Moduł anteny QFH z osłoną, cylindryczny korpus z żebrami i dławikiem kablowym oraz wysuwana płyta elektroniki. Połączenie rozwiązań Generatora Anten i Generatora Pudełek.

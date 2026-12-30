@@ -18,7 +18,7 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 <table>
 <tr>
 <td width="33%" align="center"><img src="grafiki/prototyp/proba_fix/01_zestaw_fix.webp" alt="TRAWIATOR RTK receiver, field test"><br><sub>TRAWIATOR RTK receiver, field test</sub></td>
-<td width="33%" align="center"><img src="grafiki/prototyp/bs/01_widok_rozstrzelony.webp" alt="RTK base station, prototype"><br><sub>RTK base station, prototype</sub></td>
+<td width="33%" align="center"><img src="grafiki/prototyp/bs/10_zlozona_marmur.webp" alt="Assembled RTK base station, background replaced"><br><sub>Assembled RTK base station, background replaced</sub></td>
 <td width="33%" align="center"><img src="grafiki/prototyp/montaz/04_obudowa_pokrywa_uszczelka.webp" alt="Electronics and seal assembly"><br><sub>Electronics and seal assembly</sub></td>
 </tr>
 </table>
@@ -61,6 +61,7 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 - [Limitations (Polish)](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 - [How to build the RTK base station (Polish)](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Base station gallery (Polish)](grafiki/prototyp/bs/README.md)
+- [Receiver gallery (Polish)](grafiki/prototyp/odbiornik/README.md)
 - [Changelog (Polish)](CHANGELOG.md)
 - [Detailed description (Polish)](dokumentacja/OPIS_SZCZEGOLOWY.md)
 - [Report a problem](https://github.com/SQ2KRR/GeneratorPudelek/issues)

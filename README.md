@@ -18,7 +18,7 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 <table>
 <tr>
 <td width="33%" align="center"><img src="grafiki/prototyp/proba_fix/01_zestaw_fix.webp" alt="Odbiornik TRAWIATOR RTK, próba terenowa"><br><sub>Odbiornik TRAWIATOR RTK, próba terenowa</sub></td>
-<td width="33%" align="center"><img src="grafiki/prototyp/bs/01_widok_rozstrzelony.webp" alt="Stacja bazowa RTK, prototyp"><br><sub>Stacja bazowa RTK, prototyp</sub></td>
+<td width="33%" align="center"><img src="grafiki/prototyp/bs/10_zlozona_marmur.webp" alt="Złożona stacja bazowa RTK, tło zmienione"><br><sub>Złożona stacja bazowa RTK, tło zmienione</sub></td>
 <td width="33%" align="center"><img src="grafiki/prototyp/montaz/04_obudowa_pokrywa_uszczelka.webp" alt="Montaż elektroniki i uszczelki"><br><sub>Montaż elektroniki i uszczelki</sub></td>
 </tr>
 </table>
@@ -61,6 +61,7 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 - [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 - [Jak zbudować stację bazową RTK](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Galeria stacji bazowej](grafiki/prototyp/bs/README.md)
+- [Galeria odbiornika](grafiki/prototyp/odbiornik/README.md)
 - [Historia zmian](CHANGELOG.md)
 - [Szczegółowy opis](dokumentacja/OPIS_SZCZEGOLOWY.md)
 - [Zgłoś błąd](https://github.com/SQ2KRR/GeneratorPudelek/issues)

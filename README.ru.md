@@ -18,7 +18,7 @@
 <table>
 <tr>
 <td width="33%" align="center"><img src="grafiki/prototyp/proba_fix/01_zestaw_fix.webp" alt="Приёмник TRAWIATOR RTK, полевое испытание"><br><sub>Приёмник TRAWIATOR RTK, полевое испытание</sub></td>
-<td width="33%" align="center"><img src="grafiki/prototyp/bs/01_widok_rozstrzelony.webp" alt="Базовая станция RTK, прототип"><br><sub>Базовая станция RTK, прототип</sub></td>
+<td width="33%" align="center"><img src="grafiki/prototyp/bs/10_zlozona_marmur.webp" alt="Собранная базовая станция RTK, фон заменён"><br><sub>Собранная базовая станция RTK, фон заменён</sub></td>
 <td width="33%" align="center"><img src="grafiki/prototyp/montaz/04_obudowa_pokrywa_uszczelka.webp" alt="Сборка электроники и уплотнения"><br><sub>Сборка электроники и уплотнения</sub></td>
 </tr>
 </table>
@@ -61,6 +61,7 @@
 - [Ограничения (на польском)](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 - [Как собрать базовую станцию RTK (на польском)](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Галерея базовой станции (на польском)](grafiki/prototyp/bs/README.md)
+- [Галерея приёмника (на польском)](grafiki/prototyp/odbiornik/README.md)
 - [История изменений (на польском)](CHANGELOG.md)
 - [Подробное описание (на польском)](dokumentacja/OPIS_SZCZEGOLOWY.md)
 - [Сообщить об ошибке](https://github.com/SQ2KRR/GeneratorPudelek/issues)
