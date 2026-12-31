@@ -5,7 +5,7 @@ import time
 from ..bryly.probniki import RODZAJE as PROBNIKI
 from ..dokument import srodowisko
 from ..rdzen import biblioteka as bib
-from ..rdzen import faktury, kreator, powierzchnie as pw, projekt as pr, uklad_auto, walidacja, konstrukcja
+from ..rdzen import faktury, kreator, powierzchnie as pw, projekt as pr, szafka, uklad_auto, walidacja, konstrukcja
 from ..rdzen.podpowiedzi import tekst as podp
 from .biblioteka_panel import OknoWymiarow, miniatura
 from .kontrolki import Karta, Komunikat, Lista, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom, przewijana
@@ -20,6 +20,11 @@ KROKI = (T("Kształt i miejsce"), T("Co będzie w środku"), T("Co wychodzi na z
 KATEGORIE = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Czujniki", "Łączność", "Moduły", "Zasilanie", "Własne", "Elementy sterujące")
 PORCJA = 0.05                # s liczenia między odświeżeniami okna
 ILE_NAJWYZEJ = 9
+OPISY_KSZTALTOW = {
+    "prostokatna": T("Zwykła obudowa z pokrywą na wkręty."),
+    "rurowa": T("Rura ma w środku szufladę na płytki i zakręcane dekielki. Dobra na maszt i pod antenę."),
+    "szufladowa": T("Jedna obudowa, a w niej do dziesięciu szuflad z płytkami, jedna nad drugą. Całość zamyka pokrywa z przodu, a wyświetlacze i złącza wychodzą przez nią."),
+}
 
 
 class Licznik(Karta):
@@ -132,7 +137,11 @@ class OknoPierwszej(QtWidgets.QDialog):
         nazwa.textChanged.connect(lambda t: self._ustaw("nazwa", t))
         self.srodek.addLayout(wiersz(T("Nazwa obudowy"), nazwa, "nazwa_projektu"))
         self._pytanie(T("Jaki kształt?"), kreator.KSZTALTY, "ksztalt", "ksztalt", odswiez=True)
-        self.srodek.addWidget(etykieta(T("Rura ma w środku szufladę na płytki i zakręcane dekielki. Dobra na maszt i pod antenę.") if self.o.ksztalt == "rurowa" else T("Zwykła obudowa z pokrywą na wkręty."), "trzeci", True))
+        self.srodek.addWidget(etykieta(OPISY_KSZTALTOW[self.o.ksztalt], "trzeci", True))
+        if self.o.ksztalt == "szufladowa":
+            self.o.warunki = "dom"      # szafki nie da się uszczelnić, więc o pracę na dworze nie pytamy
+            self._pytanie(T("Którędy pójdą przewody między szufladami?"), szafka.DROGI, "droga", "szafka_przewody", 3)
+            return
         self._pytanie(T("Gdzie będzie pracować?"), {k: v[0] for k, v in kreator.WARUNKI.items()}, "warunki", "kreator_warunki", 3, odswiez=True)
         self.srodek.addWidget(etykieta(kreator.WARUNKI[self.o.warunki][1] + ("" if self.o.warunki == "dom" else T(" Szczelność sprawdź próbą wodną, zanim zostawisz elektronikę na deszczu.")), "trzeci", True))
 
@@ -171,18 +180,19 @@ class OknoPierwszej(QtWidgets.QDialog):
         self._pytanie(T("Antena"), anteny, "antena", "kreator_antena")
         self._pytanie(T("Przewód wchodzący do środka, np. zasilanie"), kreator.PRZEWOD, "przewod", "kreator_przewod")
         for warunek, pole, tresc in ((kreator.jest_przycisk, "przyciski", T("Przyciski płytki (BOOT, RST) dostępne bez otwierania")), (kreator.jest_dioda, "diody", T("Diody płytki widoczne przez pokrywę"))):
-            if kreator.ma(b, self.o, warunek) and self.o.ksztalt != "rurowa":
+            if kreator.ma(b, self.o, warunek) and self.o.ksztalt == "prostokatna":
                 c = dymek(QtWidgets.QCheckBox(tresc), podp(f"kreator_{pole}"))
                 c.setChecked(getattr(self.o, pole))
                 c.toggled.connect(lambda v, n=pole: self._ustaw(n, bool(v)))
                 self.srodek.addWidget(c)
 
     def _wyglad(self):
-        napis = dymek(QtWidgets.QLineEdit(self.o.napis), podp("napis"))
-        napis.setPlaceholderText(T("Zostaw puste, jeśli nie chcesz napisu"))
-        napis.textChanged.connect(lambda t: self._ustaw("napis", t))
-        self.srodek.addLayout(wiersz(T("Napis"), napis, "napis"))
-        if self.o.ksztalt != "rurowa":
+        if self.o.ksztalt != "szufladowa":      # czoła szuflad mają własne numery i nazwy
+            napis = dymek(QtWidgets.QLineEdit(self.o.napis), podp("napis"))
+            napis.setPlaceholderText(T("Zostaw puste, jeśli nie chcesz napisu"))
+            napis.textChanged.connect(lambda t: self._ustaw("napis", t))
+            self.srodek.addLayout(wiersz(T("Napis"), napis, "napis"))
+        if self.o.ksztalt == "prostokatna":
             wzor = Lista({pw.GLADKA: T("Gładkie"), **{k: w.nazwa for k, w in faktury.WZORY.items()}}, self.o.faktura)
             wzor.wybrano.connect(lambda v: self._ustaw("faktura", v))
             self.srodek.addLayout(wiersz(T("Ścianki"), wzor, "prosty_faktura"))
@@ -201,7 +211,7 @@ class OknoPierwszej(QtWidgets.QDialog):
         self.projekt, self.wybrana, self.zle = None, 0, ""
         surowy = kreator.zbuduj(self.o, self.sesja.biblioteka, {k: v for k, v in srodowisko.domyslne_parametry().items() if k in pr.PARAMETRY})
         self.wynik = uklad_auto.Wynik()
-        if self.o.ksztalt == "rurowa":
+        if self.o.ksztalt != "prostokatna":
             self._gotowe(surowy)
             return
         self.surowy, self.szukanie = surowy, kreator.szukanie(surowy, self.wynik)

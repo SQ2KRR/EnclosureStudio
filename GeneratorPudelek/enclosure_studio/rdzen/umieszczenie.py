@@ -183,9 +183,9 @@ def kat_dla_sciany(definicja, zlacze_id, sciana, postawa="lezy"):
     return None
 
 
-def kopia_przesunieta(u, dx, dy):
-    """Tani odpowiednik umiesc() dla układu automatycznego: sama zmiana położenia XY."""
-    v = (dx, dy, 0.0)
+def kopia_przesunieta(u, dx, dy, dz=0.0):
+    """Tani odpowiednik umiesc() dla układu automatycznego i pięter szafki: sama zmiana położenia."""
+    v = (dx, dy, dz)
     nowy = object.__new__(Umieszczony)
     nowy.e, nowy.id, nowy.postac, nowy.uklad = u.e, u.id, u.postac, u.uklad.przesuniety(v)
     nowy.bryly = [b.przesunieta(v) for b in u.bryly]

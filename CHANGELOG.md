@@ -1,5 +1,18 @@
 # Historia zmian
 
+## 5.0 — 31.12.2026
+
+- **Nowy kształt: Szuflady.** Jedna obudowa, a w niej od 1 do 10 szuflad z płytkami, jedna nad drugą. Szuflady jadą na prowadnicach, a całość zamyka przykręcana pokrywa z przodu. Program sam rozkłada płytki; wyświetlacze, gniazda i pokrętła wychodzą przez pokrywę.
+- **Wszystko się reguluje**, dla wszystkich szuflad naraz albo tylko dla jednej: wysokość, dno, boki, przepust na przewody. Osobno ustawisz ścianki, prowadnice i luzy.
+- **Droga przewodów do wyboru:** z tyłu, z prawej, z lewej, po obu stronach, przez dna, przez przód albo wcale. Przewód można narysować między szufladami; program liczy długość z zapasem na ich wysunięcie.
+- Do wyboru są też: prowadzenie w rowkach, na półkach albo na listwach, cztery rodzaje tyłu, wyjście wiązki, wentylacja, uszy, zawieszki i nóżki.
+- Dla chętnych: zamiast jednej pokrywy każda szuflada może mieć własne czoło z uchwytem, numerem i zatrzaskiem.
+- Próbnik prowadnic: jedna mała szuflada i trzy ramki z różnym luzem.
+- Szuflady są w kreatorze krok po kroku, w przekroju, w kontroli, w opisie montażu i w eksporcie. Każda szuflada to osobny plik do druku.
+- Ekran można postawić także w ściance bocznej zwykłego pudełka.
+- Poprawka: wybrany przycisk na pasku planszy ucinał początek i koniec słowa.
+- Pudełka i rury są takie same jak w 4.0. Projekty z 4.0 otwierają się w 5.0. Projektu zapisanego w 5.0 starsza wersja nie otworzy.
+
 ## 4.0 — 31.12.2026
 
 - **165 nowych pozycji w bibliotece**, razem jest ich 198. Doszły płytki Arduino, ESP8266, ESP32, STM32 (z Blue Pill i STM32F746G-DISCO z analizatora EU1KY) i Raspberry Pi, wyświetlacze LCD 2×16, 4×20, Nokia 5110, OLED, kolorowe TFT i e-papier, czujniki, moduły radiowe, przekaźniki, sterowniki silników, przetwornice, przyciski metalowe, diody i enkoder KY-040.

@@ -72,7 +72,17 @@ def braki(projekt):
     return wynik
 
 
+def _sprawdz_szafke(plan):
+    """Każda szuflada przechodzi zwykłą kontrolę pudełka, a szafka dokłada to, co widać dopiero w całości."""
+    uwagi = [Uwaga(poziom, ident, tresc) for poziom, ident, tresc in plan.uwagi]
+    for q in plan.szafka.pietra:
+        uwagi += [replace(u, tresc=T("Szuflada {0}: {1}").format(q.nr, u.tresc)) for u in sprawdz(q.plan).uwagi]
+    return Raport(uwagi + list(_gabaryty(plan)) + list(_bez_faktur(plan)))
+
+
 def sprawdz(plan):
+    if plan.szafka:
+        return _sprawdz_szafke(plan)
     uwagi = [Uwaga(poziom, ident, _z_nazwa(plan, ident, tresc)) for poziom, ident, tresc in plan.uwagi]
     for kontrola in _KONTROLE_RURY if plan.rura else (_niepotwierdzone, _zakresy, _zderzenia_elementow, _przy_sciankach, _mocowania_z_elementami, _wkrety,
                      _strefy_anten, _przewody, _montaz, _wkladanie, _kolejnosc, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _faktury, _radiator):
@@ -393,7 +403,7 @@ def _wtyczki(plan):
             yield Uwaga(INFORMACJA, za.element, T("{0} i {1}: obie wtyczki wejdą naraz, jeśli każda ma najwyżej {2:.1f} mm szerokości (w projekcie {3:g} mm)").format(za.nazwa, zb.nazwa, rozstaw, za.wtyczka.get('szer', za.wtyczka.get('srednica'))), "wtyczki")
     for z, b in otwarte if not plan.rura else ():
         dol = b.dol[2] + plan.p["dno"]
-        if iloczyn(z.os, (0, 0, 1)) == 0 and dol < 0 and z.rodzaj != "antena":
+        if iloczyn(z.os, (0, 0, 1)) == 0 and dol < 0 and z.rodzaj != "antena" and plan.p["rodzaj_pokrywy"] != "brak":
             yield Uwaga(INFORMACJA, z.element, T("{0}: wtyczka wystaje {1:.1f} mm poniżej dna obudowy").format(z.nazwa, -dol), "wtyczki")
 
 
@@ -451,11 +461,11 @@ def _gabaryty(plan):
             yield Uwaga(BLAD, "", T("wymiar {0} = {1:.1f} mm przekracza zadane {2:g} mm").format(nazwa.upper(), wymiar, granica), "gabaryt")
 
 
-def _faktury_na_rurze(plan):
-    """Relief powstaje na płaskich ścianach pudełka; walec wymagałby osobnego odwzorowania wzoru."""
+def _bez_faktur(plan):
+    """Relief powstaje na ściankach pudełka i jego pokrywie; rura i szafka nie mają takich powierzchni."""
     if plan.projekt.get("faktury"):
-        yield Uwaga(INFORMACJA, "", T("faktury działają tylko na pudełku, więc rura zostaje gładka; wybrane wzory wrócą po zmianie kształtu"), "faktura")
+        yield Uwaga(INFORMACJA, "", T("faktury działają tylko na pudełku, więc ta obudowa zostaje gładka; wybrane wzory wrócą po zmianie kształtu"), "faktura")
 
 
 _KONTROLE_RURY = (_niepotwierdzone, _zakresy, _zderzenia_elementow, _w_rurze, _mocowania_z_elementami, _wkrety, _strefy_anten, _przewody,
-                  _elementy_boku, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _faktury_na_rurze)
+                  _elementy_boku, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _bez_faktur)

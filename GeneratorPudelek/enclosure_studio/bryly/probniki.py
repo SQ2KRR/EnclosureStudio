@@ -15,7 +15,7 @@ from ..rdzen.ksztalty import DODAJ, OTWOR, Ksztalt
 from ..rdzen.mocowania import GRUBOSC_ZACZEPU, ZACHODZENIE
 from ..rdzen.projekt import postac
 from ..rdzen.przestrzen import SWIAT, Uklad
-from . import gwint, koszyk, napisy, rura
+from . import gwint, koszyk, napisy, rura, szafka
 from .uszczelki import odcinek as odcinek_uszczelki
 from .prymitywy import W, grupy, oczysc, otwory as wyciecia_z, polacz, slup_prostokata
 from enclosure_studio.jezyk import T, znak
@@ -24,7 +24,7 @@ PODSTAWA = 2.4
 RODZAJE = {
     "otwory_2": T("Otwory pod wkręt Ø2 (1,5–2,1)"), "otwory_3": T("Otwory pod wkręt Ø3 (2,4–3,0)"),
     "szyny": T("Szerokość szyn i luz płytki"), "zatrzaski": T("Wysokość zaczepów"), "uszczelka": T("Rowek i ścisk uszczelki"),
-    "gwint": T("Gwint pod dławik (trzy luzy)"), "gwint_anteny": T("Gniazdo do anteny G 1/2 (trzy luzy)"), "gwint_dekielka": T("Gwint dekielka rury (trzy luzy)"), "przyciski": T("Drukowane przyciski (trzy luzy, dwie grubości)"),
+    "gwint": T("Gwint pod dławik (trzy luzy)"), "gwint_anteny": T("Gniazdo do anteny G 1/2 (trzy luzy)"), "gwint_dekielka": T("Gwint dekielka rury (trzy luzy)"), "szuflada": T("Prowadnice szuflady (trzy luzy)"), "przyciski": T("Drukowane przyciski (trzy luzy, dwie grubości)"),
     "diody": T("Światła diod: prześwit i światłowody"), "koszyk": T("Łoże i obejma koszyka 18650"),
     "pokrywa": T("Plaster pokrywy (okno i otwory)"), "zlacza": T("Wycinek ścianki ze złączami"),
     "faktury": T("Wieża siedmiu faktur"), "faktura_pokrywy": T("Kawałek pokrywy z fakturą i ramkami"),
@@ -228,6 +228,8 @@ def zbuduj(rodzaj, projekt, zespol=None):
         return [(T("Próbnik gniazda anteny G 1/2 do {0}").format('pokrywy' if w_pokrywie else T('ścianki')), s)]
     if rodzaj == "gwint_dekielka":
         return rura.probnik_gwintu(projekt)
+    if rodzaj == "szuflada":
+        return szafka.probnik(projekt)
     if rodzaj == "przyciski":
         return przyciski(p)
     if rodzaj == "diody":
@@ -239,6 +241,8 @@ def zbuduj(rodzaj, projekt, zespol=None):
         raise ValueError(T("ten próbnik wymaga przeliczonej obudowy"))
     if zespol.plan.rura:
         raise ValueError(T("rura nie ma pokrywy ani płaskich ścianek; do przymierzenia złączy wydrukuj sam dekielek, jest wystarczająco mały"))
+    if zespol.plan.szafka:
+        raise ValueError(T("do przymierzenia złączy wydrukuj samą pokrywę albo jedną szufladę; są wystarczająco małe"))
     if rodzaj == "pokrywa":
         return [(T("Plaster pokrywy"), plaster_pokrywy(zespol.plan, zespol.czesci["pokrywa"]))]
     wycinki = [(T("Wycinek ścianki {0}").format(s), wycinek_zlaczy(zespol.plan, zespol.czesci["korpus"], s)) for s in ("x-", "x+", "y-", "y+")]

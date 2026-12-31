@@ -2,17 +2,18 @@
 
 from dataclasses import dataclass, field
 
-from ..rdzen import konstrukcja, walidacja, wyprowadzenia
-from . import elementy, koszyk, obudowa, rura, uszczelki
+from ..rdzen import konstrukcja, pietra, walidacja, wyprowadzenia
+from . import elementy, koszyk, obudowa, rura, szafka, uszczelki
 from enclosure_studio.jezyk import T
 
 NAZWY = {"korpus": T("Korpus"), "pokrywa": T("Pokrywa"), "uszczelka": T("Uszczelka TPU"), "narozniki": T("Narożniki TPU"),
          "szuflada": T("Szuflada"), "dekielek_lewy": T("Dekielek lewy"), "dekielek_prawy": T("Dekielek prawy"), "nakretka_lewa": T("Nakrętka dekielka lewego"),
          "nakretka_prawa": T("Nakrętka dekielka prawego"), "uszczelka_lewa": T("Uszczelka dekielka lewego TPU"), "uszczelka_prawa": T("Uszczelka dekielka prawego TPU"),
-         "uchwyt_lewy": T("Uchwyt na ścianę 1"), "uchwyt_prawy": T("Uchwyt na ścianę 2")}
+         "tyl_szafki": T("Tylna ścianka obudowy"), "pokrywa_szafki": T("Pokrywa"), "uchwyt_lewy": T("Uchwyt na ścianę 1"), "uchwyt_prawy": T("Uchwyt na ścianę 2")}
 PREFIKSY = {"oprawa": T("Ramka szybki"), "polka": T("Półka"), "ramka": T("Ramka"), "listwa": T("Listwy dociskowe"), "zatyczka": T("Zatyczka TPU"), "klapka": T("Klapka przycisku TPU"), "galka": T("Gałka"), "swiatlowod": T("Światłowód"), "popychacz": T("Przycisk"), "pierscien": T("Pierścień"),
             "szybka": T("Szybka"), "uszczelka_szybki": T("Uszczelka szybki TPU"), "uszczelka_zlacza": T("Uszczelka złącza TPU"), "podkladka": T("Podkładka dławika TPU"),
             "wkladka": T("Wkładka okienka"), "koszyk": T("Podstawa"), "obejma": T("Obejma"), "sanki": T("Sanki"), "dystans": T("Wkładka do szyn"), "tulejki": T("Tulejki")}
+SZUFLADOWE = {"szuflada": T("Szuflada {0}"), "uchwyt": T("Gałka szuflady {0}")}
 ELASTYCZNE = ("uszczelka", "narozniki", "zatyczka", "klapka", "podkladka")
 DOPUSZCZALNE_PRZENIKANIE = 0.02   # mm³: szum numeryczny brył stykających się licem
 
@@ -32,6 +33,9 @@ def nazwa_czesci(klucz, projekt=None):
     if klucz in NAZWY:
         return NAZWY[klucz]
     prefiks, _, ident = klucz.rpartition("_")
+    if prefiks in SZUFLADOWE:
+        wlasna = pietra.nazwa(projekt, ident) if projekt else ""
+        return SZUFLADOWE[prefiks].format(ident) + (f" {wlasna}" if wlasna else "")
     # Najdłuższy znany początek klucza, a za nim oznaczenie złącza: „uszczelka_zlacza_usb_com” to uszczelka złącza USB COM.
     rodzaj = max((k for k in PREFIKSY if prefiks == k or prefiks.startswith(k + "_")), key=len, default=prefiks.partition("_")[0])
     nazwa = f"{PREFIKSY.get(rodzaj, rodzaj)} {prefiks[len(rodzaj):].replace('_', ' ').strip().upper()}".strip()
@@ -50,8 +54,8 @@ def material(klucz):
 def kroki(projekt, zespol):
     """Generator: po każdej części oddaje (ułamek, opis), więc interfejs może odświeżyć pasek i przerwać."""
     plan = zespol.plan = konstrukcja.zbuduj(projekt)
-    if plan.rura:
-        yield from _kroki_rury(plan, zespol)
+    if plan.rura or plan.szafka:
+        yield from (_kroki_rury if plan.rura else _kroki_szafki)(plan, zespol)
         return
     uwagi, czesci = [], zespol.czesci
     yield 0.05, "korpus"
@@ -81,6 +85,28 @@ def _kroki_rury(plan, zespol):
     zespol.kontrola = kontrola(plan, rura.bez_zwojow(plan, czesci))
     yield 0.98, "raport"
     plan.uwagi += uwagi + _przenikania(zespol)
+    zespol.raport = walidacja.sprawdz(plan)
+    yield 1.0, "gotowe"
+
+
+def _kroki_szafki(plan, zespol):
+    czesci, ile = zespol.czesci, len(plan.szafka.pietra)
+    yield 0.02, "korpus"
+    czesci["korpus"] = szafka.czesc(plan, "korpus")
+    for i, q in enumerate(plan.szafka.pietra):
+        nazwa = f"szuflada_{q.nr}"
+        yield 0.15 + 0.65 * i / ile, nazwa_czesci(nazwa, plan.projekt).lower()
+        czesci[nazwa] = szafka.szuflada(plan, q)
+        czesci.update({n: szafka.czesc_szuflady(q, n) for n in q.plan.czesci()})
+    if plan.szafka.wspolna:
+        czesci["pokrywa_szafki"] = szafka.pokrywa(plan)
+    if "tyl_szafki" in plan.czesci():
+        czesci["tyl_szafki"] = szafka.czesc(plan, "tyl_szafki")
+    _koszyki(plan, czesci)
+    yield 0.82, T("kontrola zderzeń brył")
+    zespol.kontrola = kontrola(plan, czesci)
+    yield 0.98, "raport"
+    plan.uwagi += _przenikania(zespol)
     zespol.raport = walidacja.sprawdz(plan)
     yield 1.0, "gotowe"
 
@@ -145,6 +171,9 @@ def tylko_tpu(projekt):
     z = Zespol(konstrukcja.zbuduj(projekt))
     if z.plan.rura:
         z.czesci.update({n: rura.czesc(z.plan, n) for n in z.plan.czesci() if material(n) == "TPU"})
+        return z
+    if z.plan.szafka:
+        z.czesci.update({n: szafka.czesc_szuflady(q, n) for q in z.plan.szafka.pietra for n in q.plan.czesci() if material(n) == "TPU"})
         return z
     _dodatkowe(z.plan, z.czesci, lambda nazwa: material(nazwa) == "TPU")
     return z

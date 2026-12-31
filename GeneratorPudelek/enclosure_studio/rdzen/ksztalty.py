@@ -13,7 +13,8 @@ from enclosure_studio.jezyk import T
 
 DODAJ, PODCIECIE, OTWOR = "dodaj", "podciecie", "otwor"
 # Kształty stojące na zewnątrz obudowy: nie zajmują wnętrza, a faktura omija je gładkim pasem.
-NA_ZEWNATRZ = (T("ucho śruby"), T("ucho montażowe"), T("żebro"), T("żebro radiatora"), T("osłona złącza"), T("kołnierz złącza"), T("kołnierz dławika"), T("pole anteny"), T("cokół pola anteny"), T("ramka okna"))
+NA_ZEWNATRZ = (T("ucho śruby"), T("ucho montażowe"), T("żebro"), T("żebro radiatora"), T("osłona złącza"), T("kołnierz złącza"), T("kołnierz dławika"), T("pole anteny"), T("cokół pola anteny"), T("ramka okna"),
+               T("czoło szuflady"), T("uchwyt szuflady"), T("skrzydło szuflady"))
 
 
 @dataclass(frozen=True)

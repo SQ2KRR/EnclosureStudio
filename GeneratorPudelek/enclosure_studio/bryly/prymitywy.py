@@ -172,7 +172,10 @@ def otwory(ksztalty):
 def _litery(k):
     x, y, _, wys, tekst = k.dane
     s = napisy.bryla_napisu(tekst, wys, x, y, k.z0, k.z1)
-    return list(s.Solids) if s else []
+    if s is None:
+        return []
+    s.Placement = polozenie(k.uklad).multiply(s.Placement)
+    return list(s.Solids)
 
 
 def oczysc(s, nazwa):

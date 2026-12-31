@@ -9,7 +9,7 @@ import json
 
 from .. import WERSJA
 from . import biblioteka as bib
-from . import styk
+from . import pietra, styk
 from enclosure_studio.jezyk import T, jezyk, znak
 
 FORMAT = "EnclosureStudio"
@@ -18,7 +18,8 @@ FORMAT = "EnclosureStudio"
 # 7: obudowa rurowa, części oznaczone jako wydrukowane i poprawki z wydruku.
 # 8: kompaktowe dekielki, niezrozumiałe dla starszych wersji.
 # 9: żebrowanie jak w radiatorze; starsza wersja narysowałaby obudowę bez niego.
-SCHEMAT = 9
+# 10: szafka z szufladami; starsza wersja postawiłaby wszystkie piętra jedno na drugim.
+SCHEMAT = 10
 
 PARAMETRY = {
     "ksztalt": "prostokatna", "rura_wnetrze": "szuflada", "rura_sr": 0.0, "rura_dl": 0.0, "rura_sciana": 3.0,
@@ -26,6 +27,15 @@ PARAMETRY = {
     "dekielek_lewy": "auto", "dekielek_prawy": "auto", "dekielek_gr": 5.0, "dekielek_gwint": 12.0, "luz_dekielka": 0.2, "dekielek_uchwyt": "zlobki",
     "dekielek_nos_sr": 8.0, "dekielek_nos_dl": 8.0, "dekielek_nos_otwor": 5.0, "dekielek_stozek_dl": 0.0,
     "rura_usz_gr": 2.0, "rura_usz_scisk": 25.0,
+    "szafka_pietra": 3, "szafka_przod": "y-", "szafka_sciana": 2.4, "szafka_polka": 2.0, "szafka_tyl_gr": 2.4, "szafka_promien": 4.0, "szafka_szer": 0.0, "szafka_gl": 0.0,
+    "szafka_prowadzenie": "rowki", "szafka_listwa": 4.0, "szafka_luz_bok": 0.4, "szafka_luz_pion": 0.4, "szafka_zatrzask": 0.4,
+    "szafka_czola": "wspolna", "szafka_szczelina": 0.5, "szafka_czolo_r": 1.5, "szafka_czolo_faza": 0.6,
+    "szafka_tyl": "pelny", "szafka_przewody": "tyl", "szafka_szyb": 0.0, "szafka_wyjscie": "tyl_dol", "szafka_wyjscie_sr": 8.0,
+    "szafka_wentylacja": "brak", "szafka_mocowanie": "brak", "szafka_nozki": False, "szafka_nozka_sr": 10.0,
+    "pietro_wys": 0.0, "pietro_scianka": 2.4, "pietro_dno_gr": 2.4, "pietro_dno": "pelne", "pietro_bok_wys": 6.0, "pietro_czolo": "pelne",
+    "pietro_uchwyt": "wyciecie", "pietro_uchwyt_szer": 24.0, "pietro_uchwyt_x": 0.0, "pietro_uchwyt_sr": 4.0, "pietro_blokada": "zatrzask", "pietro_stop": True,
+    "pietro_etykieta": "numer", "pietro_etykieta_wys": 5.0,
+    "pietro_przepust": "wyciecie", "pietro_przepust_szer": 20.0, "pietro_przepust_wys": 8.0, "pietro_przepust_x": 0.0,
     "sciana": 2.4, "dno": 2.4, "pokrywa": 3.0, "promien": 4.0,
     "krawedz_dna": "faza", "krawedz_dna_wym": 1.0, "krawedz_pokrywy": "faza", "krawedz_pokrywy_wym": 1.0, "krawedz_styku": 0.3,
     "luz_plytki": 0.3, "odstep_elementow": 1.0, "luz_pokrywy": 0.5,
@@ -61,6 +71,16 @@ OPISY = {
     "dekielek_nos_otwor": (T("Średnica kieszeni czujnika"), "mm", 1.0, 15.0),
     "dekielek_stozek_dl": (T("Długość stożka (0 = automatyczna)"), "mm", 0.0, 60.0),
     "rura_usz_gr": (T("Grubość uszczelki dekielka"), "mm", 1.0, 4.0), "rura_usz_scisk": (T("Ścisk uszczelki dekielka"), "%", 10.0, 40.0),
+    "szafka_sciana": (T("Ścianki obudowy"), "mm", 1.6, 6.0), "szafka_polka": (T("Grubość półek i listew"), "mm", 1.2, 5.0), "szafka_tyl_gr": (T("Tylna ścianka obudowy"), "mm", 1.6, 6.0),
+    "szafka_promien": (T("Promień naroży obudowy"), "mm", 0.0, 20.0), "szafka_szer": (T("Szerokość obudowy (0 = najmniejsza)"), "mm", 0.0, 400.0), "szafka_gl": (T("Głębokość obudowy (0 = najmniejsza)"), "mm", 0.0, 400.0),
+    "szafka_listwa": (T("Szerokość listew i rowków"), "mm", 2.0, 12.0), "szafka_luz_bok": (T("Luz szuflady po bokach"), "mm", 0.1, 1.5), "szafka_luz_pion": (T("Luz szuflady w pionie"), "mm", 0.1, 2.0),
+    "szafka_zatrzask": (T("Siła zatrzasku"), "mm", 0.2, 1.0), "szafka_szczelina": (T("Szczelina między czołami"), "mm", 0.2, 2.0),
+    "szafka_czolo_r": (T("Promień naroży czoła"), "mm", 0.0, 10.0), "szafka_czolo_faza": (T("Faza czoła"), "mm", 0.0, 2.0),
+    "szafka_szyb": (T("Głębokość szybu na przewody (0 = dobierz)"), "mm", 0.0, 80.0), "szafka_wyjscie_sr": (T("Średnica wyjścia przewodów"), "mm", 3.0, 30.0), "szafka_nozka_sr": (T("Średnica nóżek"), "mm", 5.0, 20.0),
+    "pietro_wys": (T("Wysokość wnętrza szuflady (0 = z zawartości)"), "mm", 0.0, 150.0), "pietro_scianka": (T("Ścianki szuflad i pokrywa albo czoło"), "mm", 1.6, 5.0), "pietro_dno_gr": (T("Dno szuflady"), "mm", 1.2, 5.0),
+    "pietro_bok_wys": (T("Wysokość boków szuflady (0 = pełna)"), "mm", 0.0, 100.0), "pietro_uchwyt_szer": (T("Szerokość uchwytu"), "mm", 10.0, 80.0), "pietro_uchwyt_x": (T("Uchwyt: przesunięcie w bok"), "mm", -150.0, 150.0),
+    "pietro_uchwyt_sr": (T("Otwór na kupioną gałkę"), "mm", 2.0, 8.0), "pietro_etykieta_wys": (T("Wysokość liter na czole"), "mm", 3.0, 20.0),
+    "pietro_przepust_szer": (T("Szerokość przepustu na przewody"), "mm", 4.0, 80.0), "pietro_przepust_wys": (T("Wysokość przepustu na przewody"), "mm", 3.0, 30.0), "pietro_przepust_x": (T("Przepust: przesunięcie w bok"), "mm", -150.0, 150.0),
     "sciana": (T("Ścianka"), "mm", 1.2, 6.0), "dno": (T("Dno"), "mm", 1.2, 6.0), "pokrywa": (T("Pokrywa"), "mm", 1.6, 8.0),
     "promien": (T("Promień naroży"), "mm", 0.0, 20.0), "krawedz_dna_wym": (T("Krawędź podstawy"), "mm", 0.2, 8.0),
     "krawedz_pokrywy_wym": (T("Krawędź pokrywy"), "mm", 0.2, 6.0), "krawedz_styku": (T("Faza na styku części"), "mm", 0.0, 1.0),
@@ -143,7 +163,7 @@ class BladProjektu(ValueError):
 def nowy(nazwa=T("Nowa obudowa")):
     return {"format": FORMAT, "schemat": SCHEMAT, "nazwa": nazwa, "profil": "standardowa",
             "parametry": {**PARAMETRY, **STARTOWE}, "elementy": [], "przewody": [], "definicje": {}, "wkrety": {},
-            "faktury": {}, "wydruki": {}, "nastepny_numer": 1}
+            "pietra": {}, "faktury": {}, "wydruki": {}, "nastepny_numer": 1}
 
 
 def zastosuj_profil(projekt, profil, uszczelnienie=False, wzmocnienie=False):
@@ -173,14 +193,17 @@ W_TRYBIE_PROSTYM = ("radiator", "napis", "napis_x", "napis_y", "napis_auto", "na
 RUROWE = tuple(k for k in PARAMETRY if k == "ksztalt" or k.startswith(("rura_", "dekielek_", "szuflada_")) or k in ("luz_szyn", "luz_dekielka"))
 
 
+SZAFKOWE = tuple(k for k in PARAMETRY if k.startswith(("szafka_", "pietro_")))
+
+
 def zmienione_poza_profilem(projekt):
     """Nazwy parametrów, które różnią się od wartości wybranego profilu; tryb prosty mówi o nich, zamiast je ukrywać."""
     p = projekt["parametry"]
-    if p["ksztalt"] == "rurowa":
+    if p["ksztalt"] != "prostokatna":
         return []
     wzor = nowy()
     zastosuj_profil(wzor, projekt["profil"], p["uszczelnienie"], p["zebra"] and p["oslony_zlaczy"])
-    return [k for k, v in wzor["parametry"].items() if k not in (*W_TRYBIE_PROSTYM, *RUROWE) and p.get(k) != v and not _bez_znaczenia(p, k)]
+    return [k for k, v in wzor["parametry"].items() if k not in (*W_TRYBIE_PROSTYM, *RUROWE, *SZAFKOWE) and p.get(k) != v and not _bez_znaczenia(p, k)]
 
 
 def _bez_znaczenia(p, nazwa):
@@ -192,7 +215,7 @@ def _bez_znaczenia(p, nazwa):
 def wroc_do_profilu(projekt):
     """Przywraca parametry profilu; podzespoły, napis, faktury i wkręty zostają."""
     p = projekt["parametry"]
-    zostaje = {k: p[k] for k in (*W_TRYBIE_PROSTYM, *RUROWE)}
+    zostaje = {k: p[k] for k in (*W_TRYBIE_PROSTYM, *RUROWE, *SZAFKOWE)}
     uszczelnienie, wzmocnienie = p["uszczelnienie"], p["zebra"] and p["oslony_zlaczy"]
     p.update({**PARAMETRY, **STARTOWE})
     zastosuj_profil(projekt, projekt["profil"], uszczelnienie, wzmocnienie)
@@ -292,7 +315,10 @@ def ustaw_wymiar(projekt, ident, nazwa, wartosc, zrodlo="potwierdzone"):
 
 
 def postac(projekt, e):
-    return bib.Postac(projekt["definicje"][e["typ"]], e.get("wymiary"), styk.wymiary_obudowy(projekt["parametry"], e["montaz"]))
+    p = projekt["parametry"]
+    if p["ksztalt"] == "szufladowa":      # ścianka, w której siedzi dławik, należy do szuflady
+        p = pietra.parametry(projekt, pietra.pietro(projekt, e))
+    return bib.Postac(projekt["definicje"][e["typ"]], e.get("wymiary"), styk.wymiary_obudowy(p, e["montaz"]))
 
 
 # ------------------------------------------------------------------ zapis i odczyt

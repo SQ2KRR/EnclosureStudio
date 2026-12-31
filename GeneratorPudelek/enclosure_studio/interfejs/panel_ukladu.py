@@ -10,6 +10,7 @@ from ..rdzen.wnetrze import BOCZNE
 from .kontrolki import Karta, Komunikat, Lista, PoleParametru, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, przewijana
 from .panel_elementu import wiersz
 from .panel_rury import ulozenie
+from .panel_szafki import ulozenie as ulozenie_szafki
 from .qt import Qt, QtCore, QtGui, QtWidgets
 from enclosure_studio.jezyk import T, znak
 
@@ -27,6 +28,9 @@ class MiniaturaUkladu(QtWidgets.QWidget):
     def paintEvent(self, _):
         p = QtGui.QPainter(self)
         p.setRenderHint(QtGui.QPainter.Antialiasing)
+        if self.plan.szafka:
+            self._szafka_z_przodu(p)
+            return
         x0, y0, x1, y1 = self.plan.obrys_z_uszami
         s = min((self.width() - 6) / (x1 - x0), (self.height() - 6) / (y1 - y0))
 
@@ -43,6 +47,25 @@ class MiniaturaUkladu(QtWidgets.QWidget):
             p.setPen(QtGui.QPen(self.styl["akcent" if u.na_pokrywie else "tekst_trzeci"], 1))
             obrys = otoczka([(n[0], n[1]) for b in u.sztywne() for n in b.naroza()])
             p.drawPolygon(QtGui.QPolygonF([na(x, y) for x, y in obrys]))
+
+
+    def _szafka_z_przodu(self, p):
+        """Z góry szafka jest pustym prostokątem, więc miniatura pokazuje jej czoła."""
+        wym = self.plan.szafka
+        (x0, x1), z0, z1 = wym.obrys_x, -wym.scianka, wym.ztop + wym.scianka
+        s = min((self.width() - 6) / (x1 - x0), (self.height() - 6) / (z1 - z0))
+
+        def na(x, z):
+            return QtCore.QPointF(self.width() / 2 + (x - (x0 + x1) / 2) * s, self.height() / 2 - (z - (z0 + z1) / 2) * s)
+
+        p.setPen(QtGui.QPen(self.styl["tekst_drugi"], 1.4))
+        p.setBrush(self.styl["wnetrze"])
+        p.drawRoundedRect(QtCore.QRectF(na(x0, z1), na(x1, z0)), 4, 4)
+        p.setBrush(self.styl["scianka"])
+        for q in wym.pietra:
+            a, b, c, d = q.czolo
+            p.drawRoundedRect(QtCore.QRectF(na(a, q.z + d), na(c, q.z + b)), 2, 2)
+            p.drawText(QtCore.QRectF(na(a, q.z + d), na(c, q.z + b)), int(Qt.AlignCenter), str(q.nr))
 
 
 class PanelUkladu(QtWidgets.QWidget):
@@ -72,6 +95,8 @@ class PanelUkladu(QtWidgets.QWidget):
         t.addWidget(self.postep)
         t.addLayout(self.propozycje)
         strona.addWidget(self.w_rurze)
+        self.w_szafce = ulozenie_szafki(sesja)
+        strona.addWidget(self.w_szafce)
         strona.addWidget(self.w_pudelku)
         strona.addStretch(1)
         self.setLayout(pion(przewijana(strona)))
@@ -87,7 +112,8 @@ class PanelUkladu(QtWidgets.QWidget):
     def _odswiez_sciany(self):
         self.w_rurze.setVisible(self.sesja.rurowa)
         self.w_pudelku.setVisible(not self.sesja.rurowa)
-        zlacza = [(e["id"], e["nazwa"], z["id"], z["nazwa"]) for e in self.sesja.projekt["elementy"]
+        self.w_szafce.setVisible(self.sesja.szufladowa)
+        zlacza = [(e["id"], e["nazwa"], z["id"], z["nazwa"]) for e in self.sesja.elementy_planszy
                   for z in self.sesja.projekt["definicje"][e["typ"]].get("zlacza", []) if z["rodzaj"] not in W_POKRYWIE]
         if zlacza == self._zlacza:
             return
@@ -99,7 +125,7 @@ class PanelUkladu(QtWidgets.QWidget):
             self.sciany.addLayout(wiersz(f"{nazwa}: {zl}", lista, "scianka_w_ukladzie"))
         if not zlacza:
             self.sciany.addWidget(etykieta(T("Żaden element nie ma złączy bocznych."), "trzeci"))
-        if any(z["rodzaj"] == "dlawik" for e in self.sesja.projekt["elementy"] for z in self.sesja.projekt["definicje"][e["typ"]].get("zlacza", [])):
+        if any(z["rodzaj"] == "dlawik" for e in self.sesja.elementy_planszy for z in self.sesja.projekt["definicje"][e["typ"]].get("zlacza", [])):
             self.sciany.addWidget(etykieta(T("Wybierz dla dławika i zaślepionego gniazda USB tę samą ściankę, a staną na jednej osi i wtyczka wejdzie prosto."), "trzeci", True))
 
     def _narzuc(self, klucz, sciana):

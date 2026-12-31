@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Генератор корпусов) 4.0
+# Generator Pudełek (Генератор корпусов) 5.0
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 4.0 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.0 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 4.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-4.0.zip)
+### [⬇ Скачать версию 5.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-5.0.zip)
 
 <table>
 <tr>
@@ -25,7 +25,7 @@
 
 ## Возможности
 
-- Коробки и трубчатые корпуса с выдвижным шасси и крышками
+- Коробки, трубы с крышками и корпуса с ящиками внутри: до 10 этажей плат за одной крышкой
 - Библиотека из 198 компонентов: Arduino, ESP32, STM32, Raspberry Pi, дисплеи, датчики, реле, кнопки и светодиоды, а также собственные платы
 - Крепления, разъёмы, уплотнения из TPU, надписи, рельефы и рёбра как у радиатора
 - Отсеки для элементов 18650, 26650 и AA/NiMH
@@ -52,12 +52,13 @@
 ## Перед использованием
 
 - Прототип приёмника RTK работает, но его герметичность не проверена, а класс IP не подтверждён.
-- Большинство размеров в библиотеке взято из документации, с фотографий или являются типовыми. Перед печатью измерьте свою плату. Версию 4.0 ещё не печатали; новые крышки и батарейные отсеки тоже требуют пробной печати.
+- Большинство размеров в библиотеке взято из документации, с фотографий или являются типовыми. Перед печатью измерьте свою плату. Версию 5.0 ещё не печатали; ящики, крышки и батарейные отсеки тоже требуют пробной печати.
 
 ## Документация
 
 - [Установка (на польском)](INSTALACJA.md)
 - [Инструкция (на польском)](GeneratorPudelek/README.md)
+- [Корпус с ящиками (на польском)](GeneratorPudelek/dokumentacja/SZUFLADY.md)
 - [Ограничения (на польском)](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 - [Как собрать базовую станцию RTK (на польском)](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Галерея базовой станции (на польском)](grafiki/prototyp/bs/README.md)

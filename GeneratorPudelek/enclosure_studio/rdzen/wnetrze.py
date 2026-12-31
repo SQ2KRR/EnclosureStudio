@@ -224,7 +224,7 @@ def policz(projekt, umieszczone=None, dodatkowe=(), podniesienie=0.0):
     """Zwraca wnętrze; `dodatkowe` to bryły mocowań, które słupki śrub mają omijać, `podniesienie` dodaje wysokości."""
     umieszczone = umieszczone or umiesc_wszystkie(projekt)
     if not umieszczone:
-        return Wnetrze(0, 0, 60, 40, 25, uwagi=(("informacja", T("projekt nie ma jeszcze elementów")),))
+        return _puste(projekt["parametry"])
     h = wysokosc_wnetrza(projekt, umieszczone) + podniesienie
     g, zajete = _obrys(projekt, umieszczone)
     for b in dodatkowe:
@@ -239,6 +239,13 @@ def policz(projekt, umieszczone=None, dodatkowe=(), podniesienie=0.0):
     if p["rodzaj_pokrywy"] == "zatrzaski":
         return _z_miejscem(projekt, w, lambda x: _zaczepy(x, bryly), ZACZEP_GR + 0.6, "zaczepy", T("zatrzaski pokrywy"))
     return _do_minimum(projekt, w)
+
+
+def _puste(p):
+    """Bez elementów o wielkości decydują same wymiary narzucone, np. wspólne dla wszystkich szuflad szafki."""
+    zadane = p["min_dx"] - 2 * p["sciana"], p["min_dy"] - 2 * p["sciana"], p["min_dz"] - p["dno"] - p["pokrywa"]
+    dx, dy, h = (z if z > 5.0 else domyslny for z, domyslny in zip(zadane, (60.0, 40.0, 25.0)))
+    return Wnetrze(0, 0, dx, dy, h, uwagi=(("informacja", T("projekt nie ma jeszcze elementów")),))
 
 
 def przeszkody(projekt, umieszczone, h, dodatkowe=()):

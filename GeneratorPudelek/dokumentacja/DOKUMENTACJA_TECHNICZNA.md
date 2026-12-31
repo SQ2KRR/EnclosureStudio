@@ -77,6 +77,19 @@ Zależności biegną tylko w dół: `interfejs → dokument → bryly → rdzen`
 | `rdzen/poprawki.py`, `interfejs/okno_poprawek.py` | Poprawki luzów z wydruku i profil drukarki |
 | `rdzen/kreator.py`, `interfejs/okno_pierwsza.py` | Obudowa krok po kroku |
 
+### Moduły dodane w 5.0
+
+| Moduł | Odpowiada za |
+|---|---|
+| `rdzen/pietra.py` | Ustawienia wspólne i własne szuflady, kierunek otwierania, wycinek projektu dla jednej szuflady |
+| `rdzen/szuflada.py` | Jedna szuflada: boki, przepust, otwór na palec, a przy osobnych czołach także uchwyt, napis i tor zatrzasku |
+| `rdzen/szafka.py`, `szafka_korpus.py` | Wymiary obudowy z szufladami, przewody między piętrami, korpus: prowadnice, szyb, pokrywa ze śrubami, tył |
+| `rdzen/uklad_pieter.py` | Rozkładanie płytek na szuflady |
+| `bryly/szafka.py` | Bryły korpusu, pokrywy i szuflad, ustawienie do druku i próbnik prowadnic |
+| `interfejs/panel_szafki.py`, `rysunek_szafki.py` | Ustawienia szuflad i rysunek całej obudowy |
+
+Szuflada jest zwykłym pudełkiem bez pokrywy, więc mocowania, otwory złączy i kontrola działają w niej tak samo. `szafka.zbuduj` liczy plany szuflad dwa razy: najpierw każdą osobno, a potem wszystkie na wspólną szerokość i głębokość. Przy wspólnej pokrywie (`szafka_czola = "wspolna"`, domyślnie) przednia ścianka każdego pudełka przechodzi na jedną płytę: `bryly/szafka._czesci_przodu` dzieli kształty na te, które stoją na szufladzie, i te, które trzymają się pokrywy. W kodzie „szafka” oznacza całą obudowę z szufladami. Korpus drukuje się na tylnej ściance, szuflady na dnie, a pokrywa licem na stole.
+
 ## Numer wersji
 
 Numer ma postać **X.Y** i jeden dla całego zestawu.
@@ -135,7 +148,7 @@ Oczko siatki to podziałka podzielona przez `probki` wzoru, razy dokładność. 
 
 JSON z polami `format`, `schemat`, `nazwa`, `profil`, `parametry`, `elementy`, `definicje`, `wkrety`, `przewody`, `faktury`. Definicje podzespołów i wkrętów są wewnątrz projektu, więc plik otworzy się także na komputerze bez Twojej biblioteki.
 
-- Aktualny schemat to **7**. Migracja jest w `projekt.py`. Schemat 7 dodaje kształt rurowy (`ksztalt`, `rura_*`, `szuflada_*`, `dekielek_*`), `uszczelki_pokrywy` i pole `wydruki` z odciskami wydrukowanych części; stare projekty zostają pudełkiem i dają te same bryły. Schemat 6 dodaje uszczelki otworów i luz gwintu anteny; stare projekty mają uszczelki otworów wyłączone, więc dają te same bryły. Schemat 5 dodaje wymiary uszczelki szybki i pierścienie złączy; stare projekty dostają dawny przekrój 2,2 × 1,6 mm i wyłączone pierścienie. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
+- Aktualny schemat to **10**. Migracja jest w `projekt.py`. Schemat 10 dodaje kształt `szufladowa`, parametry `szafka_*` i `pietro_*`, słownik `pietra` z własnymi ustawieniami szuflad i pole `pietro` elementu; stare projekty zostają pudełkiem albo rurą. Schemat 7 dodaje kształt rurowy (`ksztalt`, `rura_*`, `szuflada_*`, `dekielek_*`), `uszczelki_pokrywy` i pole `wydruki` z odciskami wydrukowanych części; stare projekty zostają pudełkiem i dają te same bryły. Schemat 6 dodaje uszczelki otworów i luz gwintu anteny; stare projekty mają uszczelki otworów wyłączone, więc dają te same bryły. Schemat 5 dodaje wymiary uszczelki szybki i pierścienie złączy; stare projekty dostają dawny przekrój 2,2 × 1,6 mm i wyłączone pierścienie. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
 - Nieznane pola są zachowywane przy odczycie i zapisie.
 - Projekt o nowszym schemacie jest odrzucany, a okno podaje działającą wersję i tę, którą trzeba zainstalować. Numer bierze z pola `wersja_dodatku`, które dopisuje `eksport.zapisz_projekt`.
 

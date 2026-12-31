@@ -37,7 +37,7 @@ class Plansza(RysunekPlanszy):
 
     def element_pod(self, q):
         """Najbliższy widzowi element pod kursorem; zaznaczony wygrywa, więc da się przesuwać także zasłonięty."""
-        plan, zaznaczone = self.sesja.plan, self.sesja.zaznaczenie
+        plan, zaznaczone = self.sesja.plan_planszy, self.sesja.zaznaczenie
         if not plan:
             return None
         for u in sorted(reversed(self._od_najdalszego(plan)), key=lambda v: v.id not in zaznaczone):
@@ -82,7 +82,7 @@ class Plansza(RysunekPlanszy):
 
     def dopasuj_zaznaczenie(self):
         """Lupa ze strzałką: przybliża zaznaczone elementy, a bez zaznaczenia pokazuje całą obudowę."""
-        plan, zaznaczone = self.sesja.plan, self.sesja.zaznaczenie
+        plan, zaznaczone = self.sesja.plan_planszy, self.sesja.zaznaczenie
         bryly = [b for i in zaznaczone if plan and i in plan.umieszczone for b in plan.umieszczone[i].wewnetrzne()]
         self.dopasuj_do(bryly) if bryly else self.dopasuj()
 
@@ -103,9 +103,22 @@ class Plansza(RysunekPlanszy):
             return
         if z.button() != Qt.LeftButton or not self.sesja.plan:
             return
+        if self.sesja.plan_planszy.szafka:
+            self._wejdz_na_pietro(q)
+            return
         dodawanie = bool(z.modifiers() & (Qt.ControlModifier | Qt.ShiftModifier))
         self._zacznij_gest(q, dodawanie)
         self.update()
+
+    def _wejdz_na_pietro(self, q):
+        """Cała szafka służy do oglądania: kliknięcie otwiera szufladę, a zmiany robi się już w niej."""
+        nr, ident = self.pietro_pod(q), self.element_pod(q)
+        if nr is None:
+            return
+        self.sesja.pokaz_pietro(nr)
+        if ident and self.sesja.element(ident):
+            self.sesja.zaznacz([ident])
+        self.dopasuj()
 
     def _zacznij_gest(self, q, dodawanie):
         przewod, i = self._punkt_przewodu_pod(q)
@@ -150,6 +163,9 @@ class Plansza(RysunekPlanszy):
         self.update()
 
     def _kursor(self, q):
+        if self.sesja.plan_planszy and self.sesja.plan_planszy.szafka:
+            self.setCursor(Qt.PointingHandCursor if self.nazwa_rzutu != "izo" and self.pietro_pod(q) else Qt.ArrowCursor)
+            return
         nad = self.nazwa_rzutu != "izo" and (self._punkt_przewodu_pod(q)[0] or self.element_pod(q) or self._przewod_pod(q)[0] or self._napis_pod(q))
         zlacze = not nad and self.nazwa_rzutu != "izo" and self.zlacze_pod(q)
         self.setCursor(Qt.SizeAllCursor if nad else Qt.PointingHandCursor if zlacze else Qt.ArrowCursor)
@@ -338,7 +354,7 @@ class Plansza(RysunekPlanszy):
         elif ctrl and k == Qt.Key_Y:
             s.ponow()
         elif ctrl and k == Qt.Key_A:
-            s.zaznacz([e["id"] for e in s.projekt["elementy"]])
+            s.zaznacz(list(s.plan.umieszczone) if s.plan else [])
         elif ctrl and k == Qt.Key_D:
             s.powiel()
         elif k == Qt.Key_R:
@@ -388,6 +404,8 @@ class Plansza(RysunekPlanszy):
         self.duch = None
         x, y = self._miejsce_na_planie(pozycja_myszy(z))
         z.acceptProposedAction()
+        if self.sesja.cala_szafka and self.sesja.szufladowa:
+            self.sesja.pokaz_pietro(self.pietro_pod(pozycja_myszy(z)) or self.sesja.pietro)
         self.prosba_o_dodanie.emit(typ, x, y)
 
     def _miejsce_na_planie(self, q):

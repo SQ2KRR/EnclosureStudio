@@ -23,10 +23,10 @@ class PanelRaportu(QtWidgets.QWidget):
     def odswiez(self):
         self.wydruki.odswiez()
         r = self.sesja.raport
-        kroki = montaz.kroki(self.sesja.plan) if self.sesja.plan else []
-        inne = montaz.lista_innych(self.sesja.plan) if self.sesja.plan else []
+        kroki = montaz.kroki(self.sesja.calosc) if self.sesja.calosc else []
+        inne = montaz.lista_innych(self.sesja.calosc) if self.sesja.calosc else []
         notatki = list(self.sesja.projekt.get("uwagi") or [])
-        oceny = uzytecznosc.ocen(self.sesja.plan) if self.sesja.plan else []
+        oceny = uzytecznosc.ocen(self.sesja.calosc) if self.sesja.calosc else []
         if self._pokazane == (r.uwagi, kroki, inne, notatki, oceny):
             return
         self._pokazane = (r.uwagi, kroki, inne, notatki, oceny)

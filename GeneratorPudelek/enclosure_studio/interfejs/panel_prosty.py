@@ -2,7 +2,7 @@
 
 from ..bryly import zespol as zs
 from ..dokument import srodowisko
-from ..rdzen import podpowiedzi, powierzchnie as pw, faktury, radiator, uklad_rury
+from ..rdzen import pietra, podpowiedzi, powierzchnie as pw, faktury, radiator, uklad_rury
 from ..rdzen import projekt as pr
 from ..rdzen.pismo import CZCIONKI
 from ..rdzen.podpowiedzi import tekst as podp
@@ -13,6 +13,7 @@ from .panel_elementu import wiersz, wiersze_uszczelki, wybor_miejsca, wybor_scia
 from .panel_faktury import BOKI
 from .panel_obudowy import StronaParametrow
 from .panel_rury import UstawieniaRury, wybor_ksztaltu
+from .panel_szafki import UstawieniaSzafki
 from .qt import Qt, QtCore, QtWidgets, Signal
 from enclosure_studio.jezyk import T
 
@@ -34,8 +35,8 @@ class PanelProsty(StronaParametrow):
         t = self.tresc
         self.zmiany = pion(odstep=4)
         t.addLayout(self.zmiany)
-        self.rura = UstawieniaRury(self, False)
-        t.addWidget(self._krok(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura))
+        self.rura, self.szafka = UstawieniaRury(self, False), UstawieniaSzafki(self, False)
+        t.addWidget(self._krok(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka))
         self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, podpowiedz=podp("profil"))
         self.profil.wybrano.connect(lambda _: self._profil())
         self.wzmocnij = dymek(QtWidgets.QCheckBox(T("Wzmocnij")), podp("wzmocnij"))
@@ -48,11 +49,13 @@ class PanelProsty(StronaParametrow):
         self.szczelna.clicked.connect(lambda _: self._uszczelnij())
         self.lista_uszczelek = etykieta("", "trzeci", True)
         self.guzik_tpu = guzik(T("Zapisz części z TPU…"), self.zapisz_tpu.emit, podpowiedz=podp("zapisz_tpu_prosty"))
-        t.addWidget(self._krok(T("Uszczelnienie")).dodaj(self.szczelna, self.lista_uszczelek, self.guzik_tpu))
+        self.sekcja_uszczelnienia = self._krok(T("Uszczelnienie")).dodaj(self.szczelna, self.lista_uszczelek, self.guzik_tpu)
+        t.addWidget(self.sekcja_uszczelnienia)
         self.napis = dymek(QtWidgets.QLineEdit(self.p["napis"]), podp("napis"))
         self.napis.setPlaceholderText(T("Tekst na pokrywie"))
         self.napis.editingFinished.connect(self._napis)
-        t.addWidget(self._krok(T("Napis")).dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()})))
+        self.sekcja_napisu = self._krok(T("Napis")).dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()}))
+        t.addWidget(self.sekcja_napisu)
         self.wzor = Lista({pw.GLADKA: T("Gładka"), **{k: w.nazwa for k, w in faktury.WZORY.items()}, "rozne": T("Różne na ściankach")}, pw.GLADKA)
         self.wzor.wybrano.connect(lambda _: self._faktura())
         self.gdzie = Wybor(GDZIE, "boki", podpowiedz=podp("prosty_gdzie"))
@@ -107,11 +110,12 @@ class PanelProsty(StronaParametrow):
 
     def odswiez(self):
         super().odswiez()
-        projekt, rurowa = self.sesja.projekt, self.sesja.rurowa
+        projekt, rurowa, szufladowa = self.sesja.projekt, self.sesja.rurowa, self.sesja.szufladowa
         self.rura.odswiez()
-        self.sekcja_profilu.setVisible(not rurowa)
-        self.sekcja_faktury.setVisible(not rurowa)
-        self.sekcja_radiatora.setVisible(not rurowa)
+        self.szafka.odswiez()
+        for sekcja, widac in ((self.sekcja_profilu, not rurowa and not szufladowa), (self.sekcja_faktury, not rurowa and not szufladowa), (self.sekcja_radiatora, not rurowa),
+                              (self.sekcja_uszczelnienia, not szufladowa), (self.sekcja_napisu, not szufladowa)):
+            sekcja.setVisible(widac)
         self._ponumeruj()
         self.napis.setPlaceholderText(T("Tekst na boku rury") if rurowa else T("Tekst na pokrywie"))
         self.profil.ustaw(projekt["profil"])
@@ -134,7 +138,7 @@ class PanelProsty(StronaParametrow):
             self.gdzie.ustaw(gdzie)
 
     def _pokaz_uszczelki(self):
-        plan = self.sesja.plan
+        plan = self.sesja.calosc
         nazwy = [zs.nazwa_czesci(k, plan.projekt) for k in plan.czesci() if zs.material(k) == "TPU"] if plan else []
         nazwy += [T("Uszczelka pokrywy")] if self.p["uszczelnienie"] and not self.sesja.rurowa else []
         nazwy += [T("Uszczelka szybki")] if plan and plan.oprawy else []
@@ -165,9 +169,9 @@ class PanelProsty(StronaParametrow):
 
     def _elementy(self):
         """Przebudowa tylko wtedy, gdy zmieniło się coś poza położeniem: przeciąganie ma być płynne."""
-        plan, projekt = self.sesja.plan, self.sesja.projekt
+        plan, projekt = self.sesja.calosc, self.sesja.projekt
         sciany = {(z.element, z.ident): z.sciana for z in plan.zlacza()} if plan else {}
-        stan = (tuple(self.sesja.zaznaczenie), [(e["id"], e["typ"], e["nazwa"], str(e["zlacza"]), str(e["blokady"])) for e in projekt["elementy"]], sciany)
+        stan = (tuple(self.sesja.zaznaczenie), [(e["id"], e["typ"], e["nazwa"], str(e["zlacza"]), str(e["blokady"]), e.get("pietro")) for e in projekt["elementy"]], sciany, self._numery_pieter())
         if stan == self._pokazane:
             return
         self._pokazane, self.zlacza = stan, {}
@@ -176,10 +180,18 @@ class PanelProsty(StronaParametrow):
             self.elementy.addWidget(dymek(etykieta(T("Przeciągnij podzespół z biblioteki na planszę albo kliknij go dwukrotnie."), "drugi", True), podp("dodaj_plytke")))
             self.elementy.addWidget(guzik(T("Obudowa krok po kroku…"), self.krok_po_kroku.emit, "glowny", podp("krok_po_kroku")))
             return
-        for e in projekt["elementy"]:
-            self.elementy.addWidget(self._karta(e, plan.umieszczone[e["id"]].zlacza if plan else []))
+        for nr in self._numery_pieter() or (None,):
+            if nr:
+                self.elementy.addWidget(etykieta(pietra.opis(projekt, nr), "drugi"))
+            for e in pietra.elementy(projekt, nr) if nr else projekt["elementy"]:
+                self.elementy.addWidget(self._karta(e, plan.umieszczone[e["id"]].zlacza if plan else []))
         self.elementy.addLayout(poziom(guzik(T("Zaproponuj układ…"), lambda: self.przejdz.emit("uklad"), podpowiedz=podp("zakladka_uklad")),
                                        guzik(T("Więcej ustawień…"), lambda: self.przejdz.emit("element"), podpowiedz=podp("zakladka_element"))))
+
+    def _numery_pieter(self):
+        """Zajęte szuflady od góry; poza szafką lista płytek nie ma podziału."""
+        projekt = self.sesja.projekt
+        return tuple(nr for nr in range(pietra.ile(projekt), 0, -1) if pietra.elementy(projekt, nr)) if self.sesja.szufladowa else ()
 
     def _karta(self, e, ustawione):
         d, ustawione = self.sesja.projekt["definicje"][e["typ"]], {z.ident: z for z in ustawione}

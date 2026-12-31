@@ -2,9 +2,10 @@
 
 from .. import NAZWA
 from ..dokument import srodowisko
+from ..rdzen import pietra
 from ..rdzen.podpowiedzi import tekst as podp
 from .biblioteka_panel import PanelBiblioteki
-from .kontrolki import Wybor, dymek, etykieta, guzik, menu, pion, pl, poziom
+from .kontrolki import Wybor, dymek, etykieta, guzik, menu, miejsce_na_pogrubienie, oproznij, pion, pl, poziom
 from .plansza import Plansza
 from .przekroj import Przekroj
 from .qt import Qt, QtCore, QtGui, QtWidgets
@@ -13,7 +14,9 @@ from .styl import ikona_studia
 from enclosure_studio.jezyk import T
 
 WIDOKI = {"gora": T("Góra"), "dol": T("Dół"), "przod": T("Przód"), "tyl": T("Tył"), "lewo": T("Lewo"), "prawo": T("Prawo"), "izo": T("Szkic 3D")}
+PRZODY = {"y-": "przod", "y+": "tyl", "x-": "lewo", "x+": "prawo"}      # widok, w którym widać czoła szuflad
 TRYBY = {"rysunek": T("Rysunek"), "zdjecie": T("Zdjęcie"), "bryla": T("Bryła")}
+CALA = "cala"
 SIATKI = {"0.5": "0,5", "1.0": "1", "5.0": "5"}
 
 
@@ -36,11 +39,12 @@ class OknoPlanszy(QtWidgets.QWidget):
         self.widoki.wybrano.connect(lambda _: self._opis_przekroju())
         self.stan = etykieta("", "drugi")
         self.przelacznik_biblioteki = guzik(T("Biblioteka"), wlacznik=True, podpowiedz=podp("biblioteka"))
+        self.przelacznik_biblioteki.setStyleSheet(miejsce_na_pogrubienie(self.przelacznik_biblioteki))
         self.przelacznik_biblioteki.setChecked(True)
         self.przelacznik_biblioteki.toggled.connect(self.biblioteka.setVisible)
         self._schowana_z_braku_miejsca = False
-        zawartosc = pion(self._gorny_pasek(), self.plansza, self._dolny_pasek(), odstep=0)
-        zawartosc.setStretch(1, 1)
+        zawartosc = pion(self._gorny_pasek(), self._pasek_pieter(), self.plansza, self._dolny_pasek(), odstep=0)
+        zawartosc.setStretch(2, 1)
         self.srodek = QtWidgets.QWidget()
         self.srodek.setLayout(zawartosc)
         uklad = poziom(self.biblioteka, self.srodek, odstep=0)
@@ -76,6 +80,7 @@ class OknoPlanszy(QtWidgets.QWidget):
     def _pasek_przekroju(self):
         self.przekroj = Przekroj()
         self.wlacz_przekroj = guzik(T("Przekrój"), wlacznik=True, podpowiedz=podp("przekroj"))
+        self.wlacz_przekroj.setStyleSheet(miejsce_na_pogrubienie(self.wlacz_przekroj))
         self.wlacz_przekroj.toggled.connect(self._przelacz_przekroj)
         self.suwak_przekroju = dymek(QtWidgets.QSlider(Qt.Horizontal), podp("suwak_przekroju"))
         self.suwak_przekroju.setRange(0, 1000)
@@ -109,6 +114,9 @@ class OknoPlanszy(QtWidgets.QWidget):
             self.wlacz_przekroj.setChecked(False)
             return
         self.przekroj.zespol = zespol
+        if zespol.plan.szafka and not self.studio.sesja.cala_szafka:
+            self.studio.sesja.pokaz_pietro(None)      # przekrój tnie całą złożoną szafkę, a nie jedną szufladę
+            self.plansza.dopasuj()
         self.plansza.przekroj = self.przekroj
         self._opis_przekroju()
 
@@ -135,10 +143,44 @@ class OknoPlanszy(QtWidgets.QWidget):
         warstwy = guzik(T("Warstwy"), podpowiedz=podp("warstwy"))
         warstwy.setMenu(self._menu_warstw())
         for g in (self.narzedzia, obok, widok):
-            g.setStyleSheet("padding: 5px 7px;")      # razem z widokami mają się zmieścić na ekranie 1280 px
+            g.setStyleSheet("padding: 5px;")      # razem z widokami mają się zmieścić na ekranie 1280 px
         p = QtWidgets.QWidget()
         p.setLayout(pion(poziom(self.widoki, None, self.narzedzia, obok, widok), poziom(self.przelacznik_biblioteki, tryb, warstwy, None, self.cofnij, self.ponow, dopasuj), odstep=6, margines=8))
         return p
+
+    def _pasek_pieter(self):
+        """Numery szuflad i widok całej szafki; widać go tylko wtedy, gdy obudowa jest szafką."""
+        self.pietra, self._pokazane_pietra = poziom(odstep=6), None
+        self.nazwa_pietra = etykieta("", "trzeci")
+        self.pasek_pieter = QtWidgets.QWidget()
+        uklad = poziom(etykieta(T("Szuflada nr"), "drugi"), self.pietra, self.nazwa_pietra, None, odstep=8, margines=8)
+        uklad.setContentsMargins(8, 0, 8, 6)
+        self.pasek_pieter.setLayout(uklad)
+        return self.pasek_pieter
+
+    def _odswiez_pietra(self):
+        s = self.studio.sesja
+        self.pasek_pieter.setVisible(s.szufladowa)
+        if not s.szufladowa:
+            return
+        ile, biezace = pietra.ile(s.projekt), CALA if s.cala_szafka else str(s.pietro)
+        if ile != self._pokazane_pietra:
+            self._pokazane_pietra = ile
+            oproznij(self.pietra)
+            self.wybor_pietra = Wybor({**{str(n): str(n) for n in range(1, ile + 1)}, CALA: T("Cała obudowa")}, biezace, ciasny=True, podpowiedz=podp("pietro_na_planszy"), opis=T("Szuflada na planszy"))
+            self.wybor_pietra.wybrano.connect(self._pokaz_pietro)
+            self.pietra.addWidget(self.wybor_pietra)
+        self.wybor_pietra.ustaw(biezace)
+        self.nazwa_pietra.setText(T("Kliknij szufladę, żeby ją otworzyć.") if s.cala_szafka else pietra.nazwa(s.projekt, s.pietro))
+
+    def _pokaz_pietro(self, klucz):
+        cala = klucz == CALA
+        self.studio.sesja.pokaz_pietro(None if cala else int(klucz))
+        if cala and self.plansza.nazwa_rzutu in ("gora", "dol"):
+            self.pokaz_widok(PRZODY[self.studio.sesja.projekt["parametry"]["szafka_przod"]])      # z góry widać tylko najwyższą szufladę
+        elif not cala and self.plansza.nazwa_rzutu in PRZODY.values():
+            self.pokaz_widok("gora")
+        self.plansza.dopasuj()
 
     def _dolny_pasek(self):
         siatka = Wybor(SIATKI, str(self.plansza.siatka), ciasny=True, podpowiedz=podp("siatka_planszy"))
@@ -174,6 +216,7 @@ class OknoPlanszy(QtWidgets.QWidget):
 
     def _odswiez(self):
         s = self.studio.sesja
+        self._odswiez_pietra()
         if self.wlacz_przekroj.isChecked():
             self.zegar_przekroju.start()
         self.cofnij.setEnabled(s.historia.mozna_cofnac)
@@ -181,5 +224,5 @@ class OknoPlanszy(QtWidgets.QWidget):
         if not s.plan:
             self.stan.setText(T("Brakuje wymiarów"))
             return
-        dx, dy, dz = s.plan.gabaryty
-        self.stan.setText(f"{pl(dx)} × {pl(dy)} × {pl(dz)} mm   {pl(s.plan.objetosc, 0)} cm³")
+        dx, dy, dz = s.calosc.gabaryty
+        self.stan.setText(f"{pl(dx)} × {pl(dy)} × {pl(dz)} mm   {pl(s.calosc.objetosc, 0)} cm³")

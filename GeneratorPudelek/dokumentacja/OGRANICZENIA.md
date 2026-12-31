@@ -1,4 +1,6 @@
-# Zakres i ograniczenia wersji 4.0
+# Zakres i ograniczenia wersji 5.0
+
+**5.0:** obudowy z szufladami nie wydrukowano ani nie złożono. Luzy prowadnic i siła zatrzasku to wartości z rachunku, dlatego zacznij od próbnika prowadnic. Tej obudowy nie da się uszczelnić i nie ma ona faktur.
 
 **4.0:** wymiarów 165 nowych pozycji biblioteki nie zmierzono na płytkach. Źródło każdej liczby widać w zakładce **Element**: „karta katalogowa” to rysunek producenta albo otwarta biblioteka CAD, „szacunek ze zdjęcia” ma dokładność ok. 1 mm, a „założenie” to wymiar typowy. Kopie różnych producentów różnią się o 1–2 mm. Żeber jak w radiatorze nie drukowano; nie chłodzą, bo tworzywo słabo przewodzi ciepło.
 
@@ -24,8 +26,9 @@
 | Uszczelka ze sznura | Brak, zgodnie z decyzją. Obliczenia są w `pomysly/USZCZELKA_ZE_SZNURA.md` |
 | Płytka ochronna do ogniwa w bibliotece | Brak wymiarów. Wstaw „Płytkę własną” i wpisz je |
 | Uchwyty na przewody | Brak. Trasa, długość, łuki i kolizje są liczone |
-| Szuflady jedna nad drugą | Brak w pudełku. Szufladę ma tylko obudowa rurowa |
-| Automatyczne piętrowanie na półkach | Brak. Automat wykorzystuje miejsce pod wyświetlaczem, a półkę wybierasz ręcznie |
+| Więcej niż 10 szuflad i dwie szuflady obok siebie | Brak. Szuflady stoją jedna nad drugą |
+| Szuflady: złącza patrzące w górę albo w dół | Brak miejsca na wtyczkę między piętrami. Dotyczy np. DISCO i TFT 5″ HDMI; program ostrzega |
+| Automatyczne piętrowanie na półkach w pudełku | Brak. Płytki na piętrach ustawia kształt **Szuflady**, a w pudełku półkę wybierasz ręcznie |
 | Obliczenia cieplne | Brak. Cel „Lepsze chłodzenie” tylko zwiększa odstępy i odsuwa elementy spod innych |
 | Obliczenia wytrzymałościowe | Brak. Wzmocnienia to sprawdzone rozwiązania konstrukcyjne bez obliczeń nośności |
 

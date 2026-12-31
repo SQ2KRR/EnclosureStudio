@@ -11,7 +11,7 @@ WARUNKI = {
     "dwor": (T("Na dworze"), T("Uszczelki TPU przy pokrywie i przy każdym złączu."), "uszczelniana"),
     "teren": (T("W terenie"), T("Grube ścianki, słupy śrub na narożach i uszczelki TPU."), "terenowa"),
 }
-KSZTALTY = {"prostokatna": T("Pudełko"), "rurowa": T("Rura")}
+KSZTALTY = {"prostokatna": T("Pudełko"), "rurowa": T("Rura"), "szufladowa": T("Szuflady")}
 USB = {"dostep": T("Otwór na wtyczkę"), "srodek": T("Tylko w środku")}
 PRZEWOD = {"brak": T("Nie"), "PG7": T("Do Ø6 mm (PG7)"), "PG9": T("Do Ø8 mm (PG9)"), "PG11": T("Do Ø10 mm (PG11)"), "PG13,5": T("Do Ø12 mm (PG13,5)")}
 ANTENA = {"brak": T("Bez anteny zewnętrznej"), "plytka": T("Gniazdo SMA z płytki"), "sma": T("Osobne gniazdo SMA w ściance"), "g12": T("Antena wkręcana w obudowę, G 1/2")}
@@ -28,6 +28,7 @@ class Odpowiedzi:
     usb: str = "dostep"
     antena: str = "brak"
     przewod: str = "brak"
+    droga: str = "tyl"
     przyciski: bool = False
     diody: bool = False
     napis: str = ""
@@ -79,6 +80,9 @@ def zbuduj(o, biblioteka, domyslne=None):
     if o.ksztalt == "rurowa":
         uklad_rury.ustaw_ksztalt(p, "rurowa")
         uklad_rury.uszczelnij(p, o.warunki != "dom")
+    elif o.ksztalt == "szufladowa":
+        p["parametry"]["szafka_przewody"] = o.droga
+        uklad_rury.ustaw_ksztalt(p, "szufladowa")
     elif o.faktura != pw.GLADKA:
         p["faktury"] = {n: pw.domyslna(o.faktura) for n in pw.POWIERZCHNIE if n not in ("pokrywa", "dno")}
     return p
@@ -120,6 +124,8 @@ def probniki(projekt):
     wynik = []
     if p["ksztalt"] == "rurowa":
         wynik.append(("gwint_dekielka", T("Trzy nakrętki z różnym luzem. Najlepiej pasującą wartość wpisz jako luz gwintu dekielka.")))
+    if p["ksztalt"] == "szufladowa":
+        wynik.append(("szuflada", T("Jedna mała szuflada i trzy ramki z różnym luzem. Wybierz tę, w której jedzie lekko i się nie chwieje.")))
     if "antena" in zlacza:
         wynik.append(("gwint_anteny", T("Wkręć w niego antenę i wybierz luz, przy którym wchodzi lekko, ale się nie kiwa.")))
     if "dlawik" in zlacza:
@@ -130,6 +136,6 @@ def probniki(projekt):
         wynik.append(("szyny", T("Wsuń płytkę w kolejne pary szyn i wybierz luz, przy którym jedzie bez siły.")))
     if any(z.get("tryb") == "przycisk" for e in projekt["elementy"] for z in e["zlacza"].values()) and not p["uszczelki_pokrywy"]:
         wynik.append(("przyciski", T("Sprawdź, z którym luzem przycisk chodzi lekko i sam wraca.")))
-    if p["uszczelnienie"] and p["ksztalt"] != "rurowa":
+    if p["uszczelnienie"] and p["ksztalt"] == "prostokatna":
         wynik.append(("uszczelka", T("Rowek i uszczelka TPU: zobaczysz, czy ścisk jest równy.")))
     return wynik

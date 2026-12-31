@@ -132,11 +132,17 @@ def dostaw(projekt, ident):
 
 
 def ustaw_ksztalt(projekt, ksztalt):
-    """Zmienia kształt obudowy; płytki rozstawione w pudełku ustawiają się w rurze w jednym rzędzie."""
+    """Zmienia kształt obudowy; płytki ustawiają się w rurze w jednym rzędzie, a w szafce na osobnych piętrach."""
+    from . import uklad_pieter      # układ szafki korzysta z tego modułu
     p = projekt["parametry"]
     if p["ksztalt"] == ksztalt:
         return
+    if p["ksztalt"] == "szufladowa":
+        uklad_pieter.wyjdz(projekt)
     p["ksztalt"] = ksztalt
+    if ksztalt == "szufladowa":
+        uklad_pieter.wejdz(projekt)
+        return
     if ksztalt == "rurowa":
         uloz(projekt)
         return

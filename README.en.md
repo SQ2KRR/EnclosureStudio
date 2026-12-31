@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 4.0
+# Generator Pudełek (Enclosure Generator) 5.0
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 4.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 5.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 4.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-4.0.zip)
+### [⬇ Download version 5.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-5.0.zip)
 
 <table>
 <tr>
@@ -25,7 +25,7 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 ## Features
 
-- Boxes, and tubular enclosures with a sliding tray and end caps
+- Boxes, tubes with end caps, and enclosures with drawers inside: up to 10 floors of boards behind one lid
 - A library of 198 components: Arduino, ESP32, STM32, Raspberry Pi, displays, sensors, relays, buttons and LEDs, plus your own boards
 - Mounts, connectors, TPU seals, lettering, surface patterns and heat-sink style fins
 - Compartments for 18650, 26650 and AA/NiMH cells
@@ -52,12 +52,13 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 ## Before you use it
 
 - The RTK receiver prototype works, but its sealing has not been tested and it has no confirmed IP rating.
-- Most library dimensions come from datasheets or photos, or are typical values. Measure your board before printing. Version 4.0 has not been test-printed; the new caps and battery compartments also need test prints.
+- Most library dimensions come from datasheets or photos, or are typical values. Measure your board before printing. Version 5.0 has not been test-printed; the drawers, caps and battery compartments also need test prints.
 
 ## Documentation
 
 - [Installation (Polish)](INSTALACJA.md)
 - [User guide (Polish)](GeneratorPudelek/README.md)
+- [Enclosure with drawers (Polish)](GeneratorPudelek/dokumentacja/SZUFLADY.md)
 - [Limitations (Polish)](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 - [How to build the RTK base station (Polish)](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Base station gallery (Polish)](grafiki/prototyp/bs/README.md)

@@ -56,7 +56,7 @@ class PanelFaktury(StronaParametrow):
         t = self.tresc
         self.wybor_powierzchni = Wybor(SKROTY, self.nazwa, 3, podpowiedz=podp("powierzchnia"), opis=T("Powierzchnia z fakturą"))
         self.wybor_powierzchni.wybrano.connect(self._wybierz_powierzchnie)
-        self.tylko_pudelko = etykieta(T("Faktury działają na pudełku. Rura zostaje gładka, a wybrane wzory wrócą po zmianie kształtu."), "drugi", True)
+        self.tylko_pudelko = etykieta(T("Faktury działają na pudełku. Rura i obudowa z szufladami zostają gładkie, a wybrane wzory wrócą po zmianie kształtu."), "drugi", True)
         t.addWidget(self.tylko_pudelko)
         t.addWidget(Sekcja(T("Powierzchnia")).dodaj(self.wybor_powierzchni))
         t.addWidget(Sekcja(T("Wzór")).dodaj(self._galeria()))
@@ -135,7 +135,7 @@ class PanelFaktury(StronaParametrow):
     # ---- odświeżanie
 
     def odswiez(self):
-        self.tylko_pudelko.setVisible(self.sesja.rurowa)
+        self.tylko_pudelko.setVisible(self.sesja.rurowa or self.sesja.szufladowa)
         super().odswiez()
         f = self.faktura
         for kod, k in self.kafelki.items():

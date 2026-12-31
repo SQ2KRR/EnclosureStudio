@@ -34,6 +34,8 @@ class Ocena:
 
 def ocen(plan):
     """Lista ocen, także tych dobrych: użytkownik ma widzieć, co zostało sprawdzone."""
+    if plan.szafka:
+        return [o for q in plan.szafka.pietra for o in ocen(q.plan)]
     wynik = []
     for kontrola in (_wtyczki, _w_srodku, _dlawiki, _anteny, _wkretak):
         wynik += kontrola(plan)

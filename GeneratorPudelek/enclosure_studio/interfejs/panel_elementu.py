@@ -4,7 +4,7 @@ import os
 
 from ..dokument import eksport, srodowisko
 from ..rdzen import biblioteka as bib
-from ..rdzen import gniazdo_anteny, klapka, mocowania, na_wprost, projekt as pr, przewody, przycisk, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
+from ..rdzen import gniazdo_anteny, klapka, mocowania, na_wprost, pietra, projekt as pr, przewody, przycisk, uklad_pieter, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.rura_wnetrze import NIEDOSTEPNE
 from ..rdzen.przestrzen import NAZWY_POSTAW, NAZWY_SCIAN
@@ -20,14 +20,27 @@ from enclosure_studio.jezyk import T, znak
 FILTR_ZLACZA = T("Złącze anteny (*.json)")
 MONTAZ = {"dno": T("na dnie"), "pokrywa": T("na pokrywie"), "x-": T("na lewej ściance"), "x+": T("na prawej ściance"),
           "y-": T("na przedniej ściance"), "y+": T("na tylnej ściance")}
-NAZWY_TRYBOW = {"okno": {"auto": T("Okno w pokrywie"), "brak": T("Bez okna")}, "dostep": {"auto": T("Otwór na wkrętak"), "przycisk": T("Drukowany przycisk"), "brak": T("Bez otworu")}}
+NAZWY_TRYBOW = {"okno": {"auto": T("Okno na ekran"), "brak": T("Bez okna")}, "dostep": {"auto": T("Otwór na wkrętak"), "przycisk": T("Drukowany przycisk"), "brak": T("Bez otworu")}}
 TRYBY_CZUJNIKA = {"auto": T("Otwór na czujnik"), "brak": T("Bez otworu")}
 TRYBY_BOCZNE = {"dlawik": {"auto": T("Gwintowany otwór"), "brak": T("Bez otworu")}, "regulacja": {"auto": T("Otwór na wkrętak"), "brak": T("Bez otworu")}}
 PRZEZNACZENIA = {"dlawik_pg": T("Przewód: dławik PG"), "dlawik_m": T("Przewód: dławik metryczny"), "gniazdo_anteny_g12": T("Wyjście antenowe (G 1/2)"), "sma_panelowe": T("Gniazdo SMA"), "gniazdo_gwintowane": T("Gniazdo na nakrętkę (N, BNC, GX, M)")}
 MIEJSCA_STEROWANIA = {"pokrywa": T("w pokrywie"), "y-": T("w przedniej ściance"), "y+": T("w tylnej ściance"), "x-": T("w lewej ściance"), "x+": T("w prawej ściance")}
+NA_SCIANIE_SZUFLADY = {"y-": T("na czole"), "y+": T("na tylnym boku szuflady"), "x-": T("na lewym boku szuflady"), "x+": T("na prawym boku szuflady")}
+W_SCIANIE_SZUFLADY = {"y-": T("w czole"), "y+": T("z tyłu szuflady"), "x-": T("w lewym boku szuflady"), "x+": T("w prawym boku szuflady")}
 MIEJSCA_W_RURZE = {"x-": T("w lewym dekielku"), "x+": T("w prawym dekielku"), "pokrywa": T("na boku, z góry"), "y-": T("na boku, z przodu"), "y+": T("na boku, z tyłu")}
 BLOKADY = {"pozycja": T("Położenie"), "kat": T("Obrót"), "wysokosc": T("Wysokość"), "zlacza": T("Ścianki złączy")}
 WYROWNANIA = (("lewo", T("Lewe")), ("srodek_x", T("Oś X")), ("prawo", T("Prawe")), ("dol", T("Dolne")), ("srodek_y", T("Oś Y")), ("gora", T("Górne")))
+
+
+def _strony_szuflady(sesja, opisy):
+    """Nazwy boków szuflady przypisane do ścianek projektu; czoło jest zawsze pierwsze, bo tam złącza są najwygodniejsze."""
+    return {pietra.sciana_swiata(sesja.projekt, bok): opis for bok, opis in opisy.items()}
+
+
+def wybor_pietra(sesja, nr):
+    lista = Lista({str(n): pietra.opis(sesja.projekt, n) for n in range(1, pietra.ile(sesja.projekt) + 1)}, str(nr))
+    lista.wybrano.connect(lambda v: int(v) != nr and sesja.przenies_na_pietro(int(v)))
+    return wiersz(T("Szuflada nr"), lista, "pietro_elementu")
 
 
 def wybor_wyprowadzenia(sesja, e, z):
@@ -43,6 +56,8 @@ def wybor_scianki(sesja, e, z, biezaca):
     if sesja.rurowa:
         # Złącze płytki wychodzi tylko przez dekielek, a dławik może też stanąć na boku.
         opcje = {b: MIEJSCA_W_RURZE[b] for b in (BOCZNE if z.get("panelowe") else ("x-", "x+"))}
+    elif sesja.szufladowa:
+        opcje = _strony_szuflady(sesja, W_SCIANIE_SZUFLADY)
     lista = Lista(opcje, biezaca)
     lista.setEnabled(not (e["blokady"].get("kat") or e["blokady"].get("zlacza")))
     lista.wybrano.connect(lambda v: sesja.ustaw_sciane_zlacza(e["id"], z["id"], v))
@@ -51,7 +66,8 @@ def wybor_scianki(sesja, e, z, biezaca):
 
 def wybor_miejsca(sesja, e, z):
     """Pokrętło, przycisk albo antena siedzi w pokrywie lub w ściance; jeden wybór zmienia i montaż, i ułożenie."""
-    miejsce = Lista(MIEJSCA_W_RURZE if sesja.rurowa else MIEJSCA_STEROWANIA, z.sciana if z else "pokrywa")
+    opcje = MIEJSCA_W_RURZE if sesja.rurowa else _strony_szuflady(sesja, W_SCIANIE_SZUFLADY) if sesja.szufladowa else MIEJSCA_STEROWANIA
+    miejsce = Lista(opcje, z.sciana if z else "pokrywa")
     miejsce.setEnabled(not e["blokady"].get("pozycja"))
     miejsce.wybrano.connect(lambda v: sesja.przenies_sterowanie(e["id"], v))
     return miejsce
@@ -116,7 +132,8 @@ class PanelElementu(QtWidgets.QWidget):
         zaznaczone = self.sesja.zaznaczone_elementy
         definicje = self.sesja.projekt["definicje"]
         stan = [str({k: v for k, v in e.items() if k not in ("x", "y", "z", "kat")}) + str(definicje[e["typ"]]) for e in zaznaczone]
-        return (tuple(self.sesja.zaznaczenie), tuple(stan), len(self.sesja.projekt["elementy"]), str(self.sesja.projekt["przewody"]))
+        szafka = (pietra.ile(self.sesja.projekt), str(self.sesja.projekt["pietra"])) if self.sesja.szufladowa else None
+        return (tuple(self.sesja.zaznaczenie), tuple(stan), len(self.sesja.projekt["elementy"]), str(self.sesja.projekt["przewody"]), szafka, self.sesja.projekt["parametry"]["ksztalt"])
 
     def zbuduj(self):
         self.pokazany, self.pozycje, self.zlacza = self._klucz(), {}, {}
@@ -181,10 +198,13 @@ class PanelElementu(QtWidgets.QWidget):
         nazwa = dymek(QtWidgets.QLineEdit(p["nazwa"]), podp("nazwa_przewodu"))
         nazwa.editingFinished.connect(lambda: self.sesja.zmien(lambda _: p.update(nazwa=nazwa.text())))
         self.tresc.addWidget(nazwa)
-        punkty = przewody.trasa(p, self.sesja.plan.umieszczone) if self.sesja.plan else None
+        # W złożonej szafce przewód między piętrami ma już trasę przez szyb i zapas na wysunięcie szuflady.
+        calosc = self.sesja.calosc
+        trasa = next((q for q in calosc.projekt["przewody"] if q["id"] == p["id"]), p) if calosc else p
+        punkty = przewody.trasa(trasa, calosc.umieszczone) if calosc else None
         if punkty:
-            dlugosc, _ = przewody.ocen(p, punkty)
-            self.tresc.addWidget(etykieta(T("Długość do odcięcia: {0:.0f} mm (z zapasem {1:g} mm)").format(dlugosc, p['zapas']), "drugi", True))
+            dlugosc, _ = przewody.ocen(trasa, punkty)
+            self.tresc.addWidget(etykieta(T("Długość do odcięcia: {0:.0f} mm (z zapasem {1:g} mm)").format(dlugosc, round(trasa['zapas'])), "drugi", True))
         for klucz, opis, od, do in (("srednica", T("Średnica wiązki"), 0.5, 15), ("promien", T("Promień gięcia"), 1, 60), ("zapas", T("Zapas montażowy"), 0, 100)):
             liczba = Liczba(od, do, p[klucz])
             liczba.valueChanged.connect(lambda v, k=klucz: self.sesja.zmien(lambda _: p.update({k: v})))
@@ -243,6 +263,8 @@ class PanelElementu(QtWidgets.QWidget):
                 self._zlacza(e, [z for z in d["zlacza"] if z not in diody])
             if diody:
                 self.tresc.addWidget(SekcjaDiod(self.sesja, self.styl, e, diody, self.osobne_diody, self.zbuduj))
+        if self.sesja.szufladowa:
+            self._do_innej_szuflady(e)
         self._wymiary(e, d)
         if d.get("uwagi"):
             s = Sekcja(T("Uwagi o podzespole"), False)
@@ -250,6 +272,17 @@ class PanelElementu(QtWidgets.QWidget):
                 s.dodaj(Komunikat(self.styl, "informacja", u))
             self.tresc.addWidget(s)
         self.tresc.addLayout(poziom(guzik(T("Powiel"), self.sesja.powiel, podpowiedz=podp("powiel")), guzik(T("Usuń"), self.sesja.usun_zaznaczone, podpowiedz=podp("usun"))))
+
+    def _do_innej_szuflady(self, e):
+        """Na planszy widać jedną szufladę, więc drugi koniec przewodu wybiera się z listy."""
+        projekt = self.sesja.projekt
+        inne = {q["id"]: f"{pietra.pietro(projekt, q)}: {q['nazwa']}" for q in projekt["elementy"]
+                if pietra.pietro(projekt, q) != pietra.pietro(projekt, e) and projekt["definicje"][q["typ"]].get("przylacza")}
+        if not inne or not projekt["definicje"][e["typ"]].get("przylacza"):
+            return
+        lista = Lista(inne)
+        self.tresc.addWidget(Sekcja(T("Przewód do innej szuflady"), False).dodaj(
+            wiersz(T("Drugi koniec"), lista, "przewod_do_szuflady"), guzik(T("Połącz przewodem"), lambda: self._polacz([e, self.sesja.element(lista.currentData())]), podpowiedz=podp("przewod_do_szuflady"))))
 
     def _wymiana(self, e, d):
         zamienniki = {q["id"]: q["nazwa"] for q in self.sesja.biblioteka.podzespoly.values()
@@ -302,6 +335,8 @@ class PanelElementu(QtWidgets.QWidget):
 
     def _polozenie(self, e):
         s = Sekcja(T("Położenie"))
+        if self.sesja.szufladowa:
+            s.dodaj(wybor_pietra(self.sesja, pietra.pietro(self.sesja.projekt, e)))
         opis_z = T("Od szuflady") if self.sesja.rurowa else T("Od pokrywy") if e["montaz"] == "pokrywa" else T("Od dna")
         for pole, opis, blokada in (("x", T("X środka"), "pozycja"), ("y", T("Y środka"), "pozycja"), ("z", opis_z, "wysokosc"), ("kat", T("Obrót"), "kat")):
             stopnie = pole == "kat"
@@ -384,7 +419,7 @@ class PanelElementu(QtWidgets.QWidget):
         if self.sesja.rurowa:
             self._montaz_w_rurze(s, e, d, m)
             return
-        montaz = Lista(MONTAZ, e["montaz"])
+        montaz = Lista({"dno": MONTAZ["dno"], **_strony_szuflady(self.sesja, NA_SCIANIE_SZUFLADY)} if self.sesja.szufladowa else MONTAZ, e["montaz"])
         montaz.wybrano.connect(lambda v: self._zmien_montaz(e, v))
         postawa = Lista(NAZWY_POSTAW, e["postawa"])
         postawa.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e.update(postawa=v)))
@@ -395,7 +430,7 @@ class PanelElementu(QtWidgets.QWidget):
             wkret = Lista(do_wyboru(self.sesja.projekt["wkrety"], m.get("wkret")), m.get("wkret"))
             wkret.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(wkret=v)))
             s.dodaj(wiersz(T("Wkręt"), wkret, "wkret"), *self._opis_wkretow(e))
-        if any(z.get("rodzaj") == "okno" for z in d.get("zlacza", [])):
+        if any(z.get("rodzaj") == "okno" for z in d.get("zlacza", [])) and not self.sesja.szufladowa:
             dopasuj = dymek(QtWidgets.QCheckBox(T("Dopasuj słupki dna do okna pokrywy")), podp("dopasuj_okno"))
             dopasuj.setChecked(bool(e["mocowanie"].get("dopasuj_okno")))
             dopasuj.setEnabled(e["montaz"] == "dno")
@@ -420,6 +455,13 @@ class PanelElementu(QtWidgets.QWidget):
         self.tresc.addWidget(s)
 
     def _zmien_montaz(self, e, montaz):
+        d = self.sesja.projekt["definicje"][e["typ"]]
+        okno = next((z["id"] for z in d.get("zlacza", []) if z["rodzaj"] == "okno"), None)
+        if okno and montaz in BOCZNE:
+            # Ekran ma patrzeć przez ściankę, więc razem z montażem zmienia się ułożenie i położenie.
+            self.sesja.zmien(lambda _: uklad_pieter.postaw_ekran(d, e, okno, montaz), ostatecznie=False)
+            self.sesja.dosun_do_sciany(e["id"], okno)
+            return
         def zmiana(_):
             e["montaz"] = montaz
             if montaz != "pokrywa" and {**self.sesja.projekt["definicje"][e["typ"]]["mocowanie"], **e["mocowanie"]}["rodzaj"] in mocowania.PRZY_POKRYWIE:

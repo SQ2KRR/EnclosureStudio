@@ -19,6 +19,7 @@ PROMIEN_KOLNIERZA_MIN = 1.0
 OMIJA_RADIATOR = (T("ucho śruby"), T("ucho montażowe"), T("osłona złącza"), T("kołnierz złącza"), T("kołnierz dławika"), T("pole anteny"))
 PRZEBIEGI = 5            # w praktyce wystarczają dwa lub trzy
 LUZ_POD_WSPORNIKIEM = 0.3
+BEZ_ZAKLADKI = ("wsuwana", "brak")      # „brak” to szuflada szafki: pudełko otwarte od góry
 NAJNIZEJ_UCHO = 18.5     # wysokość krótkiego ucha ze skosem dla wkręta długości 10 mm
 
 
@@ -46,6 +47,7 @@ class Plan:
     wkrety_szuflady: list = field(default_factory=list)      # wkręty łączące szufladę z dekielkiem
 
     rura = None                                     # wymiary obudowy rurowej; None w prostokątnej
+    szafka = None                                   # wymiary szafki z szufladami; None w pozostałych obudowach
 
     @property
     def p(self):
@@ -72,7 +74,7 @@ class Plan:
     def _ramka_nad_pokrywa(self):
         if self.oprawy:
             return max(o.podest + o.wysokosc for o in self.oprawy.values())
-        ma_ramke = self.p["ramka_okna"] and any(z.rodzaj == "okno" and z.otwarte for z in self.zlacza())
+        ma_ramke = self.p["ramka_okna"] and any(z.rodzaj == "okno" and z.otwarte and z.sciana == "pokrywa" for z in self.zlacza())
         return self.p["ramka_okna_wys"] if ma_ramke else 0.0
 
     def _uszy_srub(self):
@@ -130,16 +132,21 @@ def zbuduj(projekt):
     if projekt["parametry"]["ksztalt"] == "rurowa":
         from . import rura      # tutaj, bo plan rury rozszerza klasę z tego modułu
         return rura.zbuduj(projekt)
-    w, umieszczone, moc, uwagi = _ustal_wnetrze(projekt)
+    if projekt["parametry"]["ksztalt"] == "szufladowa":
+        from . import szafka    # z tego samego powodu; sama szafka buduje tym modułem każdą szufladę
+        return szafka.zbuduj(projekt)
+    w, umieszczone, moc, uwagi = ustal_wnetrze(projekt)
     plan = Plan(projekt, w, umieszczone, moc, uwagi=uwagi + [(a, "", b) for a, b in w.uwagi])
     _brzeg(plan)
     for budowa in (_dodaj_mocowania, _krawedzie_podstawowe, _wyprowadzenia, _ramki_szybek, _pokrywa_na_wkrety, _pokrywa_na_zaczepy, _pokrywa_wsuwana,
                    _krawedzie, _dlawiki, _gniazda_anten, _przyciski, _diody, _napis, _wentylacja, _zebra, _oslony, _kolnierze_zlaczy, _uszy_montazowe, _radiator, _stopki_slupkow, _ocen_uszczelke):
+        if projekt["parametry"]["rodzaj_pokrywy"] == "brak" and budowa in (_ramki_szybek, _przyciski, _diody, _napis):
+            continue      # szuflada nie ma pokrywy
         budowa(plan)
     return plan
 
 
-def _ustal_wnetrze(projekt):
+def ustal_wnetrze(projekt):
     """Wnętrze i mocowania zależą od siebie nawzajem, więc liczymy je na przemian, aż przestaną się zmieniać."""
     wstepne, bryly, podniesienie = umiesc_wszystkie(projekt), [], 0.0
     for _ in range(PRZEBIEGI):
@@ -180,7 +187,7 @@ def _brak_wysokosci(umieszczone, moc):
 def _zaczepy_w_zakladce(projekt, moc, w):
     """O ile podnieść pokrywę, żeby jej zakładka nie odcięła czubka zaczepu zrośniętego ze ścianką."""
     p = projekt["parametry"]
-    if p["uszczelnienie"] or p["rodzaj_pokrywy"] == "wsuwana":
+    if p["uszczelnienie"] or p["rodzaj_pokrywy"] in BEZ_ZAKLADKI:
         return 0.0
     przy_sciance = [b for m in moc.values() for k in m.ksztalty if k.czesc == "korpus" and k.opis == "zaczep" for b in [k.bryla()]
                     if b.dol[0] < w.x0 or b.dol[1] < w.y0 or b.gora[0] > w.x1 or b.gora[1] > w.y1]
@@ -222,7 +229,7 @@ def _brzeg(plan):
     plan.r_wew = wnetrze.promien_wnetrza(p, plan.wnetrze, plan.umieszczone)
     plan.pas = p["sciana"]
     if not p["uszczelnienie"]:
-        if p["sciana"] / 2 - p["luz_zakladki"] < 0.8 - 1e-6 and p["rodzaj_pokrywy"] != "wsuwana":
+        if p["sciana"] / 2 - p["luz_zakladki"] < 0.8 - 1e-6 and p["rodzaj_pokrywy"] not in BEZ_ZAKLADKI:
             plan.uwagi.append(("ostrzezenie", "", T("zakładka pokrywy jest cieńsza niż 0,8 mm; pogrub ściankę do co najmniej 2 mm")))
         return
     plan.pas, plan.os_rowka = styk.pas(p), styk.os_rowka(p)
@@ -269,7 +276,7 @@ def _wyprowadzenia(plan):
         plan.uwagi += [(poziom, z.element, tresc) for poziom, tresc in uwagi]
         if not ksztalty:
             continue
-        if z.rodzaj == "okno" and p["szybka"] and not oprawa.uzywana(p):
+        if z.rodzaj == "okno" and z.sciana == "pokrywa" and p["szybka"] and not oprawa.uzywana(p):
             plan.ksztalty += wyprowadzenia.szybka(p, z, granice)
         if z.tryb == "zatyczka" and z.sciana in BOCZNE:
             plan.ksztalty += wyprowadzenia.zatyczka(p, z, granice)
@@ -586,7 +593,7 @@ def _przeszkody_scianki(plan, sciana, i, zapas):
     return wynik
 
 
-def _pozycje(od, do, krok, zakazane, polowa):
+def pozycje(od, do, krok, zakazane, polowa):
     ile = int((do - od) / krok + 1e-9)
     start = (od + do) / 2 - ile * krok / 2
     pozycje = [start + n * krok for n in range(ile + 1)]
@@ -604,7 +611,7 @@ def _szczeliny_scianki(plan, sciana):
     lico, znak = _lico(plan, sciana), SCIANY[sciana][1 - i]
     zakazane = _przeszkody_scianki(plan, sciana, i, 1.0)
     margines = plan.r_wew + 4
-    for s in _pozycje(a0 + margines, a1 - margines, p["szczelina_szer"] + p["szczelina_odstep"], zakazane, p["szczelina_szer"] / 2):
+    for s in pozycje(a0 + margines, a1 - margines, p["szczelina_szer"] + p["szczelina_odstep"], zakazane, p["szczelina_szer"] / 2):
         od, do = sorted((lico - znak, lico + znak * (p["sciana"] + 4)))
         osie = ((0, 1, 0), (0, 0, 1), (1, 0, 0)) if i == 1 else ((0, 0, 1), (1, 0, 0), (0, 1, 0))
         u = Uklad(tuple(tuple(osie[k][n] for k in range(3)) for n in range(3)))
@@ -619,8 +626,8 @@ def _szczeliny_pokrywy(plan):
     zajete = [k.bryla() for k in plan.ksztalty if k.czesc == "pokrywa"]
     zajete += [b2 for u in plan.umieszczone.values() if u.na_pokrywie for b2 in u.bryly]
     zajete.append(prostokat_napisu(plan))
-    for y in _pozycje(w.y0 + 5, w.y1 - 5, p["szczelina_szer"] + p["szczelina_odstep"], [], b):
-        for x in _pozycje(w.x0 + 5 + dl / 2, w.x1 - 5 - dl / 2, dl + 4, [], 0):
+    for y in pozycje(w.y0 + 5, w.y1 - 5, p["szczelina_szer"] + p["szczelina_odstep"], [], b):
+        for x in pozycje(w.x0 + 5 + dl / 2, w.x1 - 5 - dl / 2, dl + 4, [], 0):
             if any(z and z.dol[0] < x + dl / 2 + 2 and z.gora[0] > x - dl / 2 - 2 and z.dol[1] < y + b + 2 and z.gora[1] > y - b - 2 for z in zajete):
                 continue
             plan.ksztalty.append(pudlo("pokrywa", OTWOR, x - dl / 2, y - b, x + dl / 2, y + b, w.h - 5, w.h + p["pokrywa"] + 1,
@@ -734,7 +741,7 @@ def _zebra(plan):
         margines = 14.0 if p["narozniki_tpu"] else plan.r_wew + 2
         lico, znak = _lico(plan, sciana), SCIANY[sciana][1 - i]
         n0, n1 = sorted((lico + znak * (p["sciana"] - 0.4), lico + znak * (p["sciana"] + p["zebro_wys"])))
-        for s in _pozycje(a0 + margines, a1 - margines, p["zebro_rozstaw"], zakazane, b):
+        for s in pozycje(a0 + margines, a1 - margines, p["zebro_rozstaw"], zakazane, b):
             prost = (s - b, n0, s + b, n1) if i == 0 else (n0, s - b, n1, s + b)
             plan.ksztalty.append(pudlo("korpus", DODAJ, *prost, -p["dno"] + plan.krawedz_dna, gora, SWIAT, T("żebro")))
 

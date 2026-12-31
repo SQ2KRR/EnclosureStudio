@@ -6,7 +6,7 @@ płytki zawsze przesuwa też jej wyprowadzenie.
 
 from . import dioda, gniazdo_anteny, klapka, oprawa, pancerz, przycisk, sterowanie, uszczelka_zlacza, uszczelki_otworow
 from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
-from .przestrzen import SCIANY, Uklad, iloczyn, uklad_osi, wektorowy
+from .przestrzen import BOCZNE, SCIANY, Uklad, iloczyn, uklad_osi, wektorowy
 from enclosure_studio.jezyk import T
 
 LUZ_OTWORU = 0.3
@@ -49,8 +49,8 @@ def licowania(z, granice, grubosc):
 
 def otwory(p, z, granice, wkrety=None, zlacza=()):
     """Kształty wycinane dla jednego złącza oraz uwagi (poziom, treść). `zlacza` to wszystkie złącza obudowy: sąsiedni mankiet może się nie zmieścić."""
-    if not z.otwarte:
-        return [], []
+    if not z.otwarte or z.sciana == "pokrywa" and p["rodzaj_pokrywy"] == "brak":
+        return [], []      # nad szufladą nie ma pokrywy, w której dałoby się coś wyciąć
     if z.sciana is None:
         return [], [("blad", T("{0}: złącze nie jest skierowane prostopadle do ścianki").format(z.nazwa))]
     if z.rodzaj == "okno":
@@ -66,6 +66,11 @@ def otwory(p, z, granice, wkrety=None, zlacza=()):
         czesc, grubosc = _czesc_i_grubosc(p, z)
         return _sterowanie(p, z, *licowania(z, granice, grubosc), czesc, uklad_zlacza(z))
     return _zlacze(p, z, granice, zlacza)
+
+
+def otwor_na_wtyczke(z, od, do):
+    """Przejście na całą wtyczkę przez następną ściankę, np. bok szafki, w której siedzi szuflada."""
+    return _profil("korpus", OTWOR, z.wtyczka or z.gniazdo, 2 * LUZ_WTYCZKI, od, do, uklad_zlacza(z), T("{0}: przelot").format(z.nazwa), z.element)
 
 
 def _sterowanie(p, z, wew, zew, czesc, u):
@@ -127,7 +132,10 @@ def _z_pierscieniem(z, ksztalty, uwagi, wew, zew, u):
 
 
 def _dostep(p, z, granice, wkrety=None, zlacza=()):
-    """Mały otwór w pokrywie nad przyciskiem, na cienki wkrętak lub spinacz."""
+    """Mały otwór w pokrywie nad przyciskiem, na cienki wkrętak lub spinacz; w ściance i w czole szuflady zwykły otwór, np. na czujnik."""
+    if z.sciana in BOCZNE:
+        wew, zew = licowania(z, granice, p["sciana"])
+        return [_profil("korpus", OTWOR, z.gniazdo, p["kompensacja_otworow"] / 2, wew - 1, zew + WYJSCIE, uklad_zlacza(z), T("{0}: otwór").format(z.nazwa), z.element)], []
     if z.sciana != "pokrywa":
         return [], [("blad", T("{0}: przycisk nie jest zwrócony do pokrywy").format(z.nazwa))]
     wew, zew = licowania(z, granice, p["pokrywa"])
@@ -153,9 +161,20 @@ def _uwagi_polozenia(z, wew):
     return []
 
 
+def _okno_w_sciance(p, z, granice):
+    """Okno w ściance bocznej albo w czole szuflady: samo wycięcie ze skosem, bez szybki, bo na cienkiej ściance nie ma dla niej miejsca."""
+    wew, zew = licowania(z, granice, p["sciana"])
+    u, m, faza = uklad_zlacza(z), margines_okna(p, z), min(p["sciana"] * 0.5, 1.2)
+    ksztalty = [_profil("korpus", OTWOR, z.gniazdo, m, wew - 0.5, zew + WYJSCIE, u, T("{0}: okno").format(z.nazwa), z.element),
+                _profil("korpus", OTWOR, z.gniazdo, m, zew - faza, zew + 0.001, u, T("faza okna"), z.element, faza)]
+    return ksztalty, _uwagi_polozenia(z, wew)
+
+
 def _okno(p, z, granice):
+    if z.sciana in BOCZNE:
+        return _okno_w_sciance(p, z, granice)
     if z.sciana != "pokrywa":
-        return [], [("blad", T("{0}: wyświetlacz musi patrzeć w pokrywę").format(z.nazwa))]
+        return [], [("blad", T("{0}: wyświetlacz musi patrzeć w pokrywę albo w ściankę").format(z.nazwa))]
     wew, zew = licowania(z, granice, p["pokrywa"])
     uwagi = []
     if wew < z.sciana_od_czola - 0.05:

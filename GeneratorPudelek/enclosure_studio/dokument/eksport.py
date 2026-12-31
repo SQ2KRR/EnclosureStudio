@@ -7,7 +7,7 @@ import FreeCAD as App
 import Part
 
 from .. import NAZWA, WERSJA
-from ..bryly import rura, uszczelki, zespol as zs
+from ..bryly import rura, szafka, uszczelki, zespol as zs
 from ..bryly.prymitywy import granice, polozenie
 from ..rdzen import montaz, radiator, styk, walidacja
 from ..rdzen import projekt as pr
@@ -50,7 +50,7 @@ def orientacja_pokrywy(plan, z_faktura):
 
 def obrot_druku(klucz, bryla, plan=None, z_faktura=False):
     """Obrót części do położenia na stole drukarki."""
-    w_dol = rura.obrot_do_druku(plan, klucz) if plan and plan.rura else None
+    w_dol = rura.obrot_do_druku(plan, klucz) if plan and plan.rura else szafka.obrot_do_druku(plan, klucz) if plan and plan.szafka else None
     if w_dol:
         return App.Rotation(w_dol, W(0, 0, -1))
     if klucz.startswith(("zatyczka", "klapka", "podkladka", "uszczelka_zlacza")):

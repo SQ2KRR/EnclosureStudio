@@ -188,7 +188,14 @@ def _rada(k, polaczenie):
         return ""
     if k.rama.podstawa == "pokrywa":
         return f"; wybierz „{NAZWY['wsporniki']}”"
+    if k.rama.podstawa in BOCZNE:
+        return T("; pogrub ściankę do {0:g} mm").format(grubosc_na_wkret(k.p, polaczenie))
     return T("; zwiększ odstęp płytki do {0:g} mm").format(math.ceil((k.rama.e['z'] + polaczenie.brak) * 10 - 1e-6) / 10)
+
+
+def grubosc_na_wkret(p, polaczenie):
+    """Ścianka, przy której wkręt płytki stojącej przy niej już jej nie przebije."""
+    return math.ceil((p["sciana"] + polaczenie.brak) * 10 - 1e-6) / 10
 
 
 def sprawdz_otwor_plytki(wynik, wkret, srednica):
@@ -619,12 +626,35 @@ def _pionowe(k):
     # Na drugim krótkim boku na dnie stoi przeciwny koniec płytki, więc wysokość liczy się od niego.
     koniec = r.dl if e["postawa"] == "na_drugim_krotkim_boku" else None
     dol = -(r.uklad.punkt((koniec or 0.0, 0, 0))[2] + ZAGLEBIENIE)
-    for a0 in (0.5, dlugosc - 6.5):
-        for z0, z1 in ((r.z0 - luz - 2.0, r.z0 - luz), (r.z1 + luz, r.z1 + luz + 2.0)):
-            wynik.ksztalty.append(_blok_pionowy(k, na_dlugim, koniec, a0, a0 + 6, dol, 3.0, z0, z1))
-        wynik.ksztalty.append(_blok_pionowy(k, na_dlugim, koniec, a0, a0 + 6, dol, 0.0, r.z0 - luz - 2.0, r.z1 + luz + 2.0))
-    wynik.uwagi.append(("informacja", T("górną krawędź stojącej płytki musi przytrzymać pokrywa lub drugi punkt podparcia")))
+
+    def blok(lewy, szer, gora, z0, z1):
+        """Prowadnica przy lewym albo prawym brzegu płytki; węższa stoi bliżej brzegu."""
+        a0 = szer / 12 if lewy else dlugosc - szer - szer / 12
+        return _blok_pionowy(k, na_dlugim, koniec, a0, a0 + szer, dol, gora, z0, z1)
+
+    z_tylu, z_przodu, tylko_dol = (r.z0 - luz - 2.0, r.z0 - luz), (r.z1 + luz, r.z1 + luz + 2.0), False
+    for lewy in (True, False):
+        tyl = _najwyzszy(k, r.szer if na_dlugim else r.dl, lambda szer, gora: blok(lewy, szer, gora, *z_tylu))
+        przod = _najwyzszy(k, r.szer if na_dlugim else r.dl, lambda szer, gora: blok(lewy, szer, gora, *z_przodu))
+        tylko_dol = tylko_dol or tyl is None
+        wynik.ksztalty += [tyl or blok(lewy, 6.0, 3.0, *z_tylu), *([przod] if przod else []), blok(lewy, 6.0, 0.0, z_tylu[0], z_przodu[1])]
+    if tylko_dol:
+        wynik.uwagi.append(("informacja", T("ma z tyłu elementy, więc prowadnice trzymają tylko dolną krawędź; zabezpiecz płytkę kroplą kleju albo przykręć ją do czoła")))
+    if k.p["rodzaj_pokrywy"] != "brak":
+        wynik.uwagi.append(("informacja", T("górną krawędź stojącej płytki musi przytrzymać pokrywa lub drugi punkt podparcia")))
     return wynik
+
+
+def _najwyzszy(k, wysokosc, blok):
+    """W szufladzie płytki nie dociska pokrywa, więc prowadnica sięga tak wysoko, jak pozwalają elementy płytki.
+
+    None znaczy, że nawet najniższa trafiłaby w element płytki. Od strony ekranu nic to nie szkodzi: przed wypadnięciem chroni ją czoło.
+    """
+    if k.p["rodzaj_pokrywy"] != "brak":
+        return blok(6.0, 3.0)
+    wlasne = [b for b in k.postac.bryly(k.rama.uklad) if b.rola in ("twarde", "przelotowe")]
+    kandydaci = (blok(szer, gora) for gora in (0.7 * wysokosc, 0.55 * wysokosc, 0.4 * wysokosc, 0.25 * wysokosc, 3.0) for szer in (6.0, 4.6))
+    return next((q for q in kandydaci if not any(zderzenie(q.bryla(), b, 0.3) for b in wlasne)), None)
 
 
 def _blok_pionowy(k, na_dlugim, koniec, a0, a1, b0, b1, z0, z1):

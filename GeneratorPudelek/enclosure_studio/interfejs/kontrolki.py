@@ -77,6 +77,13 @@ def guzik(tekst, akcja=None, rola="", podpowiedz="", wlacznik=False):
     return g
 
 
+def miejsce_na_pogrubienie(g):
+    """Wybrany przycisk ma grubsze litery. Szerokość musi być w arkuszu, bo styl okna nadpisuje setMinimumWidth."""
+    pismo = QtGui.QFont(g.font())
+    pismo.setBold(True)
+    return f"min-width: {QtGui.QFontMetrics(pismo).horizontalAdvance(g.text()) + 2}px;"
+
+
 def menu(rodzic, pozycje):
     """Menu z listy (nazwa, podpowiedź, akcja); None wstawia linię, a lista zamiast akcji otwiera podmenu."""
     m = QtWidgets.QMenu(rodzic)
@@ -315,8 +322,7 @@ class Wybor(QtWidgets.QWidget):
             g = guzik(opis, lambda k=klucz: self._klik(k), wlacznik=True)
             g.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
             if ciasny:
-                g.setStyleSheet("padding: 5px 7px;")
-                g.setMinimumWidth(g.fontMetrics().horizontalAdvance(opis) + 22)
+                g.setStyleSheet("padding: 5px;" + miejsce_na_pogrubienie(g))
             self.przyciski[klucz] = g
             siatka.addWidget(g, i // kolumny, i % kolumny)
         self.ustaw(biezaca)

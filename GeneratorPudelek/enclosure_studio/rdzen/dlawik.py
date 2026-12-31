@@ -36,7 +36,7 @@ def zarys(q):
 
 def wysuniecie(p, pas):
     """Kołnierz licuje z kołnierzem pokrywy, żeby klucz do dławika miał wolne miejsce."""
-    return max(pas - p["sciana"], MIN_WYSUNIECIE)
+    return 0.0 if p.get("plaski_przod") else max(pas - p["sciana"], MIN_WYSUNIECIE)
 
 
 def lico(p, pas):
@@ -69,8 +69,8 @@ def ksztalty(p, pas, z, wew, u):
     czolo, tyl = wew + lico(p, pas), wew - dlugosc_od_srodka(p, pas, q)
     wysun, wsun, zew = wysuniecie(p, pas), wew - tyl, wew + p["sciana"]
     rdzen, szczyt = q["gwint_rdzen"] / 2 + p["luz_gwintu"], q["gwint_sr"] / 2 + p["luz_gwintu"]
-    wynik = [
-        pryzmat("korpus", DODAJ, _osmiokat(promien_czola(q)), czolo, zew - 0.3, u, T("kołnierz dławika"), e, rozszerzenie=wysun + 0.3),
+    kolnierz = [pryzmat("korpus", DODAJ, _osmiokat(promien_czola(q)), czolo, zew - 0.3, u, T("kołnierz dławika"), e, rozszerzenie=wysun + 0.3)] if wysun else []
+    wynik = kolnierz + [
         walec("korpus", DODAJ, 0, 0, q["gwint_sr"] / 2 + SCIANKA_TULEI, tyl, wew + 0.3, u, T("tuleja dławika"), e, min(wsun, 4.0)),
         gwint("korpus", 0, 0, rdzen, szczyt, q["gwint_skok"], tyl - q["gwint_skok"], czolo + q["gwint_skok"], u, T("gwint {0}").format(z.nazwa), e, zarys(q)),
         walec("korpus", OTWOR, 0, 0, rdzen, tyl - 1, czolo + 1, u, T("rdzeń {0}").format(z.nazwa), e),

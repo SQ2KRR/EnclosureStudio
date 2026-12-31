@@ -3,7 +3,7 @@
 import os
 
 from ..dokument import eksport, srodowisko
-from ..rdzen import krawedzie, podpowiedzi, radiator, styk, uklad_rury, wkrety
+from ..rdzen import krawedzie, pietra, podpowiedzi, radiator, styk, szafka_korpus, uklad_rury, wkrety
 from ..rdzen import projekt as pr
 from ..rdzen import uszczelka as obl
 from ..rdzen.pismo import CZCIONKI
@@ -12,6 +12,7 @@ from .kontrolki import Komunikat, Lista, PoleParametru, Sekcja, Wybor, dymek, et
 from .okno_poprawek import OknoPoprawek
 from .panel_elementu import wiersz
 from .panel_rury import UstawieniaRury, sekcje_rury, wybor_ksztaltu
+from .panel_szafki import SekcjeSzafki, UstawieniaSzafki
 from .qt import QtWidgets
 from enclosure_studio.jezyk import T, znak
 
@@ -96,10 +97,10 @@ class PanelObudowy(StronaParametrow):
     def __init__(self, sesja, styl):
         super().__init__(sesja, styl)
         t, self.otwory, self.pudelkowe = self.tresc, {}, []
-        self.rura = UstawieniaRury(self, True)
-        t.addWidget(Sekcja(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura))
-        self.rurowe = sekcje_rury(self)
-        for s in self.rurowe:
+        self.rura, self.szafka = UstawieniaRury(self, True), UstawieniaSzafki(self, True)
+        t.addWidget(Sekcja(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka))
+        self.rurowe, self.szafkowe = sekcje_rury(self), SekcjeSzafki(self)
+        for s in self.rurowe + self.szafkowe.sekcje:
             t.addWidget(s)
         self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, opis=T("Profil obudowy"))
         self.profil.wybrano.connect(self._profil)
@@ -127,9 +128,12 @@ class PanelObudowy(StronaParametrow):
         self.napis.setPlaceholderText(T("Tekst na pokrywie"))
         self.napis.editingFinished.connect(self._napis)
         dymek(self.napis, podpowiedzi.tekst("napis"))
-        t.addWidget(Sekcja(T("Napis")).dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()}), self.pole("napis_wys"), self.pole("napis_gleb"),
-                                          self.pstryczek("napis_auto", T("Ustaw w wolnym miejscu")), etykieta(T("Napis można przeciągać na planszy w widoku z góry. Na rurze dostaje płaskie pole."), "trzeci", True)))
-        self._pudelkowa(Sekcja(T("Wentylacja"), False).dodaj(self.wybor("wentylacja", WENTYLACJA, 2), *(self.pole(n) for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep"))))
+        self.sekcja_napisu = Sekcja(T("Napis")).dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()}), self.pole("napis_wys"), self.pole("napis_gleb"),
+                                          self.pstryczek("napis_auto", T("Ustaw w wolnym miejscu")), etykieta(T("Napis można przeciągać na planszy w widoku z góry. Na rurze dostaje płaskie pole."), "trzeci", True))
+        t.addWidget(self.sekcja_napisu)
+        self.sekcja_wentylacji = Sekcja(T("Wentylacja"), False).dodaj(self.wybor("wentylacja", WENTYLACJA, 2), self.wybor("szafka_wentylacja", szafka_korpus.WENTYLACJA, 2),
+                                                                     *(self.pole(n) for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep")))
+        t.addWidget(self.sekcja_wentylacji)
         self._pudelkowa(Sekcja(T("Wzmocnienia"), False).dodaj(self.pstryczek("stopki_slupkow", T("Stopki u nasady słupków")), self.pole("stopka_wym"),
                                                        self.pstryczek("pachwiny_dna", T("Skos w narożu ścianki i dna")), self.pole("pachwina_wym"),
                                                        self.pstryczek("kolnierze_zlaczy", T("Pogrubienie wokół złączy")), self.pole("kolnierz_wys"),
@@ -139,16 +143,29 @@ class PanelObudowy(StronaParametrow):
         self._pudelkowa(Sekcja(T("Styl terenowy"), False).dodaj(etykieta(T("Naroża"), "drugi"), self.wybor("naroza", NAROZA), self.pstryczek("cokol", T("Cokół ze skosem")), self.pole("cokol_wys"),
                                                          self.pstryczek("ramka_okna", T("Ramka ochronna wokół ekranu")), self.pole("ramka_okna_wys"), self.pole("ramka_okna_szer"),
                                                          etykieta(T("Cały zestaw włącza profil „Terenowa”."), "trzeci", True)))
-        self._pudelkowa(Sekcja(T("Żebra jak w radiatorze"), False).dodaj(self.wybor("radiator", radiator.MIEJSCA, 2), *(self.pole(n) for n in ("radiator_wys", "radiator_gr", "radiator_przerwa")),
-                                                         etykieta(T("To wygląd i sztywność. Tworzywo słabo przewodzi ciepło, więc do chłodzenia włącz wentylację."), "trzeci", True)))
+        self.sekcja_radiatora = Sekcja(T("Żebra jak w radiatorze"), False).dodaj(self.wybor("radiator", radiator.MIEJSCA, 2), *(self.pole(n) for n in ("radiator_wys", "radiator_gr", "radiator_przerwa")),
+                                                         etykieta(T("To wygląd i sztywność. Tworzywo słabo przewodzi ciepło, więc do chłodzenia włącz wentylację."), "trzeci", True))
+        t.addWidget(self.sekcja_radiatora)
         t.addWidget(Sekcja(T("Dławiki kablowe"), False).dodaj(self.pole("luz_gwintu"), self.pstryczek("podkladki_dlawikow", T("Podkładka TPU pod kołnierz")), self.pole("podkladka_gr"),
                                                            etykieta(T("Dławik dodasz z biblioteki, z grupy „Złącza panelowe”. Rozmiar wybierzesz w zakładce Element."), "trzeci", True)))
         t.addWidget(Sekcja(T("Gniazdo anteny"), False).dodaj(self.pole("luz_anteny"), etykieta(T("Gniazdo G 1/2 dodasz z biblioteki albo zamienisz na nie dławik: zakładka Element, „Przeznaczenie”."), "trzeci", True)))
-        t.addWidget(Sekcja(T("Uszy do przykręcenia"), False).dodaj(self.wybor("uszy", USZY), self.pole("ucho_otwor")))
+        t.addWidget(Sekcja(T("Uszy do przykręcenia"), False).dodaj(self.wybor("uszy", USZY), self.wybor("szafka_mocowanie", szafka_korpus.MOCOWANIA, 2), self.pole("ucho_otwor")))
         self._pudelkowa(Sekcja(T("Wymiary narzucone"), False).dodaj(*(self.pole(n, suwak=False) for n in ("min_dx", "min_dy", "min_dz", "max_dx", "max_dy", "max_dz"))))
         t.addWidget(self._drukarka())
         t.addStretch(1)
         self.odswiez()
+
+    def _pokaz_zalezne(self):
+        """Szafka ma własne rodzaje wentylacji i uchwytów, ale wymiary szczelin i uszu są wspólne ze zwykłym pudełkiem."""
+        super()._pokaz_zalezne()
+        szufladowa, p = self.sesja.szufladowa, self.p
+        for w, tak in (("wentylacja", not szufladowa), ("szafka_wentylacja", szufladowa), ("uszy", not szufladowa), ("szafka_mocowanie", szufladowa)):
+            self.wybory[w].setVisible(tak)
+        if szufladowa:
+            szczeliny = p["szafka_wentylacja"] != "brak" or any(pietra.ustawienie(self.sesja.projekt, nr, "pietro_dno") == "azurowe" for nr in range(1, pietra.ile(self.sesja.projekt) + 1))
+            for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep"):
+                self.pola[n].setVisible(szczeliny)
+            self.pola["ucho_otwor"].setVisible(p["szafka_mocowanie"].startswith("uszy"))
 
     def _pudelkowa(self, sekcja):
         """Sekcja, która opisuje tylko pudełko i przy rurze znika."""
@@ -210,12 +227,17 @@ class PanelObudowy(StronaParametrow):
 
     def odswiez(self):
         super().odswiez()
-        rurowa = self.sesja.rurowa
+        rurowa, szufladowa = self.sesja.rurowa, self.sesja.szufladowa
         for s in self.pudelkowe:
-            s.setVisible(not rurowa)
+            s.setVisible(not rurowa and not szufladowa)
         for s in self.rurowe:
             s.setVisible(rurowa)
+        for s in (self.sekcja_wentylacji, self.sekcja_radiatora):
+            s.setVisible(not rurowa)
+        self.sekcja_napisu.setVisible(not szufladowa)
         self.rura.odswiez()
+        self.szafka.odswiez()
+        self.szafkowe.odswiez()
         self.profil.ustaw(self.sesja.projekt["profil"])
         self.tolerancje.ustaw(self._biezaca_tolerancja())
         w = self.sesja.projekt["wkrety"].get(self.p["wkret_pokrywy"])
@@ -327,9 +349,13 @@ class PanelUszczelki(StronaParametrow):
         self.wlacz.setChecked(self.p["uszczelnienie"])
         self.wlacz.setText(T("Uszczelki dekielków i złączy") if self.sesja.rurowa else T("Uszczelka między korpusem a pokrywą"))
         for s in self.pudelkowe:
-            s.setVisible(not self.sesja.rurowa)
+            s.setVisible(not self.sesja.rurowa and not self.sesja.szufladowa)
+        self.wlacz.setVisible(not self.sesja.szufladowa)
         self.zapisz_tpu.setEnabled(self.p["uszczelnienie"])
         oproznij(self.wynik)
+        if self.sesja.szufladowa:
+            self.wynik.addWidget(etykieta(T("Obudowy z szufladami nie da się uszczelnić. Do pracy na deszczu wybierz pudełko albo rurę."), "drugi", True))
+            return
         if self.sesja.rurowa:
             self._wynik_rury()
             return

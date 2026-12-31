@@ -7,7 +7,7 @@ a wkrętak potrzebuje wolnego słupa nad łbem wkręta.
 from collections import Counter
 from dataclasses import dataclass
 
-from . import dekielek, dioda, gniazdo_anteny, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
+from . import dekielek, dioda, gniazdo_anteny, pietra, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
 from .przestrzen import BOCZNE, Bryla, pudlo_swiata, zderzenie
 from enclosure_studio.jezyk import T, znak
 
@@ -71,6 +71,8 @@ def kroki(plan):
     """Czytelna instrukcja montażu; demontaż to te same kroki od końca."""
     if plan.rura:
         return _kroki_rury(plan)
+    if plan.szafka:
+        return _kroki_szafki(plan)
     porzadek, _ = kolejnosc(plan)
     # Zworki i potencjometr przetwornicy ustawia się na stole, zanim cokolwiek jest do niej podłączone.
     wynik = _wkladki(plan) + [Krok(tytul, opis, ident) for ident, tytul, opis in zasilanie.ustawienia(plan)]
@@ -93,7 +95,40 @@ def kroki(plan):
     wynik += _kroki_przyciskow(plan) + _kroki_diod(plan) + _kroki_szybek(plan)
     if plan.p["uszczelnienie"]:
         wynik.append(Krok(T("Ułóż uszczelkę TPU w rowku"), T("Bez naciągania, płaskim spodem do dna rowka.")))
-    return wynik + [_krok_pokrywy(plan)]
+    return wynik + ([_krok_pokrywy(plan)] if plan.p["rodzaj_pokrywy"] != "brak" else [])
+
+
+def _kroki_szafki(plan):
+    """Każdą szufladę składa się na stole, a dopiero gotowe wsuwa do szafki i łączy przewodami."""
+    p, wynik = plan.p, []
+    for q in plan.szafka.pietra:
+        gdzie = pietra.opis(plan.projekt, q.nr)
+        wynik += [_krok_w_szufladzie(plan, q, gdzie, k) for k in kroki(q.plan)]
+        if f"uchwyt_{q.nr}" in plan.czesci():
+            wynik.append(Krok(T("{0}: przykręć gałkę").format(gdzie), T("Śruba od środka szuflady, przez czoło w gałkę.")))
+    wynik += [Krok(T("Przeciągnij przewód między szufladami: {0}").format(k["nazwa"]), T("Przez przepust szuflady i szyb. Zostaw tyle zapasu, żeby szufladę dało się wysunąć bez odłączania.")) for k in pietra.miedzy_pietrami(plan.projekt)]
+    zatrzask = not plan.szafka.wspolna and any(q.u("pietro_blokada") == "zatrzask" for q in plan.szafka.pietra)
+    wynik.append(Krok(T("Wsuń szuflady do obudowy"), T("Przewody ułóż za szufladami, żeby żaden nie wszedł w prowadnicę. Za pierwszym razem dociśnij, aż garby na bokach przeskoczą do rowków.") if zatrzask else T("Przewody ułóż za szufladami, żeby żaden nie wszedł w prowadnicę.")))
+    for q in plan.szafka.pietra:
+        if q.kostka:
+            wynik.append(Krok(T("Zablokuj szufladę {0}: 1× {1}").format(q.nr, q.kostka[3]["nazwa"]), T("Z prawej strony obudowy.") if q.kostka[0] == "x+" else T("Z lewej strony obudowy.")))
+    if plan.szafka.sruby:
+        wynik.append(Krok(T("Przykręć pokrywę: {0}× {1}").format(len(plan.szafka.sruby), plan.szafka.sruby[0]["nazwa"]), T("Pokrywa trzyma szuflady na miejscu. Gniazda i pokrętła zamocowane w niej połącz przewodami, zanim ją zamkniesz.")))
+    if p["szafka_tyl"] == "zdejmowany":
+        wynik.append(Krok(T("Przykręć tylną ściankę na cztery śruby"), T("Na samym końcu: przez otwarty tył najwygodniej ułożyć przewody.")))
+    return wynik
+
+
+def _krok_w_szufladzie(plan, q, gdzie, k):
+    """Przy wspólnej pokrywie szuflada nie ma czoła, więc to, co zwykle trzyma ścianka, trzyma dopiero pokrywa."""
+    u = q.plan.umieszczone.get(k.element)
+    if plan.szafka.wspolna and u:
+        z_przodu = [z for z in u.zlacza if z.otwarte and z.sciana == plan.p["szafka_przod"]]
+        if any(z.panelowe for z in z_przodu):
+            gdzie = T("Pokrywa")
+        elif z_przodu and u.postac.mocowanie(u.e["mocowanie"])["rodzaj"] == "szyny":
+            return Krok(f"{gdzie}: {k.tytul}", T("Połóż na szynach i wciśnij tylny koniec pod zaczepy. Przód przytrzyma pokrywa."), k.element)
+    return Krok(f"{gdzie}: {k.tytul}", k.opis, k.element)
 
 
 def _kroki_rury(plan):

@@ -12,7 +12,7 @@ import FreeCAD as App
 from ..bryly import odcisk, zespol as zs
 from ..dokument import eksport, srodowisko, zapis
 from ..rdzen import biblioteka as bib
-from ..rdzen import konstrukcja, kreator, na_wprost, projekt as pr, trasowanie, uklad_auto, uklad_rury, umieszczenie, walidacja, wydruki
+from ..rdzen import konstrukcja, kreator, na_wprost, pietra, projekt as pr, trasowanie, uklad_auto, uklad_pieter, uklad_rury, umieszczenie, walidacja, wydruki
 from ..rdzen.przestrzen import obejmij
 from .qt import QtCore, Signal
 
@@ -37,6 +37,7 @@ class Sesja(QtCore.QObject):
         self.zastosowany = copy.deepcopy(self.projekt) if zapis.znajdz_projekt(doc) else None
         self.zespol = self.zespol_podgladu = self._odciski = None
         self.zaznaczenie = []
+        self.pietro, self.cala_szafka = 1, False      # co widać na planszy; to widok, a nie część projektu
         self.przelicz()
 
     def nowy_projekt(self):
@@ -59,8 +60,70 @@ class Sesja(QtCore.QObject):
     def rurowa(self):
         return self.projekt["parametry"]["ksztalt"] == "rurowa"
 
+    @property
+    def szufladowa(self):
+        return self.projekt["parametry"]["ksztalt"] == "szufladowa"
+
     def ustaw_ksztalt(self, ksztalt):
         self.zmien(lambda p: uklad_rury.ustaw_ksztalt(p, ksztalt))
+
+    # ---- piętra szafki
+
+    @property
+    def plan_planszy(self):
+        """Plansza pokazuje jedną szufladę, w której się pracuje, albo całą złożoną szafkę."""
+        return self.calosc if self.cala_szafka and self.szufladowa else self.plan
+
+    @property
+    def elementy_planszy(self):
+        """Elementy, które widać w edytorze: w szafce tylko z otwartej szuflady."""
+        return pietra.elementy(self.projekt, self.pietro) if self.szufladowa else self.projekt["elementy"]
+
+    def pokaz_pietro(self, nr):
+        """`nr` równe None pokazuje całą szafkę."""
+        self.cala_szafka = nr is None
+        if nr is not None:
+            self.pietro = nr
+            self.zaznaczenie = [i for i in self.zaznaczenie if self._na_pietrze(i)]
+        self._wybierz_plan()
+        self.zmieniono.emit()
+        self.zaznaczono.emit()
+
+    def _na_pietrze(self, ident):
+        e = self.element(ident)
+        return e is None or pietra.pietro(self.projekt, e) == self.pietro
+
+    def ustaw_szafki(self, nazwa, wartosc, nr=None, ostatecznie=True):
+        """Ustawienie szuflady: wspólne albo tylko dla jednego piętra."""
+        self.zmien(lambda p: pietra.ustaw(p, nazwa, wartosc, nr), ostatecznie)
+
+    def rozloz_na_pietra(self, sposob, kierunek):
+        self.zmien(lambda p: uklad_pieter.rozloz(p, sposob, kierunek))
+
+    def ustaw_pietro_w_rzedzie(self, kierunek):
+        self.zmien(lambda p: uklad_pieter.ustaw_rzad(p, self.pietro, kierunek))
+
+    def przenies_na_pietro(self, nr):
+        """Zaznaczone elementy jadą na inne piętro i stają tam za ostatnim; plansza idzie za nimi."""
+        def zmiana(p):
+            for e in self.zaznaczone_elementy:
+                e["pietro"] = nr
+                uklad_pieter.dostaw(p, e)
+        self.pietro = nr
+        self.zmien(zmiana)
+        self.zaznaczono.emit()
+
+    def _wybierz_plan(self):
+        """Edytor pracuje na planie jednej szuflady; w pozostałych obudowach to po prostu cały plan."""
+        if not self.calosc or not self.calosc.szafka:
+            self.plan = self.calosc
+            return
+        wskazane = [pietra.pietro(self.projekt, e) for e in self.zaznaczone_elementy]
+        if wskazane and self.pietro not in wskazane:
+            self.pietro = wskazane[0]
+        self.pietro = min(max(self.pietro, 1), pietra.ile(self.projekt))
+        self.zaznaczenie = [i for i in self.zaznaczenie if self._na_pietrze(i)]
+        self.plan = self.calosc.szafka.pietra[self.pietro - 1].plan
 
     def uloz_w_rurze(self):
         self.zmien(uklad_rury.uloz)
@@ -79,10 +142,12 @@ class Sesja(QtCore.QObject):
     def przelicz(self):
         self.braki = walidacja.braki(self.projekt)
         if self.braki:
-            self.plan, self.raport = None, walidacja.Raport(self.braki)
+            self.plan = self.calosc = None
+            self.raport = walidacja.Raport(self.braki)
             return
-        self.plan = konstrukcja.zbuduj(self.projekt)
-        self.raport = walidacja.sprawdz(self.plan)
+        self.calosc = konstrukcja.zbuduj(self.projekt)
+        self._wybierz_plan()
+        self.raport = walidacja.sprawdz(self.calosc)
 
     def zmien(self, funkcja, ostatecznie=True):
         """Wykonuje zmianę na projekcie; zmiana przejściowa (przeciąganie) nie trafia do historii."""
@@ -97,7 +162,7 @@ class Sesja(QtCore.QObject):
         """Trasy automatyczne idą za elementami; ręcznie ułożonych nie ruszamy."""
         if self.plan and any(q.get("auto") for q in self.projekt["przewody"]):
             trasowanie.popraw(self.plan)
-            self.raport = walidacja.sprawdz(self.plan)
+            self.raport = walidacja.sprawdz(self.calosc)
 
     def zatwierdz(self):
         """Kończy zmianę przejściową jednym wpisem w historii."""
@@ -146,9 +211,14 @@ class Sesja(QtCore.QObject):
 
     def zaznacz(self, identy):
         identy = list(dict.fromkeys(identy))
-        if identy != self.zaznaczenie:
-            self.zaznaczenie = identy
-            self.zaznaczono.emit()
+        if identy == self.zaznaczenie:
+            return
+        self.zaznaczenie, poprzednie = identy, self.pietro
+        self._wybierz_plan()
+        if self.pietro != poprzednie:
+            self.cala_szafka = False
+            self.zmieniono.emit()      # zaznaczono element z innej szuflady, więc wszystkie widoki przechodzą do niej
+        self.zaznaczono.emit()
 
     def element(self, ident):
         return next((e for e in self.projekt["elementy"] if e["id"] == ident), None)
@@ -171,6 +241,9 @@ class Sesja(QtCore.QObject):
                 kreator.sma_do_srodka(p)
             if self.rurowa:
                 uklad_rury.dostaw(p, e["id"])
+            elif self.szufladowa:
+                e["pietro"] = self.pietro
+                uklad_pieter.dostaw(p, e)
         self.zmien(zmiana)
         self.zaznacz([nowy["id"]])
 
@@ -242,6 +315,8 @@ class Sesja(QtCore.QObject):
 
     def _sciana_bez(self, bez, z):
         i = "x" if z.sciana[0] == "x" else "y"
+        if self.szufladowa:
+            bez = pietra.podprojekt(bez, self.pietro)
         w = konstrukcja.zbuduj(bez).wnetrze if bez["elementy"] else self.plan.wnetrze
         return getattr(w, i + ("0" if z.sciana[1] == "-" else "1"))
 
@@ -353,4 +428,5 @@ class Sesja(QtCore.QObject):
             self.podmien(copy.deepcopy(self.zastosowany))
 
     def zadanie_auto(self, cel, sciany, siatka, obracaj_ekran):
-        return uklad_auto.Zadanie(copy.deepcopy(self.projekt), cel, sciany, siatka, obracaj_ekran)
+        projekt = pietra.podprojekt(self.projekt, self.pietro) if self.szufladowa else self.projekt
+        return uklad_auto.Zadanie(copy.deepcopy(projekt), cel, sciany, siatka, obracaj_ekran)

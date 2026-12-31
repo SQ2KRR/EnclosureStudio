@@ -1,4 +1,10 @@
-# Stan projektu — Generator Pudełek 4.0
+# Stan projektu — Generator Pudełek 5.0
+
+## 5.0 — 31.12.2026
+
+**Obudowa z szufladami: niezłożona, sprawdzona tylko w programie.** W FreeCAD 1.1.3 na Linuksie zbudowano 22 różne obudowy, od jednej do dziesięciu szuflad, w tym 12 z jedną wspólną pokrywą: każda część to jedna poprawna bryła i żadne się nie przenikają. Każdy podzespół z biblioteki ustawiono osobno w szufladzie; program ułożył wszystkie, a przy kilku zgłasza ostrzeżenia. Panel, planszę, kreator, przekrój, eksport i ponowne otwarcie projektu sprawdzono w oknie programu po polsku; panel i eksport także po angielsku i rosyjsku. 66 pudełek i 12 rur ma te same objętości części co w 4.0.
+
+Nie sprawdzono: wydruku, luzów prowadnic, siły zatrzasku w osobnych czołach, Windows ani FreeCAD 26.3. Przed obudową wydrukuj próbnik prowadnic.
 
 ## 4.0 — 31.12.2026
 

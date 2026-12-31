@@ -16,6 +16,7 @@ from ..rdzen.przestrzen import iloczyn, otoczka
 from .kontrolki import ladna_podzialka, pl
 from .qt import Qt, QtCore, QtGui, QtWidgets
 from .rysunek_rury import WNETRZE, RysunekRury
+from .rysunek_szafki import RysunekSzafki
 from .widoki import RZUTY, izometria
 from enclosure_studio.jezyk import T
 
@@ -27,10 +28,11 @@ WARSTWY = {
 }
 # W widoku z góry widać w nich dno, wkładkę albo pręt, a nie elektronikę; światła diod rysują się osobno.
 NIEPRZELOTOWE = (T("gniazdo szybki"), T("rowek uszczelki szybki"), T("otwór wkręta ramki"), T("komora światła"), T("gniazdo wkładki"), "okienko", T("otwór światłowodu"), T("gniazdo głowy"), T("zwężenie"), "znak")
+OTWORY_SZUFLADY = (T("przepust na przewody"), T("wycięcie na palec"), T("otwór na palec"), T("otwór gałki"))
 SWIATLO, GUMA = "#FFD24A", "#E08A3C"
 
 
-class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
+class RysunekPlanszy(RysunekRury, RysunekSzafki, QtWidgets.QWidget):
     """Wyświetla stan sesji; gesty i klawiaturę dodaje klasa Plansza."""
 
     def __init__(self, sesja, styl):
@@ -63,7 +65,7 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
         return self.na_ekran(*self.rzut.punkt(p))
 
     def dopasuj(self):
-        plan = self.sesja.plan
+        plan = self.sesja.plan_planszy
         x0, y0, x1, y1 = plan.obrys_z_uszami if plan else (-50, -40, 50, 40)
         z0, z1 = plan.zakres_z if plan else (0, 30)
         naroza = [self.rzut.punkt((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
@@ -103,7 +105,7 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
         p.setRenderHint(QtGui.QPainter.Antialiasing)
         p.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
         p.fillRect(self.rect(), self.styl["powierzchnia"])
-        plan = self.sesja.plan
+        plan = self.sesja.plan_planszy
         if plan is None:
             self._tekst_srodkowy(p, T("Uzupełnij brakujące wymiary elementów, żeby zobaczyć obudowę."))
             return
@@ -113,6 +115,10 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
         self._rysuj_siatke(p)
         if self.przekroj and self.przekroj.zespol:
             self._rysuj_przekroj(p)
+            return
+        if plan.szafka:
+            self._rysuj_szafke(p, plan)
+            self._rysuj_linialy(p)
             return
         self._rysuj_obudowe(p, plan)
         self._rysuj_konstrukcje(p, plan)
@@ -124,7 +130,7 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
         self._rysuj_dodatki(p, plan)
         self._rysuj_linialy(p)
         if not plan.umieszczone:
-            self._tekst_srodkowy(p, T("Przeciągnij podzespół z biblioteki albo kliknij go dwukrotnie."))
+            self._tekst_srodkowy(p, T("Ta szuflada jest pusta. Przeciągnij do niej podzespół z biblioteki.") if self.sesja.szufladowa else T("Przeciągnij podzespół z biblioteki albo kliknij go dwukrotnie."))
 
     def _rysuj_przekroj(self, p):
         if not self.przekroj.gotowy(self.rzut):
@@ -342,7 +348,7 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
         p.setPen(QtGui.QPen(self.styl["akcent"], 1))
         p.setBrush(self.styl["powierzchnia"])
         for k in plan.ksztalty:
-            if k.dzialanie != OTWOR or k.czesc != "korpus" or (": " not in k.opis and k.opis != "szczelina"):
+            if k.dzialanie != OTWOR or k.czesc != "korpus" or (": " not in k.opis and k.opis not in ("szczelina", *OTWORY_SZUFLADY)):
                 continue
             os = k.uklad.wektor((0, 0, 1))
             zwrot = iloczyn(os, self.rzut.ku_widzowi)
@@ -711,6 +717,10 @@ class RysunekPlanszy(RysunekRury, QtWidgets.QWidget):
 
     def _rysuj_izometrie(self, p, plan):
         """Szybki szkic przestrzenny z prostopadłościanów; dokładne bryły pokazuje widok 3D FreeCAD."""
+        if plan.szafka:
+            self._rysuj_szafke_izo(p, plan)
+            self._podpis_izometrii(p)
+            return
         w, par = plan.wnetrze, plan.p
         sciany = []
         for u in plan.umieszczone.values():
