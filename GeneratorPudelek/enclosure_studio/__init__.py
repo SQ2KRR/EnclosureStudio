@@ -2,7 +2,7 @@
 
 import os
 
-WERSJA = "3.3"
+WERSJA = "3.4"
 NAZWA = "Generator Pudełek"        # pakiet zachował dawną nazwę, bo zapisują ją w sobie pliki FCStd z wersji 1.0 i starszych
 KATALOG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

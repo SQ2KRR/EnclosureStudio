@@ -15,7 +15,7 @@ from .panel_ukladu import PanelUkladu
 from .qt import Qt, QtCore, QtWidgets
 from .styl import ikona_studia
 from .wyszukiwarka import Wyszukiwarka, spis
-from enclosure_studio.jezyk import T
+from enclosure_studio.jezyk import T, przycisk_jezyka
 
 TRYBY_PANELU = {"prosty": T("Prosty"), "zaawansowany": T("Zaawansowany")}
 CO_ILE_SPRAWDZAC_WERSJE = 20000      # ms; instalacja nowej wersji trwa dłużej
@@ -114,7 +114,7 @@ class PanelBoczny(QtWidgets.QWidget):
         glowne = guzik(T("Menu"), podpowiedz=podp("menu"))
         glowne.setMenu(self._menu())
         tytul = pion(etykieta(NAZWA, "tytul"), etykieta(T("Obudowy do druku 3D · {0}").format(WERSJA), "trzeci"), odstep=0)
-        gora = poziom(znak, tytul, None, self.dymki, self.wyglad, glowne, odstep=6)
+        gora = poziom(znak, tytul, None, self.dymki, self.wyglad, przycisk_jezyka(), glowne, odstep=6)
         self.nazwa = dymek(QtWidgets.QLineEdit(self.studio.sesja.projekt["nazwa"]), podp("nazwa_projektu"))
         self.nazwa.editingFinished.connect(self._zmien_nazwe)
         self.wyszukiwarka = Wyszukiwarka(self._spis_ustawien)

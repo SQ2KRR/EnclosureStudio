@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 3.4 — 31.12.2026
+
+- **Przycisk języka z flagą w nagłówku panelu.** Do wyboru: Auto (jak FreeCAD), polski, angielski i rosyjski. Wygląda tak samo we wszystkich dodatkach SQ2KRR.
+- Wybór języka jest wspólny: zmiana w jednym dodatku działa w pozostałych. Program proponuje ponowne uruchomienie FreeCAD, żeby cały interfejs zmienił się naraz.
+- Obudowy są takie same jak w 3.3.
+
 ## 3.3 — 30.12.2026
 
 - Program, biblioteka części, raporty i opisy montażu po polsku, angielsku i rosyjsku. Język zmienisz w menu dodatku: „Język”. Po zmianie uruchom FreeCAD ponownie.
