@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 3.6 — 31.12.2026
+
+- Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Generator Pudełek (Enclosure Generator)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.
+- Obudowy są takie same jak w 3.5.
+
 ## 3.5 — 31.12.2026
 
 - Obudowy są takie same jak w 3.4.

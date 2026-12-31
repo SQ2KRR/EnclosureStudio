@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek 3.5
+# Generator Pudełek (Enclosure Generator) 3.6
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.5 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.6 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.5](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.5.zip)
+### [⬇ Download version 3.6](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.6.zip)
 
 <table>
 <tr>
@@ -39,7 +39,7 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 1. Download and extract the package, then close FreeCAD.
 2. Linux: run `bash zainstaluj_linux.sh`. Windows: run `zainstaluj_windows.bat`.
-3. Start FreeCAD and select the **Generator Pudełek** workbench.
+3. Start FreeCAD and select the **Generator Pudełek (Enclosure Generator)** workbench.
 
 ## First steps
 

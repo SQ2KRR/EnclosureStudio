@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek 3.5
+# Generator Pudełek (Генератор корпусов) 3.6
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 3.5 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.6 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 3.5](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.5.zip)
+### [⬇ Скачать версию 3.6](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.6.zip)
 
 <table>
 <tr>
@@ -39,7 +39,7 @@
 
 1. Скачайте и распакуйте архив, затем закройте FreeCAD.
 2. Linux: запустите `bash zainstaluj_linux.sh`. Windows: запустите `zainstaluj_windows.bat`.
-3. Запустите FreeCAD и выберите верстак **Generator Pudełek**.
+3. Запустите FreeCAD и выберите верстак **Generator Pudełek (Генератор корпусов)**.
 
 ## Первые шаги
 
