@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 4.0 — 31.12.2026
+
+- **165 nowych pozycji w bibliotece**, razem jest ich 198. Doszły płytki Arduino, ESP8266, ESP32, STM32 (z Blue Pill i STM32F746G-DISCO z analizatora EU1KY) i Raspberry Pi, wyświetlacze LCD 2×16, 4×20, Nokia 5110, OLED, kolorowe TFT i e-papier, czujniki, moduły radiowe, przekaźniki, sterowniki silników, przetwornice, przyciski metalowe, diody i enkoder KY-040.
+- Nowe grupy: Czujniki, Łączność i Moduły. Wyświetlacze mają podgrupy.
+- **Żebra jak w radiatorze** na ściankach, na pokrywie albo wszędzie, w obu trybach. Omijają złącza, śruby, okna i napis. To wygląd i sztywność, a nie chłodzenie.
+- Czujnik, którego czoło wychodzi na zewnątrz (HC-SR04, HC-SR501), dostaje okrągły otwór w pokrywie.
+- Poprawka: przy niskiej obudowie zakładka pokrywy odcinała czubki zaczepów trzymających płytkę bez otworów. Pokrywa podnosi się teraz o brakujący kawałek.
+- Poprawka: gniazdo USB płytki opisanej kartą ma zaokrąglone rogi i nie zachodzi już na ściankę. Dotyczy nowych kart; dodane wcześniej zapisz jeszcze raz.
+- Projekty z 3.6 otwierają się w 4.0. Projektu zapisanego w 4.0 starsza wersja nie otworzy.
+
 ## 3.6 — 31.12.2026
 
 - Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Generator Pudełek (Enclosure Generator)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.

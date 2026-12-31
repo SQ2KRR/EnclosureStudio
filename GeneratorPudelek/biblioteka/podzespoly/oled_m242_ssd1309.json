@@ -4,6 +4,7 @@
  "nazwa": "OLED 2,42″ M242 SSD1309",
  "skrot": "OLED 2,42″",
  "kategoria": "Wyświetlacze",
+ "podgrupa": "OLED",
  "opis": "Wyświetlacz 128×64 na płytce 72×43 mm, siedem przewodów na krótkim boku, wycięcie na taśmę FPC na długim.",
  "wymiary": {
   "pcb_dl": {

@@ -1,0 +1,149 @@
+{
+ "schemat": 2,
+ "id": "przelacznik_kolyskowy_okragly_20",
+ "nazwa": "Przełącznik kołyskowy okrągły Ø20",
+ "skrot": "Ø20",
+ "kategoria": "Elementy sterujące",
+ "podgrupa": "Przyciski i przełączniki",
+ "opis": "Przełącznik wciskany od zewnątrz, trzymany zatrzaskami za ścianką.",
+ "wymiary": {
+  "otwor_dl": {
+   "wartosc": 20.2,
+   "zrodlo": "zalozenie",
+   "opis": "Długość otworu",
+   "krytyczny": true
+  },
+  "otwor_szer": {
+   "wartosc": 20.2,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość otworu",
+   "krytyczny": true
+  },
+  "ramka_dl": {
+   "wartosc": 23.0,
+   "zrodlo": "zalozenie",
+   "opis": "Długość ramki"
+  },
+  "ramka_szer": {
+   "wartosc": 23.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość ramki"
+  },
+  "ramka_wys": {
+   "wartosc": 2.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość ramki"
+  },
+  "tyl": {
+   "wartosc": 25.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z konektorami",
+   "krytyczny": true
+  },
+  "panel_max": {
+   "wartosc": 2.0,
+   "zrodlo": "zalozenie",
+   "opis": "Największa grubość ścianki dla zatrzasków",
+   "uwaga": "Typowo 0,8–2,5 mm; grubszą ściankę program sam podcina od środka.",
+   "krytyczny": true
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-otwor_dl/2 + 0.2",
+    "-otwor_szer/2 + 0.2",
+    "-tyl"
+   ],
+   "do": [
+    "otwor_dl/2 - 0.2",
+    "otwor_szer/2 - 0.2",
+    0
+   ],
+   "barwa": "#23272C",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "ramka",
+   "rola": "przelotowe",
+   "od": [
+    "-otwor_dl/2 + 0.2",
+    "-otwor_szer/2 + 0.2",
+    0
+   ],
+   "do": [
+    "otwor_dl/2 - 0.2",
+    "otwor_szer/2 - 0.2",
+    7
+   ],
+   "barwa": "#23272C",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "przełącznik kołyskowy",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_dl"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "ramka_dl",
+    "dlugosc": "ramka_wys + 3"
+   },
+   "panel": {
+    "panel_max": "panel_max",
+    "od_srodka": 1
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Podłącz przewody i wciśnij od zewnątrz, aż zatrzaski złapią ściankę",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Przełączniki KCD bywają na napięcie sieciowe; ta obudowa nie jest zaprojektowana pod 230 V."
+ ]
+}

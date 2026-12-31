@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 3.6
+# Generator Pudełek (Enclosure Generator) 4.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.6 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 4.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.6](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.6.zip)
+### [⬇ Pobierz wersję 4.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-4.0.zip)
 
 <table>
 <tr>
@@ -26,8 +26,8 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 ## Możliwości
 
 - Pudełka oraz obudowy rurowe z szufladą i dekielkami
-- Ręczny i automatyczny układ podzespołów, biblioteka elementów i własne płytki
-- Mocowania, złącza, otwory, uszczelki TPU, napisy i wzory powierzchni
+- Biblioteka 198 podzespołów: Arduino, ESP32, STM32, Raspberry Pi, wyświetlacze, czujniki, przekaźniki, przyciski i diody; do tego własne płytki
+- Mocowania, złącza, uszczelki TPU, napisy, wzory powierzchni i żebra jak w radiatorze
 - Komory na ogniwa 18650, 26650 i AA/NiMH
 - Współpraca z Generatorem Anten
 
@@ -52,7 +52,7 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 ## Zanim użyjesz
 
 - Prototyp odbiornika RTK działa, ale jego szczelności nie sprawdzono i nie ma potwierdzonej klasy IP.
-- Wersji 3.1 nie przetestowano w pełnym oknie FreeCAD 1.1. Nowe dekielki i komory baterii wymagają próby wydruku.
+- Większość wymiarów z biblioteki pochodzi z kart, zdjęć albo jest typowa. Przed drukiem zmierz swoją płytkę. Wersji 4.0 nie drukowano; nowe dekielki i komory baterii też wymagają próby.
 
 ## Dokumentacja
 

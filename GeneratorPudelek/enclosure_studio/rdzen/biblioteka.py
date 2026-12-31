@@ -28,7 +28,7 @@ ZRODLA = {
     "brak": T("brak wymiaru"),
 }
 POLA_TEKSTU = {"nazwa", "skrot", "opis", "uwaga", "uwagi", "podgrupa", "montaz_opis", "jak", "inne", "kroki", "kroki_koncowe", "nastawy", "warianty_nazwa", "wariant"}
-KOLEJNOSC = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Elementy sterujące", "Złącza panelowe", "Anteny", "Zasilanie", "Własne")
+KOLEJNOSC = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Czujniki", "Łączność", "Moduły", "Elementy sterujące", "Złącza panelowe", "Anteny", "Zasilanie", "Własne")
 OBUDOWA_DOMYSLNA = {"lico_dlawika": 6.0, "lico_anteny": 3.6, "mufa_na_zewnatrz": 0.0}      # do miniatur w bibliotece, zanim element trafi do obudowy
 PEWNE = ("pomiar", "potwierdzone", "wyliczenie", "norma", "model")
 

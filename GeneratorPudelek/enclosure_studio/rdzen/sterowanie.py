@@ -69,6 +69,8 @@ def zasieg_od_srodka(z):
 
 
 def _wneka(z, q, wneka, wew, zew, czesc, uklad):
+    if q.get("od_srodka") and "srednica" in z.gniazdo:
+        return walec(czesc, OTWOR, 0, 0, z.gniazdo["srednica"] / 2 + 2.0, wew - 1, wew + wneka, uklad, T("{0}: wnęka").format(z.nazwa), z.element)
     if q.get("od_srodka"):
         s, w = z.gniazdo["szer"] / 2 + 2.0, z.gniazdo["wys"] / 2 + 2.0
         return pudlo(czesc, OTWOR, -s, -w, s, w, wew - 1, wew + wneka, uklad, T("{0}: wnęka").format(z.nazwa), z.element, 1.0)

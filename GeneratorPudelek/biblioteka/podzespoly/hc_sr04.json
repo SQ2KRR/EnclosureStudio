@@ -1,0 +1,207 @@
+{
+ "schemat": 2,
+ "id": "hc_sr04",
+ "nazwa": "HC-SR04",
+ "skrot": "HC-SR04",
+ "kategoria": "Czujniki",
+ "opis": "Moduł czujnika. Oba przetworniki wychodzą przez pokrywę.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 45,
+   "zrodlo": "zalozenie",
+   "opis": "Długość płytki",
+   "krytyczny": true
+  },
+  "pcb_szer": {
+   "wartosc": 20,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość płytki",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość laminatu"
+  },
+  "wys_gora": {
+   "wartosc": 12,
+   "zrodlo": "zalozenie",
+   "opis": "Najwyższy element nad laminatem",
+   "krytyczny": true
+  },
+  "wys_dol": {
+   "wartosc": 5,
+   "zrodlo": "zalozenie",
+   "opis": "Piny i luty pod laminatem",
+   "krytyczny": true
+  },
+  "otwor_czujnika": {
+   "wartosc": 16.6,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica otworu w pokrywie",
+   "krytyczny": true
+  },
+  "wystaje_czujnik": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Ile czujnika wchodzi w pokrywę"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1F6B4A"
+  },
+  {
+   "nazwa": "piny i luty",
+   "rola": "twarde",
+   "od": [
+    1.0,
+    "min(3.4, pcb_szer/4)",
+    "-wys_dol"
+   ],
+   "do": [
+    "pcb_dl - 1.0",
+    "pcb_szer - min(3.4, pcb_szer/4)",
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "nadajnik",
+   "rola": "przelotowe",
+   "od": [
+    "9.5 - otwor_czujnika/2 + 0.3",
+    "10 - otwor_czujnika/2 + 0.3",
+    "pcb_gr"
+   ],
+   "do": [
+    "9.5 + otwor_czujnika/2 - 0.3",
+    "10 + otwor_czujnika/2 - 0.3",
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#9AA1A9",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "odbiornik",
+   "rola": "przelotowe",
+   "od": [
+    "35.5 - otwor_czujnika/2 + 0.3",
+    "10 - otwor_czujnika/2 + 0.3",
+    "pcb_gr"
+   ],
+   "do": [
+    "35.5 + otwor_czujnika/2 - 0.3",
+    "10 + otwor_czujnika/2 - 0.3",
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#9AA1A9",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "nadajnik",
+   "nazwa": "nadajnik",
+   "rodzaj": "dostep",
+   "sygnal": "czujnik",
+   "punkt": [
+    9.5,
+    10,
+    "pcb_gr + wys_gora"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": "-wystaje_czujnik",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_czujnika"
+   }
+  },
+  {
+   "id": "odbiornik",
+   "nazwa": "odbiornik",
+   "rodzaj": "dostep",
+   "sygnal": "czujnik",
+   "punkt": [
+    35.5,
+    10,
+    "pcb_gr + wys_gora"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": "-wystaje_czujnik",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_czujnika"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "srodek",
+   "nazwa": "przewody",
+   "punkt": [
+    "pcb_dl/2",
+    "pcb_szer/2",
+    "pcb_gr + wys_gora"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.5,
+  "wkret": "wkret_2x10",
+  "podpory": [],
+  "podparcie_od_boku": 1.0,
+  "podparcie_szer": 2.0,
+  "podparcie_od": "min(7, pcb_dl/4)",
+  "podparcie_do": "pcb_dl - min(7, pcb_dl/4)",
+  "wys_zaczepu": "pcb_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    1,
+    "min(6, pcb_szer/3)"
+   ],
+   [
+    "pcb_szer - min(6, pcb_szer/3)",
+    "pcb_szer - 1"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "pcb_dl/2 - 5",
+   "pcb_dl/2 + 5"
+  ],
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Wymiary typowe, nie z pomiaru. Kopie różnych producentów różnią się o 1–2 mm, więc zmierz swoją płytkę suwmiarką i potwierdź wymiary."
+ ]
+}

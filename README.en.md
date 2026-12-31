@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 3.6
+# Generator Pudełek (Enclosure Generator) 4.0
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.6 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 4.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.6](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-3.6.zip)
+### [⬇ Download version 4.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-4.0.zip)
 
 <table>
 <tr>
@@ -26,8 +26,8 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 ## Features
 
 - Boxes, and tubular enclosures with a sliding tray and end caps
-- Manual and automatic component layout, a parts library and custom boards
-- Mounts, connectors, openings, TPU seals, lettering and surface patterns
+- A library of 198 components: Arduino, ESP32, STM32, Raspberry Pi, displays, sensors, relays, buttons and LEDs, plus your own boards
+- Mounts, connectors, TPU seals, lettering, surface patterns and heat-sink style fins
 - Compartments for 18650, 26650 and AA/NiMH cells
 - Works with Generator Anten
 
@@ -52,7 +52,7 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 ## Before you use it
 
 - The RTK receiver prototype works, but its sealing has not been tested and it has no confirmed IP rating.
-- Version 3.1 has not been fully tested in the FreeCAD 1.1 interface. The new caps and battery compartments still need test prints.
+- Most library dimensions come from datasheets or photos, or are typical values. Measure your board before printing. Version 4.0 has not been test-printed; the new caps and battery compartments also need test prints.
 
 ## Documentation
 

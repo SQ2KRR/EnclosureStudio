@@ -7,7 +7,7 @@ dla każdej części do wydruku. Generator brył tylko go wykonuje.
 import math
 from dataclasses import dataclass, field
 
-from . import dioda, dlawik, gniazdo_anteny, klapka, krawedzie, mocowania, na_wprost, oprawa, pancerz, pismo, przycisk, styk, uszczelka, uszczelka_zlacza, uszczelki_otworow, wkrety, wnetrze, wyprowadzenia
+from . import dioda, dlawik, gniazdo_anteny, klapka, krawedzie, mocowania, na_wprost, oprawa, pancerz, pismo, przycisk, radiator, styk, uszczelka, uszczelka_zlacza, uszczelki_otworow, wkrety, wnetrze, wyprowadzenia
 from .ksztalty import DODAJ, OTWOR, otoczka, pryzmat, pudlo, walec
 from .przestrzen import NAZWY_SCIAN, SCIANY, SWIAT, Uklad, pudlo_swiata, zderzenie
 from .umieszczenie import umiesc_wszystkie
@@ -16,6 +16,7 @@ from enclosure_studio.jezyk import T
 
 GLEBOKOSC_ZACZEPU = 9.0
 PROMIEN_KOLNIERZA_MIN = 1.0
+OMIJA_RADIATOR = (T("ucho śruby"), T("ucho montażowe"), T("osłona złącza"), T("kołnierz złącza"), T("kołnierz dławika"), T("pole anteny"))
 PRZEBIEGI = 5            # w praktyce wystarczają dwa lub trzy
 LUZ_POD_WSPORNIKIEM = 0.3
 NAJNIZEJ_UCHO = 18.5     # wysokość krótkiego ucha ze skosem dla wkręta długości 10 mm
@@ -52,7 +53,7 @@ class Plan:
 
     @property
     def obrys_zewnetrzny(self):
-        w, s = self.wnetrze, max(self.pas, self.p["sciana"] + self.wysieg_scianki)
+        w, s = self.wnetrze, max(self.pas, self.p["sciana"] + self.wysieg_scianki, self.p["sciana"] + self.p["radiator_wys"] if radiator.na_scianach(self.p) else 0.0)
         xs = [w.x0 - s, w.x1 + s] + [x + z * r for x, _, r in self._uszy_srub() for z in (-1, 1)]
         ys = [w.y0 - s, w.y1 + s] + [y + z * r for _, y, r in self._uszy_srub() for z in (-1, 1)]
         return min(xs), min(ys), max(xs), max(ys)
@@ -65,7 +66,10 @@ class Plan:
 
     @property
     def nad_pokrywa(self):
-        """Ramka ekranu jest najwyższym punktem obudowy."""
+        """Ramka ekranu albo żebra radiatora są najwyższym punktem obudowy."""
+        return max(self._ramka_nad_pokrywa(), self.p["radiator_wys"] if radiator.na_pokrywie(self.p) else 0.0)
+
+    def _ramka_nad_pokrywa(self):
         if self.oprawy:
             return max(o.podest + o.wysokosc for o in self.oprawy.values())
         ma_ramke = self.p["ramka_okna"] and any(z.rodzaj == "okno" and z.otwarte for z in self.zlacza())
@@ -130,7 +134,7 @@ def zbuduj(projekt):
     plan = Plan(projekt, w, umieszczone, moc, uwagi=uwagi + [(a, "", b) for a, b in w.uwagi])
     _brzeg(plan)
     for budowa in (_dodaj_mocowania, _krawedzie_podstawowe, _wyprowadzenia, _ramki_szybek, _pokrywa_na_wkrety, _pokrywa_na_zaczepy, _pokrywa_wsuwana,
-                   _krawedzie, _dlawiki, _gniazda_anten, _przyciski, _diody, _napis, _wentylacja, _zebra, _oslony, _kolnierze_zlaczy, _uszy_montazowe, _stopki_slupkow, _ocen_uszczelke):
+                   _krawedzie, _dlawiki, _gniazda_anten, _przyciski, _diody, _napis, _wentylacja, _zebra, _oslony, _kolnierze_zlaczy, _uszy_montazowe, _radiator, _stopki_slupkow, _ocen_uszczelke):
         budowa(plan)
     return plan
 
@@ -142,7 +146,7 @@ def _ustal_wnetrze(projekt):
         w = wnetrze.policz(projekt, wstepne, bryly, podniesienie)
         umieszczone = umiesc_wszystkie(projekt, w.h)
         moc, uwagi = _mocowania(projekt, umieszczone, w)
-        nowe, brak = _przeszkody_mocowan(moc), _brak_wysokosci(umieszczone, moc)
+        nowe, brak = _przeszkody_mocowan(moc), max(_brak_wysokosci(umieszczone, moc), _zaczepy_w_zakladce(projekt, moc, w))
         if nowe == bryly and not brak:
             break
         bryly, podniesienie = nowe, podniesienie + brak
@@ -171,6 +175,17 @@ def _brak_wysokosci(umieszczone, moc):
     braki += [d.gora[2] - w.dol[2] + LUZ_POD_WSPORNIKIEM for w in wsporniki for d in dolne
               if w.dol[2] > 0 and d.dol[2] < w.dol[2] and zderzenie(w, d, LUZ_POD_WSPORNIKIEM)]
     return math.ceil(max(braki, default=0.0) * 10 - 1e-6) / 10
+
+
+def _zaczepy_w_zakladce(projekt, moc, w):
+    """O ile podnieść pokrywę, żeby jej zakładka nie odcięła czubka zaczepu zrośniętego ze ścianką."""
+    p = projekt["parametry"]
+    if p["uszczelnienie"] or p["rodzaj_pokrywy"] == "wsuwana":
+        return 0.0
+    przy_sciance = [b for m in moc.values() for k in m.ksztalty if k.czesc == "korpus" and k.opis == "zaczep" for b in [k.bryla()]
+                    if b.dol[0] < w.x0 or b.dol[1] < w.y0 or b.gora[0] > w.x1 or b.gora[1] > w.y1]
+    brak = max((b.gora[2] for b in przy_sciance), default=0.0) - (w.h - p["zakladka"])
+    return math.ceil(brak * 10 - 1e-6) / 10 if przy_sciance and brak > 0 else 0.0
 
 
 def _mocowania(projekt, umieszczone, w):
@@ -702,8 +717,8 @@ def _na_prostej_sciance(plan, z, r, co):
 
 def _zebra(plan):
     p, w = plan.p, plan.wnetrze
-    if not p["zebra"]:
-        return
+    if not p["zebra"] or radiator.na_scianach(p):
+        return      # żebra radiatora zajmują całą ściankę
     if p["zebra_pelne"]:
         pancerne = p["naroza"] == "pancerne" and plan.sruby and p["polozenie_srub"] == "na_zewnatrz"
         pancerz.zebra(plan, {s: _zajete_przez_zlacza(plan, s, pancerz.PRZY_ZLACZU, wystajace=False) for s in BOCZNE}, plan.polaczenie_pokrywy.wkret if pancerne else None)
@@ -722,6 +737,31 @@ def _zebra(plan):
         for s in _pozycje(a0 + margines, a1 - margines, p["zebro_rozstaw"], zakazane, b):
             prost = (s - b, n0, s + b, n1) if i == 0 else (n0, s - b, n1, s + b)
             plan.ksztalty.append(pudlo("korpus", DODAJ, *prost, -p["dno"] + plan.krawedz_dna, gora, SWIAT, T("żebro")))
+
+
+def _radiator(plan):
+    """Na końcu, bo żebra mają ominąć wszystko, co już stoi na ściankach i na pokrywie."""
+    p = plan.p
+    if radiator.na_scianach(p):
+        radiator.scianki(plan, {s: _zajete_radiatorem(plan, s) for s in BOCZNE})
+    if radiator.na_pokrywie(p):
+        radiator.pokrywa(plan, prostokat_napisu(plan))
+    if p["radiator"] != radiator.BRAK and p["radiator_wys"] > 6 * p["radiator_gr"]:
+        plan.uwagi.append(("ostrzezenie", "", T("żebra radiatora są wysokie i cienkie, więc łatwo się wyłamią; pogrub je do {0:.1f} mm albo obniż").format(p["radiator_wys"] / 6)))
+
+
+def _zajete_radiatorem(plan, sciana):
+    i = 0 if sciana[0] == "y" else 1
+    wynik = _zajete_przez_zlacza(plan, sciana, radiator.PRZY_WTYCZCE)
+    # Gniazdo bez opisanej wtyczki też potrzebuje wolnego miejsca przed otworem.
+    wynik += [(z.punkt[i] - r, z.punkt[i] + r) for z in plan.zlacza() if z.otwarte and z.sciana == sciana
+              for r in [z.gniazdo.get("szer", z.gniazdo.get("srednica", 0.0)) / 2 + radiator.PRZY_WTYCZCE]]
+    lico = _lico(plan, sciana) + SCIANY[sciana][1 - i] * plan.p["sciana"]
+    for k in plan.ksztalty:
+        b = k.bryla()
+        if k.czesc == "korpus" and k.opis in OMIJA_RADIATOR and b.dol[1 - i] - 0.5 < lico + SCIANY[sciana][1 - i] < b.gora[1 - i] + 0.5:
+            wynik.append((b.dol[i] - 1.0, b.gora[i] + 1.0))
+    return wynik
 
 
 def _oslony(plan):

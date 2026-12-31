@@ -15,7 +15,7 @@ from . import biblioteka as bib
 from enclosure_studio.jezyk import T
 
 FORMAT, WERSJA = "GeneratorPudelek.karta", "1.0"
-KATEGORIE = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Anteny", "Zasilanie", "Własne")
+KATEGORIE = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Czujniki", "Łączność", "Moduły", "Anteny", "Zasilanie", "Własne")
 ZRODLA = ("pomiar", "karta", "zdjecie", "zalozenie")
 KRAWEDZIE = {"lewa": (0, -1), "prawa": (0, 1), "dolna": (1, -1), "gorna": (1, 1)}      # (oś, zwrot)
 STRONY = ("gora", "dol")
@@ -316,7 +316,7 @@ def _zlacze(b, i, z):
         opis.update(wtyczka=wtyczka, wtyk_od_czola=USB[rodzaj][4] if rodzaj in USB else 0.4)
     b.zlacza.append(opis)
     szer = ksztalt.get("szer", ksztalt.get("srednica"))
-    _bryla_zlacza(b, nazwa, os_, zwrot, wystaje, srodek, szer, os_z, wys, 6.0, "walec" if ksztalt["ksztalt"] == "okrag" else "pudlo")
+    _bryla_zlacza(b, nazwa, os_, zwrot, wystaje, srodek, szer, os_z, wys, 6.0, "walec" if ksztalt["ksztalt"] == "okrag" else "pudlo", r=ksztalt.get("r", 0.0))
 
 
 def _gniazdo(b, p, nazwa, z):
@@ -357,12 +357,12 @@ def _punkt(os_, zwrot, wystaje, srodek, z):
     return [czolo, srodek, z] if os_ == 0 else [srodek, czolo, z]
 
 
-def _bryla_zlacza(b, nazwa, os_, zwrot, wystaje, srodek, szer, os_z, wys, w_glab, ksztalt="pudlo", rola="przelotowe", od_krawedzi=None):
+def _bryla_zlacza(b, nazwa, os_, zwrot, wystaje, srodek, szer, os_z, wys, w_glab, ksztalt="pudlo", rola="przelotowe", od_krawedzi=None, r=0.0):
     krawedz = ("pcb_dl", "pcb_szer")[os_]
     wzdluz = (f"-{wystaje}", od_krawedzi if od_krawedzi is not None else w_glab) if zwrot < 0 else (f"{krawedz} + {-(od_krawedzi if od_krawedzi is not None else w_glab)}", f"{krawedz} + {wystaje}")
     w_poprzek = (f"{srodek} - {szer}/2", f"{srodek} + {szer}/2")
     od, do = ([a[i] for a in ((wzdluz, w_poprzek) if os_ == 0 else (w_poprzek, wzdluz))] + [f"{os_z} {'-+'[i]} {wys}/2"] for i in (0, 1))
-    b.bryla(nazwa, rola, od, do, "#D5D8DB", ksztalt=ksztalt, os=os_)
+    b.bryla(nazwa, rola, od, do, "#D5D8DB", ksztalt=ksztalt, os=os_, **({"r": r} if r else {}))
 
 
 def _sma(b, p, id_, nazwa, z, os_, zwrot, srodek, wystaje):

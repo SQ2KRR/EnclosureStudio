@@ -1,0 +1,546 @@
+{
+ "schemat": 2,
+ "id": "raspberry_pi_zero",
+ "nazwa": "Raspberry Pi Zero / Zero 2 W",
+ "skrot": "Pi Zero",
+ "kategoria": "Mikrokontrolery",
+ "opis": "Komputer jednopłytkowy. Cztery otwory montażowe. Zostaw antenę WiFi z dala od metalu i ogniw.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 65,
+   "zrodlo": "karta",
+   "opis": "Długość płytki",
+   "krytyczny": true
+  },
+  "pcb_szer": {
+   "wartosc": 30,
+   "zrodlo": "karta",
+   "opis": "Szerokość płytki",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.4,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość laminatu"
+  },
+  "wys_gora": {
+   "wartosc": 9,
+   "zrodlo": "zalozenie",
+   "opis": "Najwyższy element nad laminatem",
+   "krytyczny": true
+  },
+  "wys_dol": {
+   "wartosc": 2,
+   "zrodlo": "zalozenie",
+   "opis": "Piny i luty pod laminatem",
+   "krytyczny": true
+  },
+  "otwor1_x": {
+   "wartosc": 3.5,
+   "zrodlo": "karta",
+   "opis": "Otwór 1: od lewej krawędzi"
+  },
+  "otwor1_y": {
+   "wartosc": 3.5,
+   "zrodlo": "karta",
+   "opis": "Otwór 1: od dolnej krawędzi"
+  },
+  "otwor1_sr": {
+   "wartosc": 2.75,
+   "zrodlo": "karta",
+   "opis": "Otwór 1: średnica"
+  },
+  "otwor2_x": {
+   "wartosc": 61.5,
+   "zrodlo": "karta",
+   "opis": "Otwór 2: od lewej krawędzi"
+  },
+  "otwor2_y": {
+   "wartosc": 3.5,
+   "zrodlo": "karta",
+   "opis": "Otwór 2: od dolnej krawędzi"
+  },
+  "otwor2_sr": {
+   "wartosc": 2.75,
+   "zrodlo": "karta",
+   "opis": "Otwór 2: średnica"
+  },
+  "otwor3_x": {
+   "wartosc": 3.5,
+   "zrodlo": "karta",
+   "opis": "Otwór 3: od lewej krawędzi"
+  },
+  "otwor3_y": {
+   "wartosc": 26.5,
+   "zrodlo": "karta",
+   "opis": "Otwór 3: od dolnej krawędzi"
+  },
+  "otwor3_sr": {
+   "wartosc": 2.75,
+   "zrodlo": "karta",
+   "opis": "Otwór 3: średnica"
+  },
+  "otwor4_x": {
+   "wartosc": 61.5,
+   "zrodlo": "karta",
+   "opis": "Otwór 4: od lewej krawędzi"
+  },
+  "otwor4_y": {
+   "wartosc": 26.5,
+   "zrodlo": "karta",
+   "opis": "Otwór 4: od dolnej krawędzi"
+  },
+  "otwor4_sr": {
+   "wartosc": 2.75,
+   "zrodlo": "karta",
+   "opis": "Otwór 4: średnica"
+  },
+  "zl1_srodek": {
+   "wartosc": 12.4,
+   "zrodlo": "karta",
+   "opis": "mini-HDMI: oś od początku krawędzi",
+   "krytyczny": true
+  },
+  "zl1_wystaje": {
+   "wartosc": 0.6,
+   "zrodlo": "zalozenie",
+   "opis": "mini-HDMI: wysunięcie poza płytkę",
+   "krytyczny": true
+  },
+  "zl1_szer": {
+   "wartosc": 11.4,
+   "zrodlo": "zalozenie",
+   "opis": "mini-HDMI: szerokość gniazda",
+   "krytyczny": true
+  },
+  "zl1_wys": {
+   "wartosc": 3.4,
+   "zrodlo": "zalozenie",
+   "opis": "mini-HDMI: wysokość gniazda",
+   "krytyczny": true
+  },
+  "zl1_os_z": {
+   "wartosc": "pcb_gr + zl1_wys/2",
+   "zrodlo": "zalozenie",
+   "opis": "mini-HDMI: wysokość osi od spodu laminatu",
+   "krytyczny": true
+  },
+  "zl1_wt_szer": {
+   "wartosc": 16.0,
+   "zrodlo": "zalozenie",
+   "opis": "mini-HDMI: szerokość wtyczki",
+   "krytyczny": true
+  },
+  "zl1_wt_wys": {
+   "wartosc": 9.0,
+   "zrodlo": "zalozenie",
+   "opis": "mini-HDMI: wysokość wtyczki",
+   "krytyczny": true
+  },
+  "zl1_wt_dl": {
+   "wartosc": 35,
+   "zrodlo": "zalozenie",
+   "opis": "mini-HDMI: długość wtyczki"
+  },
+  "zl2_srodek": {
+   "wartosc": 41.4,
+   "zrodlo": "karta",
+   "opis": "micro-USB: oś od początku krawędzi",
+   "krytyczny": true
+  },
+  "zl2_wystaje": {
+   "wartosc": 1.0,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysunięcie poza płytkę",
+   "krytyczny": true
+  },
+  "zl2_szer": {
+   "wartosc": 8.0,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: szerokość gniazda"
+  },
+  "zl2_wys": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysokość gniazda"
+  },
+  "zl2_os_z": {
+   "wartosc": "pcb_gr + zl2_wys/2",
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysokość osi od spodu laminatu",
+   "krytyczny": true
+  },
+  "zl2_wt_szer": {
+   "wartosc": 10.6,
+   "zrodlo": "norma",
+   "opis": "micro-USB: szerokość obudowy wtyczki"
+  },
+  "zl2_wt_wys": {
+   "wartosc": 8.5,
+   "zrodlo": "norma",
+   "opis": "micro-USB: wysokość obudowy wtyczki"
+  },
+  "zl2_wt_dl": {
+   "wartosc": 25.6,
+   "zrodlo": "norma",
+   "opis": "micro-USB: długość obudowy wtyczki"
+  },
+  "zl3_srodek": {
+   "wartosc": 54,
+   "zrodlo": "karta",
+   "opis": "micro-USB: oś od początku krawędzi",
+   "krytyczny": true
+  },
+  "zl3_wystaje": {
+   "wartosc": 1.0,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysunięcie poza płytkę",
+   "krytyczny": true
+  },
+  "zl3_szer": {
+   "wartosc": 8.0,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: szerokość gniazda"
+  },
+  "zl3_wys": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysokość gniazda"
+  },
+  "zl3_os_z": {
+   "wartosc": "pcb_gr + zl3_wys/2",
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysokość osi od spodu laminatu",
+   "krytyczny": true
+  },
+  "zl3_wt_szer": {
+   "wartosc": 10.6,
+   "zrodlo": "norma",
+   "opis": "micro-USB: szerokość obudowy wtyczki"
+  },
+  "zl3_wt_wys": {
+   "wartosc": 8.5,
+   "zrodlo": "norma",
+   "opis": "micro-USB: wysokość obudowy wtyczki"
+  },
+  "zl3_wt_dl": {
+   "wartosc": 25.6,
+   "zrodlo": "norma",
+   "opis": "micro-USB: długość obudowy wtyczki"
+  },
+  "zl4_srodek": {
+   "wartosc": 16.7,
+   "zrodlo": "karta",
+   "opis": "karta microSD: oś od początku krawędzi",
+   "krytyczny": true
+  },
+  "zl4_wystaje": {
+   "wartosc": 2.2,
+   "zrodlo": "zalozenie",
+   "opis": "karta microSD: wysunięcie poza płytkę",
+   "krytyczny": true
+  },
+  "zl4_szer": {
+   "wartosc": 13.0,
+   "zrodlo": "zalozenie",
+   "opis": "karta microSD: szerokość gniazda",
+   "krytyczny": true
+  },
+  "zl4_wys": {
+   "wartosc": 2.2,
+   "zrodlo": "zalozenie",
+   "opis": "karta microSD: wysokość gniazda",
+   "krytyczny": true
+  },
+  "zl4_os_z": {
+   "wartosc": "pcb_gr + zl4_wys/2",
+   "zrodlo": "zalozenie",
+   "opis": "karta microSD: wysokość osi od spodu laminatu",
+   "krytyczny": true
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1F6B4A"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    6.7,
+    "min(1, pcb_szer/4)",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 6.7",
+    "pcb_szer - min(1, pcb_szer/4)",
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "piny i luty",
+   "rola": "twarde",
+   "od": [
+    6.7,
+    "min(1, pcb_szer/4)",
+    "-wys_dol"
+   ],
+   "do": [
+    "pcb_dl - 6.7",
+    "pcb_szer - min(1, pcb_szer/4)",
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "mini-HDMI",
+   "rola": "twarde",
+   "od": [
+    "zl1_srodek - zl1_szer/2",
+    "-zl1_wystaje",
+    "zl1_os_z - zl1_wys/2"
+   ],
+   "do": [
+    "zl1_srodek + zl1_szer/2",
+    6.0,
+    "zl1_os_z + zl1_wys/2"
+   ],
+   "barwa": "#D5D8DB",
+   "ksztalt": "pudlo",
+   "os": 1,
+   "r": 0.5
+  },
+  {
+   "nazwa": "micro-USB",
+   "rola": "twarde",
+   "od": [
+    "zl2_srodek - zl2_szer/2",
+    "-zl2_wystaje",
+    "zl2_os_z - zl2_wys/2"
+   ],
+   "do": [
+    "zl2_srodek + zl2_szer/2",
+    6.0,
+    "zl2_os_z + zl2_wys/2"
+   ],
+   "barwa": "#D5D8DB",
+   "ksztalt": "pudlo",
+   "os": 1,
+   "r": 0.6
+  },
+  {
+   "nazwa": "micro-USB",
+   "rola": "twarde",
+   "od": [
+    "zl3_srodek - zl3_szer/2",
+    "-zl3_wystaje",
+    "zl3_os_z - zl3_wys/2"
+   ],
+   "do": [
+    "zl3_srodek + zl3_szer/2",
+    6.0,
+    "zl3_os_z + zl3_wys/2"
+   ],
+   "barwa": "#D5D8DB",
+   "ksztalt": "pudlo",
+   "os": 1,
+   "r": 0.6
+  },
+  {
+   "nazwa": "karta microSD",
+   "rola": "twarde",
+   "od": [
+    "-zl4_wystaje",
+    "zl4_srodek - zl4_szer/2",
+    "zl4_os_z - zl4_wys/2"
+   ],
+   "do": [
+    6.0,
+    "zl4_srodek + zl4_szer/2",
+    "zl4_os_z + zl4_wys/2"
+   ],
+   "barwa": "#D5D8DB",
+   "ksztalt": "pudlo",
+   "os": 0,
+   "r": 0.5
+  }
+ ],
+ "otwory": [
+  {
+   "x": "otwor1_x",
+   "y": "otwor1_y",
+   "srednica": "otwor1_sr"
+  },
+  {
+   "x": "otwor2_x",
+   "y": "otwor2_y",
+   "srednica": "otwor2_sr"
+  },
+  {
+   "x": "otwor3_x",
+   "y": "otwor3_y",
+   "srednica": "otwor3_sr"
+  },
+  {
+   "x": "otwor4_x",
+   "y": "otwor4_y",
+   "srednica": "otwor4_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "mini_hdmi",
+   "nazwa": "mini-HDMI",
+   "rodzaj": "prostokatne",
+   "punkt": [
+    "zl1_srodek",
+    "-zl1_wystaje",
+    "zl1_os_z"
+   ],
+   "os": [
+    0,
+    -1,
+    0
+   ],
+   "sciana_od_czola": "max(max(zl1_wystaje, zl2_wystaje), zl3_wystaje) - zl1_wystaje + 0.3",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": 17,
+    "wys": 9.5,
+    "r": 1.0
+   }
+  },
+  {
+   "id": "micro_usb",
+   "nazwa": "micro-USB",
+   "rodzaj": "usb_micro",
+   "punkt": [
+    "zl2_srodek",
+    "-zl2_wystaje",
+    "zl2_os_z"
+   ],
+   "os": [
+    0,
+    -1,
+    0
+   ],
+   "sciana_od_czola": "max(max(zl1_wystaje, zl2_wystaje), zl3_wystaje) - zl2_wystaje + 0.3",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": 11.5,
+    "wys": 9,
+    "r": 1.0
+   }
+  },
+  {
+   "id": "micro_usb_2",
+   "nazwa": "micro-USB",
+   "rodzaj": "usb_micro",
+   "punkt": [
+    "zl3_srodek",
+    "-zl3_wystaje",
+    "zl3_os_z"
+   ],
+   "os": [
+    0,
+    -1,
+    0
+   ],
+   "sciana_od_czola": "max(max(zl1_wystaje, zl2_wystaje), zl3_wystaje) - zl3_wystaje + 0.3",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": 11.5,
+    "wys": 9,
+    "r": 1.0
+   }
+  },
+  {
+   "id": "karta_microsd",
+   "nazwa": "karta microSD",
+   "rodzaj": "prostokatne",
+   "punkt": [
+    "-zl4_wystaje",
+    "zl4_srodek",
+    "zl4_os_z"
+   ],
+   "os": [
+    -1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "zl4_wystaje - zl4_wystaje + 0.3",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": 15,
+    "wys": 4.5,
+    "r": 1.0
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "srodek",
+   "nazwa": "przewody",
+   "punkt": [
+    "pcb_dl/2",
+    "pcb_szer/2",
+    "pcb_gr + wys_gora"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "slupki",
+  "mozliwe": [
+   "slupki",
+   "szyny",
+   "zatrzaski",
+   "dociski",
+   "polka",
+   "brak"
+  ],
+  "odstep": 7.5,
+  "wkret": "wkret_2x10",
+  "podpory": [],
+  "podparcie_od_boku": 1.0,
+  "podparcie_szer": 2.0,
+  "podparcie_od": "min(7, pcb_dl/4)",
+  "podparcie_do": "pcb_dl - min(7, pcb_dl/4)",
+  "wys_zaczepu": "pcb_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    1,
+    "min(6, pcb_szer/3)"
+   ],
+   [
+    "pcb_szer - min(6, pcb_szer/3)",
+    "pcb_szer - 1"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "pcb_dl/2 - 5",
+   "pcb_dl/2 + 5"
+  ]
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Źródło wymiarów płytki: NopSCADlib, KiCad.",
+  "Wysokości elementów są szacunkiem.",
+  "Złącza zajmują trzy boki, więc ustaw śruby pokrywy na zewnątrz: Obudowa → Pokrywa → Położenie śrub."
+ ],
+ "podgrupa": "Raspberry Pi, Orange Pi"
+}

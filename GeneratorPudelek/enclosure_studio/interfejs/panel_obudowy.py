@@ -3,7 +3,7 @@
 import os
 
 from ..dokument import eksport, srodowisko
-from ..rdzen import krawedzie, podpowiedzi, styk, uklad_rury, wkrety
+from ..rdzen import krawedzie, podpowiedzi, radiator, styk, uklad_rury, wkrety
 from ..rdzen import projekt as pr
 from ..rdzen import uszczelka as obl
 from ..rdzen.pismo import CZCIONKI
@@ -25,6 +25,7 @@ USZY = {"brak": T("Brak"), "2": T("Dwa"), "4": T("Cztery")}
 ZALEZNE = {"krawedz_dna_wym": ("krawedz_dna", "brak"), "krawedz_pokrywy_wym": ("krawedz_pokrywy", "brak"),
            "stopka_wym": ("stopki_slupkow", False), "pachwina_wym": ("pachwiny_dna", False), "kolnierz_wys": ("kolnierze_zlaczy", False),
            "zebro_wys": ("zebra", False), "zebro_szer": ("zebra", False), "zebro_rozstaw": ("zebra", False),
+           "radiator_wys": ("radiator", "brak"), "radiator_gr": ("radiator", "brak"), "radiator_przerwa": ("radiator", "brak"),
            "cokol_wys": ("cokol", False), "ramka_okna_wys": ("ramka_okna", False), "ramka_okna_szer": ("ramka_okna", False),
            "oslona_wys": ("oslony_zlaczy", False), "naroznik_gr": ("narozniki_tpu", False), "ucho_otwor": ("uszy", "brak"),
            "szczelina_szer": ("wentylacja", "brak"), "szczelina_dl": ("wentylacja", "brak"), "szczelina_odstep": ("wentylacja", "brak"),
@@ -138,6 +139,8 @@ class PanelObudowy(StronaParametrow):
         self._pudelkowa(Sekcja(T("Styl terenowy"), False).dodaj(etykieta(T("Naroża"), "drugi"), self.wybor("naroza", NAROZA), self.pstryczek("cokol", T("Cokół ze skosem")), self.pole("cokol_wys"),
                                                          self.pstryczek("ramka_okna", T("Ramka ochronna wokół ekranu")), self.pole("ramka_okna_wys"), self.pole("ramka_okna_szer"),
                                                          etykieta(T("Cały zestaw włącza profil „Terenowa”."), "trzeci", True)))
+        self._pudelkowa(Sekcja(T("Żebra jak w radiatorze"), False).dodaj(self.wybor("radiator", radiator.MIEJSCA, 2), *(self.pole(n) for n in ("radiator_wys", "radiator_gr", "radiator_przerwa")),
+                                                         etykieta(T("To wygląd i sztywność. Tworzywo słabo przewodzi ciepło, więc do chłodzenia włącz wentylację."), "trzeci", True)))
         t.addWidget(Sekcja(T("Dławiki kablowe"), False).dodaj(self.pole("luz_gwintu"), self.pstryczek("podkladki_dlawikow", T("Podkładka TPU pod kołnierz")), self.pole("podkladka_gr"),
                                                            etykieta(T("Dławik dodasz z biblioteki, z grupy „Złącza panelowe”. Rozmiar wybierzesz w zakładce Element."), "trzeci", True)))
         t.addWidget(Sekcja(T("Gniazdo anteny"), False).dodaj(self.pole("luz_anteny"), etykieta(T("Gniazdo G 1/2 dodasz z biblioteki albo zamienisz na nie dławik: zakładka Element, „Przeznaczenie”."), "trzeci", True)))

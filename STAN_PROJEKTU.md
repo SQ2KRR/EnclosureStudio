@@ -1,4 +1,10 @@
-# Stan projektu — Generator Pudełek 3.3
+# Stan projektu — Generator Pudełek 4.0
+
+## 4.0 — 31.12.2026
+
+Sprawdzono w FreeCAD 1.1.3 na Linuksie: dla każdej ze 165 nowych pozycji program ułożył obudowę i zbudował poprawne bryły korpusu i pokrywy bez przenikania z podzespołem. 68 obudów z podzespołami z 3.6 ma te same objętości części co wcześniej. Żebra zbudowano w sześciu układach, a panel obejrzano w oknie programu po polsku i rosyjsku.
+
+Nie sprawdzono: wydruku, Windows, FreeCAD 26.3 ani wymiarów na prawdziwych płytkach. Większość wymiarów to dane katalogowe, odczyty ze zdjęć albo wartości typowe, dlatego program prosi o ich potwierdzenie przed eksportem końcowym.
 
 ## 3.3 — 30.12.2026
 

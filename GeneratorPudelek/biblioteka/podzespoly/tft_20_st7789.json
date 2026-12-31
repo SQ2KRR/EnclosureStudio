@@ -1,0 +1,311 @@
+{
+ "schemat": 2,
+ "id": "tft_20_st7789",
+ "nazwa": "TFT 2,0″ 240×320 ST7789 IPS SPI",
+ "skrot": "TFT 2,0″",
+ "kategoria": "Wyświetlacze",
+ "opis": "Kolorowy wyświetlacz TFT.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 58,
+   "zrodlo": "zalozenie",
+   "opis": "Długość płytki",
+   "krytyczny": true
+  },
+  "pcb_szer": {
+   "wartosc": 35,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość płytki",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość laminatu"
+  },
+  "wys_gora": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Najwyższy element nad laminatem",
+   "krytyczny": true
+  },
+  "wys_dol": {
+   "wartosc": 9,
+   "zrodlo": "zalozenie",
+   "opis": "Piny i luty pod laminatem",
+   "krytyczny": true
+  },
+  "otwor1_x": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 1: od lewej krawędzi"
+  },
+  "otwor1_y": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 1: od dolnej krawędzi"
+  },
+  "otwor1_sr": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 1: średnica"
+  },
+  "otwor2_x": {
+   "wartosc": 55.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 2: od lewej krawędzi"
+  },
+  "otwor2_y": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 2: od dolnej krawędzi"
+  },
+  "otwor2_sr": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 2: średnica"
+  },
+  "otwor3_x": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 3: od lewej krawędzi"
+  },
+  "otwor3_y": {
+   "wartosc": 32.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 3: od dolnej krawędzi"
+  },
+  "otwor3_sr": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 3: średnica"
+  },
+  "otwor4_x": {
+   "wartosc": 55.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 4: od lewej krawędzi"
+  },
+  "otwor4_y": {
+   "wartosc": 32.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 4: od dolnej krawędzi"
+  },
+  "otwor4_sr": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 4: średnica"
+  },
+  "ekran_x": {
+   "wartosc": 9.0,
+   "zrodlo": "zalozenie",
+   "opis": "Obraz ekranu: od lewej krawędzi płytki",
+   "krytyczny": true
+  },
+  "ekran_y": {
+   "wartosc": 2.2,
+   "zrodlo": "zalozenie",
+   "opis": "Obraz ekranu: od dolnej krawędzi płytki",
+   "krytyczny": true
+  },
+  "ekran_szer": {
+   "wartosc": 40.8,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość obrazu",
+   "krytyczny": true
+  },
+  "ekran_wys": {
+   "wartosc": 30.6,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość obrazu",
+   "krytyczny": true
+  },
+  "ekran_gr": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szkło ekranu nad laminatem",
+   "krytyczny": true
+  },
+  "szklo_x": {
+   "wartosc": "ekran_x - 1",
+   "zrodlo": "zalozenie",
+   "opis": "Szkło: od lewej krawędzi"
+  },
+  "szklo_y": {
+   "wartosc": "ekran_y - 1",
+   "zrodlo": "zalozenie",
+   "opis": "Szkło: od dolnej krawędzi"
+  },
+  "szklo_szer": {
+   "wartosc": "ekran_szer + 2",
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość szkła"
+  },
+  "szklo_wys": {
+   "wartosc": "ekran_wys + 2",
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość szkła"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1F6B4A"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    5.7,
+    "min(1, pcb_szer/4)",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 5.7",
+    "pcb_szer - min(1, pcb_szer/4)",
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "piny i luty",
+   "rola": "twarde",
+   "od": [
+    5.7,
+    "min(1, pcb_szer/4)",
+    "-wys_dol"
+   ],
+   "do": [
+    "pcb_dl - 5.7",
+    "pcb_szer - min(1, pcb_szer/4)",
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "szkło ekranu",
+   "rola": "twarde",
+   "od": [
+    "szklo_x",
+    "szklo_y",
+    "pcb_gr"
+   ],
+   "do": [
+    "szklo_x + szklo_szer",
+    "szklo_y + szklo_wys",
+    "pcb_gr + ekran_gr"
+   ],
+   "barwa": "#2B3038"
+  }
+ ],
+ "otwory": [
+  {
+   "x": "otwor1_x",
+   "y": "otwor1_y",
+   "srednica": "otwor1_sr"
+  },
+  {
+   "x": "otwor2_x",
+   "y": "otwor2_y",
+   "srednica": "otwor2_sr"
+  },
+  {
+   "x": "otwor3_x",
+   "y": "otwor3_y",
+   "srednica": "otwor3_sr"
+  },
+  {
+   "x": "otwor4_x",
+   "y": "otwor4_y",
+   "srednica": "otwor4_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "okno",
+   "nazwa": "okno wyświetlacza",
+   "rodzaj": "okno",
+   "punkt": [
+    "ekran_x + ekran_szer/2",
+    "ekran_y + ekran_wys/2",
+    "pcb_gr + ekran_gr"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0.5,
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "ekran_szer",
+    "wys": "ekran_wys",
+    "r": 0.8
+   },
+   "szklo": {
+    "szer": "szklo_szer",
+    "wys": "szklo_wys"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "srodek",
+   "nazwa": "przewody",
+   "punkt": [
+    "pcb_dl/2",
+    "pcb_szer/2",
+    "pcb_gr + wys_gora"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "wsporniki",
+  "mozliwe": [
+   "wsporniki",
+   "slupki",
+   "brak"
+  ],
+  "odstep": 0.5,
+  "montaz": "pokrywa",
+  "wkret": "wkret_2x10",
+  "podpory": [],
+  "podparcie_od_boku": 1.0,
+  "podparcie_szer": 2.0,
+  "podparcie_od": "min(7, pcb_dl/4)",
+  "podparcie_do": "pcb_dl - min(7, pcb_dl/4)",
+  "wys_zaczepu": "pcb_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    1,
+    "min(6, pcb_szer/3)"
+   ],
+   [
+    "pcb_szer - min(6, pcb_szer/3)",
+    "pcb_szer - 1"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "pcb_dl/2 - 5",
+   "pcb_dl/2 + 5"
+  ]
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Wymiary typowe, nie z pomiaru. Kopie różnych producentów różnią się o 1–2 mm, więc zmierz swoją płytkę suwmiarką i potwierdź wymiary.",
+  "Położenie obrazu i otworów jest założeniem; sprawdź je na swojej płytce."
+ ],
+ "podgrupa": "TFT kolorowe"
+}

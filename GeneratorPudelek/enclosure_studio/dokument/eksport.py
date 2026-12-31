@@ -9,7 +9,7 @@ import Part
 from .. import NAZWA, WERSJA
 from ..bryly import rura, uszczelki, zespol as zs
 from ..bryly.prymitywy import granice, polozenie
-from ..rdzen import montaz, styk, walidacja
+from ..rdzen import montaz, radiator, styk, walidacja
 from ..rdzen import projekt as pr
 from enclosure_studio.jezyk import T, znak
 
@@ -43,6 +43,8 @@ def orientacja_pokrywy(plan, z_faktura):
     wybor = plan.p["orientacja_pokrywy"]
     if wybor == "auto" and styk.z_wpustem(plan.p):
         return "licem_w_gore"     # spód jest płaski, a lico z ramką ekranu nie położyłoby się na stole
+    if wybor == "auto" and radiator.na_pokrywie(plan.p):
+        return "na_krawedzi"      # żebra stoją wtedy pionowo i nie trzeba pod nimi podpór
     return ("na_krawedzi" if z_faktura else "licem_w_dol") if wybor == "auto" else wybor
 
 
@@ -75,6 +77,8 @@ def obrot_druku(klucz, bryla, plan=None, z_faktura=False):
     # Dłuższy bok okna staje pionowo, więc nad oknem drukarka robi krótszy most.
     okno = next((z.gniazdo for z in plan.zlacza() if z.rodzaj == "okno" and z.otwarte), None)
     dx, dy, _ = plan.gabaryty
+    if radiator.na_pokrywie(plan.p):
+        return App.Rotation(W(0, 1, 0), -90) if radiator.wzdluz_x(plan) else App.Rotation(W(1, 0, 0), 90)
     szerokie = okno["szer"] >= okno["wys"] if okno else dy > dx
     return App.Rotation(W(0, 1, 0), -90) if szerokie else App.Rotation(W(1, 0, 0), 90)
 

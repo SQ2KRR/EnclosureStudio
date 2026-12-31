@@ -17,7 +17,7 @@ from .qt import Qt, QtCore, QtWidgets
 from enclosure_studio.jezyk import T
 
 KROKI = (T("Kształt i miejsce"), T("Co będzie w środku"), T("Co wychodzi na zewnątrz"), T("Wygląd"), T("Układ"), T("Przed pierwszym wydrukiem"))
-KATEGORIE = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Zasilanie", "Własne", "Elementy sterujące")
+KATEGORIE = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Czujniki", "Łączność", "Moduły", "Zasilanie", "Własne", "Elementy sterujące")
 PORCJA = 0.05                # s liczenia między odświeżeniami okna
 ILE_NAJWYZEJ = 9
 

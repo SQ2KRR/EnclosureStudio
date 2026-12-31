@@ -1,8 +1,8 @@
-# Generator Pudełek 3.1
+# Generator Pudełek 4.0
 
-Poprawka: czytelny rozmiar panelu po pierwszym uruchomieniu.
+**Nowość 4.0:** 198 podzespołów w bibliotece i żebra jak w radiatorze.
 
-**Nowość 3.0:** kompaktowe dekielki na wkręty i kreator komory bateryjnej (18650, 26650, AA; 1–3 ogniwa). Szczegóły w [instrukcji komór i dekielków](dokumentacja/KOMORY_I_DEKIELKI.md).
+**Od 3.0:** kompaktowe dekielki na wkręty i kreator komory bateryjnej (18650, 26650, AA; 1–3 ogniwa). Szczegóły w [instrukcji komór i dekielków](dokumentacja/KOMORY_I_DEKIELKI.md).
 
 Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druku 3D. Rozstawiasz płytki na planszy, a dodatek buduje pudełko z pokrywą albo rurę z szufladą i dekielkami, mocowania, otwory złączy, faktury powierzchni i uszczelki TPU. Działa bez internetu i bez innych dodatków.
 

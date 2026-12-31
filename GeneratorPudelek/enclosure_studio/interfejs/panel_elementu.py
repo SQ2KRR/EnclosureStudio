@@ -21,6 +21,7 @@ FILTR_ZLACZA = T("Złącze anteny (*.json)")
 MONTAZ = {"dno": T("na dnie"), "pokrywa": T("na pokrywie"), "x-": T("na lewej ściance"), "x+": T("na prawej ściance"),
           "y-": T("na przedniej ściance"), "y+": T("na tylnej ściance")}
 NAZWY_TRYBOW = {"okno": {"auto": T("Okno w pokrywie"), "brak": T("Bez okna")}, "dostep": {"auto": T("Otwór na wkrętak"), "przycisk": T("Drukowany przycisk"), "brak": T("Bez otworu")}}
+TRYBY_CZUJNIKA = {"auto": T("Otwór na czujnik"), "brak": T("Bez otworu")}
 TRYBY_BOCZNE = {"dlawik": {"auto": T("Gwintowany otwór"), "brak": T("Bez otworu")}, "regulacja": {"auto": T("Otwór na wkrętak"), "brak": T("Bez otworu")}}
 PRZEZNACZENIA = {"dlawik_pg": T("Przewód: dławik PG"), "dlawik_m": T("Przewód: dławik metryczny"), "gniazdo_anteny_g12": T("Wyjście antenowe (G 1/2)"), "sma_panelowe": T("Gniazdo SMA"), "gniazdo_gwintowane": T("Gniazdo na nakrętkę (N, BNC, GX, M)")}
 MIEJSCA_STEROWANIA = {"pokrywa": T("w pokrywie"), "y-": T("w przedniej ściance"), "y+": T("w tylnej ściance"), "x-": T("w lewej ściance"), "x+": T("w prawej ściance")}
@@ -31,7 +32,7 @@ WYROWNANIA = (("lewo", T("Lewe")), ("srodek_x", T("Oś X")), ("prawo", T("Prawe"
 
 def wybor_wyprowadzenia(sesja, e, z):
     """Lista sposobów wyprowadzenia złącza `z` (opis z biblioteki); zmiana od razu trafia do projektu."""
-    opcje = NAZWY_TRYBOW.get(z["rodzaj"]) or TRYBY_BOCZNE.get(z["rodzaj"]) or tryby(z["rodzaj"], bool(z.get("wtyczka")))
+    opcje = TRYBY_CZUJNIKA if z.get("sygnal") == "czujnik" else NAZWY_TRYBOW.get(z["rodzaj"]) or TRYBY_BOCZNE.get(z["rodzaj"]) or tryby(z["rodzaj"], bool(z.get("wtyczka")))
     lista = Lista(opcje, e["zlacza"].get(z["id"], {}).get("tryb", z.get("domyslnie", "auto")))
     lista.wybrano.connect(lambda v: sesja.zmien(lambda _: e["zlacza"].setdefault(z["id"], {}).update(tryb=v)))
     return lista

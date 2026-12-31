@@ -4,6 +4,7 @@
  "nazwa": "OLED 0,96″ I²C, płytka 25×27, 4 piny",
  "skrot": "OLED 0,96″",
  "kategoria": "Wyświetlacze",
+ "podgrupa": "OLED",
  "opis": "Wyświetlacz 128×64, piny GND, VDD, SCK, SDA u góry, taśma FPC zawinięta przez wycięcie u dołu.",
  "wymiary": {
   "pcb_dl": {

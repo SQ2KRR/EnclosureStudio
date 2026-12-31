@@ -1,0 +1,259 @@
+{
+ "schemat": 2,
+ "id": "esp32_d1_mini",
+ "nazwa": "ESP32 D1 mini (MH-ET LIVE), micro-USB",
+ "skrot": "ESP32 D1 mini",
+ "kategoria": "Mikrokontrolery",
+ "opis": "Goldpiny lutowane w dół. Bez otworów pod wkręty, trzymają ją szyny. Zostaw antenę WiFi z dala od metalu i ogniw.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 39,
+   "zrodlo": "zalozenie",
+   "opis": "Długość płytki",
+   "krytyczny": true
+  },
+  "pcb_szer": {
+   "wartosc": 31.4,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość płytki",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość laminatu"
+  },
+  "wys_gora": {
+   "wartosc": 3.5,
+   "zrodlo": "zalozenie",
+   "opis": "Najwyższy element nad laminatem",
+   "krytyczny": true
+  },
+  "wys_dol": {
+   "wartosc": 11,
+   "zrodlo": "zalozenie",
+   "opis": "Piny i luty pod laminatem",
+   "krytyczny": true
+  },
+  "zl1_srodek": {
+   "wartosc": 15.7,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: oś od początku krawędzi",
+   "krytyczny": true
+  },
+  "zl1_wystaje": {
+   "wartosc": 0.9,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysunięcie poza płytkę",
+   "krytyczny": true
+  },
+  "zl1_szer": {
+   "wartosc": 8.0,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: szerokość gniazda"
+  },
+  "zl1_wys": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysokość gniazda"
+  },
+  "zl1_os_z": {
+   "wartosc": "pcb_gr + zl1_wys/2",
+   "zrodlo": "zalozenie",
+   "opis": "micro-USB: wysokość osi od spodu laminatu",
+   "krytyczny": true
+  },
+  "zl1_wt_szer": {
+   "wartosc": 10.6,
+   "zrodlo": "norma",
+   "opis": "micro-USB: szerokość obudowy wtyczki"
+  },
+  "zl1_wt_wys": {
+   "wartosc": 8.5,
+   "zrodlo": "norma",
+   "opis": "micro-USB: wysokość obudowy wtyczki"
+  },
+  "zl1_wt_dl": {
+   "wartosc": 25.6,
+   "zrodlo": "norma",
+   "opis": "micro-USB: długość obudowy wtyczki"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1F6B4A"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    1.0,
+    "min(1, pcb_szer/4)",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 1.0",
+    "pcb_szer - min(1, pcb_szer/4)",
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "listwa pinów",
+   "rola": "twarde",
+   "od": [
+    6,
+    0.0,
+    -11.0
+   ],
+   "do": [
+    31.4,
+    2.5,
+    0
+   ],
+   "barwa": "#4A515A"
+  },
+  {
+   "nazwa": "listwa pinów",
+   "rola": "twarde",
+   "od": [
+    6,
+    28.9,
+    -11.0
+   ],
+   "do": [
+    31.4,
+    31.4,
+    0
+   ],
+   "barwa": "#4A515A"
+  },
+  {
+   "nazwa": "micro-USB",
+   "rola": "przelotowe",
+   "od": [
+    "-zl1_wystaje",
+    "zl1_srodek - zl1_szer/2",
+    "zl1_os_z - zl1_wys/2"
+   ],
+   "do": [
+    6.0,
+    "zl1_srodek + zl1_szer/2",
+    "zl1_os_z + zl1_wys/2"
+   ],
+   "barwa": "#D5D8DB",
+   "ksztalt": "pudlo",
+   "os": 0,
+   "r": 0.6
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "micro_usb",
+   "nazwa": "micro-USB",
+   "rodzaj": "usb_micro",
+   "punkt": [
+    "-zl1_wystaje",
+    "zl1_srodek",
+    "zl1_os_z"
+   ],
+   "os": [
+    -1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "-(zl1_wystaje - 0.3)",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "zl1_szer",
+    "wys": "zl1_wys",
+    "r": 0.6
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "zl1_wt_szer",
+    "wys": "zl1_wt_wys",
+    "r": 1.5,
+    "dlugosc": "zl1_wt_dl"
+   },
+   "wtyk_od_czola": 0.4
+  }
+ ],
+ "strefy": [
+  {
+   "rodzaj": "antena",
+   "nazwa": "strefa anteny WiFi",
+   "od": [
+    24.5,
+    -1.5,
+    "pcb_gr - 8.0"
+   ],
+   "do": [
+    47.0,
+    32.5,
+    "pcb_gr + 8.0"
+   ]
+  }
+ ],
+ "przylacza": [
+  {
+   "id": "srodek",
+   "nazwa": "przewody",
+   "punkt": [
+    "pcb_dl/2",
+    "pcb_szer/2",
+    "pcb_gr + wys_gora"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "szyny",
+  "mozliwe": [
+   "szyny",
+   "zatrzaski",
+   "dociski",
+   "brak"
+  ],
+  "odstep": 13.0,
+  "wkret": "wkret_2x10",
+  "podpory": [],
+  "podparcie_od_boku": 3.0,
+  "podparcie_szer": 2.0,
+  "podparcie_od": "min(7, pcb_dl/4)",
+  "podparcie_do": "pcb_dl - min(7, pcb_dl/4)",
+  "wys_zaczepu": "pcb_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    1,
+    "min(6, pcb_szer/3)"
+   ],
+   [
+    "pcb_szer - min(6, pcb_szer/3)",
+    "pcb_szer - 1"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "pcb_dl/2 - 5",
+   "pcb_dl/2 + 5"
+  ]
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Wymiary typowe, nie z pomiaru. Kopie różnych producentów różnią się o 1–2 mm, więc zmierz swoją płytkę suwmiarką i potwierdź wymiary."
+ ],
+ "podgrupa": "ESP32"
+}

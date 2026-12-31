@@ -1,0 +1,326 @@
+{
+ "schemat": 2,
+ "id": "tft_32_ili9341",
+ "nazwa": "TFT 3,2″ 240×320 ILI9341 SPI (MSP3218)",
+ "skrot": "TFT 3,2″",
+ "kategoria": "Wyświetlacze",
+ "opis": "Kolorowy wyświetlacz TFT. Wymiar szkła dotyczy wersji bez dotyku; z dotykiem jest o ok. 1,2 mm wyższe. Cztery otwory montażowe.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 55.04,
+   "zrodlo": "karta",
+   "opis": "Długość płytki",
+   "krytyczny": true
+  },
+  "pcb_szer": {
+   "wartosc": 89.3,
+   "zrodlo": "karta",
+   "opis": "Szerokość płytki",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość laminatu"
+  },
+  "wys_gora": {
+   "wartosc": 2.9,
+   "zrodlo": "zalozenie",
+   "opis": "Najwyższy element nad laminatem",
+   "krytyczny": true
+  },
+  "wys_dol": {
+   "wartosc": 9,
+   "zrodlo": "zalozenie",
+   "opis": "Piny i luty pod laminatem",
+   "krytyczny": true
+  },
+  "otwor1_x": {
+   "wartosc": 3,
+   "zrodlo": "karta",
+   "opis": "Otwór 1: od lewej krawędzi"
+  },
+  "otwor1_y": {
+   "wartosc": 3,
+   "zrodlo": "karta",
+   "opis": "Otwór 1: od dolnej krawędzi"
+  },
+  "otwor1_sr": {
+   "wartosc": 3.2,
+   "zrodlo": "karta",
+   "opis": "Otwór 1: średnica"
+  },
+  "otwor2_x": {
+   "wartosc": 52.04,
+   "zrodlo": "karta",
+   "opis": "Otwór 2: od lewej krawędzi"
+  },
+  "otwor2_y": {
+   "wartosc": 3,
+   "zrodlo": "karta",
+   "opis": "Otwór 2: od dolnej krawędzi"
+  },
+  "otwor2_sr": {
+   "wartosc": 3.2,
+   "zrodlo": "karta",
+   "opis": "Otwór 2: średnica"
+  },
+  "otwor3_x": {
+   "wartosc": 3,
+   "zrodlo": "karta",
+   "opis": "Otwór 3: od lewej krawędzi"
+  },
+  "otwor3_y": {
+   "wartosc": 86.3,
+   "zrodlo": "karta",
+   "opis": "Otwór 3: od dolnej krawędzi"
+  },
+  "otwor3_sr": {
+   "wartosc": 3.2,
+   "zrodlo": "karta",
+   "opis": "Otwór 3: średnica"
+  },
+  "otwor4_x": {
+   "wartosc": 52.04,
+   "zrodlo": "karta",
+   "opis": "Otwór 4: od lewej krawędzi"
+  },
+  "otwor4_y": {
+   "wartosc": 86.3,
+   "zrodlo": "karta",
+   "opis": "Otwór 4: od dolnej krawędzi"
+  },
+  "otwor4_sr": {
+   "wartosc": 3.2,
+   "zrodlo": "karta",
+   "opis": "Otwór 4: średnica"
+  },
+  "ekran_x": {
+   "wartosc": 3.22,
+   "zrodlo": "karta",
+   "opis": "Obraz ekranu: od lewej krawędzi płytki",
+   "krytyczny": true
+  },
+  "ekran_y": {
+   "wartosc": 15.2,
+   "zrodlo": "karta",
+   "opis": "Obraz ekranu: od dolnej krawędzi płytki",
+   "krytyczny": true
+  },
+  "ekran_szer": {
+   "wartosc": 48.6,
+   "zrodlo": "karta",
+   "opis": "Szerokość obrazu",
+   "krytyczny": true
+  },
+  "ekran_wys": {
+   "wartosc": 64.8,
+   "zrodlo": "karta",
+   "opis": "Wysokość obrazu",
+   "krytyczny": true
+  },
+  "ekran_gr": {
+   "wartosc": 2.9,
+   "zrodlo": "karta",
+   "opis": "Szkło ekranu nad laminatem",
+   "krytyczny": true
+  },
+  "szklo_x": {
+   "wartosc": 0,
+   "zrodlo": "karta",
+   "opis": "Szkło: od lewej krawędzi"
+  },
+  "szklo_y": {
+   "wartosc": 5.8,
+   "zrodlo": "karta",
+   "opis": "Szkło: od dolnej krawędzi"
+  },
+  "szklo_szer": {
+   "wartosc": 55.04,
+   "zrodlo": "karta",
+   "opis": "Szerokość szkła"
+  },
+  "szklo_wys": {
+   "wartosc": 77.7,
+   "zrodlo": "karta",
+   "opis": "Wysokość szkła"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1F6B4A"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    6.2,
+    "min(1, pcb_szer/4)",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 6.2",
+    "pcb_szer - min(1, pcb_szer/4)",
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "listwa pinów",
+   "rola": "twarde",
+   "od": [
+    9.7,
+    0.7,
+    -9
+   ],
+   "do": [
+    45.7,
+    3.3,
+    0
+   ],
+   "barwa": "#4A515A"
+  },
+  {
+   "nazwa": "gniazdo karty",
+   "rola": "twarde",
+   "od": [
+    34,
+    32,
+    -3.0
+   ],
+   "do": [
+    54,
+    61,
+    0
+   ],
+   "barwa": "#4A515A"
+  },
+  {
+   "nazwa": "szkło ekranu",
+   "rola": "twarde",
+   "od": [
+    "szklo_x",
+    "szklo_y",
+    "pcb_gr"
+   ],
+   "do": [
+    "szklo_x + szklo_szer",
+    "szklo_y + szklo_wys",
+    "pcb_gr + ekran_gr"
+   ],
+   "barwa": "#2B3038"
+  }
+ ],
+ "otwory": [
+  {
+   "x": "otwor1_x",
+   "y": "otwor1_y",
+   "srednica": "otwor1_sr"
+  },
+  {
+   "x": "otwor2_x",
+   "y": "otwor2_y",
+   "srednica": "otwor2_sr"
+  },
+  {
+   "x": "otwor3_x",
+   "y": "otwor3_y",
+   "srednica": "otwor3_sr"
+  },
+  {
+   "x": "otwor4_x",
+   "y": "otwor4_y",
+   "srednica": "otwor4_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "okno",
+   "nazwa": "okno wyświetlacza",
+   "rodzaj": "okno",
+   "punkt": [
+    "ekran_x + ekran_szer/2",
+    "ekran_y + ekran_wys/2",
+    "pcb_gr + ekran_gr"
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0.5,
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "ekran_szer",
+    "wys": "ekran_wys",
+    "r": 0.8
+   },
+   "szklo": {
+    "szer": "szklo_szer",
+    "wys": "szklo_wys"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "srodek",
+   "nazwa": "przewody",
+   "punkt": [
+    "pcb_dl/2",
+    "pcb_szer/2",
+    "pcb_gr + wys_gora"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "wsporniki",
+  "mozliwe": [
+   "wsporniki",
+   "slupki",
+   "brak"
+  ],
+  "odstep": 0.5,
+  "montaz": "pokrywa",
+  "wkret": "wkret_2x10",
+  "podpory": [],
+  "podparcie_od_boku": 4.0,
+  "podparcie_szer": 2.0,
+  "podparcie_od": "min(7, pcb_dl/4)",
+  "podparcie_do": "pcb_dl - min(7, pcb_dl/4)",
+  "wys_zaczepu": "pcb_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    1,
+    "min(6, pcb_szer/3)"
+   ],
+   [
+    "pcb_szer - min(6, pcb_szer/3)",
+    "pcb_szer - 1"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "pcb_dl/2 - 5",
+   "pcb_dl/2 + 5"
+  ]
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Źródło wymiarów płytki: lcdwiki.com, MSP3217.",
+  "Wysokości elementów są szacunkiem."
+ ],
+ "podgrupa": "TFT kolorowe"
+}

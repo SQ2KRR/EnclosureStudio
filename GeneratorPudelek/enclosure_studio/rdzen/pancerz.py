@@ -55,14 +55,14 @@ def posredni(plan, sciana, a, wkret):
     """Zarys słupa na boku obudowy ze śrubą w położeniu `a` wzdłuż ścianki."""
     s, r, kraj = plan.p["sciana"], promien_ucha(wkret), plan.pas + wysieg(wkret)
     polowa = polowa_slupa(plan, wkret)
-    return [_na_scianie(plan, sciana, q, v) for q, v in ((a - polowa, s - ZATOPIENIE), (a - r, kraj), (a + r, kraj), (a + polowa, s - ZATOPIENIE))]
+    return [na_scianie(plan, sciana, q, v) for q, v in ((a - polowa, s - ZATOPIENIE), (a - r, kraj), (a + r, kraj), (a + polowa, s - ZATOPIENIE))]
 
 
 def polowa_slupa(plan, wkret):
     return promien_ucha(wkret) + POCHYLENIE_SLUPA * (plan.pas + wysieg(wkret) - plan.p["sciana"])
 
 
-def _na_scianie(plan, sciana, a, v):
+def na_scianie(plan, sciana, a, v):
     """Punkt w rzucie z góry: `a` wzdłuż ścianki, `v` od jej wewnętrznego lica na zewnątrz."""
     w = plan.wnetrze
     return {"x-": (w.x0 - v, a), "x+": (w.x1 + v, a), "y-": (a, w.y0 - v), "y+": (a, w.y1 + v)}[sciana]
@@ -75,7 +75,7 @@ def sruby(plan, wkret, posrednie):
     for sciana in BOCZNE:
         os, strona = (1 if sciana[0] == "x" else 0), (1 if sciana[1] == "+" else -1)
         od, do = (naroza[(strona, k) if os else (k, strona)][os] for k in (-1, 1))
-        wynik += [_na_scianie(plan, sciana, a, linia) for a in posrednie(sciana, od, do)]
+        wynik += [na_scianie(plan, sciana, a, linia) for a in posrednie(sciana, od, do)]
     return wynik
 
 
@@ -122,7 +122,7 @@ def zebra(plan, zlacza, wkret):
 def _zarys_zebra(plan, sciana, a):
     p, b = plan.p, plan.p["zebro_szer"] / 2
     g, s = wysokosc_zebra(plan), p["sciana"]
-    return [_na_scianie(plan, sciana, q, v) for q, v in ((a - b - POCHYLENIE_ZEBRA * g, s - ZATOPIENIE), (a - b, s + g), (a + b, s + g), (a + b + POCHYLENIE_ZEBRA * g, s - ZATOPIENIE))]
+    return [na_scianie(plan, sciana, q, v) for q, v in ((a - b - POCHYLENIE_ZEBRA * g, s - ZATOPIENIE), (a - b, s + g), (a + b, s + g), (a + b + POCHYLENIE_ZEBRA * g, s - ZATOPIENIE))]
 
 
 def wysokosc_zebra(plan):

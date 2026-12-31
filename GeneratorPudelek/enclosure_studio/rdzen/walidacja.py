@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, replace
 from itertools import combinations
 
-from . import biblioteka, dekielek, montaz, na_wprost, przewody, rura_boki, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
+from . import biblioteka, dekielek, montaz, na_wprost, przewody, radiator, rura_boki, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
 from .ksztalty import DODAJ, NA_ZEWNATRZ
 from .przestrzen import NAZWY_SCIAN, iloczyn, obejmij, pudlo_swiata, suma, zderzenie
 from .wnetrze import BOCZNE, LISTWA_GR, LUZ_LISTWY, nad_soba, sciany_zderzenia
@@ -75,7 +75,7 @@ def braki(projekt):
 def sprawdz(plan):
     uwagi = [Uwaga(poziom, ident, _z_nazwa(plan, ident, tresc)) for poziom, ident, tresc in plan.uwagi]
     for kontrola in _KONTROLE_RURY if plan.rura else (_niepotwierdzone, _zakresy, _zderzenia_elementow, _przy_sciankach, _mocowania_z_elementami, _wkrety,
-                     _strefy_anten, _przewody, _montaz, _wkladanie, _kolejnosc, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _faktury):
+                     _strefy_anten, _przewody, _montaz, _wkladanie, _kolejnosc, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _faktury, _radiator):
         uwagi += kontrola(plan)
     return Raport(uwagi)
 
@@ -432,6 +432,15 @@ def _faktury(plan):
         yield Uwaga(OSTRZEZENIE, "", T("wypukła faktura dna leży na stole drukarki i ogranicza przyczepność; wybierz wklęsłą"), "faktura")
     if "pokrywa" in przypisane and plan.p["orientacja_pokrywy"] == "licem_w_dol":
         yield Uwaga(OSTRZEZENIE, "", T("faktura pokrywy drukowanej licem na stole straci szczegóły; ustaw druk na krawędzi"), "faktura")
+
+
+def _radiator(plan):
+    if radiator.na_pokrywie(plan.p) and plan.p["orientacja_pokrywy"] == "licem_w_dol":
+        yield Uwaga(OSTRZEZENIE, "", T("pokrywa z żebrami radiatora nie położy się licem na stole; ustaw druk na krawędzi"), "radiator")
+    if radiator.na_scianach(plan.p) and plan.p["narozniki_tpu"]:
+        yield Uwaga(OSTRZEZENIE, "", T("żebra radiatora wystają przed nakładki TPU na narożach, więc nakładki nie ochronią ścianek"), "radiator")
+    if plan.p["radiator"] == "pokrywa" and plan.p["rodzaj_pokrywy"] == "wsuwana":
+        yield Uwaga(OSTRZEZENIE, "", T("wsuwana pokrywa nie może mieć żeber radiatora; wybierz pokrywę na wkręty albo żebra na ściankach"), "radiator")
 
 
 def _gabaryty(plan):

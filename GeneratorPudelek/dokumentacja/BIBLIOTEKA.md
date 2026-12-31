@@ -82,6 +82,10 @@ Zarys gwintu inny niż PG podaje `gwint_kat`, np. 60 dla metrycznego. Bez tego p
 
 Złącze o rodzaju `antena` ma w polu `panel` wymiary gwintu (`gwint_sr`, `gwint_skok`, `gwint_rdzen`, `gwint_kat`), długość mufy `mufa_dl`, średnicę pola `pole_sr`, kołnierz anteny (`kolnierz_sr`, `kolnierz_gr`), jej uszczelkę (`usz_wew`, `usz_zew`, `usz_gr`), obrys anteny (`antena_sr`, `antena_dl`) i głębokość jej gwintu `wsun`. W działaniach wolno użyć `lico_anteny` i `mufa_na_zewnatrz`, które zna dopiero projekt.
 
+## Czujnik wychodzący przez pokrywę
+
+Złącze o rodzaju `dostep` z polem `"sygnal": "czujnik"` robi okrągły otwór w pokrywie nad czołem czujnika. Ujemne `sciana_od_czola` mówi, ile czujnika wchodzi w pokrywę. Wzór: `hc_sr04.json`.
+
 ## Dioda na płytce
 
 Złącze o rodzaju `dostep` z polem `"sygnal": "dioda"` i `"domyslnie": "brak"`. Punkt to czubek diody. Taka dioda dostaje sposoby pokazania światła zamiast drukowanego przycisku. Wzór: `ladowarka_tp4056_mini_usb.json`. Bryły obok diody opisz dokładnie, bo jedno duże pudło „elementy” program uzna za zasłonę.

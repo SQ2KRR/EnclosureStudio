@@ -1,0 +1,290 @@
+{
+ "schemat": 2,
+ "id": "w5500_modul",
+ "nazwa": "Ethernet W5500",
+ "skrot": "W5500",
+ "kategoria": "Łączność",
+ "opis": "Moduł sieciowy. Cztery otwory montażowe.",
+ "wymiary": {
+  "pcb_dl": {
+   "wartosc": 55,
+   "zrodlo": "zalozenie",
+   "opis": "Długość płytki",
+   "krytyczny": true
+  },
+  "pcb_szer": {
+   "wartosc": 28.5,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość płytki",
+   "krytyczny": true
+  },
+  "pcb_gr": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość laminatu"
+  },
+  "wys_gora": {
+   "wartosc": 13.5,
+   "zrodlo": "zalozenie",
+   "opis": "Najwyższy element nad laminatem",
+   "krytyczny": true
+  },
+  "wys_dol": {
+   "wartosc": 9,
+   "zrodlo": "zalozenie",
+   "opis": "Piny i luty pod laminatem",
+   "krytyczny": true
+  },
+  "otwor1_x": {
+   "wartosc": 3,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 1: od lewej krawędzi"
+  },
+  "otwor1_y": {
+   "wartosc": 3,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 1: od dolnej krawędzi"
+  },
+  "otwor1_sr": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 1: średnica"
+  },
+  "otwor2_x": {
+   "wartosc": 52,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 2: od lewej krawędzi"
+  },
+  "otwor2_y": {
+   "wartosc": 3,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 2: od dolnej krawędzi"
+  },
+  "otwor2_sr": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 2: średnica"
+  },
+  "otwor3_x": {
+   "wartosc": 3,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 3: od lewej krawędzi"
+  },
+  "otwor3_y": {
+   "wartosc": 25.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 3: od dolnej krawędzi"
+  },
+  "otwor3_sr": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 3: średnica"
+  },
+  "otwor4_x": {
+   "wartosc": 52,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 4: od lewej krawędzi"
+  },
+  "otwor4_y": {
+   "wartosc": 25.5,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 4: od dolnej krawędzi"
+  },
+  "otwor4_sr": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór 4: średnica"
+  },
+  "zl1_srodek": {
+   "wartosc": 14.25,
+   "zrodlo": "zalozenie",
+   "opis": "Ethernet RJ45: oś od początku krawędzi",
+   "krytyczny": true
+  },
+  "zl1_wystaje": {
+   "wartosc": 1.0,
+   "zrodlo": "zalozenie",
+   "opis": "Ethernet RJ45: wysunięcie poza płytkę",
+   "krytyczny": true
+  },
+  "zl1_szer": {
+   "wartosc": 16.2,
+   "zrodlo": "zalozenie",
+   "opis": "Ethernet RJ45: szerokość gniazda",
+   "krytyczny": true
+  },
+  "zl1_wys": {
+   "wartosc": 13.6,
+   "zrodlo": "zalozenie",
+   "opis": "Ethernet RJ45: wysokość gniazda",
+   "krytyczny": true
+  },
+  "zl1_os_z": {
+   "wartosc": "pcb_gr + zl1_wys/2",
+   "zrodlo": "zalozenie",
+   "opis": "Ethernet RJ45: wysokość osi od spodu laminatu",
+   "krytyczny": true
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "płytka",
+   "rola": "plytka",
+   "od": [
+    0,
+    0,
+    0
+   ],
+   "do": [
+    "pcb_dl",
+    "pcb_szer",
+    "pcb_gr"
+   ],
+   "barwa": "#1F6B4A"
+  },
+  {
+   "nazwa": "elementy",
+   "rola": "twarde",
+   "od": [
+    6.2,
+    "min(1, pcb_szer/4)",
+    "pcb_gr"
+   ],
+   "do": [
+    "pcb_dl - 6.2",
+    "pcb_szer - min(1, pcb_szer/4)",
+    "pcb_gr + wys_gora"
+   ],
+   "barwa": "#30353C"
+  },
+  {
+   "nazwa": "piny i luty",
+   "rola": "twarde",
+   "od": [
+    6.2,
+    "min(1, pcb_szer/4)",
+    "-wys_dol"
+   ],
+   "do": [
+    "pcb_dl - 6.2",
+    "pcb_szer - min(1, pcb_szer/4)",
+    0
+   ],
+   "barwa": "#B9BDC2"
+  },
+  {
+   "nazwa": "Ethernet RJ45",
+   "rola": "twarde",
+   "od": [
+    "pcb_dl + -6.0",
+    "zl1_srodek - zl1_szer/2",
+    "zl1_os_z - zl1_wys/2"
+   ],
+   "do": [
+    "pcb_dl + zl1_wystaje",
+    "zl1_srodek + zl1_szer/2",
+    "zl1_os_z + zl1_wys/2"
+   ],
+   "barwa": "#D5D8DB",
+   "ksztalt": "pudlo",
+   "os": 0,
+   "r": 0.5
+  }
+ ],
+ "otwory": [
+  {
+   "x": "otwor1_x",
+   "y": "otwor1_y",
+   "srednica": "otwor1_sr"
+  },
+  {
+   "x": "otwor2_x",
+   "y": "otwor2_y",
+   "srednica": "otwor2_sr"
+  },
+  {
+   "x": "otwor3_x",
+   "y": "otwor3_y",
+   "srednica": "otwor3_sr"
+  },
+  {
+   "x": "otwor4_x",
+   "y": "otwor4_y",
+   "srednica": "otwor4_sr"
+  }
+ ],
+ "zlacza": [
+  {
+   "id": "ethernet_rj45",
+   "nazwa": "Ethernet RJ45",
+   "rodzaj": "prostokatne",
+   "punkt": [
+    "pcb_dl + zl1_wystaje",
+    "zl1_srodek",
+    "zl1_os_z"
+   ],
+   "os": [
+    1,
+    0,
+    0
+   ],
+   "sciana_od_czola": "zl1_wystaje - zl1_wystaje + 0.3",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": 17,
+    "wys": 14.5,
+    "r": 1.0
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "srodek",
+   "nazwa": "przewody",
+   "punkt": [
+    "pcb_dl/2",
+    "pcb_szer/2",
+    "pcb_gr + wys_gora"
+   ]
+  }
+ ],
+ "mocowanie": {
+  "rodzaj": "slupki",
+  "mozliwe": [
+   "slupki",
+   "szyny",
+   "zatrzaski",
+   "dociski",
+   "polka",
+   "brak"
+  ],
+  "odstep": 10.5,
+  "wkret": "wkret_2x10",
+  "podpory": [],
+  "podparcie_od_boku": 1.0,
+  "podparcie_szer": 2.0,
+  "podparcie_od": "min(7, pcb_dl/4)",
+  "podparcie_do": "pcb_dl - min(7, pcb_dl/4)",
+  "wys_zaczepu": "pcb_gr + 0.3",
+  "strefy_ogranicznika": [
+   [
+    1,
+    "min(6, pcb_szer/3)"
+   ],
+   [
+    "pcb_szer - min(6, pcb_szer/3)",
+    "pcb_szer - 1"
+   ]
+  ],
+  "strefa_zatrzaskow": [
+   "pcb_dl/2 - 5",
+   "pcb_dl/2 + 5"
+  ]
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Wymiary typowe, nie z pomiaru. Kopie różnych producentów różnią się o 1–2 mm, więc zmierz swoją płytkę suwmiarką i potwierdź wymiary."
+ ]
+}

@@ -4,6 +4,7 @@
  "nazwa": "OLED 1,3″ I²C, płytka 35,6×33,8, 4 piny",
  "skrot": "OLED 1,3″",
  "kategoria": "Wyświetlacze",
+ "podgrupa": "OLED",
  "opis": "Wyświetlacz 128×64, piny VDD, GND, SCK, SDA u góry, taśma FPC zawinięta przez wycięcie u dołu.",
  "wymiary": {
   "pcb_dl": {

@@ -2,7 +2,7 @@
 
 from ..bryly import zespol as zs
 from ..dokument import srodowisko
-from ..rdzen import podpowiedzi, powierzchnie as pw, faktury, uklad_rury
+from ..rdzen import podpowiedzi, powierzchnie as pw, faktury, radiator, uklad_rury
 from ..rdzen import projekt as pr
 from ..rdzen.pismo import CZCIONKI
 from ..rdzen.podpowiedzi import tekst as podp
@@ -59,6 +59,8 @@ class PanelProsty(StronaParametrow):
         self.gdzie.wybrano.connect(lambda _: self._faktura())
         self.sekcja_faktury = self._krok(T("Faktura")).dodaj(wiersz(T("Wzór"), self.wzor, "prosty_faktura"), self.gdzie)
         t.addWidget(self.sekcja_faktury)
+        self.sekcja_radiatora = self._krok(T("Żebra jak w radiatorze")).dodaj(self.wybor("radiator", radiator.MIEJSCA, 2))
+        t.addWidget(self.sekcja_radiatora)
         self.stan = pion(odstep=6)
         t.addWidget(self._krok(T("Sprawdzenie i eksport")).dodaj(self.stan))
         t.addStretch(1)
@@ -109,6 +111,7 @@ class PanelProsty(StronaParametrow):
         self.rura.odswiez()
         self.sekcja_profilu.setVisible(not rurowa)
         self.sekcja_faktury.setVisible(not rurowa)
+        self.sekcja_radiatora.setVisible(not rurowa)
         self._ponumeruj()
         self.napis.setPlaceholderText(T("Tekst na boku rury") if rurowa else T("Tekst na pokrywie"))
         self.profil.ustaw(projekt["profil"])

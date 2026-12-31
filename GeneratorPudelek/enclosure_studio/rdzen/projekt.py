@@ -17,7 +17,8 @@ FORMAT = "EnclosureStudio"
 # i uszczelki otworów. Starsza wersja by ich nie narysowała. Od 1.0 schemat rośnie tylko razem z pierwszą liczbą numeru wersji.
 # 7: obudowa rurowa, części oznaczone jako wydrukowane i poprawki z wydruku.
 # 8: kompaktowe dekielki, niezrozumiałe dla starszych wersji.
-SCHEMAT = 8
+# 9: żebrowanie jak w radiatorze; starsza wersja narysowałaby obudowę bez niego.
+SCHEMAT = 9
 
 PARAMETRY = {
     "ksztalt": "prostokatna", "rura_wnetrze": "szuflada", "rura_sr": 0.0, "rura_dl": 0.0, "rura_sciana": 3.0,
@@ -38,6 +39,7 @@ PARAMETRY = {
     "szybka": False, "szybka_gr": 2.0, "szybka_zakladka": 3.0, "szybka_uszczelka": 1.0, "okno_margines": 0.8, "mocowanie_szybki": "klejona", "wkret_ramki": "wkret_2x10",
     "wentylacja": "brak", "szczelina_szer": 1.8, "szczelina_dl": 14.0, "szczelina_odstep": 2.4,
     "zebra": False, "zebro_wys": 1.4, "zebro_szer": 2.4, "zebro_rozstaw": 12.0,
+    "radiator": "brak", "radiator_wys": 6.0, "radiator_gr": 2.0, "radiator_przerwa": 4.0,
     "zebra_pelne": False, "naroza": "okragle", "cokol": False, "cokol_wys": 5.0,
     "ramka_okna": False, "ramka_okna_wys": 1.6, "ramka_okna_szer": 3.0,
     "luz_gwintu": 0.15, "luz_anteny": 0.15, "podkladki_dlawikow": True, "podkladka_gr": 1.5, "luz_prowadnicy": 0.25, "luz_swiatlowodu": 0.1, "barwa_pokrywy": "nieznana",
@@ -81,6 +83,8 @@ OPISY = {
     "szczelina_odstep": (T("Odstęp szczelin"), "mm", 1.2, 10.0),
     "zebro_wys": (T("Wysokość żeber"), "mm", 0.6, 4.0), "zebro_szer": (T("Szerokość żeber"), "mm", 1.0, 6.0),
     "zebro_rozstaw": (T("Rozstaw żeber"), "mm", 5.0, 40.0),
+    "radiator_wys": (T("Wysokość żeber radiatora"), "mm", 2.0, 20.0), "radiator_gr": (T("Grubość żeber radiatora"), "mm", 1.2, 5.0),
+    "radiator_przerwa": (T("Przerwa między żebrami radiatora"), "mm", 2.0, 15.0),
     "cokol_wys": (T("Wysokość cokołu"), "mm", 2.0, 20.0),
     "ramka_okna_wys": (T("Wysokość ramki ekranu"), "mm", 0.6, 4.0), "ramka_okna_szer": (T("Szerokość ramki ekranu"), "mm", 1.5, 8.0),
     "luz_gwintu": (T("Luz gwintu dławika na stronę"), "mm", 0.0, 0.5), "luz_anteny": (T("Luz gwintu anteny na stronę"), "mm", 0.0, 0.5), "podkladka_gr": (T("Grubość podkładki dławika"), "mm", 0.8, 4.0), "luz_prowadnicy": (T("Luz drukowanych przycisków na stronę"), "mm", 0.1, 0.6),
@@ -162,7 +166,7 @@ def zastosuj_profil(projekt, profil, uszczelnienie=False, wzmocnienie=False):
 
 
 # Ustawienia dostępne wprost w trybie prostym: ich zmiana nie jest „zmianą w zaawansowanym”.
-W_TRYBIE_PROSTYM = ("napis", "napis_x", "napis_y", "napis_auto", "napis_czcionka", "napis_wys", "napis_gleb", "uszczelnienie", "barwa_pokrywy")
+W_TRYBIE_PROSTYM = ("radiator", "napis", "napis_x", "napis_y", "napis_auto", "napis_czcionka", "napis_wys", "napis_gleb", "uszczelnienie", "barwa_pokrywy")
 
 
 # Kształt i wymiary rury wybiera się wprost w obu trybach, a profile opisują tylko pudełko.
