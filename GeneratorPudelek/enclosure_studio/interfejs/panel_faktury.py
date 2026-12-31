@@ -135,7 +135,7 @@ class PanelFaktury(StronaParametrow):
     # ---- odświeżanie
 
     def odswiez(self):
-        self.tylko_pudelko.setVisible(self.sesja.rurowa or self.sesja.szufladowa)
+        self.tylko_pudelko.setVisible(self.sesja.rurowa or self.sesja.pietrowa)
         super().odswiez()
         f = self.faktura
         for kod, k in self.kafelki.items():

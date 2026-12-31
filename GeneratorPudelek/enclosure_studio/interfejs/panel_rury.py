@@ -7,7 +7,7 @@ from .panel_diod import wiersz
 from .qt import QtWidgets
 from enclosure_studio.jezyk import T
 
-KSZTALTY = {"prostokatna": T("Pudełko"), "rurowa": T("Rura"), "szufladowa": T("Szuflady")}
+KSZTALTY = {"prostokatna": T("Pudełko"), "rurowa": T("Rura"), "szufladowa": T("Szuflady"), "radiowa": T("Radiostacja")}
 SZUFLADA_PRZY = {"brak": T("Luzem w rurze"), "lewy": T("Przykręcona do lewego dekielka"), "prawy": T("Przykręcona do prawego dekielka")}
 UCHWYTY_RURY = {"brak": T("Bez uchwytów"), "2": T("Dwa zatrzaskowe")}
 OPIS_WNETRZA = {
@@ -18,8 +18,8 @@ OPIS_WNETRZA = {
 
 
 def wybor_ksztaltu(strona):
-    """Trzy duże przyciski na samej górze; `strona` to PanelProsty albo PanelObudowy."""
-    w = Wybor(KSZTALTY, strona.p["ksztalt"], podpowiedz=podp("ksztalt"), opis=T("Kształt obudowy: pudełko, rura albo szuflady w środku"))
+    """Duże przyciski na samej górze; `strona` to PanelProsty albo PanelObudowy."""
+    w = Wybor(KSZTALTY, strona.p["ksztalt"], 2, podpowiedz=podp("ksztalt"), opis=T("Kształt obudowy: pudełko, rura, szuflady w środku albo radiostacja"))
     w.wybrano.connect(strona.sesja.ustaw_ksztalt)
     strona.wybory["ksztalt"] = w
     return w

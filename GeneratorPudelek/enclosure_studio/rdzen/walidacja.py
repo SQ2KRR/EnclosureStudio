@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, replace
 from itertools import combinations
 
-from . import biblioteka, dekielek, montaz, na_wprost, przewody, radiator, rura_boki, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
+from . import biblioteka, dekielek, montaz, na_wprost, pietra, przewody, radiator, rura_boki, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
 from .ksztalty import DODAJ, NA_ZEWNATRZ
 from .przestrzen import NAZWY_SCIAN, iloczyn, obejmij, pudlo_swiata, suma, zderzenie
 from .wnetrze import BOCZNE, LISTWA_GR, LUZ_LISTWY, nad_soba, sciany_zderzenia
@@ -32,8 +32,11 @@ def do_pokazania(tresc):
 
 class Raport:
     def __init__(self, uwagi):
-        jedyne = list(dict.fromkeys(replace(u, tresc=do_pokazania(u.tresc)) for u in uwagi))
-        self.uwagi = sorted(jedyne, key=lambda u: KOLEJNOSC[u.poziom])
+        # Trzy takie same potencjometry dają tę samą informację; wystarczy ją przeczytać raz. Błędy i ostrzeżenia zostają przy swoich elementach.
+        jedyne = {}
+        for u in (replace(u, tresc=do_pokazania(u.tresc)) for u in uwagi):
+            jedyne.setdefault((u.poziom, u.tresc) if u.poziom == INFORMACJA else u, u)
+        self.uwagi = sorted(jedyne.values(), key=lambda u: KOLEJNOSC[u.poziom])
 
     def _z(self, poziom):
         return [u for u in self.uwagi if u.poziom == poziom]
@@ -77,6 +80,8 @@ def _sprawdz_szafke(plan):
     uwagi = [Uwaga(poziom, ident, tresc) for poziom, ident, tresc in plan.uwagi]
     for q in plan.szafka.pietra:
         uwagi += [replace(u, tresc=T("Szuflada {0}: {1}").format(q.nr, u.tresc)) for u in sprawdz(q.plan).uwagi]
+    for q in plan.szafka.panele.values() if plan.szafka.radio else ():
+        uwagi += [replace(u, tresc=f"{pietra.PANELE[q.nazwa]}: {u.tresc}") for u in sprawdz(q.plan).uwagi]
     return Raport(uwagi + list(_gabaryty(plan)) + list(_bez_faktur(plan)))
 
 
@@ -207,7 +212,7 @@ def _przy_listwie(plan, u):
 def _mocowania_z_elementami(plan):
     bryly = [b for u in plan.umieszczone.values() for b in u.wewnetrzne()]
     konstrukcja = [k for k in plan.ksztalty if k.dzialanie == DODAJ
-                   and k.opis not in (*NA_ZEWNATRZ, *dekielek.NA_KONCACH, *POZA_KONTROLA_RURY, "szybka", "ramka szybki", "uszczelka szybki", "korek", "kołnierz zatyczki", "podkładka dławika") and not k.czesc.startswith("uszczelka_")]
+                   and k.opis not in (*NA_ZEWNATRZ, *dekielek.NA_KONCACH, *POZA_KONTROLA_RURY, "szybka", "ramka szybki", "uszczelka szybki", "korek", "kołnierz zatyczki", "podkładka dławika", *NA_MIARE_GLOSNIKA) and not k.czesc.startswith("uszczelka_")]
     widziane, polaczone = set(), _polaczone_przez_dlawik(plan)
     for k in konstrukcja:
         kb = k.bryla().powiekszona(-0.05)
@@ -222,6 +227,8 @@ def _mocowania_z_elementami(plan):
                         f"{plan.umieszczone[b.wlasciciel].e['nazwa']}: {b.nazwa} {zdarzenie} „{k.opis}”", "mocowanie")
 
 
+# Wieniec i pierścień są okrągłe i obejmują głośnik, a ich prostopadłościany zawsze by na niego zachodziły; zderzenia pilnuje kontrola brył.
+NA_MIARE_GLOSNIKA = (T("wieniec głośnika"), T("słupek głośnika"), T("pierścień głośnika"))
 # Skosy szyn sprawdza osobna kontrola wsuwania, bo ich prostopadłościan jest dwa razy większy od samego trójkąta.
 POZA_KONTROLA_RURY = (T("pole na boku"), T("skos szyny"), "uchwyt", T("podstawa uchwytu"))
 

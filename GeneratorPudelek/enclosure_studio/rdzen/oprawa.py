@@ -98,7 +98,7 @@ def policz(p, z, wkret, margines, wew, nad_grzbietem=False):
     wymiary = "daszkowy", p["szybka_usz_szer"], p["szybka_usz_wys"], p["szybka_usz_scisk"]
     rowek = uszczelka.rowek(*wymiary, WYPELNIENIE_ROWKA)
     siedzisko = wew + math.ceil((POD_ROWKIEM + rowek.glebokosc) * 10 - 1e-6) / 10
-    ubytek = styk.WPUST_WYS + 0.3 if nad_grzbietem else 0.0
+    ubytek = styk.wys_grzbietu(p) + 0.3 if nad_grzbietem else 0.0
     podest = 0.0
     if styk.z_wpustem(p):
         # Podest da się wydrukować tylko na pokrywie leżącej płaskim spodem na stole.
@@ -119,7 +119,7 @@ def polowy_w_swiecie(z, o):
 
 def nad_grzbietem(p, z, o, w):
     """Czy któryś wkręt trafia nad rowek, w który wchodzi grzbiet korpusu."""
-    if not styk.z_wpustem(p):
+    if not styk.z_wpustem(p) or not styk.wys_grzbietu(p):
         return False
     r, szer = o.polaczenie.wkret["otwor"] / 2 + 0.6, styk.WPUST_GR + styk.LUZ_WPUSTU
     for x, y in _w_swiecie(z, o):

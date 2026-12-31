@@ -404,7 +404,7 @@ class Plansza(RysunekPlanszy):
         self.duch = None
         x, y = self._miejsce_na_planie(pozycja_myszy(z))
         z.acceptProposedAction()
-        if self.sesja.cala_szafka and self.sesja.szufladowa:
+        if self.sesja.cala_szafka and self.sesja.pietrowa:
             self.sesja.pokaz_pietro(self.pietro_pod(pozycja_myszy(z)) or self.sesja.pietro)
         self.prosba_o_dodanie.emit(typ, x, y)
 

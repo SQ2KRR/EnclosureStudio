@@ -1,0 +1,214 @@
+{
+ "schemat": 2,
+ "id": "enkoder_optyczny_38",
+ "nazwa": "Enkoder optyczny 38 mm z osią 6 mm (typ E38S6)",
+ "skrot": "Enkoder 38",
+ "kategoria": "Elementy sterujące",
+ "podgrupa": "Pokrętła",
+ "opis": "Precyzyjny enkoder na łożyskach, dobry do głównego strojenia. Kręci się lekko i bez zapadek.",
+ "wymiary": {
+  "korpus_sr": {
+   "wartosc": 38.0,
+   "zrodlo": "karta",
+   "opis": "Średnica korpusu"
+  },
+  "tyl": {
+   "wartosc": 36.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z przewodem",
+   "krytyczny": true
+  },
+  "kolnierz_sr": {
+   "wartosc": 20.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica kołnierza łożyska",
+   "krytyczny": true
+  },
+  "kolnierz_wys": {
+   "wartosc": 5.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość kołnierza łożyska"
+  },
+  "otwor_sr": {
+   "wartosc": "kolnierz_sr + 0.4",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "kolo_srub": {
+   "wartosc": 30.0,
+   "zrodlo": "karta",
+   "opis": "Średnica koła śrub M3",
+   "krytyczny": true
+  },
+  "sruba_sr": {
+   "wartosc": 3.4,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór pod śrubę M3"
+  },
+  "os_sr": {
+   "wartosc": 6.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica osi",
+   "krytyczny": true
+  },
+  "os_koniec": {
+   "wartosc": 18.0,
+   "zrodlo": "zalozenie",
+   "opis": "Koniec osi od lica korpusu",
+   "krytyczny": true
+  },
+  "os_plaska": {
+   "wartosc": 5.5,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość osi w miejscu ścięcia (= średnicy, gdy pełna)",
+   "krytyczny": true
+  },
+  "galka_sr": {
+   "wartosc": 50,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica drukowanej gałki (0 = bez gałki)"
+  },
+  "galka_wys": {
+   "wartosc": 20,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość drukowanej gałki"
+  },
+  "wneka_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość wnęki wokół gałki (0 = tylko gdy konieczna)"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-(korpus_sr)/2",
+    "-(korpus_sr)/2",
+    "-tyl"
+   ],
+   "do": [
+    "(korpus_sr)/2",
+    "(korpus_sr)/2",
+    0
+   ],
+   "barwa": "#3A3F46",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "kołnierz",
+   "rola": "przelotowe",
+   "od": [
+    "-(kolnierz_sr)/2",
+    "-(kolnierz_sr)/2",
+    0
+   ],
+   "do": [
+    "(kolnierz_sr)/2",
+    "(kolnierz_sr)/2",
+    "kolnierz_wys"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "oś",
+   "rola": "przelotowe",
+   "od": [
+    "-(os_sr)/2",
+    "-(os_sr)/2",
+    "kolnierz_wys"
+   ],
+   "do": [
+    "(os_sr)/2",
+    "(os_sr)/2",
+    "os_koniec"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "enkoder strojenia",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "max(galka_sr, 34)",
+    "dlugosc": "os_koniec"
+   },
+   "panel": {
+    "galka_sr": "galka_sr",
+    "galka_wys": "galka_wys",
+    "os_sr": "os_sr",
+    "os_koniec": "os_koniec",
+    "os_plaska": "os_plaska",
+    "nakretka_sr": "kolnierz_sr",
+    "kolnierz_lozyska": "kolnierz_wys",
+    "kolo_srub": "kolo_srub",
+    "sruby_sr": "sruba_sr",
+    "wneka_gl": "wneka_gl"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od środka i przykręć od przodu trzema śrubami M3; łby zakryje gałka",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Enkoder przemysłowy zwykle zasila się napięciem od 5 V i ma wyjścia z otwartym kolektorem."
+ ],
+ "panel_radia": "przod",
+ "zestaw": {
+  "inne": [
+   [
+    3,
+    "śruba M3, o ok. 5 mm dłuższa niż grubość panelu"
+   ]
+  ]
+ }
+}

@@ -49,6 +49,8 @@ class Wymiary:
     sruby: list = field(default_factory=list)        # śruby wspólnej pokrywy
     pietra: list = field(default_factory=list)
 
+    radio = False               # radiostacja ma własne wymiary, w `radio.Wymiary`
+
     @property
     def scianka(self):
         return self.p["szafka_sciana"]
@@ -286,7 +288,7 @@ def _wstaw(plan, q):
     # Wspólną pokrywę rysuje korpus; na planszy pojedynczej szuflady widać tylko jej kawałek.
     swoje = [k for k in q.plan.ksztalty if not (plan.szafka.wspolna and k.opis == szuflada.CZOLO)]
     plan.ksztalty += [dataclasses.replace(k, uklad=k.uklad.przesuniety(v), czesc=f"szuflada_{q.nr}" if k.czesc == "korpus" else k.czesc) for k in swoje]
-    plan.wkrety_szuflady += q.plan.wkrety_szuflady
+    plan.wkrety_szuflady += q.plan.wkrety_szuflady + q.plan.wkrety_ramek
 
 
 def _przewody(plan):

@@ -3,7 +3,7 @@
 import copy
 from dataclasses import dataclass, field
 
-from . import powierzchnie as pw, projekt as pr, uklad_auto, uklad_rury
+from . import powierzchnie as pw, projekt as pr, radio_uchwyty, uklad_auto, uklad_rury
 from enclosure_studio.jezyk import T
 
 WARUNKI = {
@@ -11,7 +11,10 @@ WARUNKI = {
     "dwor": (T("Na dworze"), T("Uszczelki TPU przy pokrywie i przy każdym złączu."), "uszczelniana"),
     "teren": (T("W terenie"), T("Grube ścianki, słupy śrub na narożach i uszczelki TPU."), "terenowa"),
 }
-KSZTALTY = {"prostokatna": T("Pudełko"), "rurowa": T("Rura"), "szufladowa": T("Szuflady")}
+KSZTALTY = {"prostokatna": T("Pudełko"), "rurowa": T("Rura"), "szufladowa": T("Szuflady"), "radiowa": T("Radiostacja")}
+# Typowy odbiornik albo nadajnik składany w domu; użytkownik zmienia potem liczby plusem i minusem.
+PRZYKLAD_TRX = {"tft_35_ili9488": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 3, "przycisk_metal_m10": 4, "gniazdo_mikrofonowe_8": 1, "jack_35_panel": 1, "so239_kolnierz": 1, "xt60e_panel": 1,
+                "bezpiecznik_5x20": 1, "glosnik_okragly": 1, "stm32_black_pill": 1, "si5351_bez_sma": 1, "tda2030": 1, "lm2596_modul": 1}
 USB = {"dostep": T("Otwór na wtyczkę"), "srodek": T("Tylko w środku")}
 PRZEWOD = {"brak": T("Nie"), "PG7": T("Do Ø6 mm (PG7)"), "PG9": T("Do Ø8 mm (PG9)"), "PG11": T("Do Ø10 mm (PG11)"), "PG13,5": T("Do Ø12 mm (PG13,5)")}
 ANTENA = {"brak": T("Bez anteny zewnętrznej"), "plytka": T("Gniazdo SMA z płytki"), "sma": T("Osobne gniazdo SMA w ściance"), "g12": T("Antena wkręcana w obudowę, G 1/2")}
@@ -29,6 +32,10 @@ class Odpowiedzi:
     antena: str = "brak"
     przewod: str = "brak"
     droga: str = "tyl"
+    podpora: str = "skladana"
+    boki: str = "m8"
+    uchwyt: str = "palak"
+    raczki: str = "moletowane"
     przyciski: bool = False
     diody: bool = False
     napis: str = ""
@@ -83,6 +90,10 @@ def zbuduj(o, biblioteka, domyslne=None):
     elif o.ksztalt == "szufladowa":
         p["parametry"]["szafka_przewody"] = o.droga
         uklad_rury.ustaw_ksztalt(p, "szufladowa")
+    elif o.ksztalt == "radiowa":
+        p["parametry"].update(radio_podpora=o.podpora, radio_boki=o.boki, radio_raczki=o.raczki)
+        radio_uchwyty.wybierz(p["parametry"], "radio_uchwyt", o.uchwyt)
+        uklad_rury.ustaw_ksztalt(p, "radiowa")
     elif o.faktura != pw.GLADKA:
         p["faktury"] = {n: pw.domyslna(o.faktura) for n in pw.POWIERZCHNIE if n not in ("pokrywa", "dno")}
     return p
@@ -102,6 +113,8 @@ def _zlacza_plytek(o, p):
 
 
 def _przepusty(o, p, biblioteka):
+    if o.ksztalt == "radiowa":
+        return      # gniazda wybiera się tam z listy jak każdy inny element
     typ = {"sma": SMA_PANELOWE, "g12": GNIAZDO_ANTENY}.get(o.antena)
     if typ:
         e = pr.dodaj_element(p, biblioteka.podzespoly[typ])
@@ -126,6 +139,8 @@ def probniki(projekt):
         wynik.append(("gwint_dekielka", T("Trzy nakrętki z różnym luzem. Najlepiej pasującą wartość wpisz jako luz gwintu dekielka.")))
     if p["ksztalt"] == "szufladowa":
         wynik.append(("szuflada", T("Jedna mała szuflada i trzy ramki z różnym luzem. Wybierz tę, w której jedzie lekko i się nie chwieje.")))
+    if p["ksztalt"] == "radiowa" and p["radio_uchwyt"] == "palak":
+        wynik.append(("palak", T("Kawałek boku, koniec ramienia i pokrętło. Sprawdź, czy zęby wchodzą do końca, a śruba pasuje do nakrętki.")))
     if "antena" in zlacza:
         wynik.append(("gwint_anteny", T("Wkręć w niego antenę i wybierz luz, przy którym wchodzi lekko, ale się nie kiwa.")))
     if "dlawik" in zlacza:
@@ -136,6 +151,6 @@ def probniki(projekt):
         wynik.append(("szyny", T("Wsuń płytkę w kolejne pary szyn i wybierz luz, przy którym jedzie bez siły.")))
     if any(z.get("tryb") == "przycisk" for e in projekt["elementy"] for z in e["zlacza"].values()) and not p["uszczelki_pokrywy"]:
         wynik.append(("przyciski", T("Sprawdź, z którym luzem przycisk chodzi lekko i sam wraca.")))
-    if p["uszczelnienie"] and p["ksztalt"] == "prostokatna":
+    if p["uszczelnienie"] and p["ksztalt"] in ("prostokatna", "radiowa"):
         wynik.append(("uszczelka", T("Rowek i uszczelka TPU: zobaczysz, czy ścisk jest równy.")))
     return wynik

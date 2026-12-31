@@ -1,5 +1,21 @@
 # Historia zmian
 
+## 6.0 — 31.12.2026
+
+- **Nowy kształt: Radiostacja.** Prostokątny profil z szynami do własnego TRX-a, odbiornika albo wzmacniacza. Z przodu ekran, przyciski, duża gałka strojenia i małe pokrętła, z tyłu anteny i zasilanie, na górze głośnik, w środku od 1 do 10 szuflad z płytkami. Program sam rozkłada elementy po ściankach.
+- **Pałąk z moletowaną rękojeścią:** na dole podpiera przód, u góry służy do noszenia. Położenia pilnują zęby co 15°, w rękojeści mieści się stalowy pręt gwintowany, a całość schodzi po odkręceniu dwóch pokręteł.
+- **Próbnik zębów pałąka:** kawałek boku, koniec ramienia i pokrętło. Sprawdzisz luz, zanim wydrukujesz całość.
+- **Solidne rączki z przodu**, jak w sprzęcie do szafy rack: moletowane albo gładkie, na śrubach M5.
+- Do wyboru są też: składana podpórka, nóżki TPU, kabłąk do przykręcenia oraz otwory z gwintem M4–M8 na bokach, z nakrętką, mosiężną wkładką albo do nagwintowania.
+- **Uszczelki TPU** obu paneli, gniazd, gałek, szybki ekranu i głośnika w profilach wzmocnionych.
+- **Generator gałek**: 12 wzorów, od dużej gałki strojenia z oponą TPU albo korbką po małą z kołnierzem i strzałkę do przełącznika pasm. Pasuje do osi 6 mm, 6,35 mm, 4 mm i własnej, z podglądem 3D. Działa też bez obudowy.
+- **17 nowych pozycji w bibliotece**, razem jest ich 215: SO-239, gniazdo N, DC, XT60, Powerpole, bezpiecznik, zacisk masy, jack 3,5 i 6,35, gniazdo mikrofonu, enkoder optyczny 38 mm, pokrętło CNC 60 mm, potencjometry 9 i 24 mm, przełącznik obrotowy, głośnik i wentylator.
+- Kontrola zderzeń brył pomija części, które na pewno się nie stykają, więc trwa krócej.
+- Ta sama informacja dla kilku jednakowych elementów pokazuje się raz.
+- Lista wkrętów obejmuje też ramki szybek w obudowie z szufladami.
+- Poprawka: po rosyjsku, w ciemnym wyglądzie, paski nad planszą i pod nią były jasne, a podpisy nieczytelne.
+- Pudełka, rury i szuflady są takie same jak w 5.0. Projekty z 5.0 otwierają się w 6.0. Projektu zapisanego w 6.0 starsza wersja nie otworzy.
+
 ## 5.0 — 31.12.2026
 
 - **Nowy kształt: Szuflady.** Jedna obudowa, a w niej od 1 do 10 szuflad z płytkami, jedna nad drugą. Szuflady jadą na prowadnicach, a całość zamyka przykręcana pokrywa z przodu. Program sam rozkłada płytki; wyświetlacze, gniazda i pokrętła wychodzą przez pokrywę.

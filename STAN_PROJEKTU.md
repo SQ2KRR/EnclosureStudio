@@ -1,4 +1,10 @@
-# Stan projektu — Generator Pudełek 5.0
+# Stan projektu — Generator Pudełek 6.0
+
+## 6.0 — 31.12.2026
+
+**Radiostacja, pałąk, rączki i gałki: niewydrukowane, sprawdzone tylko w programie.** W FreeCAD 1.1.3 na Linuksie zbudowano osiem wariantów radiostacji: z pałąkiem, kabłąkiem, składaną podpórką, nóżkami, żebrami radiatora i bez uszczelnienia. Każda część to jedna poprawna bryła i żadne się nie przenikają. Każdy z 213 podzespołów o znanych wymiarach program ustawił w radiostacji bez błędów w sześciu profilach, a z 1467 losowych zestawów po 5–14 podzespołów wszystkie dostały układ bez błędów. Zbudowano wszystkie 12 wzorów gałek i próbnik zębów pałąka. Panel, planszę, kreator, generator gałek, eksport i ponowne otwarcie projektu sprawdzono w oknie programu po polsku; panel i planszę także po angielsku i rosyjsku, w jasnym i ciemnym wyglądzie. 68 pudełek, 12 rur i 9 obudów z szufladami ma te same objętości części co w 5.0.
+
+Nie sprawdzono: wydruku, nośności pałąka i rączek, szczelności, dopasowania gałek do prawdziwych osi, Windows ani FreeCAD 26.3. Zanim podniesiesz radiostację za pałąk, obciąż go na próbę.
 
 ## 5.0 — 31.12.2026
 

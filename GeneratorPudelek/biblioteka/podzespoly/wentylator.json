@@ -1,0 +1,172 @@
+{
+ "schemat": 2,
+ "id": "wentylator",
+ "nazwa": "Wentylator kwadratowy 30–80 mm",
+ "skrot": "Wentylator",
+ "kategoria": "Moduły",
+ "podgrupa": "Przekaźniki i sterowniki",
+ "opis": "Wentylator pod kratką, przykręcany czterema śrubami M3.",
+ "wymiary": {
+  "bok": {
+   "wartosc": 40.0,
+   "zrodlo": "zalozenie",
+   "opis": "Bok wentylatora",
+   "krytyczny": true
+  },
+  "grubosc": {
+   "wartosc": 10.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość wentylatora",
+   "krytyczny": true
+  },
+  "rozstaw": {
+   "wartosc": 32.0,
+   "zrodlo": "zalozenie",
+   "opis": "Rozstaw śrub",
+   "krytyczny": true
+  },
+  "sruba_sr": {
+   "wartosc": 3.4,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór pod śrubę M3"
+  },
+  "otwor": {
+   "wartosc": "bok - 3",
+   "zrodlo": "wyliczenie",
+   "opis": "Średnica pola kratki"
+  },
+  "piasta": {
+   "wartosc": "bok*0.45",
+   "zrodlo": "wyliczenie",
+   "opis": "Średnica piasty"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "wentylator",
+   "rola": "twarde",
+   "od": [
+    "-(bok)/2",
+    "-(bok)/2",
+    "-grubosc"
+   ],
+   "do": [
+    "(bok)/2",
+    "(bok)/2",
+    0
+   ],
+   "barwa": "#23272C"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "glosnik",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "wentylator",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor"
+   },
+   "panel": {
+    "sruby_x": "rozstaw",
+    "sruby_y": "rozstaw",
+    "sruby_sr": "sruba_sr",
+    "piasta_sr": "piasta"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-grubosc"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Przykręć od środka czterema śrubami M3 z nakrętkami",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Szczelna obudowa nie może mieć wentylatora wprost w ściance."
+ ],
+ "panel_radia": "tyl",
+ "wariant": "40 mm",
+ "warianty": [
+  {
+   "nazwa": "30 mm",
+   "wymiary": {
+    "bok": 30.0,
+    "grubosc": 10.0,
+    "rozstaw": 24.0
+   }
+  },
+  {
+   "nazwa": "40 mm",
+   "wymiary": {
+    "bok": 40.0,
+    "grubosc": 10.0,
+    "rozstaw": 32.0
+   }
+  },
+  {
+   "nazwa": "50 mm",
+   "wymiary": {
+    "bok": 50.0,
+    "grubosc": 10.0,
+    "rozstaw": 40.0
+   }
+  },
+  {
+   "nazwa": "60 mm",
+   "wymiary": {
+    "bok": 60.0,
+    "grubosc": 15.0,
+    "rozstaw": 50.0
+   }
+  },
+  {
+   "nazwa": "80 mm",
+   "wymiary": {
+    "bok": 80.0,
+    "grubosc": 25.0,
+    "rozstaw": 71.5
+   }
+  }
+ ],
+ "zestaw": {
+  "inne": [
+   [
+    4,
+    "śruba M3 z nakrętką, o ok. 8 mm dłuższa niż grubość wentylatora"
+   ]
+  ]
+ }
+}

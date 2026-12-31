@@ -3,7 +3,7 @@
 import os
 
 from ..dokument import eksport, srodowisko
-from ..rdzen import krawedzie, pietra, podpowiedzi, radiator, styk, szafka_korpus, uklad_rury, wkrety
+from ..rdzen import krawedzie, pietra, podpowiedzi, radiator, radio_dodatki, styk, szafka_korpus, uklad_rury, wkrety
 from ..rdzen import projekt as pr
 from ..rdzen import uszczelka as obl
 from ..rdzen.pismo import CZCIONKI
@@ -11,6 +11,7 @@ from ..rdzen.walidacja import do_pokazania
 from .kontrolki import Komunikat, Lista, PoleParametru, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom, przewijana
 from .okno_poprawek import OknoPoprawek
 from .panel_elementu import wiersz
+from .panel_radia import SekcjeRadia, UstawieniaRadia
 from .panel_rury import UstawieniaRury, sekcje_rury, wybor_ksztaltu
 from .panel_szafki import SekcjeSzafki, UstawieniaSzafki
 from .qt import QtWidgets
@@ -93,14 +94,19 @@ class StronaParametrow(QtWidgets.QWidget):
                 self.pola[pole].setVisible(self.p[parametr] != wylaczone)
 
 
+# Radiostacja ma własne panele, wentylację i nóżki, a jej profil nie ma dna ani zakładki, więc tych ustawień pudełka nie pokazuje.
+NIE_DLA_RADIA = ("dno", "pokrywa", "krawedz_dna", "krawedz_dna_wym", "rodzaj_pokrywy", "polozenie_srub", "zakladka", "luz_zakladki", "wentylacja", "stopki_slupkow", "stopka_wym", "pachwiny_dna", "pachwina_wym",
+                 "kolnierze_zlaczy", "kolnierz_wys", "oslony_zlaczy", "oslona_wys", "narozniki_tpu", "naroznik_gr", "cokol", "cokol_wys", "ramka_okna", "ramka_okna_wys", "ramka_okna_szer", "uszy", "ucho_otwor", "styk_pokrywy")
+
+
 class PanelObudowy(StronaParametrow):
     def __init__(self, sesja, styl):
         super().__init__(sesja, styl)
         t, self.otwory, self.pudelkowe = self.tresc, {}, []
-        self.rura, self.szafka = UstawieniaRury(self, True), UstawieniaSzafki(self, True)
-        t.addWidget(Sekcja(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka))
-        self.rurowe, self.szafkowe = sekcje_rury(self), SekcjeSzafki(self)
-        for s in self.rurowe + self.szafkowe.sekcje:
+        self.rura, self.szafka, self.radio = UstawieniaRury(self, True), UstawieniaSzafki(self, True), UstawieniaRadia(self, True)
+        t.addWidget(Sekcja(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka, self.radio))
+        self.rurowe, self.szafkowe, self.radiowe = sekcje_rury(self), SekcjeSzafki(self), SekcjeRadia(self)
+        for s in self.rurowe + self.szafkowe.sekcje + self.radiowe.sekcje:
             t.addWidget(s)
         self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, opis=T("Profil obudowy"))
         self.profil.wybrano.connect(self._profil)
@@ -112,17 +118,18 @@ class PanelObudowy(StronaParametrow):
             dymek(w, podpowiedzi.tekst(klucz))
         self._pudelkowa(Sekcja(T("Profil")).dodaj(self.profil, poziom(self.uszczelnij, self.wzmocnij, None)))
         self._pudelkowa(Sekcja(T("Ścianki i naroża")).dodaj(*(self.pole(n) for n in ("sciana", "dno", "pokrywa", "promien"))))
+        self.opis_spodu = etykieta(T("Spód podstawy"), "drugi")
         self._pudelkowa(Sekcja(T("Krawędzie"), False).dodaj(
-            etykieta(T("Spód podstawy"), "drugi"), self.wybor("krawedz_dna", krawedzie.RODZAJE), self.pole("krawedz_dna_wym"),
+            self.opis_spodu, self.wybor("krawedz_dna", krawedzie.RODZAJE), self.pole("krawedz_dna_wym"),
             etykieta(T("Góra pokrywy"), "drugi"), self.wybor("krawedz_pokrywy", krawedzie.RODZAJE), self.pole("krawedz_pokrywy_wym"),
             self.pole("krawedz_styku"),
             etykieta(T("Promień naroży pionowych jest niezależny; ustawisz go wyżej."), "trzeci", True)))
         self.tolerancje = Wybor({k: v[0] for k, v in pr.TOLERANCJE.items()}, self._biezaca_tolerancja(), podpowiedz=podpowiedzi.tekst("tolerancje"), opis=T("Dokładność drukarki"))
         self.tolerancje.wybrano.connect(lambda k: self.sesja.zmien(lambda p: p["parametry"].update(pr.TOLERANCJE[k][1])))
         t.addWidget(Sekcja(T("Luzy montażowe")).dodaj(self.tolerancje, *(self.pole(n) for n in ("luz_plytki", "odstep_elementow", "luz_pokrywy", "luz_prowadnicy", "luz_swiatlowodu"))))
-        self.opis_wkreta = etykieta("", "trzeci", True)
+        self.opis_wkreta, self.opis_polozenia = etykieta("", "trzeci", True), etykieta(T("Położenie śrub"), "drugi")
         self._pudelkowa(Sekcja(T("Pokrywa")).dodaj(self.wybor("rodzaj_pokrywy", POKRYWY), wiersz(T("Wkręt"), self.lista("wkret_pokrywy", self._wkrety())), self.opis_wkreta,
-                                            etykieta(T("Położenie śrub"), "drugi"), self.wybor("polozenie_srub", SRUBY), self.pole("rozstaw_srub"),
+                                            self.opis_polozenia, self.wybor("polozenie_srub", SRUBY), self.pole("rozstaw_srub"),
                                             self.pole("zakladka"), self.pole("luz_zakladki")))
         self.napis = QtWidgets.QLineEdit(self.p["napis"])
         self.napis.setPlaceholderText(T("Tekst na pokrywie"))
@@ -131,7 +138,7 @@ class PanelObudowy(StronaParametrow):
         self.sekcja_napisu = Sekcja(T("Napis")).dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()}), self.pole("napis_wys"), self.pole("napis_gleb"),
                                           self.pstryczek("napis_auto", T("Ustaw w wolnym miejscu")), etykieta(T("Napis można przeciągać na planszy w widoku z góry. Na rurze dostaje płaskie pole."), "trzeci", True))
         t.addWidget(self.sekcja_napisu)
-        self.sekcja_wentylacji = Sekcja(T("Wentylacja"), False).dodaj(self.wybor("wentylacja", WENTYLACJA, 2), self.wybor("szafka_wentylacja", szafka_korpus.WENTYLACJA, 2),
+        self.sekcja_wentylacji = Sekcja(T("Wentylacja"), False).dodaj(self.wybor("wentylacja", WENTYLACJA, 2), self.wybor("szafka_wentylacja", szafka_korpus.WENTYLACJA, 2), self.wybor("radio_wentylacja", radio_dodatki.WENTYLACJA, 2),
                                                                      *(self.pole(n) for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep")))
         t.addWidget(self.sekcja_wentylacji)
         self._pudelkowa(Sekcja(T("Wzmocnienia"), False).dodaj(self.pstryczek("stopki_slupkow", T("Stopki u nasady słupków")), self.pole("stopka_wym"),
@@ -149,8 +156,10 @@ class PanelObudowy(StronaParametrow):
         t.addWidget(Sekcja(T("Dławiki kablowe"), False).dodaj(self.pole("luz_gwintu"), self.pstryczek("podkladki_dlawikow", T("Podkładka TPU pod kołnierz")), self.pole("podkladka_gr"),
                                                            etykieta(T("Dławik dodasz z biblioteki, z grupy „Złącza panelowe”. Rozmiar wybierzesz w zakładce Element."), "trzeci", True)))
         t.addWidget(Sekcja(T("Gniazdo anteny"), False).dodaj(self.pole("luz_anteny"), etykieta(T("Gniazdo G 1/2 dodasz z biblioteki albo zamienisz na nie dławik: zakładka Element, „Przeznaczenie”."), "trzeci", True)))
-        t.addWidget(Sekcja(T("Uszy do przykręcenia"), False).dodaj(self.wybor("uszy", USZY), self.wybor("szafka_mocowanie", szafka_korpus.MOCOWANIA, 2), self.pole("ucho_otwor")))
-        self._pudelkowa(Sekcja(T("Wymiary narzucone"), False).dodaj(*(self.pole(n, suwak=False) for n in ("min_dx", "min_dy", "min_dz", "max_dx", "max_dy", "max_dz"))))
+        self.sekcja_uszu = Sekcja(T("Uszy do przykręcenia"), False)
+        t.addWidget(self.sekcja_uszu.dodaj(self.wybor("uszy", USZY), self.wybor("szafka_mocowanie", szafka_korpus.MOCOWANIA, 2), self.pole("ucho_otwor")))
+        self.wymiary_narzucone = Sekcja(T("Wymiary narzucone"), False)
+        self._pudelkowa(self.wymiary_narzucone.dodaj(*(self.pole(n, suwak=False) for n in ("min_dx", "min_dy", "min_dz", "max_dx", "max_dy", "max_dz"))))
         t.addWidget(self._drukarka())
         t.addStretch(1)
         self.odswiez()
@@ -158,9 +167,19 @@ class PanelObudowy(StronaParametrow):
     def _pokaz_zalezne(self):
         """Szafka ma własne rodzaje wentylacji i uchwytów, ale wymiary szczelin i uszu są wspólne ze zwykłym pudełkiem."""
         super()._pokaz_zalezne()
-        szufladowa, p = self.sesja.szufladowa, self.p
-        for w, tak in (("wentylacja", not szufladowa), ("szafka_wentylacja", szufladowa), ("uszy", not szufladowa), ("szafka_mocowanie", szufladowa)):
+        szufladowa, radiowa, p = self.sesja.szufladowa, self.sesja.radiowa, self.p
+        for w, tak in (("wentylacja", not szufladowa), ("szafka_wentylacja", szufladowa), ("radio_wentylacja", radiowa), ("uszy", not szufladowa), ("szafka_mocowanie", szufladowa)):
             self.wybory[w].setVisible(tak)
+        zbiory = (self.pola, self.wybory, self.pstryczki)
+        for n in NIE_DLA_RADIA:
+            for w in (zbior[n] for zbior in zbiory if n in zbior):
+                # Pola zależne pokazała już klasa bazowa; resztę trzeba przywrócić po wyjściu z radiostacji.
+                w.setVisible(not radiowa and (n not in ZALEZNE or not w.isHidden()) and not (szufladowa and n in ("wentylacja", "uszy")))
+        for w in (self.opis_spodu, self.opis_polozenia, self.sekcja_uszu):
+            w.setVisible(not radiowa)
+        if radiowa:
+            for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep"):
+                self.pola[n].setVisible(p["radio_wentylacja"] != "brak")
         if szufladowa:
             szczeliny = p["szafka_wentylacja"] != "brak" or any(pietra.ustawienie(self.sesja.projekt, nr, "pietro_dno") == "azurowe" for nr in range(1, pietra.ile(self.sesja.projekt) + 1))
             for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep"):
@@ -230,6 +249,7 @@ class PanelObudowy(StronaParametrow):
         rurowa, szufladowa = self.sesja.rurowa, self.sesja.szufladowa
         for s in self.pudelkowe:
             s.setVisible(not rurowa and not szufladowa)
+        self.wymiary_narzucone.setVisible(not rurowa and not self.sesja.pietrowa)
         for s in self.rurowe:
             s.setVisible(rurowa)
         for s in (self.sekcja_wentylacji, self.sekcja_radiatora):
@@ -238,6 +258,8 @@ class PanelObudowy(StronaParametrow):
         self.rura.odswiez()
         self.szafka.odswiez()
         self.szafkowe.odswiez()
+        self.radio.odswiez()
+        self.radiowe.odswiez()
         self.profil.ustaw(self.sesja.projekt["profil"])
         self.tolerancje.ustaw(self._biezaca_tolerancja())
         w = self.sesja.projekt["wkrety"].get(self.p["wkret_pokrywy"])
@@ -262,7 +284,8 @@ class PanelUszczelki(StronaParametrow):
         t.addWidget(Sekcja(T("Wynik")).dodaj(self.wynik))
         self._pudelkowa(Sekcja(T("Przekrój")).dodaj(self.wybor("uszczelka_przekroj", obl.PRZEKROJE, 2), *(self.pole(n) for n in ("uszczelka_szer", "uszczelka_wys", "uszczelka_scisk"))))
         t.addWidget(self._druk_tpu())
-        self._pudelkowa(Sekcja(T("Styk z pokrywą")).dodaj(self.wybor("styk_pokrywy", styk.STYKI, 1)))
+        self.sekcja_styku = Sekcja(T("Styk z pokrywą")).dodaj(self.wybor("styk_pokrywy", styk.STYKI, 1))
+        self._pudelkowa(self.sekcja_styku)
         self._pudelkowa(Sekcja(T("Materiał")).dodaj(self.wybor("uszczelka_material", {k: v[0] for k, v in obl.MATERIALY.items()}),
                                              self.pole("uszczelka_gestosc")))
         self._pudelkowa(Sekcja(T("Rowek"), False).dodaj(self.pole("uszczelka_wypelnienie_rowka"), self.pole("rowek_brzeg")))
@@ -307,7 +330,8 @@ class PanelUszczelki(StronaParametrow):
         self.szybki.ustaw(next((k for k, (_, gr) in SZYBKI.items() if abs(gr - self.p["szybka_gr"]) < 1e-6), None))
 
     def _opis_uszczelki_szybki(self):
-        oprawy = list(self.sesja.plan.oprawy.values()) if self.sesja.plan else []
+        plan = self.sesja.calosc.szafka.panele["przod"].plan if self.sesja.radiowa and self.sesja.calosc else self.sesja.plan
+        oprawy = list(plan.oprawy.values()) if plan else []
         if not oprawy:
             return T("Wymiary uszczelki pojawią się po dodaniu wyświetlacza.")
         q, r = oprawy[0].uszczelka, oprawy[0].rowek
@@ -347,9 +371,10 @@ class PanelUszczelki(StronaParametrow):
     def odswiez(self):
         super().odswiez()
         self.wlacz.setChecked(self.p["uszczelnienie"])
-        self.wlacz.setText(T("Uszczelki dekielków i złączy") if self.sesja.rurowa else T("Uszczelka między korpusem a pokrywą"))
+        self.wlacz.setText(T("Uszczelki dekielków i złączy") if self.sesja.rurowa else T("Uszczelki obu paneli i złączy") if self.sesja.radiowa else T("Uszczelka między korpusem a pokrywą"))
         for s in self.pudelkowe:
             s.setVisible(not self.sesja.rurowa and not self.sesja.szufladowa)
+        self.sekcja_styku.setVisible(not self.sesja.rurowa and not self.sesja.pietrowa)
         self.wlacz.setVisible(not self.sesja.szufladowa)
         self.zapisz_tpu.setEnabled(self.p["uszczelnienie"])
         oproznij(self.wynik)
@@ -359,7 +384,9 @@ class PanelUszczelki(StronaParametrow):
         if self.sesja.rurowa:
             self._wynik_rury()
             return
-        o = self.sesja.plan.ocena_uszczelki if self.sesja.plan else None
+        # W radiostacji oba panele mają ten sam obwód, a na planszy może być otwarta szuflada, która uszczelki nie ma.
+        plan = self.sesja.calosc.szafka.panele["tyl"].plan if self.sesja.radiowa and self.sesja.calosc else self.sesja.plan
+        o = plan.ocena_uszczelki if plan else None
         if not o:
             self.wynik.addWidget(etykieta(T("Włącz uszczelkę, żeby zobaczyć rowek, siłę docisku i ugięcie pokrywy."), "drugi", True))
             return

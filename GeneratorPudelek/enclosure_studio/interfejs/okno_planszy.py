@@ -18,13 +18,14 @@ PRZODY = {"y-": "przod", "y+": "tyl", "x-": "lewo", "x+": "prawo"}      # widok,
 TRYBY = {"rysunek": T("Rysunek"), "zdjecie": T("Zdjęcie"), "bryla": T("Bryła")}
 CALA = "cala"
 SIATKI = {"0.5": "0,5", "1.0": "1", "5.0": "5"}
+Z_PODPISEM = 4
 
 
 class OknoPlanszy(QtWidgets.QWidget):
     def __init__(self, studio):
         super().__init__()
         self.studio, sesja, styl = studio, studio.sesja, studio.styl
-        self.setObjectName(T("Studio"))
+        self.setObjectName("Studio")
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setStyleSheet(styl.arkusz())
         self.setWindowTitle(NAZWA)
@@ -153,29 +154,33 @@ class OknoPlanszy(QtWidgets.QWidget):
         self.pietra, self._pokazane_pietra = poziom(odstep=6), None
         self.nazwa_pietra = etykieta("", "trzeci")
         self.pasek_pieter = QtWidgets.QWidget()
-        uklad = poziom(etykieta(T("Szuflada nr"), "drugi"), self.pietra, self.nazwa_pietra, None, odstep=8, margines=8)
+        self.opis_pieter = etykieta("", "drugi")
+        uklad = poziom(self.opis_pieter, self.pietra, self.nazwa_pietra, None, odstep=8, margines=8)
         uklad.setContentsMargins(8, 0, 8, 6)
         self.pasek_pieter.setLayout(uklad)
         return self.pasek_pieter
 
     def _odswiez_pietra(self):
         s = self.studio.sesja
-        self.pasek_pieter.setVisible(s.szufladowa)
-        if not s.szufladowa:
+        self.pasek_pieter.setVisible(s.pietrowa)
+        if not s.pietrowa:
             return
         ile, biezace = pietra.ile(s.projekt), CALA if s.cala_szafka else str(s.pietro)
-        if ile != self._pokazane_pietra:
-            self._pokazane_pietra = ile
+        if (ile, s.radiowa) != self._pokazane_pietra:
+            self._pokazane_pietra = ile, s.radiowa
             oproznij(self.pietra)
-            self.wybor_pietra = Wybor({**{str(n): str(n) for n in range(1, ile + 1)}, CALA: T("Cała obudowa")}, biezace, ciasny=True, podpowiedz=podp("pietro_na_planszy"), opis=T("Szuflada na planszy"))
+            self.opis_pieter.setText(T("Ścianka") if s.radiowa else T("Szuflada nr"))
+            self.opis_pieter.setVisible(not s.radiowa or ile <= Z_PODPISEM)      # przy dziesięciu szufladach podpis nie mieści się w wąskim oknie
+            opcje = {**(pietra.PANELE if s.radiowa else {}), **{str(n): str(n) for n in range(1, ile + 1)}, CALA: T("Całość") if s.radiowa else T("Cała obudowa")}
+            self.wybor_pietra = Wybor(opcje, biezace, ciasny=True, podpowiedz=podp("panel_na_planszy" if s.radiowa else "pietro_na_planszy"), opis=T("Ścianka albo szuflada na planszy") if s.radiowa else T("Szuflada na planszy"))
             self.wybor_pietra.wybrano.connect(self._pokaz_pietro)
             self.pietra.addWidget(self.wybor_pietra)
         self.wybor_pietra.ustaw(biezace)
-        self.nazwa_pietra.setText(T("Kliknij szufladę, żeby ją otworzyć.") if s.cala_szafka else pietra.nazwa(s.projekt, s.pietro))
+        self.nazwa_pietra.setText("" if s.radiowa else T("Kliknij szufladę, żeby ją otworzyć.") if s.cala_szafka else pietra.nazwa(s.projekt, s.pietro))
 
     def _pokaz_pietro(self, klucz):
         cala = klucz == CALA
-        self.studio.sesja.pokaz_pietro(None if cala else int(klucz))
+        self.studio.sesja.pokaz_pietro(None if cala else klucz if klucz in pietra.PANELE else int(klucz))
         if cala and self.plansza.nazwa_rzutu in ("gora", "dol"):
             self.pokaz_widok(PRZODY[self.studio.sesja.projekt["parametry"]["szafka_przod"]])      # z góry widać tylko najwyższą szufladę
         elif not cala and self.plansza.nazwa_rzutu in PRZODY.values():

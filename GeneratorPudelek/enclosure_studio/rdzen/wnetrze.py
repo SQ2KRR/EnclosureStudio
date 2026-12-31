@@ -109,13 +109,16 @@ def luz_nad_elementami(p):
     return max(p["luz_pokrywy"], p["zakladka"] + 0.2) if styk.z_listwa(p) else p["luz_pokrywy"]
 
 
-def obrys_elementu(projekt, u):
+def obrys_elementu(projekt, u, przy_brzegu=True):
     """[x0, y0, x1, y1] potrzebne elementowi: bryły z luzami, a przy złączu dokładnie do lica ścianki.
+
+    `przy_brzegu` pozwala ramkom i gałkom wejść na pas nad ścianką; między sąsiadami liczy się ich pełna wielkość.
 
     Element pokrywy ma być ustawiony przy wysokości 0, czyli z ujemnym z.
     """
     p, g = projekt["parametry"], [math.inf, math.inf, -math.inf, -math.inf]
-    for b in u.wewnetrzne():
+    # Gniazdo USB płytki z ekranem nie wychodzi przez panel radiostacji, tylko zajmuje za nim miejsce.
+    for b in ([b for b in u.bryly if b.dol[2] < -0.5] if p.get("panel") else u.wewnetrzne()):
         przy_listwie = styk.z_listwa(p) and u.na_pokrywie and b.gora[2] > -p["zakladka"]
         m = LISTWA_GR + LUZ_LISTWY + 0.2 if przy_listwie else 0.0 if b.rola == "przewody" else p["luz_plytki"]
         _rozszerz(g, b.dol[0] - m, b.dol[1] - m, b.gora[0] + m, b.gora[1] + m)
@@ -124,7 +127,7 @@ def obrys_elementu(projekt, u):
             _dopasuj_do_zlacza(g, z, p["luz_plytki"])
             if z.rodzaj in ("dlawik", gniazdo_anteny.RODZAJ):
                 _odsun_od_narozy(projekt, g, z)
-    zapas = 1.0 + krawedzie.wymiar(p, "pokrywy") - p["sciana"]
+    zapas = 1.0 + krawedzie.wymiar(p, "pokrywy") - p["sciana"] if przy_brzegu else 0.0
     for z in _sterowanie_pokrywy(u):
         # Z zewnątrz liczy się odstęp od krawędzi pokrywy, od środka luz między tulejką a ścianką korpusu.
         r = max(sterowanie.zasieg(z) + zapas, sterowanie.zasieg_od_srodka(z) + LUZ_LISTWY if sterowanie.zasieg_od_srodka(z) else 0.0)
@@ -136,7 +139,7 @@ def obrys_elementu(projekt, u):
         _rozszerz(g, z.punkt[0] - r - zapas, z.punkt[1] - r - zapas, z.punkt[0] + r + zapas, z.punkt[1] + r + zapas)
     for x0, y0, x1, y1 in _ramki_szybek(projekt, u):
         # Ramka stoi na płaskiej części pokrywy, która sięga dalej niż wnętrze.
-        d = styk.pas(p) - krawedzie.wymiar(p, "pokrywy") - 0.3
+        d = styk.pas(p) - krawedzie.wymiar(p, "pokrywy") - 0.3 if przy_brzegu else 0.0
         _rozszerz(g, x0 + d, y0 + d, x1 - d, y1 - d)
     return g
 
@@ -231,6 +234,10 @@ def policz(projekt, umieszczone=None, dodatkowe=(), podniesienie=0.0):
         if b.rola == "ruchome":
             luz = projekt["parametry"]["luz_plytki"]
             _rozszerz(g, b.dol[0] - luz, b.dol[1] - luz, b.gora[0] + luz, b.gora[1] + luz)
+    if projekt["parametry"].get("panel"):
+        # Zero planszy jest środkiem panelu, więc jedno gniazdo może stać z boku, a panel się pod nim nie przesunie.
+        x, y = max(-g[0], g[2]), max(-g[1], g[3])
+        g = [-x, -y, x, y]
     w = Wnetrze(*g, h, zajete=tuple(sorted(zajete)))
     p = projekt["parametry"]
     bryly = przeszkody(projekt, umieszczone, h, dodatkowe)
@@ -245,6 +252,8 @@ def _puste(p):
     """Bez elementów o wielkości decydują same wymiary narzucone, np. wspólne dla wszystkich szuflad szafki."""
     zadane = p["min_dx"] - 2 * p["sciana"], p["min_dy"] - 2 * p["sciana"], p["min_dz"] - p["dno"] - p["pokrywa"]
     dx, dy, h = (z if z > 5.0 else domyslny for z, domyslny in zip(zadane, (60.0, 40.0, 25.0)))
+    if p.get("panel"):
+        return Wnetrze(-dx / 2, -dy / 2, dx / 2, dy / 2, h)
     return Wnetrze(0, 0, dx, dy, h, uwagi=(("informacja", T("projekt nie ma jeszcze elementów")),))
 
 

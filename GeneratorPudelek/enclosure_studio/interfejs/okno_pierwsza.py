@@ -5,7 +5,7 @@ import time
 from ..bryly.probniki import RODZAJE as PROBNIKI
 from ..dokument import srodowisko
 from ..rdzen import biblioteka as bib
-from ..rdzen import faktury, kreator, powierzchnie as pw, projekt as pr, szafka, uklad_auto, walidacja, konstrukcja
+from ..rdzen import faktury, kreator, powierzchnie as pw, projekt as pr, radio_dodatki, radio_uchwyty, szafka, uklad_auto, walidacja, konstrukcja
 from ..rdzen.podpowiedzi import tekst as podp
 from .biblioteka_panel import OknoWymiarow, miniatura
 from .kontrolki import Karta, Komunikat, Lista, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom, przewijana
@@ -17,12 +17,14 @@ from .qt import Qt, QtCore, QtWidgets
 from enclosure_studio.jezyk import T
 
 KROKI = (T("Kształt i miejsce"), T("Co będzie w środku"), T("Co wychodzi na zewnątrz"), T("Wygląd"), T("Układ"), T("Przed pierwszym wydrukiem"))
+KATEGORIE_RADIA = ("Wyświetlacze", "Elementy sterujące", "Złącza panelowe", "Mikrokontrolery", "Moduły", "Łączność", "Zasilanie", "GNSS / RTK", "Czujniki", "Własne")
 KATEGORIE = ("Mikrokontrolery", "GNSS / RTK", "Wyświetlacze", "Czujniki", "Łączność", "Moduły", "Zasilanie", "Własne", "Elementy sterujące")
 PORCJA = 0.05                # s liczenia między odświeżeniami okna
 ILE_NAJWYZEJ = 9
 OPISY_KSZTALTOW = {
     "prostokatna": T("Zwykła obudowa z pokrywą na wkręty."),
     "rurowa": T("Rura ma w środku szufladę na płytki i zakręcane dekielki. Dobra na maszt i pod antenę."),
+    "radiowa": T("Profil z szynami na szuflady, z przodu ekran i pokrętła, z tyłu anteny i zasilanie. Obudowa do własnego TRX-a, odbiornika albo wzmacniacza."),
     "szufladowa": T("Jedna obudowa, a w niej do dziesięciu szuflad z płytkami, jedna nad drugą. Całość zamyka pokrywa z przodu, a wyświetlacze i złącza wychodzą przez nią."),
 }
 
@@ -142,14 +144,22 @@ class OknoPierwszej(QtWidgets.QDialog):
             self.o.warunki = "dom"      # szafki nie da się uszczelnić, więc o pracę na dworze nie pytamy
             self._pytanie(T("Którędy pójdą przewody między szufladami?"), szafka.DROGI, "droga", "szafka_przewody", 3)
             return
+        if self.o.ksztalt == "radiowa":
+            self._pytanie(T("Co ma być pod spodem?"), radio_dodatki.PODPORY, "podpora", "radio_podpora")
+            self._pytanie(T("Za co będziesz ją nosić?"), radio_uchwyty.UCHWYTY, "uchwyt", "radio_uchwyt", 1)
+            self._pytanie(T("Rączki z przodu, jak w szafie rack?"), radio_uchwyty.RACZKI, "raczki", "radio_raczki", 3)
+            self._pytanie(T("Otwory z gwintem na bokach?"), radio_dodatki.BOKI, "boki", "radio_boki", 5)
         self._pytanie(T("Gdzie będzie pracować?"), {k: v[0] for k, v in kreator.WARUNKI.items()}, "warunki", "kreator_warunki", 3, odswiez=True)
         self.srodek.addWidget(etykieta(kreator.WARUNKI[self.o.warunki][1] + ("" if self.o.warunki == "dom" else T(" Szczelność sprawdź próbą wodną, zanim zostawisz elektronikę na deszczu.")), "trzeci", True))
 
     def _zawartosc(self):
         self.srodek.addWidget(etykieta(T("Wybierz płytki i inne elementy. Plusem dodasz więcej sztuk."), "drugi", True))
+        if self.o.ksztalt == "radiowa":
+            self.srodek.addWidget(guzik(T("Wstaw przykładowy zestaw TRX"), self._przyklad_trx, podpowiedz=podp("kreator_trx")))
+        znane = KATEGORIE_RADIA if self.o.ksztalt == "radiowa" else KATEGORIE
         kategorie = self.sesja.biblioteka.kategorie()
-        for kategoria in sorted(kategorie, key=lambda k: KATEGORIE.index(k) if k in KATEGORIE else len(KATEGORIE)):
-            podzespoly = [d for d in kategorie[kategoria] if d["kategoria"] in KATEGORIE and d["id"] != "plytka_wlasna"]
+        for kategoria in sorted(kategorie, key=lambda k: znane.index(k) if k in znane else len(znane)):
+            podzespoly = [d for d in kategorie[kategoria] if d["kategoria"] in znane and d["id"] != "plytka_wlasna"]
             if not podzespoly:
                 continue
             self.srodek.addWidget(etykieta(T(kategoria), "drugi"))
@@ -158,6 +168,10 @@ class OknoPierwszej(QtWidgets.QDialog):
                 self.srodek.addWidget(Licznik(d, mapa, self.o.elementy.get(d["id"], 0), lambda ile, t=d["id"]: self._ile(t, ile)))
         self.srodek.addWidget(etykieta(T("Nie ma tu Twojej płytki? Zrób ją ze zdjęcia, wystarczy kilka wymiarów."), "drugi", True))
         self.srodek.addWidget(guzik(T("Nowy podzespół ze zdjęcia…"), self._ze_zdjecia, podpowiedz=podp("nowy_ze_zdjecia")))
+
+    def _przyklad_trx(self):
+        self.o.elementy = dict(kreator.PRZYKLAD_TRX)
+        self._odswiez()
 
     def _ile(self, typ, ile):
         self.o.elementy[typ] = ile
@@ -171,6 +185,9 @@ class OknoPierwszej(QtWidgets.QDialog):
             self._odswiez()
 
     def _wyjscia(self):
+        if self.o.ksztalt == "radiowa":
+            self.srodek.addWidget(etykieta(T("Gniazda antenowe, zasilanie i głośnik wybrałeś krok wcześniej. Trafią na tył i na górę, a ekran i pokrętła na przód. Każdy element przeniesiesz potem na inną ściankę."), "drugi", True))
+            return
         b, sma = self.sesja.biblioteka, kreator.ma(self.sesja.biblioteka, self.o, kreator.jest_sma)
         if kreator.ma(b, self.o, kreator.jest_usb):
             self._pytanie(T("Gniazdo USB płytki"), kreator.USB, "usb", "kreator_usb")

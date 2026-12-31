@@ -14,8 +14,16 @@ PRZY_WPUSCIE = 0.6       # materiał pokrywy między rowkiem grzbietu a uszczelk
 STYKI = {"listwa": T("Listwa pod pokrywą"), "wpust": T("Grzbiet i płaska pokrywa")}
 
 
+PLASKI = "plaski"        # brzeg z samym rowkiem uszczelki; tylko tylny koniec radiostacji, bo profil stoi na nim w druku
+
+
 def z_wpustem(p):
-    return p["uszczelnienie"] and p["styk_pokrywy"] == "wpust"
+    """Czy pokrywa jest od spodu płaska; na korpusie stoi wtedy grzbiet albo, w styku PLASKI, nie ma niczego."""
+    return p["uszczelnienie"] and p["styk_pokrywy"] in ("wpust", PLASKI)
+
+
+def wys_grzbietu(p):
+    return 0.0 if p["styk_pokrywy"] == PLASKI else WPUST_WYS
 
 
 def z_listwa(p):

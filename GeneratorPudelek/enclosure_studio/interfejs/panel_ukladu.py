@@ -2,7 +2,7 @@
 
 import time
 
-from ..rdzen import uklad_auto as ua
+from ..rdzen import pietra, uklad_auto as ua
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.przestrzen import NAZWY_SCIAN, otoczka
 from ..rdzen.umieszczenie import W_POKRYWIE
@@ -10,6 +10,7 @@ from ..rdzen.wnetrze import BOCZNE
 from .kontrolki import Karta, Komunikat, Lista, PoleParametru, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, przewijana
 from .panel_elementu import wiersz
 from .panel_rury import ulozenie
+from .panel_radia import ulozenie as ulozenie_radia
 from .panel_szafki import ulozenie as ulozenie_szafki
 from .qt import Qt, QtCore, QtGui, QtWidgets
 from enclosure_studio.jezyk import T, znak
@@ -28,6 +29,9 @@ class MiniaturaUkladu(QtWidgets.QWidget):
     def paintEvent(self, _):
         p = QtGui.QPainter(self)
         p.setRenderHint(QtGui.QPainter.Antialiasing)
+        if self.plan.szafka and self.plan.szafka.radio:
+            self._radio_z_przodu(p)
+            return
         if self.plan.szafka:
             self._szafka_z_przodu(p)
             return
@@ -48,6 +52,22 @@ class MiniaturaUkladu(QtWidgets.QWidget):
             obrys = otoczka([(n[0], n[1]) for b in u.sztywne() for n in b.naroza()])
             p.drawPolygon(QtGui.QPolygonF([na(x, y) for x, y in obrys]))
 
+
+    def _radio_z_przodu(self, p):
+        """Przedni panel z ekranem i gałkami, czyli to, po czym poznaje się radiostację."""
+        x0, y0, z0, x1, _, z1 = self.plan.obrys_przodu
+        s = min((self.width() - 6) / (x1 - x0), (self.height() - 6) / (z1 - z0))
+
+        def na(x, z):
+            return QtCore.QPointF(self.width() / 2 + (x - (x0 + x1) / 2) * s, self.height() / 2 - (z - (z0 + z1) / 2) * s)
+
+        p.setPen(QtGui.QPen(self.styl["tekst_drugi"], 1.4))
+        p.setBrush(self.styl["scianka"])
+        p.drawRoundedRect(QtCore.QRectF(na(x0, z1), na(x1, z0)), 4, 4)
+        p.setPen(QtGui.QPen(self.styl["tekst_trzeci"], 1))
+        for okragly, (a, b, c, d), barwa in self.plan.na_przodzie():
+            p.setBrush(self.styl[barwa])
+            (p.drawEllipse if okragly else p.drawRect)(QtCore.QRectF(na(a, d), na(c, b)))
 
     def _szafka_z_przodu(self, p):
         """Z góry szafka jest pustym prostokątem, więc miniatura pokazuje jej czoła."""
@@ -97,6 +117,8 @@ class PanelUkladu(QtWidgets.QWidget):
         strona.addWidget(self.w_rurze)
         self.w_szafce = ulozenie_szafki(sesja)
         strona.addWidget(self.w_szafce)
+        self.w_radiu = ulozenie_radia(sesja)
+        strona.addWidget(self.w_radiu)
         strona.addWidget(self.w_pudelku)
         strona.addStretch(1)
         self.setLayout(pion(przewijana(strona)))
@@ -111,7 +133,9 @@ class PanelUkladu(QtWidgets.QWidget):
 
     def _odswiez_sciany(self):
         self.w_rurze.setVisible(self.sesja.rurowa)
-        self.w_pudelku.setVisible(not self.sesja.rurowa)
+        # Panel radiostacji ma własny układ; ogólne szukanie przydaje się tam tylko w szufladzie.
+        self.w_pudelku.setVisible(not self.sesja.rurowa and self.sesja.pietro not in pietra.PANELE)
+        self.w_radiu.setVisible(self.sesja.radiowa)
         self.w_szafce.setVisible(self.sesja.szufladowa)
         zlacza = [(e["id"], e["nazwa"], z["id"], z["nazwa"]) for e in self.sesja.elementy_planszy
                   for z in self.sesja.projekt["definicje"][e["typ"]].get("zlacza", []) if z["rodzaj"] not in W_POKRYWIE]

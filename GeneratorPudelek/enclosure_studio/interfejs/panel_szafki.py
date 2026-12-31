@@ -33,7 +33,7 @@ class UstawieniaSzuflad(QtWidgets.QWidget):
     @property
     def nr(self):
         """Piętro, którego dotyczy zmiana; None oznacza wszystkie."""
-        return self.sesja.pietro if self.zakres.biezaca == JEDNA else None
+        return self.sesja.pietro if self.zakres.biezaca == JEDNA and self.sesja.pietro not in pietra.PANELE else None
 
     def _wartosc(self, nazwa):
         return pietra.ustawienie(self.sesja.projekt, self.sesja.pietro, nazwa)

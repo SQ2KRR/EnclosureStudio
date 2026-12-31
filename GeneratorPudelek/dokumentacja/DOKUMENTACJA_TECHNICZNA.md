@@ -90,6 +90,24 @@ Zależności biegną tylko w dół: `interfejs → dokument → bryly → rdzen`
 
 Szuflada jest zwykłym pudełkiem bez pokrywy, więc mocowania, otwory złączy i kontrola działają w niej tak samo. `szafka.zbuduj` liczy plany szuflad dwa razy: najpierw każdą osobno, a potem wszystkie na wspólną szerokość i głębokość. Przy wspólnej pokrywie (`szafka_czola = "wspolna"`, domyślnie) przednia ścianka każdego pudełka przechodzi na jedną płytę: `bryly/szafka._czesci_przodu` dzieli kształty na te, które stoją na szufladzie, i te, które trzymają się pokrywy. W kodzie „szafka” oznacza całą obudowę z szufladami. Korpus drukuje się na tylnej ściance, szuflady na dnie, a pokrywa licem na stole.
 
+### Moduły dodane w 6.0
+
+| Moduł | Zadanie |
+|---|---|
+| `rdzen/radio.py` | Wymiary radiostacji, sześć ścianek i profil z szynami |
+| `rdzen/radio_dodatki.py` | Nóżki, składana podpórka, wentylacja |
+| `rdzen/radio_uchwyty.py` | Otwory z gwintem na bokach, pałąk, kabłąk, rączki i ich lista zakupów |
+| `rdzen/uklad_radia.py` | Rozkładanie elementów po ściankach i szufladach |
+| `rdzen/kratka.py` | Kratka i pierścień głośnika albo wentylatora |
+| `rdzen/galka.py`, `bryly/galka.py` | Obliczenia i bryły gałek |
+| `rdzen/moletka.py`, `bryly/moletka.py` | Moletowany wałek |
+| `interfejs/panel_radia.py`, `rysunek_radia.py` | Ustawienia radiostacji i rysunek całości |
+| `interfejs/okno_galki.py`, `podglad_bryly.py`, `dokument/galka_obiekt.py` | Generator gałek z podglądem 3D |
+
+Każda ścianka radiostacji jest pokrywą osobnego, płaskiego pudełka (`szafka.panele`), dlatego ekrany, gniazda, gałki i uszczelki działają na niej tak samo jak na zwykłej pokrywie. `radio.zbuduj` liczy najpierw każdą ściankę i szufladę osobno, a potem wszystkie jeszcze raz we wspólnym profilu. Profil to dwa takie pudełka bez dna, złączone plecami. Zęby pałąka mają boki pod 45°, więc drukują się bez podpór, a śruba tylko je dociska.
+
+Moletka składa się z płaskich trójkątów, bo jądro przecina je szybciej niż kawałki powierzchni krzywych. `zespol.kontrola` porównuje najpierw granice i płaszczyzny ścian, a jądra pyta dopiero o pary, które mogą się stykać.
+
 ## Numer wersji
 
 Numer ma postać **X.Y** i jeden dla całego zestawu.
@@ -148,7 +166,7 @@ Oczko siatki to podziałka podzielona przez `probki` wzoru, razy dokładność. 
 
 JSON z polami `format`, `schemat`, `nazwa`, `profil`, `parametry`, `elementy`, `definicje`, `wkrety`, `przewody`, `faktury`. Definicje podzespołów i wkrętów są wewnątrz projektu, więc plik otworzy się także na komputerze bez Twojej biblioteki.
 
-- Aktualny schemat to **10**. Migracja jest w `projekt.py`. Schemat 10 dodaje kształt `szufladowa`, parametry `szafka_*` i `pietro_*`, słownik `pietra` z własnymi ustawieniami szuflad i pole `pietro` elementu; stare projekty zostają pudełkiem albo rurą. Schemat 7 dodaje kształt rurowy (`ksztalt`, `rura_*`, `szuflada_*`, `dekielek_*`), `uszczelki_pokrywy` i pole `wydruki` z odciskami wydrukowanych części; stare projekty zostają pudełkiem i dają te same bryły. Schemat 6 dodaje uszczelki otworów i luz gwintu anteny; stare projekty mają uszczelki otworów wyłączone, więc dają te same bryły. Schemat 5 dodaje wymiary uszczelki szybki i pierścienie złączy; stare projekty dostają dawny przekrój 2,2 × 1,6 mm i wyłączone pierścienie. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
+- Aktualny schemat to **11**. Migracja jest w `projekt.py`. Schemat 11 dodaje kształt `radiowa`, parametry `radio_*`, nazwy ścianek (`przod`, `tyl`, `gora`, `dol`, `lewo`, `prawo`) w polu `pietro` i ustawienia `galka` złącza; stare projekty dają te same bryły. Schemat 10 dodaje kształt `szufladowa`, parametry `szafka_*` i `pietro_*`, słownik `pietra` z własnymi ustawieniami szuflad i pole `pietro` elementu; stare projekty zostają pudełkiem albo rurą. Schemat 7 dodaje kształt rurowy (`ksztalt`, `rura_*`, `szuflada_*`, `dekielek_*`), `uszczelki_pokrywy` i pole `wydruki` z odciskami wydrukowanych części; stare projekty zostają pudełkiem i dają te same bryły. Schemat 6 dodaje uszczelki otworów i luz gwintu anteny; stare projekty mają uszczelki otworów wyłączone, więc dają te same bryły. Schemat 5 dodaje wymiary uszczelki szybki i pierścienie złączy; stare projekty dostają dawny przekrój 2,2 × 1,6 mm i wyłączone pierścienie. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
 - Nieznane pola są zachowywane przy odczycie i zapisie.
 - Projekt o nowszym schemacie jest odrzucany, a okno podaje działającą wersję i tę, którą trzeba zainstalować. Numer bierze z pola `wersja_dodatku`, które dopisuje `eksport.zapisz_projekt`.
 

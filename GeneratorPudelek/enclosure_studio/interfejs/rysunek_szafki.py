@@ -118,6 +118,8 @@ class RysunekSzafki:
         plan = self.sesja.plan_planszy
         if not plan or not plan.szafka or not self.rzut.osie:
             return None
+        if plan.szafka.radio:
+            return self._sciana_pod(q, plan)
         if self.rzut.osie == (0, 1):
             return len(plan.szafka.pietra)
         for s in plan.szafka.pietra:

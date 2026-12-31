@@ -1,4 +1,4 @@
-"""Piętra szafki z szufladami: co stoi na którym i jakie ma ustawienia.
+"""Piętra obudowy z szufladami i panele radiostacji: co stoi na którym i jakie ma ustawienia.
 
 Każde ustawienie szuflady ma wartość wspólną dla całej szafki, a pojedyncze
 piętro może mieć własną. Dzięki temu dziesięć szuflad ustawia się tak samo
@@ -11,6 +11,11 @@ from .przestrzen import Uklad, obrot_z, sciana_dla_osi
 from enclosure_studio.jezyk import T
 
 NAJWIECEJ = 10
+KSZTALTY = ("szufladowa", "radiowa")       # obudowy złożone z kilku pudełek, z których każde edytuje się osobno
+# Ścianka radiostacji jest pokrywą własnego pudełka, więc umie wszystko co ona: szybki, uszczelki, gałki i mocowanie ekranów.
+KONCE = {"przod": T("Przód"), "tyl": T("Tył")}
+BOKI = {"gora": T("Góra"), "dol": T("Spód"), "lewo": T("Lewy bok"), "prawo": T("Prawy bok")}
+PANELE = {**KONCE, **BOKI}
 KATY_PRZODU = {"y-": 0, "x+": 90, "y+": 180, "x-": 270}
 LOKALNE = {"x-": (-1, 0, 0), "x+": (1, 0, 0), "y-": (0, -1, 0), "y+": (0, 1, 0)}
 # Szuflada to pudełko otwarte od góry. Wszystko, co opisuje pokrywę i wygląd zwykłej obudowy, należy w szafce do jej korpusu.
@@ -26,13 +31,35 @@ BEZ_POKRYWY = {
 PLASKI_PRZOD = {"plaski_przod": True, "kolnierze_zlaczy": False}
 
 
+# Szyny i skrzydła szuflad dochodzą do samych paneli, więc pod panelem nie może wisieć zakładka ani listwa.
+PANEL_RADIA = {
+    "ramka_okna": False, "polozenie_srub": "na_zewnatrz",      # słupki w środku stałyby na drodze szuflad
+    "ksztalt": "prostokatna", "wentylacja": "brak", "uszy": "brak", "cokol": False, "narozniki_tpu": False, "oslony_zlaczy": False, "kolnierze_zlaczy": False, "pachwiny_dna": False,
+    "stopki_slupkow": False, "panel": True, "krawedz_dna": "brak", "rodzaj_pokrywy": "wkrety", "zakladka": 0.0, **{f"{granica}_d{os}": 0.0 for granica in ("min", "max") for os in "xyz"},
+}
+# Bok profilu to „pokrywa” zrośnięta z korpusem: bez śrub, zakładki i uszczelki obwodowej, ale z uszczelkami złączy.
+BOK_RADIA = {"rodzaj_pokrywy": "plyta", "uszczelnienie": False, "zakladka": 0.0, "zebra": False, "radiator": "brak", "naroza": "okragle", "ramka_okna": False,
+             "promien": 0.8, "krawedz_pokrywy": "brak", "krawedz_styku": 0.0, "napis": "", "sciana": 1.2}
+
+
+ROZSTAW_SZCZELNY = 60.0
+WLASNE_TRYBY = ("okno", "dostep", "sterowanie", "dlawik", "antena", "glosnik", "dioda", "regulacja")      # te rodzaje złączy nie znają trybu „w środku”
+
+
+def radiowa(projekt):
+    return projekt["parametry"]["ksztalt"] == "radiowa"
+
+
 def ile(projekt):
     return min(max(int(projekt["parametry"]["szafka_pietra"]), 1), NAJWIECEJ)
 
 
 def pietro(projekt, e):
     """Numer piętra elementu. Po zmniejszeniu liczby pięter element zjeżdża na najwyższe, a po zwiększeniu wraca na swoje."""
-    return min(max(int(e.get("pietro", 1)), 1), ile(projekt))
+    nr = e.get("pietro", 1)
+    if nr in PANELE:
+        return nr if radiowa(projekt) else 1
+    return min(max(int(nr), 1), ile(projekt))
 
 
 def elementy(projekt, nr):
@@ -70,6 +97,8 @@ def nazwa(projekt, nr):
 
 
 def opis(projekt, nr):
+    if nr in PANELE:
+        return PANELE[nr]
     wlasna = nazwa(projekt, nr)
     return T("Szuflada {0}").format(nr) + (f" ({wlasna})" if wlasna else "")
 
@@ -98,9 +127,23 @@ def w_poprzek(projekt):
 
 def parametry(projekt, nr):
     """Parametry pudełka, którym jest szuflada. Wspólna pokrywa ma jedną grubość, więc decyduje najgrubsza potrzebna."""
-    p, wspolna = projekt["parametry"], projekt["parametry"]["szafka_czola"] == "wspolna"
+    p, radio = projekt["parametry"], radiowa(projekt)
+    if nr in PANELE:
+        return _panel(p, nr)
+    wspolna = p["szafka_czola"] == "wspolna" and not radio
     sciana = max(ustawienie(projekt, n, "pietro_scianka") for n in (range(1, ile(projekt) + 1) if wspolna else (nr,)))
     return {**p, **BEZ_POKRYWY, "sciana": sciana, "dno": ustawienie(projekt, nr, "pietro_dno_gr"), **(PLASKI_PRZOD if wspolna else {})}
+
+
+def _panel(p, nr):
+    if nr in KONCE:
+        # Skrzydła szuflad leżą w narożach profilu, więc duże zaokrąglenie zabrałoby im oparcie.
+        # Żebra radiatora na panelu mają sens tylko z tyłu: z przodu są gałki i ekran.
+        radiator = {"pokrywa": "brak", "sciany_i_pokrywa": "sciany"}.get(p["radiator"], p["radiator"]) if nr == "przod" else p["radiator"]
+        # Panel jest dłuższy niż zwykła pokrywa, a uszczelka działa tylko wtedy, gdy nie ugnie się między śrubami.
+        rozstaw = min(p["rozstaw_srub"], ROZSTAW_SZCZELNY) if p["uszczelnienie"] else p["rozstaw_srub"]
+        return {**p, "radiator": radiator, "rozstaw_srub": rozstaw, "promien": min(p["promien"], p["sciana"] + 3.0), **PANEL_RADIA, "pokrywa": p[f"radio_panel_{nr}"], "styk_pokrywy": "plaski" if nr == "tyl" else "wpust", "napis": p["napis"] if nr == "przod" else ""}
+    return {**p, **PANEL_RADIA, **BOK_RADIA, "pokrywa": p["sciana"]}
 
 
 def podprojekt(projekt, nr, **narzucone):
@@ -109,16 +152,43 @@ def podprojekt(projekt, nr, **narzucone):
     Elementy i przewody są tymi samymi słownikami co w projekcie: trasa poprowadzona na piętrze od razu w nim zostaje.
     """
     p = {**parametry(projekt, nr), **narzucone}
-    swoje = [_bez_pokrywy(e) for e in elementy(projekt, nr)]
+    swoje = [_na_panelu(projekt, e) for e in elementy(projekt, nr)] if nr in PANELE else [_bez_pokrywy(e) for e in elementy(projekt, nr)]
+    if radiowa(projekt):
+        swoje = [_bez_otworow(projekt, e) for e in swoje]
     identy = {e["id"] for e in swoje}
     przewody = [q for q in projekt["przewody"] if q["od"][0] in identy and q["do"][0] in identy]
     return {**projekt, "parametry": p, "elementy": swoje, "przewody": przewody, "faktury": {}}
+
+
+def _na_panelu(projekt, e):
+    """Panel nie ma pod sobą korpusu, z którego mogłyby wyrosnąć wsporniki, więc ekran trzymają słupki na samym panelu."""
+    rodzaj = e["mocowanie"].get("rodzaj", projekt["definicje"][e["typ"]]["mocowanie"]["rodzaj"])
+    if rodzaj not in ("wsporniki", "ramka"):
+        return e
+    return {**e, "mocowanie": {**e["mocowanie"], "rodzaj": "slupki"}}
 
 
 def _bez_pokrywy(e):
     if e["montaz"] != "pokrywa" and not e["mocowanie"].get("dopasuj_okno"):
         return e
     return {**e, "montaz": "dno" if e["montaz"] == "pokrywa" else e["montaz"], "mocowanie": {**e["mocowanie"], "dopasuj_okno": False}}
+
+
+def bez_wyjscia(projekt, e, z):
+    """Gniazdo USB płytki z ekranem patrzy w bok, a za panelem radiostacji nie ma już ścianki, przez którą mogłoby wyjść."""
+    return radiowa(projekt) and pietro(projekt, e) in PANELE and z["rodzaj"] not in WLASNE_TRYBY and not z.get("panelowe")
+
+
+def tryb_domyslny(projekt, e, z):
+    """Tryb złącza, którego użytkownik nie ruszał. W radiostacji gniazda są na panelach, więc złącze płytki dostaje otwór dopiero na wyraźne życzenie."""
+    if radiowa(projekt) and pietro(projekt, e) not in PANELE and z["rodzaj"] not in WLASNE_TRYBY:
+        return "brak"
+    return z.get("domyslnie", "auto")
+
+
+def _bez_otworow(projekt, e):
+    zlacza = {z["id"]: {"tryb": tryb_domyslny(projekt, e, z), **e["zlacza"].get(z["id"], {}), **({"tryb": "brak"} if bez_wyjscia(projekt, e, z) else {})} for z in projekt["definicje"][e["typ"]].get("zlacza", [])}
+    return {**e, "zlacza": {**e["zlacza"], **zlacza}}
 
 
 def miedzy_pietrami(projekt):

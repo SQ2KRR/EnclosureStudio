@@ -17,11 +17,14 @@ NA_ZEWNATRZ = (T("ucho śruby"), T("ucho montażowe"), T("żebro"), T("żebro ra
                T("czoło szuflady"), T("uchwyt szuflady"), T("skrzydło szuflady"))
 
 
+GALKI = "galka", "wskaznik_galki"          # gotowe bryły opisane przez `rdzen.galka.Galka` w `dane`
+
+
 @dataclass(frozen=True)
 class Ksztalt:
     czesc: str          # korpus, pokrywa, polka_e3…
     dzialanie: str      # DODAJ, PODCIECIE (tylko własna grupa) albo OTWOR (cała część)
-    rodzaj: str         # walec, pudlo, pryzmat, otoczka (dwóch okręgów), gwint, gwint_zewn, kopula, obrecz (rowek), tekst
+    rodzaj: str         # walec, pudlo, pryzmat, otoczka (dwóch okręgów), gwint, gwint_zewn, kopula, obrecz (rowek), tekst, galka, moletka
     dane: tuple
     z0: float
     z1: float
@@ -32,6 +35,12 @@ class Ksztalt:
 
     def granice_lokalne(self):
         d = max(self.rozszerzenie, 0.0)
+        if self.rodzaj in GALKI:
+            r = self.dane[0].r
+            return (-r, -r), (r, r)
+        if self.rodzaj == "moletka":
+            r = self.dane[0]
+            return (-(self.dane[4] or r), -r), (r, r)
         if self.rodzaj in ("walec", "kopula"):
             x, y, r = self.dane
             return (x - r - d, y - r - d), (x + r + d, y + r + d)
@@ -55,7 +64,7 @@ class Ksztalt:
     def bryla(self, rola="konstrukcja"):
         """Prostopadłościan otaczający, używany do zderzeń i rzutów."""
         (x0, y0), (x1, y1) = self.granice_lokalne()
-        ksztalt = "walec" if self.rodzaj in ("walec", "gwint", "gwint_zewn", "kopula") else "pudlo"
+        ksztalt = "walec" if self.rodzaj in ("walec", "gwint", "gwint_zewn", "kopula", *GALKI) else "pudlo"
         return Bryla(self.opis, rola, (x0, y0, min(self.z0, self.z1)), (x1, y1, max(self.z0, self.z1)),
                      self.uklad, ksztalt, 2, "#8A929C", self.wlasciciel)
 

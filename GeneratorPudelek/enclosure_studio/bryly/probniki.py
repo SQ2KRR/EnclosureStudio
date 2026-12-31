@@ -15,7 +15,7 @@ from ..rdzen.ksztalty import DODAJ, OTWOR, Ksztalt
 from ..rdzen.mocowania import GRUBOSC_ZACZEPU, ZACHODZENIE
 from ..rdzen.projekt import postac
 from ..rdzen.przestrzen import SWIAT, Uklad
-from . import gwint, koszyk, napisy, rura, szafka
+from . import gwint, koszyk, napisy, radio, rura, szafka
 from .uszczelki import odcinek as odcinek_uszczelki
 from .prymitywy import W, grupy, oczysc, otwory as wyciecia_z, polacz, slup_prostokata
 from enclosure_studio.jezyk import T, znak
@@ -24,7 +24,7 @@ PODSTAWA = 2.4
 RODZAJE = {
     "otwory_2": T("Otwory pod wkręt Ø2 (1,5–2,1)"), "otwory_3": T("Otwory pod wkręt Ø3 (2,4–3,0)"),
     "szyny": T("Szerokość szyn i luz płytki"), "zatrzaski": T("Wysokość zaczepów"), "uszczelka": T("Rowek i ścisk uszczelki"),
-    "gwint": T("Gwint pod dławik (trzy luzy)"), "gwint_anteny": T("Gniazdo do anteny G 1/2 (trzy luzy)"), "gwint_dekielka": T("Gwint dekielka rury (trzy luzy)"), "szuflada": T("Prowadnice szuflady (trzy luzy)"), "przyciski": T("Drukowane przyciski (trzy luzy, dwie grubości)"),
+    "gwint": T("Gwint pod dławik (trzy luzy)"), "gwint_anteny": T("Gniazdo do anteny G 1/2 (trzy luzy)"), "gwint_dekielka": T("Gwint dekielka rury (trzy luzy)"), "szuflada": T("Prowadnice szuflady (trzy luzy)"), "palak": T("Zęby pałąka i gwint na boku radiostacji"), "przyciski": T("Drukowane przyciski (trzy luzy, dwie grubości)"),
     "diody": T("Światła diod: prześwit i światłowody"), "koszyk": T("Łoże i obejma koszyka 18650"),
     "pokrywa": T("Plaster pokrywy (okno i otwory)"), "zlacza": T("Wycinek ścianki ze złączami"),
     "faktury": T("Wieża siedmiu faktur"), "faktura_pokrywy": T("Kawałek pokrywy z fakturą i ramkami"),
@@ -230,6 +230,8 @@ def zbuduj(rodzaj, projekt, zespol=None):
         return rura.probnik_gwintu(projekt)
     if rodzaj == "szuflada":
         return szafka.probnik(projekt)
+    if rodzaj == "palak":
+        return radio.probnik_palaka(projekt)
     if rodzaj == "przyciski":
         return przyciski(p)
     if rodzaj == "diody":

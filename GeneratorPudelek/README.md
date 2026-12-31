@@ -1,12 +1,14 @@
-# Generator Pudełek 5.0
+# Generator Pudełek 6.0
 
-**Nowość 5.0:** szuflady z płytkami w jednej obudowie, od 1 do 10 pięter, z wyborem drogi przewodów. Opis jest w [instrukcji szuflad](dokumentacja/SZUFLADY.md).
+**Nowość 6.0:** radiostacja do własnego TRX-a, pałąk i rączki do noszenia oraz generator gałek. Opis jest w [instrukcji radiostacji](dokumentacja/RADIOSTACJA.md).
 
-**Od 4.0:** 198 podzespołów w bibliotece i żebra jak w radiatorze.
+**Od 5.0:** szuflady z płytkami w jednej obudowie, od 1 do 10 pięter, z wyborem drogi przewodów. Opis jest w [instrukcji szuflad](dokumentacja/SZUFLADY.md).
+
+**Od 4.0:** biblioteka popularnych płytek, dziś 215 pozycji, w bibliotece i żebra jak w radiatorze.
 
 **Od 3.0:** kompaktowe dekielki na wkręty i kreator komory bateryjnej (18650, 26650, AA; 1–3 ogniwa). Szczegóły w [instrukcji komór i dekielków](dokumentacja/KOMORY_I_DEKIELKI.md).
 
-Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druku 3D. Rozstawiasz płytki na planszy, a dodatek buduje pudełko z pokrywą, rurę z dekielkami albo obudowę z szufladami w środku, mocowania, otwory złączy, faktury powierzchni i uszczelki TPU. Działa bez internetu i bez innych dodatków.
+Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druku 3D. Rozstawiasz płytki na planszy, a dodatek buduje pudełko z pokrywą, rurę z dekielkami, obudowę z szufladami w środku albo radiostację, mocowania, otwory złączy, faktury powierzchni i uszczelki TPU. Działa bez internetu i bez innych dodatków.
 
 ## Pierwsza obudowa
 
@@ -28,6 +30,7 @@ Gotowy projekt zapiszesz jako własny szablon. Pojawi się wśród gotowych proj
 |---|---|
 | `dokumentacja/INSTALACJA.md` | Linux Mint, Ubuntu, Flatpak, AppImage, Windows |
 | `dokumentacja/SZUFLADY.md` | Obudowa z szufladami: ustawienia, przewody, druk i składanie |
+| `dokumentacja/RADIOSTACJA.md` | Radiostacja, pałąk, rączki i generator gałek |
 | `dokumentacja/OGRANICZENIA.md` | Czego ta wersja nie robi i czego nie sprawdzono |
 | `dokumentacja/BIBLIOTEKA.md` | Jak dodać podzespół lub element sterujący |
 | `dokumentacja/DOKUMENTACJA_TECHNICZNA.md` | Budowa programu, format danych, dodawanie wzorów |

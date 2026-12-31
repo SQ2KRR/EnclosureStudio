@@ -74,7 +74,7 @@ def korpus(plan, uwagi):
         dodatki.append(wewnatrz.common(slup(plan, p["sciana"], -p["dno"], brzeg)))
     if dodatki:
         skorupa = skorupa.multiFuse(dodatki)
-    if styk.z_wpustem(p):
+    if styk.z_wpustem(p) and styk.wys_grzbietu(p):
         skorupa = skorupa.fuse(_grzbiet(plan, brzeg))
     if p["uszczelnienie"] and p["uszczelka_przekroj"] != "plaski":
         skorupa = skorupa.cut(_rowek(plan, brzeg))
@@ -182,7 +182,7 @@ def pokrywa(plan, uwagi):
     for k in (k for k in swoje if k.rodzaj == "gwint"):
         s = gwint.natnij(s, k)
     wyciecia = otwory([k for k in swoje if k.rodzaj != "gwint"]) + napisy.do_wyciecia(plan, uwagi)
-    if styk.z_wpustem(p):
+    if styk.z_wpustem(p) and styk.wys_grzbietu(p):
         wyciecia.append(_pierscien(plan, styk.WPUST_GR + styk.LUZ_WPUSTU, -styk.LUZ_WPUSTU, h - 1, h + styk.WPUST_WYS + 0.3))
     return oczysc(s.cut(wyciecia) if wyciecia else s, "pokrywa")
 

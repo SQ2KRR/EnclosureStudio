@@ -4,7 +4,7 @@ import os
 
 from ..dokument import eksport, srodowisko
 from ..rdzen import biblioteka as bib
-from ..rdzen import gniazdo_anteny, klapka, mocowania, na_wprost, pietra, projekt as pr, przewody, przycisk, uklad_pieter, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
+from ..rdzen import galka, gniazdo_anteny, klapka, mocowania, na_wprost, pietra, projekt as pr, przewody, przycisk, sterowanie, uklad_pieter, uklad_radia, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.rura_wnetrze import NIEDOSTEPNE
 from ..rdzen.przestrzen import NAZWY_POSTAW, NAZWY_SCIAN
@@ -17,6 +17,8 @@ from .panel_rury import na_osi, wiersze_montazu
 from .qt import QtCore, QtWidgets
 from enclosure_studio.jezyk import T, znak
 
+PROSTA_GALKA, WLASNA_GALKA = "prosta", "wlasna"
+NIE_NA_PANELU = ("wsporniki", "ramka", "polka", "szyny", "zatrzaski", "pionowe")      # te wyrastają z korpusu, którego pod panelem radiostacji nie ma
 FILTR_ZLACZA = T("Złącze anteny (*.json)")
 MONTAZ = {"dno": T("na dnie"), "pokrywa": T("na pokrywie"), "x-": T("na lewej ściance"), "x+": T("na prawej ściance"),
           "y-": T("na przedniej ściance"), "y+": T("na tylnej ściance")}
@@ -38,15 +40,15 @@ def _strony_szuflady(sesja, opisy):
 
 
 def wybor_pietra(sesja, nr):
-    lista = Lista({str(n): pietra.opis(sesja.projekt, n) for n in range(1, pietra.ile(sesja.projekt) + 1)}, str(nr))
-    lista.wybrano.connect(lambda v: int(v) != nr and sesja.przenies_na_pietro(int(v)))
-    return wiersz(T("Szuflada nr"), lista, "pietro_elementu")
+    lista = Lista({**(pietra.PANELE if sesja.radiowa else {}), **{str(n): pietra.opis(sesja.projekt, n) for n in range(1, pietra.ile(sesja.projekt) + 1)}}, str(nr))
+    lista.wybrano.connect(lambda v: v != str(nr) and sesja.przenies_na_pietro(v if v in pietra.PANELE else int(v)))
+    return wiersz(T("Ścianka albo szuflada") if sesja.radiowa else T("Szuflada nr"), lista, "pietro_elementu")
 
 
 def wybor_wyprowadzenia(sesja, e, z):
     """Lista sposobów wyprowadzenia złącza `z` (opis z biblioteki); zmiana od razu trafia do projektu."""
     opcje = TRYBY_CZUJNIKA if z.get("sygnal") == "czujnik" else NAZWY_TRYBOW.get(z["rodzaj"]) or TRYBY_BOCZNE.get(z["rodzaj"]) or tryby(z["rodzaj"], bool(z.get("wtyczka")))
-    lista = Lista(opcje, e["zlacza"].get(z["id"], {}).get("tryb", z.get("domyslnie", "auto")))
+    lista = Lista(opcje, e["zlacza"].get(z["id"], {}).get("tryb", pietra.tryb_domyslny(sesja.projekt, e, z)))
     lista.wybrano.connect(lambda v: sesja.zmien(lambda _: e["zlacza"].setdefault(z["id"], {}).update(tryb=v)))
     return lista
 
@@ -56,7 +58,7 @@ def wybor_scianki(sesja, e, z, biezaca):
     if sesja.rurowa:
         # Złącze płytki wychodzi tylko przez dekielek, a dławik może też stanąć na boku.
         opcje = {b: MIEJSCA_W_RURZE[b] for b in (BOCZNE if z.get("panelowe") else ("x-", "x+"))}
-    elif sesja.szufladowa:
+    elif sesja.pietrowa:
         opcje = _strony_szuflady(sesja, W_SCIANIE_SZUFLADY)
     lista = Lista(opcje, biezaca)
     lista.setEnabled(not (e["blokady"].get("kat") or e["blokady"].get("zlacza")))
@@ -66,11 +68,22 @@ def wybor_scianki(sesja, e, z, biezaca):
 
 def wybor_miejsca(sesja, e, z):
     """Pokrętło, przycisk albo antena siedzi w pokrywie lub w ściance; jeden wybór zmienia i montaż, i ułożenie."""
+    if sesja.radiowa:
+        return _wybor_panelu(sesja, e)
     opcje = MIEJSCA_W_RURZE if sesja.rurowa else _strony_szuflady(sesja, W_SCIANIE_SZUFLADY) if sesja.szufladowa else MIEJSCA_STEROWANIA
     miejsce = Lista(opcje, z.sciana if z else "pokrywa")
     miejsce.setEnabled(not e["blokady"].get("pozycja"))
     miejsce.wybrano.connect(lambda v: sesja.przenies_sterowanie(e["id"], v))
     return miejsce
+
+
+def _wybor_panelu(sesja, e):
+    """W radiostacji gniazdo i pokrętło stoją na jednej ze ścianek; szuflada nie ma dla nich czoła."""
+    nr = pietra.pietro(sesja.projekt, e)
+    lista = Lista(pietra.PANELE, nr if nr in pietra.PANELE else "przod")
+    lista.setEnabled(not e["blokady"].get("pozycja"))
+    lista.wybrano.connect(lambda v: (sesja.zaznacz([e["id"]]), sesja.przenies_na_pietro(v)))
+    return lista
 
 
 def wiersze_uszczelki(sesja, e, z):
@@ -132,7 +145,7 @@ class PanelElementu(QtWidgets.QWidget):
         zaznaczone = self.sesja.zaznaczone_elementy
         definicje = self.sesja.projekt["definicje"]
         stan = [str({k: v for k, v in e.items() if k not in ("x", "y", "z", "kat")}) + str(definicje[e["typ"]]) for e in zaznaczone]
-        szafka = (pietra.ile(self.sesja.projekt), str(self.sesja.projekt["pietra"])) if self.sesja.szufladowa else None
+        szafka = (pietra.ile(self.sesja.projekt), str(self.sesja.projekt["pietra"])) if self.sesja.pietrowa else None
         return (tuple(self.sesja.zaznaczenie), tuple(stan), len(self.sesja.projekt["elementy"]), str(self.sesja.projekt["przewody"]), szafka, self.sesja.projekt["parametry"]["ksztalt"])
 
     def zbuduj(self):
@@ -263,7 +276,8 @@ class PanelElementu(QtWidgets.QWidget):
                 self._zlacza(e, [z for z in d["zlacza"] if z not in diody])
             if diody:
                 self.tresc.addWidget(SekcjaDiod(self.sesja, self.styl, e, diody, self.osobne_diody, self.zbuduj))
-        if self.sesja.szufladowa:
+        self._galka(e, d)
+        if self.sesja.pietrowa:
             self._do_innej_szuflady(e)
         self._wymiary(e, d)
         if d.get("uwagi"):
@@ -276,7 +290,7 @@ class PanelElementu(QtWidgets.QWidget):
     def _do_innej_szuflady(self, e):
         """Na planszy widać jedną szufladę, więc drugi koniec przewodu wybiera się z listy."""
         projekt = self.sesja.projekt
-        inne = {q["id"]: f"{pietra.pietro(projekt, q)}: {q['nazwa']}" for q in projekt["elementy"]
+        inne = {q["id"]: f"{pietra.PANELE.get(pietra.pietro(projekt, q), pietra.pietro(projekt, q))}: {q['nazwa']}" for q in projekt["elementy"]
                 if pietra.pietro(projekt, q) != pietra.pietro(projekt, e) and projekt["definicje"][q["typ"]].get("przylacza")}
         if not inne or not projekt["definicje"][e["typ"]].get("przylacza"):
             return
@@ -335,9 +349,9 @@ class PanelElementu(QtWidgets.QWidget):
 
     def _polozenie(self, e):
         s = Sekcja(T("Położenie"))
-        if self.sesja.szufladowa:
+        if self.sesja.pietrowa:
             s.dodaj(wybor_pietra(self.sesja, pietra.pietro(self.sesja.projekt, e)))
-        opis_z = T("Od szuflady") if self.sesja.rurowa else T("Od pokrywy") if e["montaz"] == "pokrywa" else T("Od dna")
+        opis_z = T("Od panelu") if pietra.pietro(self.sesja.projekt, e) in pietra.PANELE and self.sesja.radiowa else T("Od szuflady") if self.sesja.rurowa else T("Od pokrywy") if e["montaz"] == "pokrywa" else T("Od dna")
         for pole, opis, blokada in (("x", T("X środka"), "pozycja"), ("y", T("Y środka"), "pozycja"), ("z", opis_z, "wysokosc"), ("kat", T("Obrót"), "kat")):
             stopnie = pole == "kat"
             liczba = Liczba(-360 if stopnie else -500, 360 if stopnie else 500, e[pole], "°" if stopnie else "mm", 1 if stopnie else 2, 90 if stopnie else 1.0)
@@ -368,12 +382,12 @@ class PanelElementu(QtWidgets.QWidget):
         s = Sekcja(T("Umieszczenie")).dodaj(wiersz(T("Miejsce"), wybor_miejsca(self.sesja, e, z), "miejsce_sterowania"))
         if z and self.sesja.rurowa and z.sciana in ("x-", "x+"):
             s.dodaj(na_osi(self.sesja, e))
-        elif z and z.sciana in BOCZNE and not self.sesja.rurowa:
+        elif z and z.sciana in BOCZNE and not self.sesja.rurowa and not self.sesja.radiowa:
             s.dodaj(guzik(T("Dosuń do ścianki"), lambda: self.sesja.dosun_do_sciany(e["id"], z.ident), podpowiedz=podp("dosun_do_scianki")))
         if z and z.rodzaj == gniazdo_anteny.RODZAJ:
             s.dodaj(etykieta(T("Przewód anteny podłącz do płytki dopiero po wkręceniu anteny: obraca się razem z nią. Przy złączu SMA płytki wybierz „Wtyczka w środku obudowy”."), "trzeci", True))
         else:
-            s.dodaj(etykieta(T("Otwór, wnękę i gałkę zmienisz w sekcji „Wymiary”. Wymiary z biblioteki to założenia, zmierz swój element."), "trzeci", True))
+            s.dodaj(etykieta(T("Otwór i wnękę zmienisz w sekcji „Wymiary”. Wymiary z biblioteki to założenia, zmierz swój element."), "trzeci", True))
         if z and z.rodzaj == gniazdo_anteny.RODZAJ:
             s.dodaj(poziom(guzik(T("Wczytaj z dodatku do anten…"), lambda: self._wczytaj_zlacze(e), podpowiedz=podp("wczytaj_zlacze_anteny")),
                            guzik(T("Zapisz dla dodatku do anten…"), lambda: self._zapisz_zlacze(e), podpowiedz=podp("zapisz_zlacze_anteny"))))
@@ -419,6 +433,9 @@ class PanelElementu(QtWidgets.QWidget):
         if self.sesja.rurowa:
             self._montaz_w_rurze(s, e, d, m)
             return
+        if self.sesja.radiowa:
+            self._montaz_w_radiu(s, e, d, m)
+            return
         montaz = Lista({"dno": MONTAZ["dno"], **_strony_szuflady(self.sesja, NA_SCIANIE_SZUFLADY)} if self.sesja.szufladowa else MONTAZ, e["montaz"])
         montaz.wybrano.connect(lambda v: self._zmien_montaz(e, v))
         postawa = Lista(NAZWY_POSTAW, e["postawa"])
@@ -430,13 +447,56 @@ class PanelElementu(QtWidgets.QWidget):
             wkret = Lista(do_wyboru(self.sesja.projekt["wkrety"], m.get("wkret")), m.get("wkret"))
             wkret.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(wkret=v)))
             s.dodaj(wiersz(T("Wkręt"), wkret, "wkret"), *self._opis_wkretow(e))
-        if any(z.get("rodzaj") == "okno" for z in d.get("zlacza", [])) and not self.sesja.szufladowa:
+        if any(z.get("rodzaj") == "okno" for z in d.get("zlacza", [])) and not self.sesja.pietrowa:
             dopasuj = dymek(QtWidgets.QCheckBox(T("Dopasuj słupki dna do okna pokrywy")), podp("dopasuj_okno"))
             dopasuj.setChecked(bool(e["mocowanie"].get("dopasuj_okno")))
             dopasuj.setEnabled(e["montaz"] == "dno")
             dopasuj.toggled.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(dopasuj_okno=v)))
             s.dodaj(dopasuj)
         self.tresc.addWidget(s)
+
+    def _montaz_w_radiu(self, s, e, d, m):
+        """Miejsce wybiera się w sekcji położenia; tutaj zostaje tylko sposób mocowania do panelu albo szuflady."""
+        na_panelu = pietra.pietro(self.sesja.projekt, e) in pietra.PANELE
+        dostepne = {k: mocowania.NAZWY[k] for k in mocowania.dostepne(d, "pokrywa" if na_panelu else "dno") if k not in (NIE_NA_PANELU if na_panelu else ())}
+        rodzaj = Lista(dostepne, m["rodzaj"] if m["rodzaj"] in dostepne else next(iter(dostepne)))
+        rodzaj.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(rodzaj=v)))
+        s.dodaj(wiersz(T("Sposób"), rodzaj, "sposob"))
+        if m["rodzaj"] in ("slupki", "dociski", "polka", "przez_pokrywe", "wsporniki", "ramka"):
+            wkret = Lista(do_wyboru(self.sesja.projekt["wkrety"], m.get("wkret")), m.get("wkret"))
+            wkret.wybrano.connect(lambda v: self.sesja.zmien(lambda _: e["mocowanie"].update(wkret=v)))
+            s.dodaj(wiersz(T("Wkręt"), wkret, "wkret"), *self._opis_wkretow(e))
+        self.tresc.addWidget(s)
+
+    def _galka(self, e, d):
+        """Gałkę dostaje każdy element z osią, w każdym kształcie obudowy."""
+        if "galka_sr" not in d["wymiary"]:
+            return
+        z = d["zlacza"][0]["id"]
+        ust = e["zlacza"].get(z, {}).get("galka")
+        w = self.sesja.plan.umieszczone[e["id"]].postac.w if self.sesja.plan and e["id"] in self.sesja.plan.umieszczone else {}
+        jaka = next((k for k in galka.GOTOWE if ust and galka.gotowa(k) == (w.get("galka_sr"), w.get("galka_wys"), galka.pelne(ust))), WLASNA_GALKA if ust else PROSTA_GALKA)
+        lista = Lista({PROSTA_GALKA: T("Prosta"), **{k: v[0] for k, v in galka.GOTOWE.items()}, **({WLASNA_GALKA: T("Własna")} if jaka == WLASNA_GALKA else {})}, jaka)
+        lista.wybrano.connect(lambda v: self._wybierz_galke(e, z, v))
+        self.tresc.addWidget(Sekcja(T("Gałka")).dodaj(wiersz(T("Wzór"), lista, "galka_gotowe"), guzik(T("Zaprojektuj gałkę…"), lambda: self._projektuj_galke(e, z), podpowiedz=podp("zaprojektuj_galke"))))
+
+    def _wybierz_galke(self, e, z, wzor):
+        if wzor == PROSTA_GALKA:
+            self.sesja.zmien(lambda _: e["zlacza"].get(z, {}).pop("galka", None))
+        elif wzor != WLASNA_GALKA:
+            self.sesja.zmien(lambda p: uklad_radia.zaproponuj_galke(p, e, wzor))
+
+    def _projektuj_galke(self, e, z):
+        from .okno_galki import OknoGalki      # okno wczytuje podgląd brył, a panel elementu ma się otwierać szybko
+        plan = self.sesja.plan
+        if not plan:
+            return
+        u = plan.umieszczone[e["id"]]
+        zlacze = next(q for q in u.zlacza if q.ident == z)
+        grubosc = plan.p["pokrywa"] if zlacze.sciana == "pokrywa" else plan.p["sciana"]
+        okno = OknoGalki(self.styl, self, zlacze.ustawienia.get("galka"), u.postac.w["galka_sr"] or None, u.postac.w["galka_wys"], sterowanie.osadzenie_galki(zlacze, grubosc), e["nazwa"])
+        if okno.exec():
+            self.sesja.zmien(lambda _: uklad_radia.zaloz_galke(e, z, okno.sr, okno.wys, okno.ust))
 
     def _montaz_w_rurze(self, s, e, d, m):
         if all(z.get("panelowe") for z in d.get("zlacza", [])) and d.get("zlacza"):
@@ -481,7 +541,7 @@ class PanelElementu(QtWidgets.QWidget):
         plan = self.sesja.plan
         ustawione = {z.ident: z for z in plan.umieszczone[e["id"]].zlacza} if plan else {}
         sciany = {k: z.sciana for k, z in ustawione.items()}
-        for z in zlacza:
+        for z in (z for z in zlacza if not pietra.bez_wyjscia(self.sesja.projekt, e, z)):
             tryb = wybor_wyprowadzenia(self.sesja, e, z)
             self.zlacza[z["id"]] = naglowek = etykieta(wielka(z["nazwa"]))
             s.dodaj(naglowek, wiersz(T("Wyprowadzenie"), tryb, "wyprowadzenie"))

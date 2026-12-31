@@ -12,6 +12,7 @@ from .kontrolki import Karta, Komunikat, Lista, Sekcja, Wybor, dymek, etykieta, 
 from .panel_elementu import wiersz, wiersze_uszczelki, wybor_miejsca, wybor_scianki, wybor_wyprowadzenia
 from .panel_faktury import BOKI
 from .panel_obudowy import StronaParametrow
+from .panel_radia import UstawieniaRadia
 from .panel_rury import UstawieniaRury, wybor_ksztaltu
 from .panel_szafki import UstawieniaSzafki
 from .qt import Qt, QtCore, QtWidgets, Signal
@@ -35,8 +36,8 @@ class PanelProsty(StronaParametrow):
         t = self.tresc
         self.zmiany = pion(odstep=4)
         t.addLayout(self.zmiany)
-        self.rura, self.szafka = UstawieniaRury(self, False), UstawieniaSzafki(self, False)
-        t.addWidget(self._krok(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka))
+        self.rura, self.szafka, self.radio = UstawieniaRury(self, False), UstawieniaSzafki(self, False), UstawieniaRadia(self, False)
+        t.addWidget(self._krok(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka, self.radio))
         self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, podpowiedz=podp("profil"))
         self.profil.wybrano.connect(lambda _: self._profil())
         self.wzmocnij = dymek(QtWidgets.QCheckBox(T("Wzmocnij")), podp("wzmocnij"))
@@ -113,11 +114,12 @@ class PanelProsty(StronaParametrow):
         projekt, rurowa, szufladowa = self.sesja.projekt, self.sesja.rurowa, self.sesja.szufladowa
         self.rura.odswiez()
         self.szafka.odswiez()
-        for sekcja, widac in ((self.sekcja_profilu, not rurowa and not szufladowa), (self.sekcja_faktury, not rurowa and not szufladowa), (self.sekcja_radiatora, not rurowa),
+        self.radio.odswiez()
+        for sekcja, widac in ((self.sekcja_profilu, not rurowa and not szufladowa), (self.sekcja_faktury, not rurowa and not self.sesja.pietrowa), (self.sekcja_radiatora, not rurowa),
                               (self.sekcja_uszczelnienia, not szufladowa), (self.sekcja_napisu, not szufladowa)):
             sekcja.setVisible(widac)
         self._ponumeruj()
-        self.napis.setPlaceholderText(T("Tekst na boku rury") if rurowa else T("Tekst na pokrywie"))
+        self.napis.setPlaceholderText(T("Tekst na boku rury") if rurowa else T("Tekst na przednim panelu") if self.sesja.radiowa else T("Tekst na pokrywie"))
         self.profil.ustaw(projekt["profil"])
         self.wzmocnij.setChecked(self.p["zebra"] and self.p["oslony_zlaczy"])
         self.szczelna.setChecked(self.p["uszczelnienie"])
@@ -140,8 +142,9 @@ class PanelProsty(StronaParametrow):
     def _pokaz_uszczelki(self):
         plan = self.sesja.calosc
         nazwy = [zs.nazwa_czesci(k, plan.projekt) for k in plan.czesci() if zs.material(k) == "TPU"] if plan else []
-        nazwy += [T("Uszczelka pokrywy")] if self.p["uszczelnienie"] and not self.sesja.rurowa else []
-        nazwy += [T("Uszczelka szybki")] if plan and plan.oprawy else []
+        radio = plan and plan.szafka and plan.szafka.radio
+        nazwy += ([T("Uszczelki obu paneli")] if radio else [T("Uszczelka pokrywy")]) if self.p["uszczelnienie"] and not self.sesja.rurowa else []
+        nazwy += [T("Uszczelka szybki")] if plan and (plan.oprawy or radio and plan.szafka.panele["przod"].plan.oprawy) else []
         self.lista_uszczelek.setText(T("Powstaną: ") + ", ".join(n[:1].lower() + n[1:] for n in sorted(nazwy)) + T(". Kształt uszczelki zmienisz po kliknięciu złącza na planszy.") if nazwy else T("Bez uszczelek. Wystarczy do obudowy, która stoi w pomieszczeniu."))
         self.guzik_tpu.setEnabled(bool(nazwy))
 
@@ -189,9 +192,12 @@ class PanelProsty(StronaParametrow):
                                        guzik(T("Więcej ustawień…"), lambda: self.przejdz.emit("element"), podpowiedz=podp("zakladka_element"))))
 
     def _numery_pieter(self):
-        """Zajęte szuflady od góry; poza szafką lista płytek nie ma podziału."""
+        """Zajęte panele i szuflady od góry; w pudełku i rurze lista płytek nie ma podziału."""
         projekt = self.sesja.projekt
-        return tuple(nr for nr in range(pietra.ile(projekt), 0, -1) if pietra.elementy(projekt, nr)) if self.sesja.szufladowa else ()
+        if not self.sesja.pietrowa:
+            return ()
+        kolejne = [*(pietra.PANELE if self.sesja.radiowa else ()), *range(pietra.ile(projekt), 0, -1)]
+        return tuple(nr for nr in kolejne if pietra.elementy(projekt, nr))
 
     def _karta(self, e, ustawione):
         d, ustawione = self.sesja.projekt["definicje"][e["typ"]], {z.ident: z for z in ustawione}

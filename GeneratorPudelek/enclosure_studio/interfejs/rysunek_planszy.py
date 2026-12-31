@@ -7,14 +7,15 @@ na planszy to te same kształty, z których generator zrobi bryły.
 import math
 
 from ..dokument.srodowisko import sciezka_zdjecia
-from ..rdzen import biblioteka as bib
+from ..rdzen import biblioteka as bib, pietra
 from ..rdzen import przewody as prz
 from ..rdzen import wyprowadzenia
 from ..rdzen.konstrukcja import prostokat_napisu
-from ..rdzen.ksztalty import DODAJ, NA_ZEWNATRZ, OTWOR, odsun_wielokat
+from ..rdzen.ksztalty import DODAJ, GALKI, NA_ZEWNATRZ, OTWOR, odsun_wielokat
 from ..rdzen.przestrzen import iloczyn, otoczka
 from .kontrolki import ladna_podzialka, pl
 from .qt import Qt, QtCore, QtGui, QtWidgets
+from .rysunek_radia import RysunekRadia
 from .rysunek_rury import WNETRZE, RysunekRury
 from .rysunek_szafki import RysunekSzafki
 from .widoki import RZUTY, izometria
@@ -32,7 +33,7 @@ OTWORY_SZUFLADY = (T("przepust na przewody"), T("wycięcie na palec"), T("otwór
 SWIATLO, GUMA = "#FFD24A", "#E08A3C"
 
 
-class RysunekPlanszy(RysunekRury, RysunekSzafki, QtWidgets.QWidget):
+class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget):
     """Wyświetla stan sesji; gesty i klawiaturę dodaje klasa Plansza."""
 
     def __init__(self, sesja, styl):
@@ -117,7 +118,7 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, QtWidgets.QWidget):
             self._rysuj_przekroj(p)
             return
         if plan.szafka:
-            self._rysuj_szafke(p, plan)
+            (self._rysuj_radio if plan.szafka.radio else self._rysuj_szafke)(p, plan)
             self._rysuj_linialy(p)
             return
         self._rysuj_obudowe(p, plan)
@@ -130,7 +131,7 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, QtWidgets.QWidget):
         self._rysuj_dodatki(p, plan)
         self._rysuj_linialy(p)
         if not plan.umieszczone:
-            self._tekst_srodkowy(p, T("Ta szuflada jest pusta. Przeciągnij do niej podzespół z biblioteki.") if self.sesja.szufladowa else T("Przeciągnij podzespół z biblioteki albo kliknij go dwukrotnie."))
+            self._tekst_srodkowy(p, T("Ta ścianka jest pusta. Przeciągnij na nią gniazdo, pokrętło albo ekran z biblioteki.") if self.sesja.pietro in pietra.PANELE and self.sesja.radiowa else T("Ta szuflada jest pusta. Przeciągnij do niej podzespół z biblioteki.") if self.sesja.pietrowa else T("Przeciągnij podzespół z biblioteki albo kliknij go dwukrotnie."))
 
     def _rysuj_przekroj(self, p):
         if not self.przekroj.gotowy(self.rzut):
@@ -306,6 +307,9 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, QtWidgets.QWidget):
         s = QtGui.QPainterPath()
         os = k.uklad.wektor((0, 0, 1))
         wzdluz = abs(iloczyn(os, self.rzut.ku_widzowi)) > 0.99
+        if wzdluz and k.rodzaj in GALKI:
+            s.addEllipse(self.rzutuj(k.uklad.punkt((0, 0, 0))), k.dane[0].r * self.skala, k.dane[0].r * self.skala)
+            return s
         if wzdluz and k.rodzaj in ("walec", "kopula"):
             x, y, r = k.dane
             s.addEllipse(self.rzutuj(k.uklad.punkt((x, y, 0))), r * self.skala, r * self.skala)

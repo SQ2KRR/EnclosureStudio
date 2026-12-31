@@ -17,6 +17,7 @@ from . import okna
 from .biblioteka_panel import OknoWymiarow
 from .. import wyglad
 from .kontrolki import wlacz_dymki
+from .okno_galki import OknoGalki
 from .okno_pierscieni import OknoPierscieni
 from .okno_pierwsza import OknoPierwszej
 from .okno_planszy import OknoPlanszy
@@ -519,6 +520,7 @@ class Studio(QtCore.QObject):
     def narzedzia(self):
         """Wszystko, co dawniej było ikonami na pasku: (nazwa, podpowiedź, akcja)."""
         return [
+            (T("Generator gałek…"), T("Gałki i pokrętła do enkoderów i potencjometrów: do strojenia, ze skalą, z korbką albo oponą TPU. Na dowolną oś, także bez obudowy."), self.galki),
             (T("Komora bateryjna…"), T("1–3 ogniwa 18650, 26650 lub AA, korek i styki."), self.komora_bateryjna),
             (T("Uszczelka z wymiarów albo szkicu…"), T("Uszczelka TPU na dowolny wymiar: prostokątna, okrągła albo wzdłuż zaznaczonego szkicu."), self.uszczelka),
             (T("Uszczelka złącza na wymiar…"), T("Pierścień albo ramka z TPU do złącza panelowego: okrągła, prostokątna lub owalna."), self.pierscienie),
@@ -557,6 +559,9 @@ class Studio(QtCore.QObject):
 
     def uszczelka(self):
         OknoUszczelki(self.styl, Gui.getMainWindow()).exec()
+
+    def galki(self):
+        OknoGalki(self.styl, Gui.getMainWindow()).exec()
 
     def pierscienie(self):
         OknoPierscieni(self.styl, Gui.getMainWindow()).exec()

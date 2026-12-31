@@ -1,0 +1,193 @@
+{
+ "schemat": 2,
+ "id": "xt60e_panel",
+ "nazwa": "Gniazdo zasilania XT60 z kołnierzem (XT60E)",
+ "skrot": "XT60",
+ "kategoria": "Złącza panelowe",
+ "podgrupa": "Gniazda zasilania",
+ "opis": "Złącze zasilania do 30 A, przykręcane dwiema śrubami.",
+ "wymiary": {
+  "otwor_dl": {
+   "wartosc": 16.4,
+   "zrodlo": "zalozenie",
+   "opis": "Długość otworu",
+   "krytyczny": true
+  },
+  "otwor_szer": {
+   "wartosc": 8.6,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość otworu",
+   "krytyczny": true
+  },
+  "kolnierz_dl": {
+   "wartosc": 27.1,
+   "zrodlo": "karta",
+   "opis": "Długość kołnierza"
+  },
+  "kolnierz_szer": {
+   "wartosc": 9.1,
+   "zrodlo": "karta",
+   "opis": "Szerokość kołnierza"
+  },
+  "kolnierz_gr": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość kołnierza"
+  },
+  "rozstaw": {
+   "wartosc": 20.5,
+   "zrodlo": "zalozenie",
+   "opis": "Rozstaw śrub",
+   "krytyczny": true
+  },
+  "sruba_sr": {
+   "wartosc": 2.8,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór pod śrubę"
+  },
+  "tyl": {
+   "wartosc": 18.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z przewodami"
+  },
+  "przod": {
+   "wartosc": 8.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysunięcie przed kołnierz"
+  },
+  "panel_max": {
+   "wartosc": 3.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość ścianki, przy której wtyk wchodzi do końca"
+  },
+  "wneka_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość wgłębienia (0 = tylko gdy konieczne)"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "kołnierz",
+   "rola": "twarde",
+   "od": [
+    "-(kolnierz_dl)/2",
+    "-(kolnierz_szer)/2",
+    "-kolnierz_gr"
+   ],
+   "do": [
+    "(kolnierz_dl)/2",
+    "(kolnierz_szer)/2",
+    0
+   ],
+   "barwa": "#D8B23A"
+  },
+  {
+   "nazwa": "tył",
+   "rola": "twarde",
+   "od": [
+    "-(otwor_dl)/2",
+    "-(otwor_szer)/2",
+    "-tyl"
+   ],
+   "do": [
+    "(otwor_dl)/2",
+    "(otwor_szer)/2",
+    "-kolnierz_gr"
+   ],
+   "barwa": "#D8B23A"
+  },
+  {
+   "nazwa": "przód",
+   "rola": "przelotowe",
+   "od": [
+    "-(otwor_dl - 0.6)/2",
+    "-(otwor_szer - 0.6)/2",
+    0
+   ],
+   "do": [
+    "(otwor_dl - 0.6)/2",
+    "(otwor_szer - 0.6)/2",
+    "przod"
+   ],
+   "barwa": "#D8B23A"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "gniazdo XT60",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "otwor_dl",
+    "wys": "otwor_szer",
+    "r": 1.0
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "otwor_dl + 3",
+    "wys": "otwor_szer + 3",
+    "r": 1.5,
+    "dlugosc": 45
+   },
+   "panel": {
+    "panel_max": "panel_max",
+    "wneka_gl": "wneka_gl",
+    "sruby_x": "rozstaw",
+    "sruby_sr": "sruba_sr"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od środka i przykręć dwiema śrubami M2,5",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Rozstaw śrub to założenie. Zmierz go, zanim wydrukujesz panel."
+ ],
+ "panel_radia": "tyl",
+ "zestaw": {
+  "inne": [
+   [
+    2,
+    "śruba M2,5 × 12 mm z nakrętką"
+   ]
+  ]
+ }
+}

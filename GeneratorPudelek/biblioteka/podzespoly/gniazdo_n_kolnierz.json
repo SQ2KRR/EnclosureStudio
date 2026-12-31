@@ -1,0 +1,203 @@
+{
+ "schemat": 2,
+ "id": "gniazdo_n_kolnierz",
+ "nazwa": "Gniazdo N z kwadratowym kołnierzem",
+ "skrot": "N panel",
+ "kategoria": "Złącza panelowe",
+ "podgrupa": "Gniazda antenowe",
+ "opis": "Gniazdo antenowe typu N na wyższe częstotliwości, przykręcane czterema śrubami M3.",
+ "wymiary": {
+  "kolnierz": {
+   "wartosc": 25.4,
+   "zrodlo": "karta",
+   "opis": "Bok kwadratowego kołnierza"
+  },
+  "kolnierz_gr": {
+   "wartosc": 2.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość kołnierza"
+  },
+  "rozstaw": {
+   "wartosc": 18.2,
+   "zrodlo": "karta",
+   "opis": "Rozstaw otworów kołnierza",
+   "krytyczny": true
+  },
+  "sruba_sr": {
+   "wartosc": 3.4,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór pod śrubę M3"
+  },
+  "gwint": {
+   "wartosc": 15.9,
+   "zrodlo": "karta",
+   "opis": "Średnica gwintu gniazda",
+   "krytyczny": true
+  },
+  "otwor_sr": {
+   "wartosc": "gwint + 0.5",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "przod": {
+   "wartosc": 13.0,
+   "zrodlo": "zalozenie",
+   "opis": "Od kołnierza do czoła gniazda"
+  },
+  "tyl": {
+   "wartosc": 18.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z lutem"
+  },
+  "tyl_sr": {
+   "wartosc": 14.0,
+   "zrodlo": "karta",
+   "opis": "Średnica tylnej części"
+  },
+  "panel_max": {
+   "wartosc": 3.5,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość ścianki, przy której wtyk nakręca się do końca"
+  },
+  "wneka_sr": {
+   "wartosc": 24.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wgłębienie na nakrętkę wtyku"
+  },
+  "wneka_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość wgłębienia (0 = tylko gdy konieczne)"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "kołnierz",
+   "rola": "twarde",
+   "od": [
+    "-(kolnierz)/2",
+    "-(kolnierz)/2",
+    "-kolnierz_gr"
+   ],
+   "do": [
+    "(kolnierz)/2",
+    "(kolnierz)/2",
+    0
+   ],
+   "barwa": "#C9CDD2"
+  },
+  {
+   "nazwa": "tył",
+   "rola": "twarde",
+   "od": [
+    "-(tyl_sr)/2",
+    "-(tyl_sr)/2",
+    "-tyl"
+   ],
+   "do": [
+    "(tyl_sr)/2",
+    "(tyl_sr)/2",
+    "-kolnierz_gr"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "gwint",
+   "rola": "przelotowe",
+   "od": [
+    "-(gwint)/2",
+    "-(gwint)/2",
+    0
+   ],
+   "do": [
+    "(gwint)/2",
+    "(gwint)/2",
+    "przod"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "gniazdo antenowe",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": 21.0,
+    "dlugosc": 45
+   },
+   "panel": {
+    "nakretka_sr": "gwint + 4",
+    "panel_max": "panel_max",
+    "wneka_gl": "wneka_gl",
+    "wneka_sr": "wneka_sr",
+    "sruby_x": "rozstaw",
+    "sruby_y": "rozstaw",
+    "sruby_sr": "sruba_sr"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od środka, przykręć czterema śrubami M3 z nakrętkami i podkładką lutowniczą na masę",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne."
+ ],
+ "panel_radia": "tyl",
+ "zestaw": {
+  "inne": [
+   [
+    4,
+    "śruba M3 × 12 mm z nakrętką"
+   ],
+   [
+    1,
+    "oczko lutownicze M3 na masę"
+   ]
+  ]
+ }
+}

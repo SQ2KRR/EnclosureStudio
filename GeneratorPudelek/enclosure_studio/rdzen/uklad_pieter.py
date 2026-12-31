@@ -173,7 +173,7 @@ def _stoi(e):
 def _wyjscie(projekt, e):
     """Złącze, które decyduje o ustawieniu elementu: okno na czole, gniazdo panelowe albo pierwsze otwarte złącze płytki."""
     d = projekt["definicje"][e["typ"]]
-    otwarte = [z for z in d.get("zlacza", []) if e["zlacza"].get(z["id"], {}).get("tryb", z.get("domyslnie", "auto")) not in ("brak", "wewnatrz")]
+    otwarte = [z for z in d.get("zlacza", []) if e["zlacza"].get(z["id"], {}).get("tryb", pietra.tryb_domyslny(projekt, e, z)) not in ("brak", "wewnatrz")]
     if _stoi(e):
         return next((z for rodzaj in W_POKRYWIE for z in otwarte if z["rodzaj"] == rodzaj), None)
     return next((z for z in otwarte if z["rodzaj"] not in W_POKRYWIE), None)
@@ -202,8 +202,10 @@ def _bez_pokrywy(e):
 
 def _granice(projekt, e):
     """Zakres elementu w układzie szafki, razem z miejscem na przewody."""
-    v = pietra.obrot(projekt)
-    naroza = [v.odwrotnie(n) for b in umiesc(projekt, _bez_pokrywy(e)).wewnetrzne() for n in b.naroza()]
+    v, u = pietra.obrot(projekt), umiesc(projekt, _bez_pokrywy(e))
+    # W radiostacji gniazda płytek nie przechodzą przez żadną ściankę, więc zajmują miejsce na szufladzie jak reszta płytki.
+    bryly = u.bryly if projekt["parametry"]["ksztalt"] == "radiowa" else u.wewnetrzne()
+    naroza = [v.odwrotnie(n) for b in bryly for n in b.naroza()]
     return [(min(n[i] for n in naroza), max(n[i] for n in naroza)) for i in range(2)]
 
 

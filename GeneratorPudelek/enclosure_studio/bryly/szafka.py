@@ -20,7 +20,7 @@ def czesc(plan, nazwa):
 
 def szuflada(plan, q):
     """Skrzynka z zawartością budowana na swoim piętrze i dopiero gotowa przestawiana do szafki."""
-    if plan.szafka.wspolna:
+    if plan.szafka.wspolna and not plan.szafka.radio:
         return _tacka(plan, q)
     p, swoje = q.plan.p, _z_korpusu(q)
     skrzynka = slup(q.plan, p["sciana"], -p["dno"], q.plan.wnetrze.h).cut([slup(q.plan, 0, 0, q.plan.wnetrze.h + 1)] + [bryla(k) for k in swoje if k.opis == opis_szuflady.OBNIZENIE])

@@ -12,7 +12,7 @@ import FreeCAD as App
 from ..bryly import odcisk, zespol as zs
 from ..dokument import eksport, srodowisko, zapis
 from ..rdzen import biblioteka as bib
-from ..rdzen import konstrukcja, kreator, na_wprost, pietra, projekt as pr, trasowanie, uklad_auto, uklad_pieter, uklad_rury, umieszczenie, walidacja, wydruki
+from ..rdzen import konstrukcja, kreator, na_wprost, pietra, projekt as pr, trasowanie, uklad_auto, uklad_pieter, uklad_radia, uklad_rury, umieszczenie, walidacja, wydruki
 from ..rdzen.przestrzen import obejmij
 from .qt import QtCore, Signal
 
@@ -37,7 +37,7 @@ class Sesja(QtCore.QObject):
         self.zastosowany = copy.deepcopy(self.projekt) if zapis.znajdz_projekt(doc) else None
         self.zespol = self.zespol_podgladu = self._odciski = None
         self.zaznaczenie = []
-        self.pietro, self.cala_szafka = 1, False      # co widać na planszy; to widok, a nie część projektu
+        self.pietro, self.cala_szafka = self._pierwsze_pietro(self.projekt), False      # co widać na planszy; to widok, a nie część projektu
         self.przelicz()
 
     def nowy_projekt(self):
@@ -64,20 +64,36 @@ class Sesja(QtCore.QObject):
     def szufladowa(self):
         return self.projekt["parametry"]["ksztalt"] == "szufladowa"
 
+    @property
+    def radiowa(self):
+        return self.projekt["parametry"]["ksztalt"] == "radiowa"
+
+    @property
+    def pietrowa(self):
+        """Szafka albo radiostacja: obudowa z kilku pudełek, z których na planszy widać jedno."""
+        return self.projekt["parametry"]["ksztalt"] in pietra.KSZTALTY
+
+    @staticmethod
+    def _pierwsze_pietro(projekt):
+        return "przod" if pietra.radiowa(projekt) else 1
+
     def ustaw_ksztalt(self, ksztalt):
+        self.zaznaczenie = []
+        self.pietro, self.cala_szafka = ("przod" if ksztalt == "radiowa" else 1), False
         self.zmien(lambda p: uklad_rury.ustaw_ksztalt(p, ksztalt))
+        self.zaznaczono.emit()
 
     # ---- piętra szafki
 
     @property
     def plan_planszy(self):
         """Plansza pokazuje jedną szufladę, w której się pracuje, albo całą złożoną szafkę."""
-        return self.calosc if self.cala_szafka and self.szufladowa else self.plan
+        return self.calosc if self.cala_szafka and self.pietrowa else self.plan
 
     @property
     def elementy_planszy(self):
         """Elementy, które widać w edytorze: w szafce tylko z otwartej szuflady."""
-        return pietra.elementy(self.projekt, self.pietro) if self.szufladowa else self.projekt["elementy"]
+        return pietra.elementy(self.projekt, self.pietro) if self.pietrowa else self.projekt["elementy"]
 
     def pokaz_pietro(self, nr):
         """`nr` równe None pokazuje całą szafkę."""
@@ -107,11 +123,23 @@ class Sesja(QtCore.QObject):
         """Zaznaczone elementy jadą na inne piętro i stają tam za ostatnim; plansza idzie za nimi."""
         def zmiana(p):
             for e in self.zaznaczone_elementy:
-                e["pietro"] = nr
-                uklad_pieter.dostaw(p, e)
+                self._dostaw(p, e, nr)
         self.pietro = nr
         self.zmien(zmiana)
         self.zaznaczono.emit()
+
+    @staticmethod
+    def _dostaw(projekt, e, nr, cel=(0.0, 0.0)):
+        """Stawia element na piętrze szafki, na szufladzie albo na panelu radiostacji."""
+        if pietra.radiowa(projekt):
+            uklad_radia.dostaw(projekt, e, nr, cel)
+            return
+        e["pietro"] = nr
+        uklad_pieter.dostaw(projekt, e)
+
+    def rozloz_radio(self, nr=None):
+        """Układa od nowa jeden panel albo całą radiostację."""
+        self.zmien(lambda p: uklad_radia.rozloz(p) if nr is None else uklad_radia.rozloz_panel(p, nr))
 
     def _wybierz_plan(self):
         """Edytor pracuje na planie jednej szuflady; w pozostałych obudowach to po prostu cały plan."""
@@ -121,9 +149,13 @@ class Sesja(QtCore.QObject):
         wskazane = [pietra.pietro(self.projekt, e) for e in self.zaznaczone_elementy]
         if wskazane and self.pietro not in wskazane:
             self.pietro = wskazane[0]
-        self.pietro = min(max(self.pietro, 1), pietra.ile(self.projekt))
+        if self.pietro in pietra.PANELE and not self.radiowa:
+            self.pietro = 1
+        if self.pietro not in pietra.PANELE:
+            self.pietro = min(max(self.pietro, 1), pietra.ile(self.projekt))
         self.zaznaczenie = [i for i in self.zaznaczenie if self._na_pietrze(i)]
-        self.plan = self.calosc.szafka.pietra[self.pietro - 1].plan
+        szafka = self.calosc.szafka
+        self.plan = (szafka.panele[self.pietro] if self.pietro in pietra.PANELE else szafka.pietra[self.pietro - 1]).plan
 
     def uloz_w_rurze(self):
         self.zmien(uklad_rury.uloz)
@@ -190,6 +222,8 @@ class Sesja(QtCore.QObject):
     def _po_podmianie(self):
         istniejace = {e["id"] for e in self.projekt["elementy"]} | {p["id"] for p in self.projekt["przewody"]}
         self.zaznaczenie = [i for i in self.zaznaczenie if i in istniejace]
+        if self.radiowa != (self.pietro in pietra.PANELE):
+            self.pietro = self._pierwsze_pietro(self.projekt)      # wczytany projekt może mieć inny kształt niż poprzedni
         self.przelicz()
         self.zmieniono.emit()
         self.zaznaczono.emit()
@@ -241,11 +275,19 @@ class Sesja(QtCore.QObject):
                 kreator.sma_do_srodka(p)
             if self.rurowa:
                 uklad_rury.dostaw(p, e["id"])
-            elif self.szufladowa:
-                e["pietro"] = self.pietro
-                uklad_pieter.dostaw(p, e)
+            elif self.pietrowa:
+                self._dostaw(p, e, *self._cel_nowego(definicja, x, y))
         self.zmien(zmiana)
         self.zaznacz([nowy["id"]])
+
+    def _cel_nowego(self, definicja, x, y):
+        """(piętro, punkt): w radiostacji gniazdo trafia na otwarty panel, a płytka na otwartą szufladę; gdy widać co innego, każde na swoje zwykłe miejsce."""
+        if not self.radiowa:
+            return (self.pietro,)
+        zwykle = uklad_radia.gdzie(definicja)
+        if (zwykle in pietra.PANELE) == (self.pietro in pietra.PANELE):
+            return self.pietro, (x, y)
+        return (zwykle,)
 
     def usun_zaznaczone(self):
         identy = list(self.zaznaczenie)
@@ -315,7 +357,7 @@ class Sesja(QtCore.QObject):
 
     def _sciana_bez(self, bez, z):
         i = "x" if z.sciana[0] == "x" else "y"
-        if self.szufladowa:
+        if self.pietrowa:
             bez = pietra.podprojekt(bez, self.pietro)
         w = konstrukcja.zbuduj(bez).wnetrze if bez["elementy"] else self.plan.wnetrze
         return getattr(w, i + ("0" if z.sciana[1] == "-" else "1"))
@@ -428,5 +470,5 @@ class Sesja(QtCore.QObject):
             self.podmien(copy.deepcopy(self.zastosowany))
 
     def zadanie_auto(self, cel, sciany, siatka, obracaj_ekran):
-        projekt = pietra.podprojekt(self.projekt, self.pietro) if self.szufladowa else self.projekt
+        projekt = pietra.podprojekt(self.projekt, self.pietro) if self.pietrowa else self.projekt
         return uklad_auto.Zadanie(copy.deepcopy(projekt), cel, sciany, siatka, obracaj_ekran)

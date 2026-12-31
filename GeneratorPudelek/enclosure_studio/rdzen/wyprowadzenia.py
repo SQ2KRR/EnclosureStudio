@@ -4,7 +4,7 @@ Otwór wynika z położenia złącza, nie z osobnych współrzędnych: przesuni�
 płytki zawsze przesuwa też jej wyprowadzenie.
 """
 
-from . import dioda, gniazdo_anteny, klapka, oprawa, pancerz, przycisk, sterowanie, uszczelka_zlacza, uszczelki_otworow
+from . import dioda, gniazdo_anteny, klapka, kratka, oprawa, pancerz, przycisk, sterowanie, uszczelka_zlacza, uszczelki_otworow
 from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
 from .przestrzen import BOCZNE, SCIANY, Uklad, iloczyn, uklad_osi, wektorowy
 from enclosure_studio.jezyk import T
@@ -19,7 +19,7 @@ TRYBY = {
     "zatyczka": T("Otwór z zatyczką TPU"), "wewnatrz": T("Wtyczka w środku obudowy"), "przycisk": T("Drukowany przycisk"), "brak": T("Bez otworu"),
     "przeswit": T("Prześwit przez cienką pokrywę"), "swiatlowod": T("Światłowód"), "okienko": T("Okienko"),
 }
-TRYBY_RODZAJU = {"okno": ("auto", "brak"), "dostep": ("auto", "przycisk", "brak"), "sterowanie": ("auto", "brak"), "dlawik": ("auto", "brak"), "antena": ("auto", "brak"),
+TRYBY_RODZAJU = {"okno": ("auto", "brak"), "dostep": ("auto", "przycisk", "brak"), "sterowanie": ("auto", "brak"), "dlawik": ("auto", "brak"), "antena": ("auto", "brak"), "glosnik": ("auto", "brak"),
                 "dioda": ("brak", "przeswit", "swiatlowod", "okienko", "auto")}
 
 
@@ -62,6 +62,9 @@ def otwory(p, z, granice, wkrety=None, zlacza=()):
     if z.rodzaj in ("dlawik", gniazdo_anteny.RODZAJ):
         # Kołnierz dławika i pole anteny zależą od brzegu pokrywy, więc buduje je plan; tu sprawdzamy samo położenie.
         return [], _uwagi_polozenia(z, licowania(z, granice, p["sciana"])[0])
+    if z.rodzaj == kratka.RODZAJ:
+        czesc, grubosc = _czesc_i_grubosc(p, z)
+        return kratka.otwory(p, z, *licowania(z, granice, grubosc), czesc, uklad_zlacza(z), wkrety)
     if z.rodzaj == "sterowanie":
         czesc, grubosc = _czesc_i_grubosc(p, z)
         return _sterowanie(p, z, *licowania(z, granice, grubosc), czesc, uklad_zlacza(z))

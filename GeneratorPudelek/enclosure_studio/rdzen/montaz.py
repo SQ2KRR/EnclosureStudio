@@ -7,7 +7,7 @@ a wkrętak potrzebuje wolnego słupa nad łbem wkręta.
 from collections import Counter
 from dataclasses import dataclass
 
-from . import dekielek, dioda, gniazdo_anteny, pietra, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
+from . import dekielek, dioda, gniazdo_anteny, kratka, pietra, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
 from .przestrzen import BOCZNE, Bryla, pudlo_swiata, zderzenie
 from enclosure_studio.jezyk import T, znak
 
@@ -72,7 +72,7 @@ def kroki(plan):
     if plan.rura:
         return _kroki_rury(plan)
     if plan.szafka:
-        return _kroki_szafki(plan)
+        return _kroki_radia(plan) if plan.szafka.radio else _kroki_szafki(plan)
     porzadek, _ = kolejnosc(plan)
     # Zworki i potencjometr przetwornicy ustawia się na stole, zanim cokolwiek jest do niej podłączone.
     wynik = _wkladki(plan) + [Krok(tytul, opis, ident) for ident, tytul, opis in zasilanie.ustawienia(plan)]
@@ -117,6 +117,52 @@ def _kroki_szafki(plan):
     if p["szafka_tyl"] == "zdejmowany":
         wynik.append(Krok(T("Przykręć tylną ściankę na cztery śruby"), T("Na samym końcu: przez otwarty tył najwygodniej ułożyć przewody.")))
     return wynik
+
+
+def _kroki_radia(plan):
+    """Najpierw to, co przykręca się do pustego profilu, potem szuflady, a na końcu oba panele."""
+    p, wynik, panele = plan.p, [], plan.szafka.panele
+    for nr in pietra.BOKI:
+        wynik += [Krok(f"{pietra.PANELE[nr]}: {k.tytul}", k.opis, k.element) for k in _kroki_na_panelu(panele[nr].plan)]
+    if p["radio_boki"] != "brak":
+        opis = {"nakretka": T("Od środka profilu, aż schowają się w gniazdach. Kropla kleju przytrzyma je, zanim wejdzie śruba."), "wkladka": T("Z zewnątrz, lutownicą rozgrzaną do ok. 220 °C, równo z powierzchnią."),
+                "gwintownik": T("Prowadź gwintownik prosto i co pół obrotu cofaj, żeby wiór nie rozepchnął tworzywa.")}[p["radio_boki_sposob"]]
+        tytul = {"nakretka": T("Wciśnij nakrętki {0} w boki profilu"), "wkladka": T("Wtop mosiężne wkładki {0} w boki profilu"), "gwintownik": T("Nagwintuj otwory {0} na bokach")}[p["radio_boki_sposob"]]
+        wynik.append(Krok(tytul.format(p["radio_boki"].upper()), opis))
+    if "nozki" in plan.czesci():
+        wynik.append(Krok(T("Przykręć nóżki TPU: 4× {0}").format(plan.projekt["wkrety"]["sruba_m3x10"]["nazwa"]), T("Od spodu. Łeb ma się schować w nóżce.")))
+    if "podpora" in plan.czesci():
+        wynik.append(Krok(T("Zamocuj składaną podpórkę: 2× {0}").format(plan.projekt["wkrety"]["sruba_m3x10"]["nazwa"]), T("Od wewnętrznej strony, przez widełki w ramię. Dokręć tylko tyle, żeby podpórka obracała się z lekkim oporem.")))
+    for q in plan.szafka.pietra:
+        wynik += [Krok(f"{pietra.opis(plan.projekt, q.nr)}: {k.tytul}", k.opis, k.element) for k in kroki(q.plan)]
+    for nr in ("tyl", "przod"):
+        wynik += [Krok(f"{pietra.PANELE[nr]}: {k.tytul}", k.opis, k.element) for k in _kroki_na_panelu(panele[nr].plan)]
+        if nr == "przod" and p["radio_raczki"] != "brak":
+            wynik.append(Krok(T("Przykręć rączki czterema śrubami M5"), T("Wsuń nakrętki w szczeliny słupków, a śruby z podkładkami włóż od środka panelu. W szczelnej radiostacji pod każdy słupek połóż podkładkę TPU.")))
+    wynik.append(_krok_panelu(panele["tyl"].plan, T("Zamknij tył"), T("Śruby dokręcaj na krzyż.")))
+    wynik.append(Krok(T("Wsuń szuflady od przodu"), T("Do oporu, aż skrzydła dotkną tylnego panelu. Przewody ułóż w wolnym miejscu za panelami.")))
+    wynik += [Krok(T("Połącz przewodem: {0}").format(k["nazwa"]), T("Zostaw zapas, żeby przedni panel dało się odłożyć przed radiostacją.")) for k in pietra.miedzy_pietrami(plan.projekt)]
+    wynik.append(_krok_panelu(panele["przod"].plan, T("Zamknij przód"), T("Panel dociska szuflady i to on trzyma je na miejscu. Śruby dokręcaj na krzyż.")))
+    if "palak" in plan.czesci():
+        pret = T(" Najpierw przełóż przez rękojeść pręt gwintowany i skręć go z obu stron.") if p["radio_palak_pret"] != "brak" else ""
+        wynik.append(Krok(T("Załóż pałąk na śruby {0}").format(p["radio_boki"].upper()), T("Rozchyl ramiona, nasuń je na tarcze i dokręć pokrętła, aż zęby wejdą do końca. Żeby zmienić położenie, poluzuj oba o dwa obroty.") + pret))
+        wynik.append(Krok(T("Obciąż pałąk na próbę"), T("Zawieś na nim trzykrotność masy radiostacji na kilka minut, zanim pierwszy raz ją podniesiesz.")))
+    if "kablak" in plan.czesci():
+        wynik.append(Krok(T("Załóż kabłąk na śruby {0}").format(p["radio_boki"].upper()), T("Dokręć pokrętłami. Kabłąk obraca się na nich do wygodnego kąta.")))
+    return wynik
+
+
+def _kroki_na_panelu(plan):
+    """Kroki samego panelu; jego zamknięcie opisuje już cała radiostacja."""
+    if not plan.umieszczone:
+        return []
+    return [k for k in kroki(plan)[:-1] if not k.tytul.startswith(T("Ułóż uszczelkę TPU w rowku"))]
+
+
+def _krok_panelu(plan, tytul, opis):
+    pol = plan.polaczenie_pokrywy
+    uszczelka = T("Połóż uszczelkę w rowku profilu. ") if plan.p["uszczelnienie"] else ""
+    return Krok(f"{tytul}: {len(plan.sruby)}× {pol.wkret['nazwa']}" if pol else tytul, uszczelka + opis)
 
 
 def _krok_w_szufladzie(plan, q, gdzie, k):
@@ -242,7 +288,8 @@ def _uzyte_wkrety(plan):
     if plan.polaczenie_pokrywy:
         uzyte += [plan.polaczenie_pokrywy.wkret] * len(plan.sruby)
     uzyte += [plan.projekt["wkrety"][w] for u in plan.umieszczone.values() for w, ile in _zestaw(u).get("wkrety", {}).items() for _ in range(ile)]
-    return uzyte + [o.polaczenie.wkret for o in plan.oprawy.values() for _ in o.wkrety]
+    uzyte += [plan.projekt["wkrety"]["wkret_2x10"] for z in plan.zlacza() for _ in range(kratka.wkretow(z))]
+    return uzyte + plan.wkrety_ramek
 
 
 def _zestaw(u):
@@ -259,6 +306,10 @@ def lista_innych(plan):
     for g in plan.diody:
         if g.tryb == "swiatlowod" and g.q["pret"] == "filament":
             licznik[T("odcinek przezroczystego filamentu 1,75 mm, {0:.1f} mm").format(dioda.dlugosc_preta(g)).replace(".", znak())] += len(g.a)
+    if plan.szafka and plan.szafka.radio:
+        from . import radio_uchwyty      # moduł radiostacji korzysta z kształtów, a te nie znają montażu
+        for ile, opis in radio_uchwyty.do_kupienia(plan):
+            licznik[opis] += ile
     return [(ile, opis) for opis, ile in licznik.items()]
 
 
@@ -280,7 +331,7 @@ def _krok_elementu(plan, u):
         gdzie = T("Połóż na szynach i wciśnij oba końce pod zaczepy")
     if any(z.panelowe for z in u.zlacza):
         gdzie = u.postac.definicja.get("montaz_opis", T("Przełóż przez ściankę i dokręć nakrętkę"))
-    gdzie += "" if u.w_korpusie else T(" (na pokrywie)")
+    gdzie += "" if u.w_korpusie or plan.p.get("panel") else T(" (na pokrywie)")
     return Krok(u.e["nazwa"], gdzie + (f": {sruby}." if sruby else "."), u.id)
 
 

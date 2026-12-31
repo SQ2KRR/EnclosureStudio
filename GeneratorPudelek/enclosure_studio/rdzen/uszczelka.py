@@ -141,7 +141,7 @@ def ocen(p, dx, dy, promien, liczba_srub, rozstaw, srednica_wkreta=3.0, pas=10.0
     obwod = obwod_zaokraglony(dx, dy, promien)
     sila = nacisk * obwod
     na_srube = sila / max(liczba_srub, 1)
-    ugiecie = ugiecie_pokrywy(nacisk, rozstaw, p["pokrywa"], p["zakladka"] if p["styk_pokrywy"] != "wpust" else 0.0, pas, p["material"]) if rozstaw else 0.0
+    ugiecie = ugiecie_pokrywy(nacisk, rozstaw, p["pokrywa"], p["zakladka"] if p["styk_pokrywy"] == "listwa" else 0.0, pas, p["material"]) if rozstaw else 0.0
     uwagi = _uwagi(p, r, q, na_srube, ugiecie, promien, srednica_wkreta, liczba_srub)
     return Ocena(r, nacisk, obwod, sila, na_srube, ugiecie, tuple(uwagi), q)
 

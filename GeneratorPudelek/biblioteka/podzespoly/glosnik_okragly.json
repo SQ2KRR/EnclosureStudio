@@ -1,0 +1,221 @@
+{
+ "schemat": 2,
+ "id": "glosnik_okragly",
+ "nazwa": "Głośnik okrągły 28–77 mm",
+ "skrot": "Głośnik",
+ "kategoria": "Moduły",
+ "podgrupa": "Zegar, karta, dźwięk",
+ "opis": "Głośnik pod kratką w ściance, na pokrywie albo na boku radiostacji. Trzyma go drukowany pierścień na czterech wkrętach.",
+ "wymiary": {
+  "srednica": {
+   "wartosc": 51.0,
+   "zrodlo": "karta",
+   "opis": "Średnica ramki głośnika",
+   "krytyczny": true
+  },
+  "ramka_gr": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość ramki przy krawędzi",
+   "krytyczny": true
+  },
+  "wysokosc": {
+   "wartosc": 18.5,
+   "zrodlo": "karta",
+   "opis": "Wysokość głośnika",
+   "krytyczny": true
+  },
+  "otwor": {
+   "wartosc": 45.0,
+   "zrodlo": "karta",
+   "opis": "Średnica pola kratki"
+  },
+  "kosz": {
+   "wartosc": "srednica*0.9",
+   "zrodlo": "wyliczenie",
+   "opis": "Średnica kosza pod ramką"
+  },
+  "magnes": {
+   "wartosc": "srednica*0.5",
+   "zrodlo": "wyliczenie",
+   "opis": "Średnica magnesu"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "ramka",
+   "rola": "twarde",
+   "od": [
+    "-(srednica)/2",
+    "-(srednica)/2",
+    "-ramka_gr"
+   ],
+   "do": [
+    "(srednica)/2",
+    "(srednica)/2",
+    0
+   ],
+   "barwa": "#3A3F46",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "kosz",
+   "rola": "twarde",
+   "od": [
+    "-(kosz)/2",
+    "-(kosz)/2",
+    "-wysokosc*0.55"
+   ],
+   "do": [
+    "(kosz)/2",
+    "(kosz)/2",
+    "-ramka_gr"
+   ],
+   "barwa": "#5A6068",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "magnes",
+   "rola": "twarde",
+   "od": [
+    "-(magnes)/2",
+    "-(magnes)/2",
+    "-wysokosc"
+   ],
+   "do": [
+    "(magnes)/2",
+    "(magnes)/2",
+    "-wysokosc*0.55"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "glosnik",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "głośnik",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor"
+   },
+   "panel": {
+    "ramka_sr": "srednica",
+    "ramka_gr": "ramka_gr"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-wysokosc"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Połóż głośnik w wieńcu i dociśnij pierścieniem na czterech wkrętach Ø2×10",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Wariant 50 mm ma wymiary Visaton K 50. Pozostałe są typowe, więc zmierz swój głośnik."
+ ],
+ "panel_radia": "gora",
+ "wariant": "50 mm",
+ "warianty": [
+  {
+   "nazwa": "28 mm",
+   "wymiary": {
+    "srednica": 28.0,
+    "ramka_gr": 1.5,
+    "wysokosc": 6.0,
+    "otwor": 24.0
+   }
+  },
+  {
+   "nazwa": "36 mm",
+   "wymiary": {
+    "srednica": 36.0,
+    "ramka_gr": 2.0,
+    "wysokosc": 14.0,
+    "otwor": 31.0
+   }
+  },
+  {
+   "nazwa": "40 mm",
+   "wymiary": {
+    "srednica": 40.0,
+    "ramka_gr": 2.0,
+    "wysokosc": 17.0,
+    "otwor": 35.0
+   }
+  },
+  {
+   "nazwa": "50 mm",
+   "wymiary": {
+    "srednica": 51.0,
+    "ramka_gr": 2.5,
+    "wysokosc": 18.5,
+    "otwor": 45.0
+   }
+  },
+  {
+   "nazwa": "57 mm",
+   "wymiary": {
+    "srednica": 57.0,
+    "ramka_gr": 2.5,
+    "wysokosc": 21.0,
+    "otwor": 50.0
+   }
+  },
+  {
+   "nazwa": "66 mm",
+   "wymiary": {
+    "srednica": 66.0,
+    "ramka_gr": 3.0,
+    "wysokosc": 24.0,
+    "otwor": 58.0
+   }
+  },
+  {
+   "nazwa": "77 mm",
+   "wymiary": {
+    "srednica": 77.0,
+    "ramka_gr": 3.0,
+    "wysokosc": 28.0,
+    "otwor": 68.0
+   }
+  }
+ ]
+}

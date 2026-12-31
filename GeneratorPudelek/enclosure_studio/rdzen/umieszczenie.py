@@ -13,7 +13,7 @@ from .projekt import postac
 
 SZTYWNE = ("plytka", "twarde", "przelotowe", "rezerwa")     # rezerwa: miejsce, które przy elemencie zajmie sama obudowa
 NA_NAKRETKE = ("sma", "gwintowane")     # gniazda przekładane od środka przez ściankę i dokręcane z zewnątrz
-W_POKRYWIE = ("okno", "dostep")      # wyprowadzenia, przez które nic nie wystaje
+W_POKRYWIE = ("okno", "dostep", "glosnik")      # wyprowadzenia, przez które nic nie wystaje
 
 
 @dataclass(frozen=True)

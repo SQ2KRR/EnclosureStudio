@@ -1,0 +1,146 @@
+{
+ "schemat": 2,
+ "id": "pokretlo_cnc_60",
+ "nazwa": "Pokrętło z enkoderem 60 mm, 100 impulsów (typ CNC)",
+ "skrot": "Pokrętło 60",
+ "kategoria": "Elementy sterujące",
+ "podgrupa": "Pokrętła",
+ "opis": "Gotowe duże pokrętło z enkoderem. Wkłada się je od przodu i nie potrzebuje drukowanej gałki.",
+ "wymiary": {
+  "korpus_sr": {
+   "wartosc": 50.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica tylnej części"
+  },
+  "otwor_sr": {
+   "wartosc": "korpus_sr + 0.6",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "tarcza_sr": {
+   "wartosc": 60.0,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica pokrętła z przodu"
+  },
+  "tarcza_wys": {
+   "wartosc": 18.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość pokrętła"
+  },
+  "tyl": {
+   "wartosc": 22.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką ze śrubami",
+   "krytyczny": true
+  },
+  "panel_max": {
+   "wartosc": 6.0,
+   "zrodlo": "zalozenie",
+   "opis": "Największa grubość ścianki"
+  },
+  "wneka_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość wgłębienia (0 = tylko gdy konieczne)"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-(korpus_sr)/2",
+    "-(korpus_sr)/2",
+    "-tyl"
+   ],
+   "do": [
+    "(korpus_sr)/2",
+    "(korpus_sr)/2",
+    0
+   ],
+   "barwa": "#23272C",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "pokrętło",
+   "rola": "przelotowe",
+   "od": [
+    "-(korpus_sr)/2",
+    "-(korpus_sr)/2",
+    0
+   ],
+   "do": [
+    "(korpus_sr)/2",
+    "(korpus_sr)/2",
+    "tarcza_wys"
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "pokrętło strojenia",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "tarcza_sr",
+    "dlugosc": "tarcza_wys + 2"
+   },
+   "panel": {
+    "nakretka_sr": "tarcza_sr",
+    "panel_max": "panel_max",
+    "wneka_gl": "wneka_gl"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od zewnątrz i przykręć od środka obejmą z zestawu",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne."
+ ],
+ "panel_radia": "przod"
+}

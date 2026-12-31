@@ -5,7 +5,7 @@ import math
 import FreeCAD as App
 import Part
 
-from ..rdzen.ksztalty import DODAJ, OTWOR, PODCIECIE, odsun_wielokat
+from ..rdzen.ksztalty import GALKI, DODAJ, OTWOR, PODCIECIE, odsun_wielokat
 from . import napisy
 from enclosure_studio.jezyk import T
 
@@ -99,6 +99,12 @@ def bryla(k):
         s = slup_prostokata(x0, y0, x1, y1, r, z0, z1).cut(slup_prostokata(x0 + g, y0 + g, x1 - g, y1 - g, max(r - g, 0.0), z0 - 1, z1 + 1))
     elif k.rodzaj == "kopula":
         s = _kopula(*k.dane, z0, z1)
+    elif k.rodzaj == "moletka":
+        from . import moletka     # ten moduł też korzysta z prymitywów
+        s = moletka.zbuduj(k.dane, z0, z1)
+    elif k.rodzaj in GALKI:
+        from . import galka      # moduł gałek sam korzysta z prymitywów
+        s = galka.zbuduj(k.dane[0]) if k.rodzaj == "galka" else galka.wskaznik(k.dane[0])
     else:
         s = _graniastoslup(k.dane, z0, z1, k.rozszerzenie, na_koncu)
     s.Placement = polozenie(k.uklad)

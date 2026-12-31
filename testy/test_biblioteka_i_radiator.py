@@ -1,6 +1,8 @@
 """Testy rdzenia bez FreeCAD. Uruchomienie z katalogu repozytorium: python3 -m unittest discover testy"""
 
 import copy
+import glob
+import json
 import os
 import sys
 import unittest
@@ -28,12 +30,34 @@ def zebra(plan, czesc):
     return [k.bryla() for k in plan.ksztalty if k.czesc == czesc and k.opis == radiator.OPIS]
 
 
+def teksty(o, pole=""):
+    """Wszystkie teksty wpisu biblioteki, które widzi użytkownik."""
+    if isinstance(o, dict):
+        return [t for k, v in o.items() for t in teksty(v, k)]
+    if isinstance(o, list):
+        return [t for v in o for t in teksty(v, pole)]
+    return [o] if isinstance(o, str) and pole in biblioteka.POLA_TEKSTU else []
+
+
 class Biblioteka(unittest.TestCase):
     def test_kazdy_wpis_sie_wczytuje_i_ma_komplet_wymiarow(self):
         self.assertEqual(BIBLIOTEKA.pominiete, [])
         # Szablon własnej płytki i nierozpoznany ESP celowo czekają na wymiary.
         bez_wymiarow = {i for i, d in BIBLIOTEKA.podzespoly.items() if biblioteka.brakujace(d)}
         self.assertLessEqual(bez_wymiarow, {"plytka_wlasna", "esp_antena_zewnetrzna"})
+
+    def test_teksty_sa_przetlumaczone(self):
+        """Nazwy własne, takie jak „ESP32-CAM”, zostają bez zmian, więc pytamy tylko o teksty z polskimi literami."""
+        katalog = os.path.join(os.path.dirname(__file__), "..", "GeneratorPudelek")
+        slowniki = {}
+        for jezyk in ("en", "ru"):
+            with open(os.path.join(katalog, "enclosure_studio", "jezyki", f"{jezyk}.json"), encoding="utf-8") as plik:
+                slowniki[jezyk] = json.load(plik)
+        for sciezka in glob.glob(os.path.join(katalog, "biblioteka", "*", "*.json")):
+            with open(sciezka, encoding="utf-8") as plik:
+                polskie = {t for t in teksty(json.load(plik)) if set(t.lower()) & set("ąćęłńóśźż")}
+            for jezyk, slownik in slowniki.items():
+                self.assertEqual(polskie - set(slownik), set(), (jezyk, os.path.basename(sciezka)))
 
     def test_otwory_leza_na_plytce(self):
         for ident, d in BIBLIOTEKA.podzespoly.items():

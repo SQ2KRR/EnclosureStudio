@@ -1,4 +1,6 @@
-# Zakres i ograniczenia wersji 5.0
+# Zakres i ograniczenia wersji 6.0
+
+**6.0:** radiostacji, pałąka, rączek ani żadnej gałki z generatora nie wydrukowano. Wytrzymałość rękojeści to prosty rachunek zginania dla trzykrotnej masy, bez zmęczenia, pełzania i temperatury, dlatego przed noszeniem zrób próbę obciążenia. Wymiary kołnierza SO-239, gniazda DC, głośnika Visaton K 50 i enkodera E38S6 pochodzą z kart, pozostałych nowych gniazd i pokręteł to wartości typowe. Szczelności nie badano. Radiostacja nie ma faktur ani napisów przy gniazdach i gałkach.
 
 **5.0:** obudowy z szufladami nie wydrukowano ani nie złożono. Luzy prowadnic i siła zatrzasku to wartości z rachunku, dlatego zacznij od próbnika prowadnic. Tej obudowy nie da się uszczelnić i nie ma ona faktur.
 
@@ -30,7 +32,8 @@
 | Szuflady: złącza patrzące w górę albo w dół | Brak miejsca na wtyczkę między piętrami. Dotyczy np. DISCO i TFT 5″ HDMI; program ostrzega |
 | Automatyczne piętrowanie na półkach w pudełku | Brak. Płytki na piętrach ustawia kształt **Szuflady**, a w pudełku półkę wybierasz ręcznie |
 | Obliczenia cieplne | Brak. Cel „Lepsze chłodzenie” tylko zwiększa odstępy i odsuwa elementy spod innych |
-| Obliczenia wytrzymałościowe | Brak. Wzmocnienia to sprawdzone rozwiązania konstrukcyjne bez obliczeń nośności |
+| Obliczenia wytrzymałościowe | Tylko rękojeść pałąka radiostacji, w przybliżeniu. Reszta to sprawdzone rozwiązania konstrukcyjne bez obliczeń nośności |
+| Radiostacja: gniazdo USB płytki z ekranem na przednim panelu | Brak wyjścia. Gniazdo zostaje w środku; USB wyprowadź na panel gniazdem z biblioteki |
 
 ## Co działa z zastrzeżeniem
 

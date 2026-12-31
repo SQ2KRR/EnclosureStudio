@@ -125,8 +125,8 @@ def sprawdz_podzespol(d):
         if klucz not in d:
             raise BladBiblioteki(T("brak pola „{0}”").format(klucz))
     if not d["bryly"] or d["bryly"][0]["rola"] != "plytka":
-        # Pierwsza bryła jest bazą położenia; w złączach panelowych jest nią korpus.
-        if d["kategoria"] not in ("Złącza panelowe", "Elementy sterujące"):
+        # Pierwsza bryła jest bazą położenia; w elementach przykręcanych do ścianki jest nią korpus.
+        if d["kategoria"] not in ("Złącza panelowe", "Elementy sterujące") and not any(z.get("panelowe") for z in d.get("zlacza", [])):
             raise BladBiblioteki(T("pierwsza bryła musi mieć rolę „plytka”"))
 
 

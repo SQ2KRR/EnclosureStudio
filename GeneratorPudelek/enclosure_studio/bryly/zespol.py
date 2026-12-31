@@ -3,18 +3,21 @@
 from dataclasses import dataclass, field
 
 from ..rdzen import konstrukcja, pietra, walidacja, wyprowadzenia
-from . import elementy, koszyk, obudowa, rura, szafka, uszczelki
+from . import elementy, koszyk, obudowa, radio, rura, szafka, uszczelki
 from enclosure_studio.jezyk import T
 
 NAZWY = {"korpus": T("Korpus"), "pokrywa": T("Pokrywa"), "uszczelka": T("Uszczelka TPU"), "narozniki": T("Narożniki TPU"),
          "szuflada": T("Szuflada"), "dekielek_lewy": T("Dekielek lewy"), "dekielek_prawy": T("Dekielek prawy"), "nakretka_lewa": T("Nakrętka dekielka lewego"),
          "nakretka_prawa": T("Nakrętka dekielka prawego"), "uszczelka_lewa": T("Uszczelka dekielka lewego TPU"), "uszczelka_prawa": T("Uszczelka dekielka prawego TPU"),
-         "tyl_szafki": T("Tylna ścianka obudowy"), "pokrywa_szafki": T("Pokrywa"), "uchwyt_lewy": T("Uchwyt na ścianę 1"), "uchwyt_prawy": T("Uchwyt na ścianę 2")}
+         "tyl_szafki": T("Tylna ścianka obudowy"), "pokrywa_szafki": T("Pokrywa"), "uchwyt_lewy": T("Uchwyt na ścianę 1"), "uchwyt_prawy": T("Uchwyt na ścianę 2"),
+         "pokrywa_przod": T("Panel przedni"), "pokrywa_tyl": T("Panel tylny"), "uszczelka_przod": T("Uszczelka TPU panelu przedniego"), "uszczelka_tyl": T("Uszczelka TPU panelu tylnego"),
+         "nozki": T("Nóżki TPU"), "podpora": T("Składana podpórka"), "kablak": T("Kabłąk"), "palak": T("Pałąk z rękojeścią"), "uszczelka_raczek": T("Podkładki TPU pod rączki")}
+NUMEROWANE = {"raczka": T("Rączka {0}"), "pokretlo": T("Pokrętło śruby {0}")}
 PREFIKSY = {"oprawa": T("Ramka szybki"), "polka": T("Półka"), "ramka": T("Ramka"), "listwa": T("Listwy dociskowe"), "zatyczka": T("Zatyczka TPU"), "klapka": T("Klapka przycisku TPU"), "galka": T("Gałka"), "swiatlowod": T("Światłowód"), "popychacz": T("Przycisk"), "pierscien": T("Pierścień"),
             "szybka": T("Szybka"), "uszczelka_szybki": T("Uszczelka szybki TPU"), "uszczelka_zlacza": T("Uszczelka złącza TPU"), "podkladka": T("Podkładka dławika TPU"),
-            "wkladka": T("Wkładka okienka"), "koszyk": T("Podstawa"), "obejma": T("Obejma"), "sanki": T("Sanki"), "dystans": T("Wkładka do szyn"), "tulejki": T("Tulejki")}
+            "wkladka": T("Wkładka okienka"), "koszyk": T("Podstawa"), "obejma": T("Obejma"), "sanki": T("Sanki"), "dystans": T("Wkładka do szyn"), "tulejki": T("Tulejki"), "glosnik": T("Pierścień głośnika"), "uszczelka_glosnika": T("Uszczelka głośnika TPU"), "opona": T("Opona gałki TPU"), "korbka": T("Korbka gałki"), "wskaznik": T("Wskaźnik gałki")}
 SZUFLADOWE = {"szuflada": T("Szuflada {0}"), "uchwyt": T("Gałka szuflady {0}")}
-ELASTYCZNE = ("uszczelka", "narozniki", "zatyczka", "klapka", "podkladka")
+ELASTYCZNE = ("uszczelka", "narozniki", "zatyczka", "klapka", "podkladka", "nozki", "opona")
 DOPUSZCZALNE_PRZENIKANIE = 0.02   # mm³: szum numeryczny brył stykających się licem
 
 
@@ -28,11 +31,13 @@ class Zespol:
 
 
 def nazwa_czesci(klucz, projekt=None):
-    if klucz == "korpus" and projekt and projekt["parametry"]["ksztalt"] == "rurowa":
-        return T("Rura")
+    if klucz == "korpus" and projekt:
+        return {"rurowa": T("Rura"), "radiowa": T("Profil")}.get(projekt["parametry"]["ksztalt"], NAZWY[klucz])
     if klucz in NAZWY:
         return NAZWY[klucz]
     prefiks, _, ident = klucz.rpartition("_")
+    if prefiks in NUMEROWANE:
+        return NUMEROWANE[prefiks].format(ident)
     if prefiks in SZUFLADOWE:
         wlasna = pietra.nazwa(projekt, ident) if projekt else ""
         return SZUFLADOWE[prefiks].format(ident) + (f" {wlasna}" if wlasna else "")
@@ -55,7 +60,7 @@ def kroki(projekt, zespol):
     """Generator: po każdej części oddaje (ułamek, opis), więc interfejs może odświeżyć pasek i przerwać."""
     plan = zespol.plan = konstrukcja.zbuduj(projekt)
     if plan.rura or plan.szafka:
-        yield from (_kroki_rury if plan.rura else _kroki_szafki)(plan, zespol)
+        yield from (_kroki_rury if plan.rura else _kroki_radia if plan.szafka.radio else _kroki_szafki)(plan, zespol)
         return
     uwagi, czesci = [], zespol.czesci
     yield 0.05, "korpus"
@@ -109,6 +114,41 @@ def _kroki_szafki(plan, zespol):
     plan.uwagi += _przenikania(zespol)
     zespol.raport = walidacja.sprawdz(plan)
     yield 1.0, "gotowe"
+
+
+def _kroki_radia(plan, zespol):
+    """Ścianki powstają jako pokrywy swoich pudełek i dopiero gotowe trafiają na profil."""
+    uwagi, czesci, wym = [], zespol.czesci, plan.szafka
+    yield 0.02, "korpus"
+    czesci["korpus"] = radio.korpus(plan, uwagi)
+    for i, (nr, panel) in enumerate(wym.panele.items()):
+        yield 0.35 + 0.06 * i, pietra.opis(plan.projekt, nr).lower()
+        czesci.update(_czesci_panelu(plan, panel, uwagi))
+    for i, q in enumerate(wym.pietra):
+        nazwa = f"szuflada_{q.nr}"
+        yield 0.70 + 0.1 * i / len(wym.pietra), nazwa_czesci(nazwa, plan.projekt).lower()
+        czesci[nazwa] = szafka.szuflada(plan, q)
+        czesci.update({n: szafka.czesc_szuflady(q, n) for n in q.plan.czesci()})
+    for nazwa in radio.osobne(plan):
+        czesci[nazwa] = szafka.czesc(plan, nazwa)
+    _koszyki(plan, czesci)
+    yield 0.82, T("kontrola zderzeń brył")
+    zespol.kontrola = kontrola(plan, czesci)
+    yield 0.98, "raport"
+    plan.uwagi += uwagi + _przenikania(zespol)
+    zespol.raport = walidacja.sprawdz(plan)
+    yield 1.0, "gotowe"
+
+
+def _czesci_panelu(plan, panel, uwagi, wybrane=lambda nazwa: True):
+    """Pokrywa pudełka z tym, co do niej należy, we współrzędnych radiostacji."""
+    nr, czesci = panel.nazwa, {}
+    if nr in pietra.KONCE and wybrane("pokrywa"):
+        czesci[f"pokrywa_{nr}"] = radio.pokrywa(plan, panel, uwagi)
+    osobne = {}
+    _dodatkowe(panel.plan, osobne, wybrane)
+    czesci.update({f"uszczelka_{nr}" if n == "uszczelka" else n: radio.na_miejsce(s, panel.uklad) for n, s in osobne.items()})
+    return czesci
 
 
 def _przenikania(zespol):
@@ -172,6 +212,11 @@ def tylko_tpu(projekt):
     if z.plan.rura:
         z.czesci.update({n: rura.czesc(z.plan, n) for n in z.plan.czesci() if material(n) == "TPU"})
         return z
+    if z.plan.szafka and z.plan.szafka.radio:
+        for panel in z.plan.szafka.panele.values():
+            z.czesci.update(_czesci_panelu(z.plan, panel, [], lambda nazwa: material(nazwa) == "TPU"))
+        z.czesci.update({n: szafka.czesc(z.plan, n) for n in radio.osobne(z.plan) if material(n) == "TPU"})
+        return z
     if z.plan.szafka:
         z.czesci.update({n: szafka.czesc_szuflady(q, n) for q in z.plan.szafka.pietra for n in q.plan.czesci() if material(n) == "TPU"})
         return z
@@ -183,13 +228,13 @@ def tylko_tpu(projekt):
 
 def kontrola(plan, czesci):
     """Wspólna objętość części między sobą i z podzespołami; elastyczne pomijamy, bo z założenia są ściśnięte."""
-    sztywne = {k: s for k, s in czesci.items() if material(k) != "TPU"}
+    sztywne = {k: _Bryla(s) for k, s in czesci.items() if material(k) != "TPU"}
     wynik = [_para(nazwa_czesci(a, plan.projekt) + T(" i ") + nazwa_czesci(b, plan.projekt), sztywne[a], sztywne[b])
              for i, a in enumerate(sztywne) for b in list(sztywne)[i + 1:] if not _skrecone(plan, a, b)]
     for u in plan.umieszczone.values():
-        model = [s for s in elementy.model(u)[0]]
+        model = [_Bryla(s) for s in elementy.model(u)[0]]
         for klucz, s in sztywne.items():
-            if klucz in (f"galka_{u.id}", f"swiatlowod_{u.id}"):
+            if klucz in (f"galka_{u.id}", f"swiatlowod_{u.id}", f"wskaznik_{u.id}"):
                 continue      # gałka jest wciśnięta na oś, a światłowód sam jest tym elementem
             wynik.append(_para(nazwa_czesci(klucz, plan.projekt) + T(" i ") + u.e['nazwa'], s, model))
     return wynik
@@ -203,8 +248,36 @@ def _skrecone(plan, a, b):
     return bool({a, b} & nakrecane)
 
 
+class _Bryla:
+    """Kształt z zapamiętanymi granicami ścian: moletka ma ich tysiące, a pyta się o nie przy każdej parze."""
+
+    def __init__(self, ksztalt):
+        self.ksztalt, self.granice = ksztalt, ksztalt.BoundBox
+        self.sciany = [(s.BoundBox, s.Surface if s.Surface.TypeId == "Part::GeomPlane" else None) for s in ksztalt.Faces]
+
+    def siega(self, inna):
+        """Fałsz tylko wtedy, gdy na pewno nie ma tu styku: żadna ściana nie wchodzi w granice drugiej bryły, a one leżą na zewnątrz."""
+        for granice, plaszczyzna in self.sciany:
+            # Skośny pałąk ma ścianę w kształcie U, której granice obejmują cały panel; rozstrzyga dopiero jej płaszczyzna.
+            if granice.intersect(inna.granice) and (not plaszczyzna or inna.granice.isCutPlane(plaszczyzna.Position, plaszczyzna.Axis)):
+                return True
+        return self._otacza(inna.granice.Center)
+
+    def _otacza(self, punkt):
+        """Punkt we wnętrzu ma ściany po obu stronach na każdej osi; dopiero wtedy warto pytać jądro, które przy moletce liczy sekundę."""
+        for os in range(3):
+            na_osi = [z for z in (_zakresy(granice) for granice, _ in self.sciany) if all(z[i][0] <= punkt[i] <= z[i][1] for i in range(3) if i != os)]
+            if not (any(z[os][0] <= punkt[os] for z in na_osi) and any(z[os][1] >= punkt[os] for z in na_osi)):
+                return False
+        return self.ksztalt.isInside(punkt, 1e-6, True)
+
+
+def _zakresy(granice):
+    return (granice.XMin, granice.XMax), (granice.YMin, granice.YMax), (granice.ZMin, granice.ZMax)
+
+
 def _para(opis, a, b):
     lista = b if isinstance(b, list) else [b]
-    bliskie = [s for s in lista if a.BoundBox.intersect(s.BoundBox)]
-    objetosc = sum(a.common(s).Volume for s in bliskie)
+    bliskie = [s for s in lista if a.granice.intersect(s.granice) and a.siega(s) and s.siega(a)]
+    objetosc = sum(a.ksztalt.common(s.ksztalt).Volume for s in bliskie)
     return opis, objetosc, objetosc < DOPUSZCZALNE_PRZENIKANIE

@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 5.0
+# Generator Pudełek (Enclosure Generator) 6.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 5.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 6.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 5.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-5.0.zip)
+### [⬇ Pobierz wersję 6.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-6.0.zip)
 
 <table>
 <tr>
@@ -26,7 +26,9 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 ## Możliwości
 
 - Pudełka, rury z dekielkami i obudowy z szufladami w środku: do 10 pięter płytek za jedną pokrywą
-- Biblioteka 198 podzespołów: Arduino, ESP32, STM32, Raspberry Pi, wyświetlacze, czujniki, przekaźniki, przyciski i diody; do tego własne płytki
+- Obudowa radiostacji do własnego TRX-a: panel z ekranem i gałkami, gniazda anten, głośnik, rączki i pałąk do noszenia
+- Generator gałek do enkoderów i potencjometrów, 12 wzorów
+- Biblioteka 215 podzespołów: Arduino, ESP32, STM32, Raspberry Pi, wyświetlacze, czujniki, przekaźniki, przyciski i diody; do tego własne płytki
 - Mocowania, złącza, uszczelki TPU, napisy, wzory powierzchni i żebra jak w radiatorze
 - Komory na ogniwa 18650, 26650 i AA/NiMH
 - Współpraca z Generatorem Anten
@@ -52,13 +54,14 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 ## Zanim użyjesz
 
 - Prototyp odbiornika RTK działa, ale jego szczelności nie sprawdzono i nie ma potwierdzonej klasy IP.
-- Większość wymiarów z biblioteki pochodzi z kart, zdjęć albo jest typowa. Przed drukiem zmierz swoją płytkę. Wersji 5.0 nie drukowano; szuflady, dekielki i komory baterii też wymagają próby.
+- Większość wymiarów z biblioteki pochodzi z kart, zdjęć albo jest typowa. Przed drukiem zmierz swoją płytkę. Wersji 6.0 nie drukowano. Pałąk radiostacji obciąż na próbę, zanim zaczniesz ją za niego nosić.
 
 ## Dokumentacja
 
 - [Instalacja](INSTALACJA.md)
 - [Instrukcja](GeneratorPudelek/README.md)
 - [Obudowa z szufladami](GeneratorPudelek/dokumentacja/SZUFLADY.md)
+- [Radiostacja i gałki](GeneratorPudelek/dokumentacja/RADIOSTACJA.md)
 - [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 - [Jak zbudować stację bazową RTK](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Galeria stacji bazowej](grafiki/prototyp/bs/README.md)

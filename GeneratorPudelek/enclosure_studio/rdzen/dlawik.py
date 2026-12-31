@@ -63,18 +63,21 @@ def _osmiokat(r):
     return [(promien * math.cos(math.pi / 8 + k * math.pi / 4), promien * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
 
 
-def ksztalty(p, pas, z, wew, u):
-    """Kształty i uwagi dla jednego dławika; `wew` to położenie wewnętrznego lica wzdłuż osi złącza."""
+def ksztalty(p, pas, z, wew, u, czesc="korpus"):
+    """Kształty i uwagi dla jednego dławika; `wew` to położenie wewnętrznego lica wzdłuż osi złącza.
+
+    Na panelu radiostacji (`czesc` = pokrywa) woła się to z `p` i `pas` o grubości panelu: czoło jest wtedy równo z licem, bez kołnierza.
+    """
     q, e = z.panel, z.element
     czolo, tyl = wew + lico(p, pas), wew - dlugosc_od_srodka(p, pas, q)
     wysun, wsun, zew = wysuniecie(p, pas), wew - tyl, wew + p["sciana"]
     rdzen, szczyt = q["gwint_rdzen"] / 2 + p["luz_gwintu"], q["gwint_sr"] / 2 + p["luz_gwintu"]
-    kolnierz = [pryzmat("korpus", DODAJ, _osmiokat(promien_czola(q)), czolo, zew - 0.3, u, T("kołnierz dławika"), e, rozszerzenie=wysun + 0.3)] if wysun else []
+    kolnierz = [pryzmat(czesc, DODAJ, _osmiokat(promien_czola(q)), czolo, zew - 0.3, u, T("kołnierz dławika"), e, rozszerzenie=wysun + 0.3)] if wysun else []
     wynik = kolnierz + [
-        walec("korpus", DODAJ, 0, 0, q["gwint_sr"] / 2 + SCIANKA_TULEI, tyl, wew + 0.3, u, T("tuleja dławika"), e, min(wsun, 4.0)),
-        gwint("korpus", 0, 0, rdzen, szczyt, q["gwint_skok"], tyl - q["gwint_skok"], czolo + q["gwint_skok"], u, T("gwint {0}").format(z.nazwa), e, zarys(q)),
-        walec("korpus", OTWOR, 0, 0, rdzen, tyl - 1, czolo + 1, u, T("rdzeń {0}").format(z.nazwa), e),
-        walec("korpus", OTWOR, 0, 0, rdzen, czolo - (szczyt - rdzen) - FAZA, czolo + 0.01, u, T("faza {0}").format(z.nazwa), e, szczyt - rdzen + FAZA),
+        walec(czesc, DODAJ, 0, 0, q["gwint_sr"] / 2 + SCIANKA_TULEI, tyl, wew + 0.3, u, T("tuleja dławika"), e, min(wsun, 4.0)),
+        gwint(czesc, 0, 0, rdzen, szczyt, q["gwint_skok"], tyl - q["gwint_skok"], czolo + q["gwint_skok"], u, T("gwint {0}").format(z.nazwa), e, zarys(q)),
+        walec(czesc, OTWOR, 0, 0, rdzen, tyl - 1, czolo + 1, u, T("rdzeń {0}").format(z.nazwa), e),
+        walec(czesc, OTWOR, 0, 0, rdzen, czolo - (szczyt - rdzen) - FAZA, czolo + 0.01, u, T("faza {0}").format(z.nazwa), e, szczyt - rdzen + FAZA),
     ]
     if p["podkladki_dlawikow"]:
         nazwa = f"podkladka_{e}"
@@ -92,7 +95,7 @@ def _uwagi(p, pas, z, dlugosc):
     if p["podkladki_dlawikow"] and trzyma < MIN_ZWOJOW:
         uwagi.append(("ostrzezenie", T("{0}: podkładka {1:.1f} mm zostawia w ściance {2:.1f} zwoju; daj cieńszą").format(z.nazwa, p['podkladka_gr'], trzyma)))
     dol = z.punkt[2] - zasieg(p, pas, q) + p["dno"]
-    if dol < -0.05:
+    if dol < -0.05 and z.sciana != "pokrywa":
         uwagi.append(("blad", T("{0}: kołnierz wychodzi {1:.1f} mm poniżej dna; podnieś dławik").format(z.nazwa, -dol)))
     return uwagi
 

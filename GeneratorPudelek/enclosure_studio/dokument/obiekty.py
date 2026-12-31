@@ -29,6 +29,7 @@ BARWY = {
     "korpus": (0.24, 0.27, 0.31), "pokrywa": (0.33, 0.37, 0.42), "polka": (0.55, 0.50, 0.40),
     "szybka": (0.62, 0.80, 0.93), "oprawa": (0.24, 0.27, 0.31), "podkladka": (0.64, 0.79, 0.28), "popychacz": (0.86, 0.45, 0.20), "pierscien": (0.55, 0.50, 0.40), "uszczelka": (0.64, 0.79, 0.28), "szuflada": (0.40, 0.45, 0.51), "uchwyt": (0.94, 0.54, 0.14), "tyl": (0.33, 0.37, 0.42), "narozniki": (0.64, 0.79, 0.28), "zatyczka": (0.64, 0.79, 0.28), "klapka": (0.64, 0.79, 0.28),
     "wkladka": (0.62, 0.80, 0.93), "swiatlowod": (0.86, 0.91, 0.95), "koszyk": (0.80, 0.82, 0.85), "obejma": (0.94, 0.54, 0.14),
+    "nozki": (0.64, 0.79, 0.28), "podpora": (0.40, 0.45, 0.51), "kablak": (0.40, 0.45, 0.51), "raczka": (0.24, 0.27, 0.31), "palak": (0.24, 0.27, 0.31), "pokretlo": (0.94, 0.54, 0.14), "opona": (0.23, 0.25, 0.27), "korbka": (0.80, 0.82, 0.85), "wskaznik": (0.94, 0.54, 0.14), "glosnik": (0.55, 0.50, 0.40),
 }
 _pamiec = {}
 
@@ -220,7 +221,8 @@ def ubierz_czesc(obj):
     v.ShapeColor = BARWY[klucz]
     v.LineColor = (0.08, 0.09, 0.10)
     v.LineWidth = 1.0
-    v.DisplayMode = "Flat Lines"
+    # Tysiące krawędzi moletki zlałyby się w czarną plamę.
+    v.DisplayMode = "Shaded" if obj.Klucz.startswith(("palak", "raczka")) else "Flat Lines"
     if obj.Klucz.startswith("szybka"):
         v.Transparency = 60
 

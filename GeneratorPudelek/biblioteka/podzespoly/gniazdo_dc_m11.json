@@ -1,0 +1,169 @@
+{
+ "schemat": 2,
+ "id": "gniazdo_dc_m11",
+ "nazwa": "Gniazdo zasilania DC 5,5×2,1 mm z gwintem M11",
+ "skrot": "DC 5,5/2,1",
+ "kategoria": "Złącza panelowe",
+ "podgrupa": "Gniazda zasilania",
+ "opis": "Okrągłe gniazdo zasilacza, wkładane od zewnątrz i dokręcane nakrętką od środka.",
+ "wymiary": {
+  "gwint": {
+   "wartosc": 11.0,
+   "zrodlo": "karta",
+   "opis": "Średnica gwintu",
+   "krytyczny": true
+  },
+  "otwor_sr": {
+   "wartosc": "gwint + 0.4",
+   "zrodlo": "wyliczenie",
+   "opis": "Otwór w ściance"
+  },
+  "kolnierz_sr": {
+   "wartosc": 13.5,
+   "zrodlo": "zalozenie",
+   "opis": "Średnica kołnierza z przodu"
+  },
+  "tyl": {
+   "wartosc": 22.0,
+   "zrodlo": "karta",
+   "opis": "Głębokość za ścianką"
+  },
+  "nakretka_sr": {
+   "wartosc": 15.0,
+   "zrodlo": "zalozenie",
+   "opis": "Nakrętka po narożnikach"
+  },
+  "nakretka_wys": {
+   "wartosc": 2.5,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość nakrętki"
+  },
+  "panel_max": {
+   "wartosc": 4.5,
+   "zrodlo": "karta",
+   "opis": "Największa grubość ścianki"
+  },
+  "wneka_gl": {
+   "wartosc": 0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość wgłębienia (0 = tylko gdy konieczne)"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "nakrętka",
+   "rola": "twarde",
+   "od": [
+    "-(nakretka_sr)/2",
+    "-(nakretka_sr)/2",
+    "-nakretka_wys"
+   ],
+   "do": [
+    "(nakretka_sr)/2",
+    "(nakretka_sr)/2",
+    0
+   ],
+   "barwa": "#C9CDD2",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "korpus",
+   "rola": "twarde",
+   "od": [
+    "-(gwint)/2",
+    "-(gwint)/2",
+    "-tyl"
+   ],
+   "do": [
+    "(gwint)/2",
+    "(gwint)/2",
+    "-nakretka_wys"
+   ],
+   "barwa": "#23272C",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "kołnierz",
+   "rola": "przelotowe",
+   "od": [
+    "-(gwint)/2",
+    "-(gwint)/2",
+    0
+   ],
+   "do": [
+    "(gwint)/2",
+    "(gwint)/2",
+    6
+   ],
+   "barwa": "#23272C",
+   "ksztalt": "walec",
+   "os": 2
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "gniazdo zasilania",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "okrag",
+    "srednica": "kolnierz_sr",
+    "dlugosc": 35
+   },
+   "panel": {
+    "nakretka_sr": "kolnierz_sr",
+    "panel_max": "panel_max",
+    "wneka_gl": "wneka_gl"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od zewnątrz i dokręć nakrętkę od środka",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model parametryczny typowego elementu, nie pomiar konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "To gniazdo wystarcza na kilka amperów. Nadajnik o mocy powyżej 10 W zasilaj przez XT60 albo Powerpole."
+ ],
+ "panel_radia": "tyl"
+}

@@ -2,12 +2,13 @@
 
 import os
 import re
+from types import SimpleNamespace
 
 import FreeCAD as App
 import Part
 
 from .. import NAZWA, WERSJA
-from ..bryly import rura, szafka, uszczelki, zespol as zs
+from ..bryly import radio, rura, szafka, uszczelki, zespol as zs
 from ..bryly.prymitywy import granice, polozenie
 from ..rdzen import montaz, radiator, styk, walidacja
 from ..rdzen import projekt as pr
@@ -18,6 +19,7 @@ WZORNIK_GR = 2.0
 DOKLADNOSCI_SIATKI = ((0.05, 0.26), (0.04, 0.26), (0.045, 0.22), (0.035, 0.23), (0.03, 0.2), (0.025, 0.17), (0.02, 0.15), (0.015, 0.12))     # odchyłka [mm] i kąt [rad]; od najlżejszego pliku
 GRANICA_NAWISU = 0.72        # składowa pionowa normalnej: ściana wychylona ponad 46° od pionu
 W = App.Vector
+LICEM_W_DOL = App.Rotation(W(1, 0, 0), 180)
 
 
 class EksportZablokowany(RuntimeError):
@@ -50,17 +52,27 @@ def orientacja_pokrywy(plan, z_faktura):
 
 def obrot_druku(klucz, bryla, plan=None, z_faktura=False):
     """Obrót części do położenia na stole drukarki."""
+    if plan and plan.szafka and plan.szafka.radio:
+        return _obrot_radia(klucz, bryla, plan, z_faktura)
     w_dol = rura.obrot_do_druku(plan, klucz) if plan and plan.rura else szafka.obrot_do_druku(plan, klucz) if plan and plan.szafka else None
-    if w_dol:
-        return App.Rotation(w_dol, W(0, 0, -1))
-    if klucz.startswith(("zatyczka", "klapka", "podkladka", "uszczelka_zlacza")):
+    return App.Rotation(w_dol, W(0, 0, -1)) if w_dol else _obrot_zwykly(klucz, bryla, plan, z_faktura)
+
+
+def _obrot_zwykly(klucz, bryla, plan, z_faktura):
+    if klucz.startswith(("zatyczka", "klapka", "podkladka", "uszczelka_zlacza", "opona")):
         # Największa płaska ściana (kołnierz) ląduje na stole.
         f = max((x for x in bryla.Faces if isinstance(x.Surface, Part.Plane)), key=lambda x: x.Area)
         return App.Rotation(f.normalAt(0, 0), W(0, 0, -1))
     if klucz.startswith(("galka", "swiatlowod")) and plan:
         # Licem na stole, komorą na nakrętkę do góry; część mogła stać w ściance bocznej.
         os = next(k.uklad.wektor((0, 0, 1)) for k in plan.ksztalty if k.czesc == klucz)
-        return App.Rotation(W(*os), W(0, 0, -1))
+        licem = App.Rotation(W(*os), W(0, 0, -1))
+        if klucz.startswith("galka"):
+            # Kołnierz, wypukłe czoło albo skala wolą stać na spodzie.
+            return min((licem, App.Rotation(W(*os), W(0, 0, 1))), key=lambda obrot: round(_wisi(bryla, obrot)))
+        return licem
+    if klucz.startswith(("korbka", "wskaznik")) and plan:
+        return App.Rotation(W(*next(k.uklad.wektor((0, 0, 1)) for k in plan.ksztalty if k.czesc == klucz)), W(0, 0, 1))
     if klucz.startswith(("koszyk", "obejma")) and plan:
         # Element mógł zostać obrócony, a koszyk ma stać na dnie; obejma leży na boku, bo wtedy warstwy biegną wzdłuż łuku.
         prosto = polozenie(plan.umieszczone[klucz.rpartition("_")[2]].uklad).Rotation.inverted()
@@ -81,6 +93,33 @@ def obrot_druku(klucz, bryla, plan=None, z_faktura=False):
         return App.Rotation(W(0, 1, 0), -90) if radiator.wzdluz_x(plan) else App.Rotation(W(1, 0, 0), 90)
     szerokie = okno["szer"] >= okno["wys"] if okno else dy > dx
     return App.Rotation(W(0, 1, 0), -90) if szerokie else App.Rotation(W(1, 0, 0), 90)
+
+
+def _obrocona(bryla, obrot):
+    s = bryla.copy()
+    s.Placement = App.Placement(W(), obrot).multiply(s.Placement)
+    return s
+
+
+def _wisi(bryla, obrot):
+    s = _obrocona(bryla, obrot)
+    s.translate(W(0, 0, -granice(s).ZMin))
+    return nawis(s)
+
+
+def _obrot_radia(klucz, bryla, plan, z_faktura):
+    """Panel i to, co na nim siedzi, układa się na stole tak samo jak pokrywa zwykłego pudełka."""
+    znaleziony = radio.panel_czesci(plan, klucz)
+    if znaleziony:
+        panel, w_pudelku = znaleziony
+        prosto = polozenie(panel.uklad).Rotation.inverted()
+        if w_pudelku == "pokrywa" and plan.p["orientacja_pokrywy"] == "auto" and not radiator.na_pokrywie(panel.plan.p):
+            # Siedzenie szybki musi się wydrukować do góry, bo leży na nim uszczelka.
+            licem_w_gore = panel.plan.oprawy or _wisi(bryla, prosto) < _wisi(bryla, LICEM_W_DOL.multiply(prosto))
+            return prosto if licem_w_gore else LICEM_W_DOL.multiply(prosto)
+        return obrot_druku(w_pudelku, _obrocona(bryla, prosto), panel.plan, z_faktura).multiply(prosto)
+    w_dol = radio.obrot_do_druku(plan, klucz)
+    return App.Rotation(w_dol, W(0, 0, -1)) if w_dol else _obrot_zwykly(klucz, bryla, plan, z_faktura)
 
 
 def do_druku(klucz, bryla, plan=None, z_faktura=False):
@@ -175,6 +214,18 @@ def zapisz_pierscienie(pierscien, sztuk, sciezka):
         rdzen, rozszerzenie = sciezka, ".3mf"
     bryla = uszczelki.pierscienie(pierscien, sztuk)
     return _zapisz_step(bryla, rdzen + ".step") if rozszerzenie.lower() == ".step" else _zapisz_siatke(_siatka(bryla), rdzen + rozszerzenie.lower())
+
+
+def zapisz_galke(ksztalty, czesci, sciezka):
+    """Gałka z generatora: każda część w osobnym pliku, ułożona do druku. Zwraca listę plików."""
+    rdzen, rozszerzenie = os.path.splitext(sciezka)
+    rozszerzenie = rozszerzenie.lower() if rozszerzenie.lower() in (".3mf", ".stl", ".step") else ".3mf"
+    plan, pliki = SimpleNamespace(ksztalty=ksztalty, rura=None, szafka=None), []
+    for klucz, s in czesci.items():
+        dopisek = "" if klucz.startswith("galka") else "-" + bezpieczna_nazwa(zs.PREFIKSY[klucz.partition("_")[0]])
+        gotowa = do_druku(klucz, s, plan)
+        pliki.append(_zapisz_step(gotowa, rdzen + dopisek + ".step") if rozszerzenie == ".step" else _zapisz_siatke(_siatka(gotowa), rdzen + dopisek + rozszerzenie))
+    return pliki
 
 
 def _zapisz_step(bryla, sciezka):

@@ -186,6 +186,8 @@ def _rada(k, polaczenie):
     """Co zmienić w obudowie, żeby posiadany wkręt pasował."""
     if not polaczenie.brak:
         return ""
+    if k.rama.podstawa == "pokrywa" and k.p.get("panel"):
+        return T("; wybierz krótszy wkręt albo pogrub panel do {0:g} mm").format(math.ceil((k.p["pokrywa"] + polaczenie.brak) * 10 - 1e-6) / 10)
     if k.rama.podstawa == "pokrywa":
         return f"; wybierz „{NAZWY['wsporniki']}”"
     if k.rama.podstawa in BOCZNE:

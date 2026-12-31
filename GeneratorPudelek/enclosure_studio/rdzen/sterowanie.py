@@ -7,6 +7,7 @@ z biblioteki, gdzie są jawnie oznaczone jako założenia do zmierzenia.
 
 import math
 
+from . import galka, kratka
 from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
 from enclosure_studio.jezyk import T
 
@@ -16,6 +17,7 @@ LUZ_GALKI = 1.0          # szczelina między gałką a wnęką, na stronę
 NAD_WNEKA = 0.6          # gałka nie ociera o obudowę
 LUZ_OSI = 0.1
 LUZ_TULEJKI, SCIANKA_TULEJKI = 0.15, 1.2
+LEB_M3_SR, LEB_M3_WYS, MIN_POD_LBEM = 6.4, 2.2, 2.4      # łeb kulisty ISO 7380 z luzem
 
 
 def otwory(p, z, wew, zew, czesc, uklad, profil):
@@ -25,15 +27,35 @@ def otwory(p, z, wew, zew, czesc, uklad, profil):
     wneka = _glebokosc_wneki(z, q, grubosc, uwagi)
     if wneka:
         ksztalty.append(_wneka(z, q, wneka, wew, zew, czesc, uklad))
+    if q.get("sruby_x"):
+        ksztalty += kratka.srubowe(q, czesc, wew, zew, uklad, z, p["kompensacja_otworow"] / 2)
+    if q.get("kolo_srub"):
+        ksztalty += _sruby_na_kole(p, z, q, wew, zew, czesc, uklad, uwagi)
     if q.get("kolek_gl"):
         ksztalty.append(_blokada_obrotu(z, q, grubosc - (0.0 if q.get("od_srodka") else wneka), wew, czesc, uklad, uwagi))
     if q.get("kolnierz_sr"):
         ksztalty += _tulejka(z, q, wew, czesc, uklad)
     if q.get("galka_sr"):
-        ksztalty += _galka(z, q, zew - (0.0 if q.get("od_srodka") else wneka), uklad, uwagi)
+        lico = zew - (0.0 if q.get("od_srodka") else wneka)
+        ksztalty += _nowa_galka(z, q, lico, uklad, uwagi) if z.ustawienia.get("galka") else _galka(z, q, lico, uklad, uwagi)
     if q.get("swiatlowod_dl"):
         ksztalty += _swiatlowod(z, q, wew, zew, uklad)
     return ksztalty, uwagi
+
+
+def _sruby_na_kole(p, z, q, wew, zew, czesc, uklad, uwagi):
+    """Trzy śruby M3 od przodu. Łby chowają się w ściance, żeby gałka mogła stać tuż nad nią."""
+    r, wynik, luz = q["kolo_srub"] / 2, [], p["kompensacja_otworow"] / 2
+    leb = min(LEB_M3_WYS, zew - wew - MIN_POD_LBEM)
+    if leb < LEB_M3_WYS - 0.05:
+        uwagi.append(("informacja", T("{0}: łby śrub wystają o {1:.1f} mm ponad ściankę; pogrub ją do {2:.1f} mm albo weź śruby z płaskim łbem").format(z.nazwa, LEB_M3_WYS - max(leb, 0.0), LEB_M3_WYS + MIN_POD_LBEM)))
+    for k in range(3):
+        a = math.pi / 2 + 2 * math.pi * k / 3
+        x, y = r * math.cos(a), r * math.sin(a)
+        wynik.append(walec(czesc, OTWOR, x, y, q["sruby_sr"] / 2 + luz, wew - 1.0, zew + 1.0, uklad, T("{0}: otwór śruby").format(z.nazwa), z.element))
+        if leb > 0.3:
+            wynik.append(walec(czesc, OTWOR, x, y, LEB_M3_SR / 2, zew - leb, zew + 1.0, uklad, T("{0}: otwór śruby").format(z.nazwa), z.element))
+    return wynik
 
 
 def _glebokosc_wneki(z, q, grubosc, uwagi):
@@ -118,6 +140,25 @@ def _galka(z, q, lico, uklad, uwagi):
         a = 2 * math.pi * (k + 0.5) / ile + math.pi / 2
         ksztalty.append(walec(czesc, OTWOR, (r + 0.55) * math.cos(a), (r + 0.55) * math.sin(a), 1.1, dol - 0.1, gora + 0.1, uklad, "chwyt", z.element))
     return ksztalty
+
+
+def os_elementu(z, q, lico):
+    """Oś i przeszkody pod gałką, od wewnętrznego lica ścianki."""
+    komora = max(lico + q.get("nakretka_gr", 0.0), q.get("kolnierz_lozyska", 0.0)) + 0.5
+    return galka.Os(q["os_sr"], q["os_plaska"], q["os_koniec"], bool(q.get("os_rowki")), q.get("nakretka_sr", 0.0), komora)
+
+
+def osadzenie_galki(z, grubosc):
+    """(spód gałki, oś) elementu w ściance o danej grubości; tego potrzebuje podgląd w oknie generatora."""
+    q = z.panel
+    lico = grubosc - (0.0 if q.get("od_srodka") else _glebokosc_wneki(z, q, grubosc, []))
+    return lico + NAD_WNEKA, os_elementu(z, q, lico)
+
+
+def _nowa_galka(z, q, lico, uklad, uwagi):
+    g, nowe = galka.policz(z.ustawienia["galka"], q["galka_sr"], q["galka_wys"], lico + NAD_WNEKA, os_elementu(z, q, lico), z.nazwa)
+    uwagi += nowe
+    return galka.ksztalty(g, z.element, uklad, z.element)
 
 
 def _przekroj_osi(r, plaska, n=40):

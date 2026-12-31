@@ -19,7 +19,8 @@ FORMAT = "EnclosureStudio"
 # 8: kompaktowe dekielki, niezrozumiałe dla starszych wersji.
 # 9: żebrowanie jak w radiatorze; starsza wersja narysowałaby obudowę bez niego.
 # 10: szafka z szufladami; starsza wersja postawiłaby wszystkie piętra jedno na drugim.
-SCHEMAT = 10
+# 11: radiostacja z panelami i drukowane gałki z generatora; starsza wersja nie zna ani jednego, ani drugiego.
+SCHEMAT = 11
 
 PARAMETRY = {
     "ksztalt": "prostokatna", "rura_wnetrze": "szuflada", "rura_sr": 0.0, "rura_dl": 0.0, "rura_sciana": 3.0,
@@ -36,6 +37,11 @@ PARAMETRY = {
     "pietro_uchwyt": "wyciecie", "pietro_uchwyt_szer": 24.0, "pietro_uchwyt_x": 0.0, "pietro_uchwyt_sr": 4.0, "pietro_blokada": "zatrzask", "pietro_stop": True,
     "pietro_etykieta": "numer", "pietro_etykieta_wys": 5.0,
     "pietro_przepust": "wyciecie", "pietro_przepust_szer": 20.0, "pietro_przepust_wys": 8.0, "pietro_przepust_x": 0.0,
+    "radio_szer": 0.0, "radio_wys": 0.0, "radio_gl": 0.0, "radio_panel_przod": 5.0, "radio_panel_tyl": 4.5, "radio_zapas": 6.0,
+    "radio_podpora": "skladana", "radio_podpora_kat": 12.0, "radio_nozka_wys": 9.0, "radio_nozka_sr": 14.0,
+    "radio_boki": "brak", "radio_boki_sposob": "nakretka", "radio_boki_ile": 1, "radio_boki_rozstaw": 40.0, "radio_boki_od_przodu": 0.0, "radio_boki_wys": 0.0,
+    "radio_uchwyt": "brak", "radio_palak_sr": 28.0, "radio_palak_gr": 12.0, "radio_palak_pret": "m6", "radio_palak_pozycja": "podstawka", "radio_luz_zebow": 0.35, "radio_masa": 3.0,
+    "radio_raczki": "brak", "radio_raczki_sr": 22.0, "radio_raczki_wysieg": 50.0, "radio_wentylacja": "brak",
     "sciana": 2.4, "dno": 2.4, "pokrywa": 3.0, "promien": 4.0,
     "krawedz_dna": "faza", "krawedz_dna_wym": 1.0, "krawedz_pokrywy": "faza", "krawedz_pokrywy_wym": 1.0, "krawedz_styku": 0.3,
     "luz_plytki": 0.3, "odstep_elementow": 1.0, "luz_pokrywy": 0.5,
@@ -81,6 +87,12 @@ OPISY = {
     "pietro_bok_wys": (T("Wysokość boków szuflady (0 = pełna)"), "mm", 0.0, 100.0), "pietro_uchwyt_szer": (T("Szerokość uchwytu"), "mm", 10.0, 80.0), "pietro_uchwyt_x": (T("Uchwyt: przesunięcie w bok"), "mm", -150.0, 150.0),
     "pietro_uchwyt_sr": (T("Otwór na kupioną gałkę"), "mm", 2.0, 8.0), "pietro_etykieta_wys": (T("Wysokość liter na czole"), "mm", 3.0, 20.0),
     "pietro_przepust_szer": (T("Szerokość przepustu na przewody"), "mm", 4.0, 80.0), "pietro_przepust_wys": (T("Wysokość przepustu na przewody"), "mm", 3.0, 30.0), "pietro_przepust_x": (T("Przepust: przesunięcie w bok"), "mm", -150.0, 150.0),
+    "radio_szer": (T("Szerokość radiostacji (0 = najmniejsza)"), "mm", 0.0, 400.0), "radio_wys": (T("Wysokość radiostacji (0 = najmniejsza)"), "mm", 0.0, 300.0), "radio_gl": (T("Głębokość radiostacji (0 = najmniejsza)"), "mm", 0.0, 400.0),
+    "radio_panel_przod": (T("Grubość przedniego panelu"), "mm", 2.4, 8.0), "radio_panel_tyl": (T("Grubość tylnego panelu"), "mm", 2.4, 8.0), "radio_zapas": (T("Miejsce na przewody za panelami"), "mm", 0.0, 40.0),
+    "radio_podpora_kat": (T("Kąt uniesienia przodu"), "°", 3.0, 25.0), "radio_nozka_wys": (T("Wysokość nóżek"), "mm", 5.0, 25.0), "radio_nozka_sr": (T("Średnica nóżek"), "mm", 8.0, 25.0),
+    "radio_palak_sr": (T("Średnica rękojeści pałąka"), "mm", 20.0, 40.0), "radio_palak_gr": (T("Grubość ramion pałąka"), "mm", 8.0, 20.0), "radio_masa": (T("Masa gotowej radiostacji"), "kg", 0.5, 20.0), "radio_luz_zebow": (T("Luz zębów pałąka"), "mm", 0.1, 0.8),
+    "radio_raczki_sr": (T("Średnica rączek z przodu"), "mm", 16.0, 32.0), "radio_raczki_wysieg": (T("Wysięg rączek od panelu"), "mm", 38.0, 80.0),
+    "radio_boki_rozstaw": (T("Rozstaw otworów na boku"), "mm", 20.0, 150.0), "radio_boki_od_przodu": (T("Otwory na boku: od przodu (0 = środek)"), "mm", 0.0, 300.0), "radio_boki_wys": (T("Otwory na boku: od spodu (0 = środek)"), "mm", 0.0, 200.0),
     "sciana": (T("Ścianka"), "mm", 1.2, 6.0), "dno": (T("Dno"), "mm", 1.2, 6.0), "pokrywa": (T("Pokrywa"), "mm", 1.6, 8.0),
     "promien": (T("Promień naroży"), "mm", 0.0, 20.0), "krawedz_dna_wym": (T("Krawędź podstawy"), "mm", 0.2, 8.0),
     "krawedz_pokrywy_wym": (T("Krawędź pokrywy"), "mm", 0.2, 6.0), "krawedz_styku": (T("Faza na styku części"), "mm", 0.0, 1.0),
@@ -193,7 +205,7 @@ W_TRYBIE_PROSTYM = ("radiator", "napis", "napis_x", "napis_y", "napis_auto", "na
 RUROWE = tuple(k for k in PARAMETRY if k == "ksztalt" or k.startswith(("rura_", "dekielek_", "szuflada_")) or k in ("luz_szyn", "luz_dekielka"))
 
 
-SZAFKOWE = tuple(k for k in PARAMETRY if k.startswith(("szafka_", "pietro_")))
+SZAFKOWE = tuple(k for k in PARAMETRY if k.startswith(("szafka_", "pietro_", "radio_")))
 
 
 def zmienione_poza_profilem(projekt):
@@ -316,7 +328,7 @@ def ustaw_wymiar(projekt, ident, nazwa, wartosc, zrodlo="potwierdzone"):
 
 def postac(projekt, e):
     p = projekt["parametry"]
-    if p["ksztalt"] == "szufladowa":      # ścianka, w której siedzi dławik, należy do szuflady
+    if p["ksztalt"] in pietra.KSZTALTY:      # ścianka, w której siedzi dławik, należy do szuflady
         p = pietra.parametry(projekt, pietra.pietro(projekt, e))
     return bib.Postac(projekt["definicje"][e["typ"]], e.get("wymiary"), styk.wymiary_obudowy(p, e["montaz"]))
 

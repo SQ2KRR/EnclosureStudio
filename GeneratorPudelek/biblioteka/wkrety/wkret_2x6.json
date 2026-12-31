@@ -1,0 +1,19 @@
+{
+ "schemat": 1,
+ "id": "wkret_2x6",
+ "nazwa": "Wkręt Ø2×6, łeb zaokrąglony",
+ "rodzaj": "samogwintujacy",
+ "srednica": 2.0,
+ "dlugosc": 6,
+ "srednica_lba": 3.9,
+ "wysokosc_lba": 1.6,
+ "przelot": 2.4,
+ "otwor": 1.8,
+ "slupek": 5.0,
+ "min_zazebienie": 3.0,
+ "zrodlo_lba": "zalozenie",
+ "uwagi": [
+  "Krótszy brat wkręta Ø2×10: do cienkich modułów na panelu, gdzie dłuższy przebiłby lico."
+ ],
+ "miniatura": "wkrety.jpg"
+}

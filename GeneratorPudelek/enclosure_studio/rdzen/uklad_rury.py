@@ -132,16 +132,17 @@ def dostaw(projekt, ident):
 
 
 def ustaw_ksztalt(projekt, ksztalt):
-    """Zmienia kształt obudowy; płytki ustawiają się w rurze w jednym rzędzie, a w szafce na osobnych piętrach."""
-    from . import uklad_pieter      # układ szafki korzysta z tego modułu
+    """Zmienia kształt obudowy; płytki ustawiają się w rurze w jednym rzędzie, a w szafce i radiostacji na osobnych piętrach."""
+    from . import uklad_pieter, uklad_radia      # te układy korzystają z tego modułu
+    zlozone = {"szufladowa": uklad_pieter, "radiowa": uklad_radia}
     p = projekt["parametry"]
     if p["ksztalt"] == ksztalt:
         return
-    if p["ksztalt"] == "szufladowa":
-        uklad_pieter.wyjdz(projekt)
+    if p["ksztalt"] in zlozone:
+        zlozone[p["ksztalt"]].wyjdz(projekt)
     p["ksztalt"] = ksztalt
-    if ksztalt == "szufladowa":
-        uklad_pieter.wejdz(projekt)
+    if ksztalt in zlozone:
+        zlozone[ksztalt].wejdz(projekt)
         return
     if ksztalt == "rurowa":
         uloz(projekt)

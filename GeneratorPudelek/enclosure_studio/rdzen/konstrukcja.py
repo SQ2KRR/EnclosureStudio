@@ -19,7 +19,7 @@ PROMIEN_KOLNIERZA_MIN = 1.0
 OMIJA_RADIATOR = (T("ucho śruby"), T("ucho montażowe"), T("osłona złącza"), T("kołnierz złącza"), T("kołnierz dławika"), T("pole anteny"))
 PRZEBIEGI = 5            # w praktyce wystarczają dwa lub trzy
 LUZ_POD_WSPORNIKIEM = 0.3
-BEZ_ZAKLADKI = ("wsuwana", "brak")      # „brak” to szuflada szafki: pudełko otwarte od góry
+BEZ_ZAKLADKI = ("wsuwana", "brak", "plyta")      # „brak” to szuflada otwarta od góry, a „plyta” to bok radiostacji zrośnięty z korpusem
 NAJNIZEJ_UCHO = 18.5     # wysokość krótkiego ucha ze skosem dla wkręta długości 10 mm
 
 
@@ -52,6 +52,11 @@ class Plan:
     @property
     def p(self):
         return self.projekt["parametry"]
+
+    @property
+    def wkrety_ramek(self):
+        """Wkręty ramek, które dociskają szybki ekranów."""
+        return [o.polaczenie.wkret for o in self.oprawy.values() for _ in o.wkrety]
 
     @property
     def obrys_zewnetrzny(self):
@@ -135,6 +140,9 @@ def zbuduj(projekt):
     if projekt["parametry"]["ksztalt"] == "szufladowa":
         from . import szafka    # z tego samego powodu; sama szafka buduje tym modułem każdą szufladę
         return szafka.zbuduj(projekt)
+    if projekt["parametry"]["ksztalt"] == "radiowa":
+        from . import radio
+        return radio.zbuduj(projekt)
     w, umieszczone, moc, uwagi = ustal_wnetrze(projekt)
     plan = Plan(projekt, w, umieszczone, moc, uwagi=uwagi + [(a, "", b) for a, b in w.uwagi])
     _brzeg(plan)
@@ -326,6 +334,8 @@ SZCZELNOSC = {
 
 
 def uwaga_szczelnosci(p, z, ma_uszczelke=False):
+    if z.rodzaj == "glosnik":
+        return "informacja", z.element, T("{0}: o ochronie przed wodą decyduje membrana za kratką").format(z.nazwa)
     rodzaj = uszczelki_otworow.rodzaj(p, z)
     if rodzaj and ma_uszczelke:
         return "informacja", z.element, f"{z.nazwa}: {SZCZELNOSC[rodzaj]}"
@@ -678,6 +688,9 @@ def _dlawiki(plan):
     for z in plan.zlacza():
         if z.rodzaj != "dlawik" or not z.otwarte:
             continue
+        if z.sciana == "pokrywa" and p.get("panel"):
+            _dlawik_w_panelu(plan, z)
+            continue
         if z.sciana not in BOCZNE:
             plan.uwagi.append(("blad", z.element, T("{0}: dławik musi patrzeć w ściankę boczną").format(z.nazwa)))
             continue
@@ -691,6 +704,17 @@ def _dlawiki(plan):
         if za_wysoko:
             plan.uwagi.append(("blad", z.element, T("{0}: kołnierz sięga {1:.1f} mm nad styk z pokrywą; opuść dławik albo wybierz mniejszy").format(z.nazwa, za_wysoko)))
         plan.uwagi += _na_prostej_sciance(plan, z, dlawik.promien_czola(z.panel), T("dławik"))
+
+
+def _dlawik_w_panelu(plan, z):
+    """Panel radiostacji jest płaski, więc dławik wkręca się w niego bez kołnierza, a gwint przedłuża tuleja od środka."""
+    p = {**plan.p, "sciana": plan.p["pokrywa"], "plaski_przod": True}
+    wew, _ = wyprowadzenia.licowania(z, plan.wnetrze.granice, p["sciana"])
+    ksztalty, uwagi = dlawik.ksztalty(p, p["sciana"], z, wew, wyprowadzenia.uklad_zlacza(z), "pokrywa")
+    plan.ksztalty += ksztalty
+    plan.uwagi += [(poziom, z.element, tresc) for poziom, tresc in uwagi]
+    if p["uszczelnienie"]:
+        plan.uwagi.append(("informacja", z.element, T("{0}: szczelność zależy od podkładki pod kołnierzem i od średnicy przewodu").format(z.nazwa)))
 
 
 def _gniazda_anten(plan):

@@ -34,6 +34,7 @@ ZAPASOWE = ("wyciecie", "listwa", "otwor")
 PRZY_OTWORZE = 2.0          # gładki pas czoła wokół otworów
 NA_SKRET_PRZEWODU = 6.0      # tyle miejsca od środka potrzebuje przewód, żeby skręcić do przepustu
 MIN_SCIANKA = 0.8
+ZAKLAD = 0.5                 # skrzydło wchodzi w bok szuflady, żeby bryły miały wspólną objętość
 PALEC, PRZY_KRAWEDZI = (18.0, 9.0), 3.5
 NAD_BOKIEM = 5.0             # tyle wolnej wysokości wystarcza przewodom, żeby przejść nad obniżonym bokiem
 
@@ -106,6 +107,28 @@ def wykoncz(q, wym):
         _tory(q, wym)
         _blokada(q, wym)
     _azurowe_dno(q)
+
+
+def wykoncz_radiowa(q, wym, od, do):
+    """Szuflada w profilu radiostacji: skrzydła biegną od panelu do panelu, więc po zamknięciu obu nie ma jak się ruszyć."""
+    for x0, x1 in ((-wym.skrzydlo, ZAKLAD), (q.szer - ZAKLAD, q.szer + wym.skrzydlo)):
+        q.pudlo(DODAJ, x0, od, 0.0, x1, do, q.dno, SKRZYDLO)
+    _sciete_skrzydla(q, wym, od, do)
+    _boki(q, wym)
+    dol = wys_boku(q, "y-")
+    if dol < q.wys_skrzynki - 0.05:
+        q.pudlo(OTWOR, -1.0, -q.scianka - 1.0, dol, q.szer + 1.0, 0.0, q.wys_skrzynki + 1.0, OBNIZENIE)
+    _otwor_na_palec(q)
+    _azurowe_dno(q)
+
+
+def _sciete_skrzydla(q, wym, od, do):
+    """Najniższa szuflada leży w zaokrąglonych narożach profilu, więc jej skrzydła mają fazę, która omija ten łuk."""
+    faza = min(0.6 * wym.r_wew + 0.8 - q.z, q.dno + 0.5)
+    if wym.r_wew < 0.1 or faza < 0.1:
+        return
+    for x, znak in ((-wym.skrzydlo, 1), (q.szer + wym.skrzydlo, -1)):
+        q.dodaj(pryzmat("korpus", OTWOR, [(x - znak, -1.0), (x + znak * (faza + 1.0), -1.0), (x - znak, faza + 1.0)][::znak], -do - 1.0, -od + 1.0, q.na_czole, SKRZYDLO))
 
 
 # ------------------------------------------------------------------ czoło
