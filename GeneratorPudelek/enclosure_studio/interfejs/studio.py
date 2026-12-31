@@ -15,6 +15,7 @@ from ..dokument import eksport, srodowisko, szablony, zapis
 from ..rdzen import biblioteka as bib, projekt as pr
 from . import okna
 from .biblioteka_panel import OknoWymiarow
+from .. import wyglad
 from .kontrolki import wlacz_dymki
 from .okno_pierscieni import OknoPierscieni
 from .okno_pierwsza import OknoPierwszej
@@ -25,7 +26,6 @@ from .panel_boczny import PanelBoczny
 from .panel_faktury import PasekPodgladu
 from .powierzchnie import przekaz
 from .qt import Qt, QtCore, QtGui, QtWidgets
-from .uklad_okna import pokaz_czytelnie
 from .sesja import Sesja
 from .styl import Styl
 from .widok_freecad import WIDOKI as POLECENIA_WIDOKU, KostkaWidokow, WidokFreeCAD
@@ -99,7 +99,8 @@ def opuszczono_srodowisko():
 class Studio(QtCore.QObject):
     def __init__(self, doc=None, projekt=None):
         super().__init__(Gui.getMainWindow())
-        self.styl = Styl(srodowisko.ustawienia().GetString("Motyw", "ciemny"))
+        self.styl = Styl()
+        wyglad.zmiana().zmieniono.connect(self._po_zmianie_wygladu)
         wlacz_dymki(srodowisko.ustawienia().GetBool("Dymki", True))
         self.sesja = Sesja(doc, projekt)
         self._zapisany = copy.deepcopy(self.sesja.projekt)      # stan, którego utrata nic nie kosztuje
@@ -136,11 +137,7 @@ class Studio(QtCore.QObject):
         self.dok.setObjectName("EnclosureStudioPanel")
         self.panel = PanelBoczny(self)
         self.dok.setWidget(self.panel)
-        self.dok.setTitleBarWidget(QtWidgets.QWidget())
-        okno_glowne.addDockWidget(Qt.RightDockWidgetArea, self.dok)
         stan = srodowisko.stan_okna()
-        self._szerokosc_startowa = int(stan.get("szerokosc") or 0)
-        self._pierwszy_panel = True
         self.podglad_faktur = PasekPodgladu(self.okno, self.panel.faktury)
         tryb = srodowisko.tryb_panelu()
         self.panel.pokaz_strone(stan.get("zakladka", "element"))
@@ -185,7 +182,10 @@ class Studio(QtCore.QObject):
             self._pokaz_zadania()
 
     def pokaz_dok(self, w_srodowisku):
-        self.dok.setVisible(w_srodowisku or self._plansza_aktywna())
+        if w_srodowisku or self._plansza_aktywna():
+            wyglad.pokaz_dok(self.dok)
+        else:
+            self.dok.hide()
 
     def _schowaj_zadania(self):
         if not self._plansza_aktywna():
@@ -244,8 +244,7 @@ class Studio(QtCore.QObject):
         self._zmiesc()
         self.obszar.setActiveSubWindow(self.podokno)
         self.podokno.showMaximized()
-        pokaz_czytelnie(Gui.getMainWindow(), self.dok, self._pierwszy_panel, self._szerokosc_startowa)
-        self._pierwszy_panel = False
+        wyglad.pokaz_dok(self.dok)
         self.okno.plansza.setFocus()
         # Karta planszy staje się aktywna jeszcze przed podpięciem sygnałów, więc panel zadań trzeba schować także tutaj.
         self._zmieniono_karte()
@@ -274,7 +273,7 @@ class Studio(QtCore.QObject):
         """Wybory, które mają wrócić przy następnym otwarciu: karta, warstwy, siatka i tryb rysunku."""
         plansza = self.okno.plansza
         return {"zakladka": self.panel.biezaca, "warstwy": plansza.warstwy, "siatka": plansza.siatka,
-                "przyciaganie": plansza.przyciaganie, "tryb": plansza.tryb, "szerokosc": self.dok.width()}
+                "przyciaganie": plansza.przyciaganie, "tryb": plansza.tryb}
 
     # ---- dokumenty
 
@@ -562,10 +561,10 @@ class Studio(QtCore.QObject):
     def pierscienie(self):
         OknoPierscieni(self.styl, Gui.getMainWindow()).exec()
 
-    def zmien_motyw(self):
-        nowy = "jasny" if self.styl.nazwa == "ciemny" else "ciemny"
-        srodowisko.ustawienia().SetString("Motyw", nowy)
-        self.styl.ustaw(nowy)
+    def _po_zmianie_wygladu(self):
+        if not self._otwarte:
+            return
+        self.styl.odswiez()
         self.okno.setStyleSheet(self.styl.arkusz())
         self.panel.setStyleSheet(self.styl.arkusz())
         self.sesja.zmieniono.emit()

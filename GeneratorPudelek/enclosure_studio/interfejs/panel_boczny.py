@@ -2,10 +2,10 @@
 
 import os
 
-from .. import NAZWA, WERSJA
+from .. import NAZWA, WERSJA, sciezka
 from ..dokument import srodowisko, szablony, zapis
 from ..rdzen.podpowiedzi import tekst as podp
-from .kontrolki import Komunikat, Wybor, dymek, dymki_wlaczone, etykieta, guzik, linia, menu, oproznij, pion, poziom, wlacz_dymki, wskaz
+from .kontrolki import Komunikat, Wybor, dymek, guzik, linia, menu, oproznij, pion, poziom, wlacz_dymki, wskaz
 from .panel_elementu import PanelElementu
 from .panel_faktury import PanelFaktury
 from .panel_obudowy import ZALEZNE, PanelObudowy, PanelUszczelki
@@ -13,9 +13,9 @@ from .panel_prosty import PanelProsty, zapisz_tpu_do_katalogu
 from .panel_raportu import PanelRaportu
 from .panel_ukladu import PanelUkladu
 from .qt import Qt, QtCore, QtWidgets
-from .styl import ikona_studia
 from .wyszukiwarka import Wyszukiwarka, spis
-from enclosure_studio.jezyk import T, przycisk_jezyka
+from enclosure_studio.jezyk import T
+from enclosure_studio.wyglad import Naglowek
 
 TRYBY_PANELU = {"prosty": T("Prosty"), "zaawansowany": T("Zaawansowany")}
 CO_ILE_SPRAWDZAC_WERSJE = 20000      # ms; instalacja nowej wersji trwa dłużej
@@ -49,9 +49,13 @@ class PanelBoczny(QtWidgets.QWidget):
         self.widoczne.addWidget(self.prosty)
         self.widoczne.addWidget(self.strony)
         uklad = pion(self._naglowek(), self.zakladki, self.widoczne, linia(), self._stopka(), odstep=8)
-        uklad.setContentsMargins(10, 10, 10, 10)
+        uklad.setContentsMargins(10, 8, 10, 10)
         uklad.setStretch(2, 1)
-        self.setLayout(uklad)
+        srodek = QtWidgets.QWidget()
+        srodek.setLayout(uklad)
+        calosc = pion(self.pasek_tytulu, srodek, odstep=0)
+        calosc.setStretch(1, 1)
+        self.setLayout(calosc)
         for sygnal in (sesja.zmieniono, sesja.zastosowano):
             sygnal.connect(self._odswiez)
         self._odswiez()
@@ -104,17 +108,10 @@ class PanelBoczny(QtWidgets.QWidget):
     # ---- nagłówek
 
     def _naglowek(self):
-        znak = QtWidgets.QLabel()
-        znak.setPixmap(ikona_studia(30))
-        self.dymki = guzik("?", podpowiedz=podp("dymki"), wlacznik=True)
-        self.dymki.setStyleSheet("padding: 5px 9px; font-weight: 600;")
-        self.dymki.setChecked(dymki_wlaczone())
-        self.dymki.toggled.connect(self._przelacz_dymki)
-        self.wyglad = guzik(T("Wygląd"), self.studio.zmien_motyw, podpowiedz=podp("motyw"))
-        glowne = guzik(T("Menu"), podpowiedz=podp("menu"))
-        glowne.setMenu(self._menu())
-        tytul = pion(etykieta(NAZWA, "tytul"), etykieta(T("Obudowy do druku 3D · {0}").format(WERSJA), "trzeci"), odstep=0)
-        gora = poziom(znak, tytul, None, self.dymki, self.wyglad, przycisk_jezyka(), glowne, odstep=6)
+        self.pasek_tytulu = Naglowek(NAZWA, T("Obudowy do druku 3D · {0}").format(WERSJA), sciezka("zasoby", "ikony", "obudowa.svg"))
+        self.pasek_tytulu.ustaw_menu(self._menu())
+        self.pasek_tytulu.przelaczono_dymki.connect(self._przelacz_dymki)
+        wlacz_dymki(self.pasek_tytulu.dymki.isChecked())
         self.nazwa = dymek(QtWidgets.QLineEdit(self.studio.sesja.projekt["nazwa"]), podp("nazwa_projektu"))
         self.nazwa.editingFinished.connect(self._zmien_nazwe)
         self.wyszukiwarka = Wyszukiwarka(self._spis_ustawien)
@@ -123,7 +120,7 @@ class PanelBoczny(QtWidgets.QWidget):
         self.wybor_trybu.wybrano.connect(self.ustaw_tryb)
         self.ogloszenia = pion(odstep=6)
         p = QtWidgets.QWidget()
-        p.setLayout(pion(gora, self.nazwa, self.ogloszenia, self.wybor_trybu, self.wyszukiwarka, odstep=8))
+        p.setLayout(pion(self.nazwa, self.ogloszenia, self.wybor_trybu, self.wyszukiwarka, odstep=8))
         return p
 
     def _przelacz_dymki(self, tak):
