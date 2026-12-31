@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek 3.6
+# Generator Pudełek (Enclosure Generator) 3.6
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
