@@ -7,7 +7,7 @@ a wkrętak potrzebuje wolnego słupa nad łbem wkręta.
 from collections import Counter
 from dataclasses import dataclass, replace
 
-from . import dekielek, dioda, gniazdo_anteny, kratka, pietra, radio_uchwyty, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
+from . import akumulator, dekielek, dioda, gniazdo_anteny, kratka, pietra, radio_uchwyty, uszczelka_zlacza, uszczelki_otworow, wkrety, zasilanie
 from .przestrzen import BOCZNE, Bryla, pudlo_swiata, zderzenie
 from enclosure_studio.jezyk import T, znak
 
@@ -310,6 +310,7 @@ def _uzyte_wkrety(plan):
         uzyte += [plan.polaczenie_pokrywy.wkret] * len(plan.sruby)
     uzyte += [plan.projekt["wkrety"][w] for u in plan.umieszczone.values() for w, ile in _zestaw(u).get("wkrety", {}).items() for _ in range(ile)]
     uzyte += [plan.projekt["wkrety"]["wkret_2x10"] for z in plan.zlacza() for _ in range(kratka.wkretow(z))]
+    uzyte += [plan.projekt["wkrety"][akumulator.SRUBA]] * (len(plan.komora.sruby) if plan.komora else 0)
     return uzyte + plan.wkrety_ramek
 
 
@@ -353,6 +354,8 @@ def _krok_elementu(plan, u):
              "brak": T("Ustaw na miejscu")}.get(rodzaj, T("Połóż na podparciu i przykręć"))
     if rodzaj == "szyny" and not any(z.otwarte and z.sciana in BOCZNE for z in u.zlacza):
         gdzie = T("Połóż na szynach i wciśnij oba końce pod zaczepy")
+    if plan.komora and plan.komora.element == u.id:
+        sruby = f"{len(plan.komora.sruby)}× {akumulator.nazwa_sruby(plan)}"
     if any(z.panelowe for z in u.zlacza):
         gdzie = u.postac.definicja.get("montaz_opis", T("Przełóż przez ściankę i dokręć nakrętkę"))
     gdzie += "" if u.w_korpusie or plan.p.get("panel") else T(" (na pokrywie)")

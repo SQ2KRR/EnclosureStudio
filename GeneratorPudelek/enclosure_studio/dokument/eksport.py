@@ -77,6 +77,10 @@ def _obrot_zwykly(klucz, bryla, plan, z_faktura):
         # Element mógł zostać obrócony, a koszyk ma stać na dnie; obejma leży na boku, bo wtedy warstwy biegną wzdłuż łuku.
         prosto = polozenie(plan.umieszczone[klucz.rpartition("_")[2]].uklad).Rotation.inverted()
         return App.Rotation(W(0, 1, 0), -90).multiply(prosto) if klucz.startswith("obejma") else prosto
+    if klucz in ("komora_aku", "klamra_aku") and plan:
+        return App.Rotation(W(*plan.komora.uklad.wektor((0, -1, 0))), W(0, 0, -1))      # zamkniętym końcem na stole, więc kanał szyny nie ma nawisów
+    if klucz == "kaseta_aku":
+        return App.Rotation(W(1, 0, 0), 180)      # płaskim kołnierzem na stole
     if klucz.startswith("oprawa"):
         return App.Rotation(W(1, 0, 0), 180)      # licem na stole: docisk szybki i skosy rosną wtedy bez podpór
     if klucz != "pokrywa":

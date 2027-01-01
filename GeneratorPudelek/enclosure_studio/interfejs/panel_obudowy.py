@@ -4,7 +4,7 @@ import os
 
 from ..dokument import eksport, srodowisko
 from ..rdzen import krawedzie, palety, pietra, podpowiedzi, radiator, radio_dodatki, styk, szafka_korpus, uklad_radia, uklad_rury, wkrety
-from ..rdzen import projekt as pr
+from ..rdzen import akumulator as aku, projekt as pr
 from ..rdzen import uszczelka as obl
 from ..rdzen.pismo import CZCIONKI
 from ..rdzen.walidacja import do_pokazania
@@ -15,7 +15,8 @@ from .panel_radia import SekcjeRadia, UstawieniaRadia
 from .panel_rury import UstawieniaRury, sekcje_rury, wybor_ksztaltu
 from .panel_wielkosci import UstawieniaWielkosci
 from .panel_szafki import SekcjeSzafki, UstawieniaSzafki
-from .qt import QtWidgets
+from .panel_akumulatora import UstawieniaAkumulatora
+from .qt import QtWidgets, Signal
 from enclosure_studio.jezyk import T, znak
 
 POKRYWY = {"wkrety": T("Wkręty"), "zatrzaski": T("Zatrzaski"), "wsuwana": T("Wsuwana")}
@@ -102,6 +103,8 @@ NIE_DLA_RADIA = ("dno", "pokrywa", "krawedz_dna", "krawedz_dna_wym", "rodzaj_pok
 
 
 class PanelObudowy(StronaParametrow):
+    gotowe_akumulatory = Signal()
+
     def __init__(self, sesja, styl):
         super().__init__(sesja, styl)
         t, self.otwory, self.pudelkowe = self.tresc, {}, []
@@ -121,6 +124,9 @@ class PanelObudowy(StronaParametrow):
         for w, klucz in ((self.profil, "profil"), (self.uszczelnij, "uszczelnij"), (self.wzmocnij, "wzmocnij")):
             dymek(w, podpowiedzi.tekst(klucz))
         self._pudelkowa(Sekcja(T("Profil")).dodaj(self.profil, poziom(self.uszczelnij, self.wzmocnij, None)))
+        self.akumulator = UstawieniaAkumulatora(self, self.gotowe_akumulatory.emit)
+        self.sekcja_akumulatora = Sekcja(T("Akumulator z tyłu"), False).dodaj(self.akumulator)
+        t.addWidget(self.sekcja_akumulatora)
         self._pudelkowa(Sekcja(T("Ścianki i naroża")).dodaj(*(self.pole(n) for n in ("sciana", "dno", "pokrywa", "promien"))))
         self.opis_spodu = etykieta(T("Spód podstawy"), "drugi")
         self._pudelkowa(Sekcja(T("Krawędzie"), False).dodaj(
@@ -260,6 +266,8 @@ class PanelObudowy(StronaParametrow):
         for s in (self.sekcja_wentylacji, self.sekcja_radiatora):
             s.setVisible(not rurowa)
         self.sekcja_napisu.setVisible(not szufladowa)
+        self.sekcja_akumulatora.setVisible(aku.dostepny(self.sesja.projekt))
+        self.akumulator.odswiez()
         self.wielkosc.odswiez()
         self.rura.odswiez()
         self.szafka.odswiez()

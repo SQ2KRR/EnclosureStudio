@@ -387,6 +387,11 @@ PANEL = {
     "eksport": T("Zapisuje części do druku i do innych programów. Jeśli trzeba, najpierw przelicza bryły."),
     "gotowe_radiostacje": T("Lista gotowych radiostacji z obrazkami: od przenośnej po największą, szczelne albo z głośnikiem z przodu i wentylatorami, razem z wyposażeniem."),
     "generator_galek": T("Gałki i pokrętła do enkoderów i potencjometrów: do strojenia, ze skalą, z korbką albo z oponą TPU o wybranym bieżniku. Na dowolną oś, także bez obudowy."),
+    "gotowe_akumulatory": T("Trzy gotowe obudowy z obrazkami: sterownik, zasilacz i terenowa. Każda ma na plecach akumulator DeWalt albo Parkside, zlicowany ze ściankami."),
+    "aku_gotowa_otworz": T("Stawia wybraną obudowę na planszy. Poprzedni projekt wróci po Ctrl+Z."),
+    "aku_rodzaj": T("Akumulator od elektronarzędzi wsuwany w drukowaną komorę pod dnem obudowy. Wymiary zmienisz w zakładce „Element”."),
+    "aku_strona": T("Od której strony wsuwa się akumulator. Z tej strony kończy się równo ze ścianką, a pozostałe boki komory są pełne."),
+    "aku_styl": T("Boki komory gładkie albo z rowkami wzdłuż, które poprawiają chwyt. Oba wzory drukują się bez podpór."),
     "radio_gotowa_otworz": T("Stawia wybraną radiostację na planszy. Poprzedni projekt wróci po Ctrl+Z."),
     "radio_zostaw_elementy": T("Twoje płytki, gałki i gniazda zostają. Zmienia się wielkość, żebra, uchwyty i uszczelki, a panele układają się od nowa."),
     "radio_glosnik": T("Głośnik na górze gra w sufit i nie zajmuje panelu. Z przodu lepiej słychać mowę, ale panel musi być większy."), "radio_glosnik_rozmiar": T("Średnica głośnika. Wymiary zmienisz potem w zakładce „Element”."),
@@ -515,6 +520,7 @@ PANEL = {
 
 # Nazwy ustawień wybieranych z listy albo przyciskami: pola liczbowe mają je w `projekt.OPISY`. Czyta je wyszukiwarka.
 NAZWY = {
+    "aku_styl": T("Boki komory akumulatora"),
     "radio_samouklad": T("Samoczynne układanie paneli"), "radio_podpora": T("Spód radiostacji: podpórka albo nóżki"), "radio_boki": T("Otwory z gwintem na bokach"), "radio_boki_sposob": T("Gwint otworów na bokach"), "radio_uchwyt": T("Uchwyt na bokach: pałąk albo kabłąk"), "radio_palak_pret": T("Stalowy pręt w rękojeści"), "radio_palak_budowa": T("Druk pałąka: w jednym kawałku albo z trzech części"), "radio_palak_pozycja": T("Położenie pałąka na rysunku"),
     "radio_raczki": T("Rączki albo osłony przed panelem"), "radio_wentylacja": T("Wentylacja radiostacji"), "radio_tloczenia": T("Tłoczenia ścianek radiostacji"), "radio_tloczenia_gdzie": T("Ścianki z tłoczeniami"), "barwy": T("Barwy w widoku 3D"),
     "ksztalt": T("Kształt obudowy"), "rura_wnetrze": T("Wnętrze rury: szuflada albo szyny"), "szuflada_przy": T("Szuflada przykręcona do dekielka"), "dekielek_lewy": T("Lewy dekielek rury"),

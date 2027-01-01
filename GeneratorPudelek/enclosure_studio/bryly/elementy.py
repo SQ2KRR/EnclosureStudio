@@ -33,6 +33,9 @@ def _zaokraglij(s, b):
 
 def model(u, z_przewodami=False):
     """Zwraca (bryły, barwy) elementu; płytka dostaje swoje otwory montażowe."""
+    if u.postac.definicja.get("wydruk", {}).get("rodzaj") == "komora_akumulatora":
+        from . import akumulator      # ma prawdziwy kształt szyny, bo to na niej sprawdzamy pasowanie komory
+        return akumulator.model(u)
     bryly, barwy = [], []
     for b, opis in zip(u.bryly, u.postac.definicja["bryly"]):
         if b.rola == "rezerwa" or b.rola == "przewody" and not z_przewodami:

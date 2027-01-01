@@ -1,0 +1,432 @@
+{
+ "schemat": 2,
+ "id": "akumulator_parkside_x20v",
+ "nazwa": "Akumulator Parkside X20V na plecach obudowy",
+ "skrot": "Akumulator X20V",
+ "kategoria": "Zasilanie",
+ "podgrupa": "Akumulatory elektronarzędzi",
+ "opis": "Akumulator 4 Ah PAP 20 B3 albo PAP 204 A1 wsuwany w komorę pod dnem, zlicowany ze ściankami. Obudowa sama dopasowuje do niego długość i szerokość.",
+ "warianty_nazwa": "Akumulator",
+ "wariant": "PAP 20 B3, 4 Ah",
+ "warianty": [
+  {
+   "nazwa": "PAP 20 B3, 4 Ah",
+   "wymiary": {
+    "korpus_dl": {
+     "wartosc": 126.5,
+     "zrodlo": "zdjecie"
+    },
+    "korpus_szer": {
+     "wartosc": 84.6,
+     "zrodlo": "pomiar"
+    }
+   }
+  },
+  {
+   "nazwa": "PAP 204 A1, 4 Ah",
+   "wymiary": {
+    "korpus_dl": {
+     "wartosc": 121.0,
+     "zrodlo": "zdjecie"
+    },
+    "korpus_szer": {
+     "wartosc": 80.0,
+     "zrodlo": "zdjecie"
+    }
+   }
+  }
+ ],
+ "wymiary": {
+  "a_zab": {
+   "wartosc": 49.5,
+   "zrodlo": "pomiar",
+   "opis": "P1: czoło szyny do tylnej ściany zęba"
+  },
+  "odstep_garbu": {
+   "wartosc": 5.0,
+   "zrodlo": "pomiar",
+   "opis": "P2: ściana zęba do obudowy przycisku"
+  },
+  "b_polka_przod": {
+   "wartosc": 4.0,
+   "zrodlo": "pomiar",
+   "opis": "P3: grubość półki szyny z przodu"
+  },
+  "c_polka_tyl": {
+   "wartosc": 5.0,
+   "zrodlo": "pomiar",
+   "opis": "P4: grubość półki szyny z tyłu"
+  },
+  "szer_szyjki": {
+   "wartosc": 37.7,
+   "zrodlo": "pomiar",
+   "opis": "P5: szerokość szyjki pod półką"
+  },
+  "wys_zeba": {
+   "wartosc": 3.8,
+   "zrodlo": "pomiar",
+   "opis": "P6: wysokość zęba nad płytą"
+  },
+  "szer_polki": {
+   "wartosc": 45.9,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość półki szyny"
+  },
+  "d_poklad": {
+   "wartosc": 10.1,
+   "zrodlo": "pomiar",
+   "opis": "Głębokość od płyty szyny do korpusu"
+  },
+  "rozstaw_ramion": {
+   "wartosc": 31.2,
+   "zrodlo": "pomiar",
+   "opis": "Odstęp między ramionami szyny"
+  },
+  "dl_ramion": {
+   "wartosc": 13.9,
+   "zrodlo": "pomiar",
+   "opis": "Długość ramion szyny"
+  },
+  "szer_zeba": {
+   "wartosc": 23.6,
+   "zrodlo": "zdjecie",
+   "opis": "Szerokość zęba blokady"
+  },
+  "y_zeba": {
+   "wartosc": 43.0,
+   "zrodlo": "zdjecie",
+   "opis": "Początek skosu zęba"
+  },
+  "y_rampy_od": {
+   "wartosc": 25.7,
+   "zrodlo": "zdjecie",
+   "opis": "Początek skosu pod półką"
+  },
+  "y_rampy_do": {
+   "wartosc": 29.3,
+   "zrodlo": "zdjecie",
+   "opis": "Koniec skosu pod półką"
+  },
+  "y_podciecia": {
+   "wartosc": 33.0,
+   "zrodlo": "zdjecie",
+   "opis": "Koniec podcięcia szyny"
+  },
+  "y_zbocza": {
+   "wartosc": 42.0,
+   "zrodlo": "zdjecie",
+   "opis": "Zbocze obudowy przycisku na wysokości płyty",
+   "krytyczny": true
+  },
+  "sciecie_dl": {
+   "wartosc": 8.0,
+   "zrodlo": "zdjecie",
+   "opis": "Długość ścięcia ramienia"
+  },
+  "sciecie_szer": {
+   "wartosc": 5.0,
+   "zrodlo": "zdjecie",
+   "opis": "Szerokość ścięcia ramienia"
+  },
+  "x_stykow": {
+   "wartosc": 12.0,
+   "zrodlo": "pomiar",
+   "opis": "Styki plus i minus: odległość od osi"
+  },
+  "gl_stykow": {
+   "wartosc": 4.7,
+   "zrodlo": "zdjecie",
+   "opis": "Środek styku pod płytą szyny"
+  },
+  "dl_wsuniecia": {
+   "wartosc": 10.0,
+   "zrodlo": "zdjecie",
+   "opis": "Wejście wsuwki w szczelinę styku"
+  },
+  "korpus_dl": {
+   "wartosc": 126.5,
+   "zrodlo": "zdjecie",
+   "opis": "Długość akumulatora",
+   "krytyczny": true
+  },
+  "korpus_szer": {
+   "wartosc": 84.6,
+   "zrodlo": "pomiar",
+   "opis": "Szerokość akumulatora"
+  },
+  "korpus_wys": {
+   "wartosc": 62.0,
+   "zrodlo": "zdjecie",
+   "opis": "Od płyty szyny do spodu akumulatora",
+   "krytyczny": true
+  },
+  "tyl_od_czola": {
+   "wartosc": "y_podciecia - 57 + korpus_dl",
+   "zrodlo": "wyliczenie",
+   "opis": "Od czoła szyny do tyłu akumulatora"
+  },
+  "y_kanalu": {
+   "wartosc": "-dl_ramion - 1.8",
+   "zrodlo": "wyliczenie",
+   "opis": "Początek kanału szyny"
+  },
+  "y_konca_scian": {
+   "wartosc": "y_podciecia - 3",
+   "zrodlo": "wyliczenie",
+   "opis": "Koniec ścian kanału"
+  },
+  "skos_scian": {
+   "wartosc": "y_zbocza - 2.5 - y_konca_scian",
+   "zrodlo": "wyliczenie",
+   "opis": "Skos za ścianami kanału"
+  },
+  "koniec_jezyka": {
+   "wartosc": "a_zab + odstep_garbu - 1",
+   "zrodlo": "wyliczenie",
+   "opis": "Koniec zaczepu zęba"
+  },
+  "pol_jezyka": {
+   "wartosc": "szer_zeba/2 + 3.4",
+   "zrodlo": "wyliczenie",
+   "opis": "Połowa szerokości zaczepu"
+  },
+  "pol_garbu": {
+   "wartosc": 34.5,
+   "zrodlo": "zdjecie",
+   "opis": "Połowa szerokości wybrania nad przyciskiem"
+  },
+  "zapas_warg": {
+   "wartosc": 1.5,
+   "zrodlo": "wyliczenie",
+   "opis": "Zapas warg przy końcu podcięcia"
+  },
+  "plus_strona": {
+   "wartosc": 1,
+   "zrodlo": "pomiar",
+   "opis": "Strona bieguna plus"
+  },
+  "luz_bok": {
+   "wartosc": 0.3,
+   "zrodlo": "wyliczenie",
+   "opis": "Luz szyny na bok",
+   "zakres": [
+    0.1,
+    1.0
+   ]
+  },
+  "luz_pion": {
+   "wartosc": 0.25,
+   "zrodlo": "wyliczenie",
+   "opis": "Luz szyny w pionie",
+   "zakres": [
+    0.1,
+    0.8
+   ]
+  },
+  "luz_wzdluz": {
+   "wartosc": 0.8,
+   "zrodlo": "wyliczenie",
+   "opis": "Luz szyny wzdłuż, przy zębie blokady",
+   "zakres": [
+    0.2,
+    2.0
+   ]
+  },
+  "okno_x": {
+   "wartosc": "dl_wsuniecia - 32.8 - tyl_od_czola + sciana_zew",
+   "zrodlo": "wyliczenie",
+   "opis": "Okno na przewody: początek"
+  },
+  "dl_wnetrza": {
+   "wartosc": "tyl_od_czola + 44 - dl_wsuniecia - 2*sciana_zew",
+   "zrodlo": "wyliczenie",
+   "opis": "Najmniejsza długość wnętrza nad komorą"
+  },
+  "pol_wnetrza": {
+   "wartosc": "max(korpus_szer/2 + 6 - sciana_zew, pol_garbu + 7)",
+   "zrodlo": "wyliczenie",
+   "opis": "Połowa najmniejszej szerokości wnętrza"
+  },
+  "plyta_z": {
+   "wartosc": "-dno_gr - 10 - luz_pion",
+   "zrodlo": "wyliczenie",
+   "opis": "Poziom płyty akumulatora"
+  },
+  "tyl_x": {
+   "wartosc": "sciana_zew",
+   "zrodlo": "wyliczenie",
+   "opis": "Tył akumulatora względem ścianki"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "przewody akumulatora",
+   "rola": "przewody",
+   "od": [
+    "okno_x",
+    -13,
+    0
+   ],
+   "do": [
+    "okno_x + 4.7",
+    13,
+    9
+   ],
+   "barwa": "#C4382C"
+  },
+  {
+   "nazwa": "długość komory",
+   "rola": "zarys",
+   "od": [
+    "-dl_wnetrza",
+    -10,
+    "-dno_gr - 0.2"
+   ],
+   "do": [
+    0,
+    10,
+    "-dno_gr - 0.1"
+   ],
+   "barwa": "#2B2F35"
+  },
+  {
+   "nazwa": "szerokość komory",
+   "rola": "zarys",
+   "od": [
+    "-dl_wnetrza/2 - 5",
+    "-pol_wnetrza",
+    "-dno_gr - 0.2"
+   ],
+   "do": [
+    "-dl_wnetrza/2 + 5",
+    "pol_wnetrza",
+    "-dno_gr - 0.1"
+   ],
+   "barwa": "#2B2F35"
+  },
+  {
+   "nazwa": "korpus akumulatora",
+   "rola": "przelotowe",
+   "od": [
+    "tyl_x - korpus_dl",
+    "-korpus_szer/2",
+    "plyta_z - korpus_wys"
+   ],
+   "do": [
+    "tyl_x",
+    "korpus_szer/2",
+    "plyta_z - d_poklad - 1.8"
+   ],
+   "barwa": "#2F7D3F"
+  },
+  {
+   "nazwa": "szyna akumulatora",
+   "rola": "przelotowe",
+   "od": [
+    "tyl_x - tyl_od_czola",
+    "-szer_polki/2",
+    "plyta_z - d_poklad"
+   ],
+   "do": [
+    "tyl_x - 26",
+    "szer_polki/2",
+    "plyta_z"
+   ],
+   "barwa": "#4A5058"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "id": "akumulator",
+   "nazwa": "akumulator",
+   "rodzaj": "akumulator",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    "plyta_z"
+   ],
+   "os": [
+    1,
+    0,
+    0
+   ],
+   "sciana_od_czola": 0,
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": 0.2
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "plus",
+   "nazwa": "plus akumulatora",
+   "punkt": [
+    "okno_x + 2.3",
+    8,
+    8
+   ],
+   "napiecie_wy": 18
+  },
+  {
+   "id": "minus",
+   "nazwa": "minus akumulatora",
+   "punkt": [
+    "okno_x + 2.3",
+    -8,
+    8
+   ]
+  }
+ ],
+ "wydruk": {
+  "rodzaj": "komora_akumulatora"
+ },
+ "montaz_opis": "Wciśnij dwie wsuwki 6,3 mm w kasetę, zamknij je klamrą i zalej szczeliny neutralnym silikonem. Połóż uszczelkę, wkręć kasetę w komorę i przykręć komorę pod dno obudowy, zanim włożysz płytki",
+ "zestaw": {
+  "wkrety": {
+   "sruba_m3x10": 6
+  },
+  "inne": [
+   [
+    2,
+    "wsuwka męska 6,3 × 0,8 mm zaciskana na przewodzie"
+   ],
+   [
+    1,
+    "bezpiecznik w oprawce, dobrany do poboru prądu"
+   ],
+   [
+    1,
+    "moduł odcinający zasilanie przy ok. 15 V"
+   ]
+  ],
+  "kroki": [
+   [
+    "Sprawdź bieguny akumulatora",
+    "Plus i minus są wygrawerowane na kasecie. Zmierz napięcie na przewodach miernikiem, zanim podłączysz cokolwiek innego."
+   ]
+  ],
+  "kroki_koncowe": [
+   [
+    "Wsuń akumulator",
+    "Od strony otwartego końca komory, aż zatrzask kliknie. Zwalniasz go przyciskiem akumulatora, a wysuwasz, chwytając przez wycięcia po bokach."
+   ]
+  ]
+ },
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Komory nikt jeszcze nie wydrukował ani nie obciążył. Zacznij od kasety ze wsuwkami i przymierz ją do akumulatora.",
+  "Akumulator może nie mieć własnego zabezpieczenia przed zwarciem i nadmiernym rozładowaniem. Daj bezpiecznik tuż za stykami i odcięcie przy ok. 15 V."
+ ]
+}

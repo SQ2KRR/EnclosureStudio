@@ -18,7 +18,7 @@ from . import konstrukcja, mocowania, na_wprost, trasowanie, walidacja
 from .ksztalty import DODAJ
 from .przestrzen import NAZWY_SCIAN, obejmij
 from .projekt import element as _element
-from .umieszczenie import W_POKRYWIE, umiesc
+from .umieszczenie import W_POKRYWIE, ZARYS, umiesc
 from .wnetrze import BOCZNE, luz_nad_elementami, obrys_elementu, pas_sruby, z_wierzchu_pokrywy
 from enclosure_studio.jezyk import T
 
@@ -94,7 +94,7 @@ class Wariant:
         proba = _pod_okno({**e, "kat": kat, "x": 0.0, "y": 0.0}, zadanie.projekt)
         u = umiesc(zadanie.projekt, proba, 0.0)
         self.na_pokrywie = u.na_pokrywie
-        self.twarde = [_krotka(b) for b in u.wewnetrzne() if b.rola != "przewody"]
+        self.twarde = [_krotka(b) for b in u.wewnetrzne() if b.rola not in ("przewody", ZARYS)]
         self.miekkie = [_krotka(b) for b in u.wewnetrzne() if b.rola == "przewody"]
         ruchome, konstrukcja_, podpory = _bryly_mocowan(zadanie.projekt, u)
         self.twarde += [_krotka(b) for b in ruchome + konstrukcja_]

@@ -1,5 +1,16 @@
 # Historia zmian
 
+## 9.0 — 1.01.2027
+
+- **Akumulator od elektronarzędzi na plecach pudełka.** W kroku **Akumulator z tyłu** wybierasz DeWalt DCB182, Parkside PAP 20 B3 albo PAP 204 A1. Program dodaje pod dnem drukowaną komorę o tym samym obrysie co obudowa, a akumulator kończy się równo ze ścianką. Obudowa sama dopasowuje długość i szerokość, a akumulator wypada na jej środku.
+- Akumulator wsuwasz od tyłu, od przodu albo z boku. Boki komory są gładkie albo z rowkami. W obudowie terenowej komora jest zlicowana ze słupami śrub.
+- **Trzy gotowe obudowy z akumulatorem**, razem z wyposażeniem: sterownik z DeWaltem, zasilacz przenośny X20V i szczelna terenowa X20V. Są pod przyciskiem **Z akumulatorem** na górze panelu.
+- Komora ma wymienną kasetę na dwie wsuwki 6,3 mm, klamrę, dwie uszczelki TPU, ślepy zamek na ząb akumulatora i wycięcia na palce. Trzymają ją śruby M3×10 wkręcane od środka obudowy.
+- W wykazie są śruby, wsuwki, bezpiecznik i odcięcie napięcia, a w kolejności montażu sprawdzenie biegunów.
+- Poprawka: w FreeCAD 1.1 otwarcie okna **Dokumentacja…** zamykało cały program.
+- Poprawka: po angielsku i rosyjsku dławik w ściance bywał zgłaszany jako zderzenie z własną tuleją.
+- Pozostałe obudowy się nie zmieniły. Projektu zapisanego w 9.0 starsza wersja nie otworzy.
+
 ## 8.1 — 1.01.2027
 
 - **Gałka jest zawsze osobną częścią.** Dotąd gałka z generatora trafiała do dokumentu poza projektem: nie było jej na planszy, a w modelu stała w narożniku i przenikała obudowę. Teraz stoi obok obudowy i jest na planszy, w modelu, w wykazie części, w dokumentacji i w eksporcie.

@@ -9,9 +9,9 @@ import math
 from dataclasses import dataclass, field, replace
 from itertools import product
 
-from . import dioda, dlawik, gniazdo_anteny, klapka, kratka, krawedzie, oprawa, pancerz, sterowanie, styk, uszczelka_zlacza, uszczelki_otworow, wkrety
+from . import akumulator, dioda, dlawik, gniazdo_anteny, klapka, kratka, krawedzie, oprawa, pancerz, sterowanie, styk, uszczelka_zlacza, uszczelki_otworow, wkrety
 from .przestrzen import BOCZNE, pudlo_swiata, zderzenie
-from .umieszczenie import umiesc_wszystkie
+from .umieszczenie import ZARYS, umiesc_wszystkie
 from enclosure_studio.jezyk import T
 
 WTOPIENIE = 0.8
@@ -120,7 +120,7 @@ def obrys_elementu(projekt, u, przy_brzegu=True):
     # Gniazdo USB płytki z ekranem nie wychodzi przez panel radiostacji, tylko zajmuje za nim miejsce.
     for b in ([b for b in u.bryly if b.dol[2] < -0.5 or b.rola == "na_panelu"] if p.get("panel") else u.wewnetrzne()):
         przy_listwie = styk.z_listwa(p) and u.na_pokrywie and b.gora[2] > -p["zakladka"]
-        m = LISTWA_GR + LUZ_LISTWY + 0.2 if przy_listwie else 0.0 if b.rola == "przewody" else p["luz_plytki"]
+        m = LISTWA_GR + LUZ_LISTWY + 0.2 if przy_listwie else 0.0 if b.rola in ("przewody", ZARYS) else p["luz_plytki"]
         _rozszerz(g, b.dol[0] - m, b.dol[1] - m, b.gora[0] + m, b.gora[1] + m)
     for z in u.zlacza:
         if z.otwarte and z.sciana in BOCZNE:
@@ -245,13 +245,14 @@ def policz(projekt, umieszczone=None, dodatkowe=(), podniesienie=0.0):
         # Zero planszy jest środkiem panelu, więc jedno gniazdo może stać z boku, a panel się pod nim nie przesunie.
         x, y = max(-g[0], g[2]), max(-g[1], g[3])
         g = [-x, -y, x, y]
+    akumulator.wysrodkuj(g, umieszczone)
     w = Wnetrze(*g, h, zajete=tuple(sorted(zajete)))
     p = projekt["parametry"]
     bryly = przeszkody(projekt, umieszczone, h, dodatkowe)
     if p["rodzaj_pokrywy"] == "wkrety" and p["polozenie_srub"] == "wewnatrz":
-        return _z_miejscem(projekt, w, lambda x: _sruby(projekt, x, bryly), pas_sruby(projekt), "sruby", T("śruby pokrywy"))
+        return _z_miejscem(projekt, w, lambda x: _sruby(projekt, x, bryly), pas_sruby(projekt), "sruby", T("śruby pokrywy"), akumulator.symetria(umieszczone))
     if p["rodzaj_pokrywy"] == "zatrzaski":
-        return _z_miejscem(projekt, w, lambda x: _zaczepy(x, bryly), ZACZEP_GR + 0.6, "zaczepy", T("zatrzaski pokrywy"))
+        return _z_miejscem(projekt, w, lambda x: _zaczepy(x, bryly), ZACZEP_GR + 0.6, "zaczepy", T("zatrzaski pokrywy"), akumulator.symetria(umieszczone))
     return _do_minimum(projekt, w)
 
 
@@ -309,10 +310,13 @@ def srednica_slupka(projekt):
     return wkret["slupek"] if wkret else 7.0
 
 
-def _z_miejscem(projekt, w, szukaj, pas, pole, opis):
-    """Odsuwa jak najmniejszą liczbę wolnych ścianek, aż znajdzie się miejsce."""
+def _z_miejscem(projekt, w, szukaj, pas, pole, opis, symetria=None):
+    """Odsuwa jak najmniejszą liczbę wolnych ścianek, aż znajdzie się miejsce; przy `symetria` obie ścianki tej osi jadą razem."""
     wolne = [s for s in BOCZNE if s not in w.zajete]
     warianty = [z for z in product((0.0, pas), repeat=len(wolne))]
+    if symetria:
+        para = [n for n, s in enumerate(wolne) if s[0] == "xy"[symetria[0]]]
+        warianty = [z for z in warianty if len({z[n] for n in para}) < 2]
     propozycje = sorted((_do_minimum(projekt, _odsun(w, dict(zip(wolne, z)))) for z in warianty),
                         key=lambda v: ((v.x1 - v.x0) * (v.y1 - v.y0), v.x0, v.y0))
     for v in propozycje:

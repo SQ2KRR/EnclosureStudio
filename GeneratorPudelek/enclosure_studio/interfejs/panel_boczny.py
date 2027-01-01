@@ -36,12 +36,15 @@ class PanelBoczny(QtWidgets.QWidget):
         self.liczy, self.przerwane, self.biezaca, self.tryb = False, False, "element", "prosty"
         self.faktury, self.uszczelki = PanelFaktury(sesja, styl), PanelUszczelki(sesja, styl, studio.uszczelka, studio.pierscienie)
         self.strony = QtWidgets.QStackedWidget()
-        for strona in (PanelElementu(sesja, styl), PanelObudowy(sesja, styl), self.faktury, PanelUkladu(sesja, styl), self.uszczelki, PanelRaportu(sesja, styl)):
+        obudowa = PanelObudowy(sesja, styl)
+        for strona in (PanelElementu(sesja, styl), obudowa, self.faktury, PanelUkladu(sesja, styl), self.uszczelki, PanelRaportu(sesja, styl)):
             self.strony.addWidget(strona)
         self.prosty = PanelProsty(sesja, styl)
         self.prosty.przejdz.connect(self.pokaz_strone)
         self.prosty.zapisz_tpu.connect(self.zapisz_tpu)
         self.prosty.krok_po_kroku.connect(studio.krok_po_kroku)
+        for strona in (self.prosty, obudowa):
+            strona.gotowe_akumulatory.connect(studio.gotowe_akumulatory)
         self.zakladki = Wybor(self.STRONY, "element", 3)
         for klucz, g in self.zakladki.przyciski.items():
             g.setStyleSheet("padding: 5px 2px;")
@@ -130,8 +133,8 @@ class PanelBoczny(QtWidgets.QWidget):
         """Dwa najczęstsze początki pracy stoją na wierzchu; w menu nikt ich nie znajdował."""
         w = QtWidgets.QWidget()
         przyciski = [guzik(nazwa, akcja, podpowiedz=podp(klucz)) for nazwa, akcja, klucz in (
-            (T("Gotowe radiostacje"), self.studio.gotowe_radiostacje, "gotowe_radiostacje"), (T("Gałki i pokrętła"), self.studio.galki, "generator_galek"))]
-        for g, plik in zip(przyciski, ("radiostacja.svg", "galka.svg")):
+            (T("Gotowe radiostacje"), self.studio.gotowe_radiostacje, "gotowe_radiostacje"), (T("Z akumulatorem"), self.studio.gotowe_akumulatory, "gotowe_akumulatory"), (T("Gałki i pokrętła"), self.studio.galki, "generator_galek"))]
+        for g, plik in zip(przyciski, ("radiostacja.svg", "akumulator.svg", "galka.svg")):
             g.setIcon(QtGui.QIcon(ikona_studia(20, plik)))
             g.setIconSize(QtCore.QSize(20, 20))
             g.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)

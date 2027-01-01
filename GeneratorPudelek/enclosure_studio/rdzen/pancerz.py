@@ -5,7 +5,7 @@ bez podpór. Kształty są wypukłymi wielokątami o płaskich ścianach: fazy r
 z nich wprost, bez zawodnego zaokrąglania krawędzi gotowej bryły.
 """
 
-from . import krawedzie, wkrety
+from . import krawedzie, styk, wkrety
 from .ksztalty import DODAJ, OTWOR, pudlo, slup, walec
 from .przestrzen import BOCZNE, SWIAT
 from enclosure_studio.jezyk import T
@@ -32,6 +32,13 @@ def odsuniecie_sruby(wkret):
 def wysieg(wkret):
     """O ile słupy śrub wystają przed kołnierz pokrywy, jednakowo w narożach i na bokach."""
     return odsuniecie_sruby(wkret) + promien_ucha(wkret)
+
+
+def lico_boku(p, wkret):
+    """Odległość najdalszego miejsca boku od wewnętrznego lica ścianki: z tym licem zlicowana jest komora akumulatora."""
+    if p["naroza"] == "pancerne" and p["rodzaj_pokrywy"] == "wkrety" and p["polozenie_srub"] == "na_zewnatrz" and wkret:
+        return styk.pas(p) + wysieg(wkret)
+    return p["sciana"] + styk.wysieg_scianki(p)
 
 
 # ------------------------------------------------------------------ słupy śrub pokrywy
@@ -126,9 +133,7 @@ def _zarys_zebra(plan, sciana, a):
 
 
 def wysokosc_zebra(plan):
-    """Żebro kończy się pod kołnierzem uszczelki, więc nie może wystawać przed niego."""
-    p = plan.p
-    return min(p["zebro_wys"], plan.pas - p["sciana"]) if p["uszczelnienie"] else p["zebro_wys"]
+    return styk.wysokosc_zebra(plan.p)
 
 
 def _miejsca_zeber(plan, sciana, zlacza, wkret):

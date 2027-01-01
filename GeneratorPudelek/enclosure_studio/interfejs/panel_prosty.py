@@ -2,7 +2,7 @@
 
 from ..bryly import zespol as zs
 from ..dokument import srodowisko
-from ..rdzen import palety, pietra, podpowiedzi, powierzchnie as pw, radiator, uklad_radia, uklad_rury
+from ..rdzen import akumulator as aku, palety, pietra, podpowiedzi, powierzchnie as pw, radiator, uklad_radia, uklad_rury
 from ..rdzen import projekt as pr
 from ..rdzen.pismo import CZCIONKI
 from ..rdzen.podpowiedzi import tekst as podp
@@ -10,6 +10,7 @@ from ..rdzen.umieszczenie import W_POKRYWIE
 from ..rdzen.wnetrze import BOCZNE
 from . import miniatury, panel_galki
 from .kontrolki import Karta, Komunikat, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, wielka, wskaz
+from .panel_akumulatora import UstawieniaAkumulatora
 from .panel_elementu import wiersz, wiersze_uszczelki, wybor_miejsca, wybor_scianki, wybor_wyprowadzenia
 from .panel_faktury import BOKI, GaleriaWzorow
 from .panel_obudowy import StronaParametrow
@@ -33,6 +34,7 @@ class PanelProsty(StronaParametrow):
     przejdz = Signal(str)            # zakładka trybu zaawansowanego
     zapisz_tpu = Signal()
     krok_po_kroku = Signal()
+    gotowe_akumulatory = Signal()
 
     def __init__(self, sesja, styl):
         super().__init__(sesja, styl)
@@ -52,6 +54,9 @@ class PanelProsty(StronaParametrow):
         t.addWidget(self.sekcja_profilu)
         self.elementy = pion(odstep=6)
         t.addWidget(self._krok(T("Płytki i złącza")).dodaj(self.elementy))
+        self.akumulator = UstawieniaAkumulatora(self, self.gotowe_akumulatory.emit)
+        self.sekcja_akumulatora = self._krok(T("Akumulator z tyłu")).dodaj(self.akumulator)
+        t.addWidget(self.sekcja_akumulatora)
         self.szczelna = dymek(QtWidgets.QCheckBox(T("Szczelna obudowa z uszczelkami TPU")), podp("uszczelnienie"))
         self.szczelna.clicked.connect(lambda _: self._uszczelnij())
         self.lista_uszczelek = etykieta("", "trzeci", True)
@@ -126,7 +131,8 @@ class PanelProsty(StronaParametrow):
         self.rura.odswiez()
         self.szafka.odswiez()
         self.radio.odswiez()
-        for sekcja, widac in ((self.sekcja_profilu, not rurowa and not szufladowa), (self.sekcja_faktury, not rurowa and not szufladowa), (self.sekcja_radiatora, not rurowa),
+        self.akumulator.odswiez()
+        for sekcja, widac in ((self.sekcja_profilu, not rurowa and not szufladowa), (self.sekcja_faktury, not rurowa and not szufladowa), (self.sekcja_radiatora, not rurowa), (self.sekcja_akumulatora, aku.dostepny(projekt)),
                               (self.sekcja_uszczelnienia, not szufladowa), (self.sekcja_napisu, not szufladowa)):
             sekcja.setVisible(widac)
         self._ponumeruj()

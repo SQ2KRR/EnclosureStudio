@@ -12,6 +12,7 @@ from .przestrzen import BOCZNE, POSTAWY, Bryla, Uklad, mnoz, obejmij, obrot_z, s
 from .projekt import postac
 
 SZTYWNE = ("plytka", "twarde", "przelotowe", "rezerwa")     # rezerwa: miejsce, które przy elemencie zajmie sama obudowa
+ZARYS = "zarys"             # najmniejszy obrys wnętrza, np. nad komorą akumulatora; leży pod dnem i niczego nie zajmuje
 NA_NAKRETKE = ("sma", "gwintowane")     # gniazda przekładane od środka przez ściankę i dokręcane z zewnątrz
 W_POKRYWIE = ("okno", "dostep", "glosnik")      # wyprowadzenia, przez które nic nie wystaje
 

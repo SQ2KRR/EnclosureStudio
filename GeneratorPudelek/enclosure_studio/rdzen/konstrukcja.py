@@ -7,7 +7,7 @@ dla każdej części do wydruku. Generator brył tylko go wykonuje.
 import math
 from dataclasses import dataclass, field
 
-from . import dioda, dlawik, gniazdo_anteny, klapka, krawedzie, mocowania, na_wprost, oprawa, pancerz, pismo, przycisk, radiator, styk, uszczelka, uszczelka_zlacza, uszczelki_otworow, wkrety, wnetrze, wyprowadzenia
+from . import akumulator, dioda, dlawik, gniazdo_anteny, klapka, krawedzie, mocowania, na_wprost, oprawa, pancerz, pismo, przycisk, radiator, styk, uszczelka, uszczelka_zlacza, uszczelki_otworow, wkrety, wnetrze, wyprowadzenia
 from .ksztalty import CZESC_OSI, DODAJ, OTWOR, otoczka, pryzmat, pudlo, walec
 from .przestrzen import NAZWY_SCIAN, SCIANY, SWIAT, Uklad, pudlo_swiata, zderzenie
 from .umieszczenie import umiesc_wszystkie
@@ -49,6 +49,7 @@ class Plan:
     na_obudowie: set = field(default_factory=set)   # te z nich, które stoją na obudowie, a nie obok niej
 
     rura = None                                     # wymiary obudowy rurowej; None w prostokątnej
+    komora = None                                   # komora akumulatora pod dnem; None bez akumulatora
     szafka = None                                   # wymiary szafki z szufladami; None w pozostałych obudowach
 
     @property
@@ -70,8 +71,12 @@ class Plan:
     @property
     def wysieg_scianki(self):
         """O ile cokół i żebra wystają przed ściankę."""
-        p = self.p
-        return pancerz.wysokosc_zebra(self) if p["cokol"] or p["zebra"] and p["zebra_pelne"] else 0.0
+        return styk.wysieg_scianki(self.p)
+
+    @property
+    def pod_dnem(self):
+        """O ile komora akumulatora schodzi poniżej dna."""
+        return self.komora.glebokosc if self.komora else 0.0
 
     @property
     def nad_pokrywa(self):
@@ -105,11 +110,11 @@ class Plan:
     @property
     def zakres_z(self):
         """Spód i wierzch obudowy, bez ramki ekranu."""
-        return -self.p["dno"], self.wnetrze.h + self.p["pokrywa"]
+        return -self.p["dno"] - self.pod_dnem, self.wnetrze.h + self.p["pokrywa"]
 
     @property
     def wysokosc(self):
-        return self.p["dno"] + self.wnetrze.h + self.p["pokrywa"] + self.nad_pokrywa
+        return self.pod_dnem + self.p["dno"] + self.wnetrze.h + self.p["pokrywa"] + self.nad_pokrywa
 
     @property
     def gabaryty(self):
@@ -157,7 +162,7 @@ def _zbuduj_obudowe(projekt):
     plan = Plan(projekt, w, umieszczone, moc, uwagi=uwagi + [(a, "", b) for a, b in w.uwagi])
     _brzeg(plan)
     for budowa in (_dodaj_mocowania, _krawedzie_podstawowe, _wyprowadzenia, _ramki_szybek, _pokrywa_na_wkrety, _pokrywa_na_zaczepy, _pokrywa_wsuwana,
-                   _krawedzie, _dlawiki, _gniazda_anten, _przyciski, _diody, _napis, _wentylacja, _zebra, _oslony, _kolnierze_zlaczy, _uszy_montazowe, _radiator, _stopki_slupkow, _ocen_uszczelke):
+                   _krawedzie, _dlawiki, _gniazda_anten, _przyciski, _diody, _napis, _wentylacja, _zebra, _oslony, _kolnierze_zlaczy, _uszy_montazowe, _radiator, _stopki_slupkow, akumulator.dodaj_do_planu, _ocen_uszczelke):
         if projekt["parametry"]["rodzaj_pokrywy"] == "brak" and budowa in (_ramki_szybek, _przyciski, _diody, _napis):
             continue      # szuflada nie ma pokrywy
         budowa(plan)

@@ -12,7 +12,7 @@ import FreeCADGui as Gui
 
 from .. import NAZWA, sciezka
 from ..dokument import eksport, obiekty, srodowisko, szablony, zapis
-from ..rdzen import biblioteka as bib, galki, projekt as pr, radio_gotowe
+from ..rdzen import aku_gotowe, biblioteka as bib, galki, projekt as pr, radio_gotowe
 from ..rdzen.podpowiedzi import tekst as podp
 from . import okna
 from .biblioteka_panel import OknoWymiarow
@@ -23,6 +23,7 @@ from .okno_pierscieni import OknoPierscieni
 from .okno_pierwsza import OknoPierwszej
 from .okno_planszy import OknoPlanszy
 from .okno_poprawek import OknoPoprawek
+from .okno_akumulatorow import OknoAkumulatorow
 from .okno_radiostacji import OknoRadiostacji
 from .okno_uszczelki import OknoUszczelki
 from .panel_boczny import PanelBoczny
@@ -402,6 +403,15 @@ class Studio(QtCore.QObject):
         if okno.exec() and okno.wybrana:
             self.wstaw_radiostacje(okno.wybrana, okno.wyposazenie, okno.scianki.currentData())
 
+    def gotowe_akumulatory(self):
+        okno = OknoAkumulatorow(self.sesja, self.styl, self.panel)
+        if okno.exec() and okno.wybrana:
+            self.wstaw_z_akumulatorem(okno.wybrana)
+
+    def wstaw_z_akumulatorem(self, klucz):
+        self._zacznij(aku_gotowe.nowa(klucz, self.sesja.biblioteka, self.sesja.nowy_projekt()))
+        self.panel.komunikat("gotowe", T("Obudowa „{0}” jest na planszy. Naciśnij „Przelicz bryły”, a potem „Widok 3D”.").format(aku_gotowe.GOTOWE[klucz].nazwa))
+
     def wstaw_radiostacje(self, klucz, wyposazenie=True, scianki=radio_gotowe.JAK_W_ZESTAWIE):
         """Z wyposażeniem powstaje nowy projekt, a bez niego bieżący dostaje tylko wielkość i wygląd."""
         biblioteka, nazwa = self.sesja.biblioteka, radio_gotowe.GOTOWE[klucz].nazwa
@@ -610,6 +620,7 @@ class Studio(QtCore.QObject):
         """Wszystko, co dawniej było ikonami na pasku: (nazwa, podpowiedź, akcja)."""
         return [
             (T("Gotowe radiostacje…"), podp("gotowe_radiostacje"), self.gotowe_radiostacje),
+            (T("Gotowe obudowy z akumulatorem…"), podp("gotowe_akumulatory"), self.gotowe_akumulatory),
             (T("Generator gałek…"), podp("generator_galek"), self.galki),
             (T("Rysunek złożeniowy…"), podp("rysunek_zlozeniowy"), self.rysunek_zlozeniowy),
             (T("Komora bateryjna…"), T("1–3 ogniwa 18650, 26650 lub AA, korek i styki."), self.komora_bateryjna),

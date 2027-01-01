@@ -7,11 +7,12 @@ import numpy as np
 import Part
 
 from ..rdzen import konstrukcja, pietra, walidacja, wyprowadzenia
-from . import elementy, koszyk, obudowa, radio, rura, szafka, uszczelki
+from . import akumulator, elementy, koszyk, obudowa, radio, rura, szafka, uszczelki
 from .prymitywy import polozenie, utrwal_polozenie
 from enclosure_studio.jezyk import T
 
 NAZWY = {"korpus": T("Korpus"), "pokrywa": T("Pokrywa"), "uszczelka": T("Uszczelka TPU"), "narozniki": T("Narożniki TPU"),
+         "komora_aku": T("Komora akumulatora"), "kaseta_aku": T("Kaseta styków akumulatora"), "klamra_aku": T("Klamra wsuwek"), "uszczelka_aku_kasety": T("Uszczelka kasety TPU"), "uszczelka_aku_okna": T("Uszczelka okna przewodów TPU"),
          "szuflada": T("Szuflada"), "dekielek_lewy": T("Dekielek lewy"), "dekielek_prawy": T("Dekielek prawy"), "nakretka_lewa": T("Nakrętka dekielka lewego"),
          "nakretka_prawa": T("Nakrętka dekielka prawego"), "uszczelka_lewa": T("Uszczelka dekielka lewego TPU"), "uszczelka_prawa": T("Uszczelka dekielka prawego TPU"),
          "tyl_szafki": T("Tylna ścianka obudowy"), "pokrywa_szafki": T("Pokrywa"), "uchwyt_lewy": T("Uchwyt na ścianę 1"), "uchwyt_prawy": T("Uchwyt na ścianę 2"),
@@ -263,7 +264,9 @@ def _dodatkowe(plan, czesci, wybrane=lambda nazwa: True):
         czesci["narozniki"] = obudowa.narozniki_tpu(plan, czesci["korpus"], czesci["pokrywa"])
 
 
-def _koszyki(plan, czesci, wybrane=lambda nazwa: True):
+def _koszyki(plan, czesci, wybrane=lambda nazwa: True, uwagi=None):
+    if plan.komora:
+        czesci.update(akumulator.czesci(plan, [] if uwagi is None else uwagi, wybrane))
     for u in plan.umieszczone.values():
         if u.postac.definicja.get("wydruk", {}).get("rodzaj") == "koszyk_18650" and wybrane(f"koszyk_{u.id}"):
             czesci.update(koszyk.czesci(u))

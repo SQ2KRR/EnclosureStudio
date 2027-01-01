@@ -1,6 +1,8 @@
-# Generator Pudełek 8.1
+# Generator Pudełek 9.0
 
-**Nowość 8.1:** gałka z generatora jest zawsze osobną częścią, a na oś enkodera albo potencjometru przeciągasz ją myszą na planszy lub na modelu. Obudowa sama rośnie i maleje razem z zawartością, a wymiar wpisany w milimetrach jest trzymany. Opis: [gałki](dokumentacja/RADIOSTACJA.md#generator-gałek), [wielkość](dokumentacja/RADIOSTACJA.md#wielkość-w-milimetrach).
+**Nowość 9.0:** akumulator DeWalt albo Parkside na plecach pudełka, zlicowany ze ściankami, i trzy gotowe obudowy z akumulatorem. Opis: [akumulator z tyłu](dokumentacja/AKUMULATOR.md).
+
+**Od 8.1:** gałka z generatora jest zawsze osobną częścią, a na oś enkodera albo potencjometru przeciągasz ją myszą na planszy lub na modelu. Obudowa sama rośnie i maleje razem z zawartością, a wymiar wpisany w milimetrach jest trzymany. Opis: [gałki](dokumentacja/RADIOSTACJA.md#generator-gałek), [wielkość](dokumentacja/RADIOSTACJA.md#wielkość-w-milimetrach).
 
 **Od 8.0:** panel w układzie wspólnym dla wszystkich dodatków SQ2KRR i dokumentacja obudowy. Przełącznik **Prosty | Zaawansowany**, ponumerowane kroki, rysunki przy wyborze kształtu i profilu oraz pasek **Co robi to ustawienie?**. Przycisk **Dokumentacja…** pod **Przelicz bryły** składa opis obudowy: rysunek złożeniowy z numerami części, widok rozstrzelony, przekrój, wykaz części, kolejność montażu i zakupy, do PDF albo HTML. Rysunek na arkuszu z 7.0 zostaje pod przyciskiem **Rysunek…**.
 
@@ -10,7 +12,7 @@
 
 **Od 5.0:** szuflady z płytkami w jednej obudowie, od 1 do 10 pięter, z wyborem drogi przewodów. Opis jest w [instrukcji szuflad](dokumentacja/SZUFLADY.md).
 
-**Od 4.0:** biblioteka popularnych płytek, dziś 217 pozycji, i żebra jak w radiatorze.
+**Od 4.0:** biblioteka popularnych płytek, dziś 219 pozycji, i żebra jak w radiatorze.
 
 **Od 3.0:** kompaktowe dekielki na wkręty i kreator komory bateryjnej (18650, 26650, AA; 1–3 ogniwa). Szczegóły w [instrukcji komór i dekielków](dokumentacja/KOMORY_I_DEKIELKI.md).
 
@@ -36,6 +38,7 @@ Gotowy projekt zapiszesz jako własny szablon. Pojawi się wśród gotowych proj
 |---|---|
 | `dokumentacja/INSTALACJA.md` | Linux Mint, Ubuntu, Flatpak, AppImage, Windows |
 | `dokumentacja/SZUFLADY.md` | Obudowa z szufladami: ustawienia, przewody, druk i składanie |
+| `dokumentacja/AKUMULATOR.md` | Akumulator od elektronarzędzi z tyłu: wybór, druk, składanie i bezpieczeństwo |
 | `dokumentacja/RADIOSTACJA.md` | Gotowe radiostacje, rysunek złożeniowy, pałąk, rączki i generator gałek |
 | `dokumentacja/OGRANICZENIA.md` | Czego ta wersja nie robi i czego nie sprawdzono |
 | `dokumentacja/BIBLIOTEKA.md` | Jak dodać podzespół lub element sterujący |

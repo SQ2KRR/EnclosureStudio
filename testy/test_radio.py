@@ -9,10 +9,11 @@ from collections import Counter
 
 os.environ["SQ2KRR_JEZYK"] = "pl"
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "GeneratorPudelek"))
-from enclosure_studio.rdzen import biblioteka, galka, konstrukcja, kreator, moletka, montaz, pietra, projekt, radio_uchwyty, uklad_radia, uklad_rury, walidacja
+from enclosure_studio.rdzen import akumulator, biblioteka, galka, konstrukcja, kreator, moletka, montaz, pietra, projekt, radio_uchwyty, uklad_radia, uklad_rury, walidacja
 
 BIBLIOTEKA = biblioteka.Biblioteka()
 BEZ_WYMIAROW = {"plytka_wlasna", "esp_antena_zewnetrzna"}      # te elementy czekają na wymiary użytkownika
+TYLKO_W_PUDELKU = set(akumulator.TYPY)      # komora akumulatora przykręca się pod dno zwykłego pudełka
 
 
 def radiostacja(typy, profil="terenowa", **parametry):
@@ -52,7 +53,7 @@ class Uklad(unittest.TestCase):
         self.assertNotIn(gdzie["stm32_black_pill"], pietra.PANELE)
 
     def test_kazdy_podzespol_miesci_sie_w_radiostacji(self):
-        for typ in sorted(set(BIBLIOTEKA.podzespoly) - BEZ_WYMIAROW):
+        for typ in sorted(set(BIBLIOTEKA.podzespoly) - BEZ_WYMIAROW - TYLKO_W_PUDELKU):
             with self.subTest(typ):
                 self.assertEqual(bledy(konstrukcja.zbuduj(radiostacja(["stm32_black_pill", "potencjometr_16", typ, typ]))), [])
 

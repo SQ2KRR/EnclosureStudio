@@ -7,6 +7,7 @@ from itertools import combinations
 
 from . import biblioteka, dekielek, montaz, na_wprost, pietra, przewody, radiator, rura_boki, sterowanie, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
 from .ksztalty import DODAJ, NA_ZEWNATRZ, OS
+from .umieszczenie import ZARYS
 from .przestrzen import NAZWY_SCIAN, iloczyn, obejmij, pudlo_swiata, suma, zderzenie
 from .wnetrze import BOCZNE, LISTWA_GR, LUZ_LISTWY, nad_soba, sciany_zderzenia
 from enclosure_studio.jezyk import T, znak
@@ -207,7 +208,7 @@ def _przy_sciankach(plan):
     """Obwiednia nie może wchodzić w ścianki ani być dociskana pokrywą."""
     for u in plan.umieszczone.values():
         for nazwa, sciana in sciany_zderzenia(plan.wnetrze).items():
-            trafiona = next((b for b in u.wewnetrzne() if zderzenie(b, sciana)), None)
+            trafiona = next((b for b in u.wewnetrzne() if b.rola != ZARYS and zderzenie(b, sciana)), None)
             if not trafiona:
                 continue
             miekka = trafiona.rola == "przewody"
@@ -225,7 +226,7 @@ def _przy_pachwinie(plan, u):
     w = plan.wnetrze
     for b in u.wewnetrzne():
         do_scianki = min(b.dol[0] - w.x0, b.dol[1] - w.y0, w.x1 - b.gora[0], w.y1 - b.gora[1])
-        if b.rola not in ("przewody", "rezerwa") and b.dol[2] + do_scianki < plan.p["pachwina_wym"] - 0.05:
+        if b.rola not in ("przewody", "rezerwa", ZARYS) and b.dol[2] + do_scianki < plan.p["pachwina_wym"] - 0.05:
             yield Uwaga(BLAD, u.id, T("{0}: {1} zahacza o pachwinę przy dnie; zmniejsz ją albo podnieś element").format(u.e['nazwa'], b.nazwa), "mocowanie")
             return
 
@@ -241,7 +242,7 @@ def _przy_listwie(plan, u):
 
 
 def _mocowania_z_elementami(plan):
-    bryly = [b for u in plan.umieszczone.values() for b in u.wewnetrzne()]
+    bryly = [b for u in plan.umieszczone.values() for b in u.wewnetrzne() if b.rola != ZARYS]
     konstrukcja = [k for k in plan.ksztalty if k.dzialanie == DODAJ
                    and k.opis not in (*NA_ZEWNATRZ, *dekielek.NA_KONCACH, *POZA_KONTROLA_RURY, "szybka", "ramka szybki", "uszczelka szybki", "korek", "kołnierz zatyczki", "podkładka dławika", *NA_MIARE_GLOSNIKA) and not k.czesc.startswith("uszczelka_")]
     widziane, polaczone = set(), _polaczone_przez_dlawik(plan)
@@ -284,6 +285,10 @@ def _obok_walca(k, b):
     return math.hypot(dx, dy) >= r + k.rozszerzenie - 0.05
 
 
+# Część opisów kształtów jest tłumaczona, a część nie, więc liczą się obie postacie.
+WLASNE_NA_STYK = {uszczelka_zlacza.OPIS_WNEKI, *(q for opis in ("zaczep", "zatrzask", "słupek", "prowadnica pionowa", "światłowód", "tulejka", "tuleja dławika", "mufa anteny", "podpora mufy") for q in (opis, T(opis)))}
+
+
 def _zamierzone(k, b):
     """Zaczep celowo zachodzi nad płytkę, a słupek podcięty przy ramce jej nie dotyka."""
     if b.rola == "rezerwa" and k.opis == "stopka":
@@ -294,7 +299,7 @@ def _zamierzone(k, b):
         return False
     if b.rola == "przewody":
         return k.opis in ("ramka", "półka", "zaczep", "zatrzask")      # własne przewody wychodzą przez okno w ramce i leżą pod płytką, a nosek zaczepu nad nią
-    return k.opis in ("zaczep", "zatrzask", "słupek", "prowadnica pionowa", "światłowód", "tulejka", "tuleja dławika", "mufa anteny", "podpora mufy", uszczelka_zlacza.OPIS_WNEKI)
+    return k.opis in WLASNE_NA_STYK
 
 
 def _wsporniki(plan):

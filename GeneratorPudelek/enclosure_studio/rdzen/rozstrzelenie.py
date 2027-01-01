@@ -32,7 +32,24 @@ def przesuniecia(plan, granice):
         for klucze, o_ile in _ustaw(kierunek, zestawy, granice, od_srodka, luzem):
             for k in klucze:
                 wynik[k] = tuple(o_ile * v for v in kierunek)
+    if plan.komora:
+        _rozloz_komore(plan, granice, wynik)
     return wynik
+
+
+def _rozloz_komore(plan, granice, wynik):
+    """Komora zsuwa się spod dna, a kaseta z uszczelkami wychodzi z niej ku obudowie, czyli tam, skąd się ją wkręca. Akumulator wyjeżdża do tyłu."""
+    os, dol = plan.komora.uklad.wektor((0, 1, 0)), granice["korpus"][0][2]
+    for klucz in ("uszczelka_aku_okna", "kaseta_aku", "uszczelka_aku_kasety", "komora_aku"):
+        if klucz in granice:
+            o_ile = dol - ODSTEP - granice[klucz][1][2]
+            wynik[klucz] = (0.0, 0.0, round(o_ile, 2))
+            dol = granice[klucz][0][2] + o_ile
+    if {"klamra_aku", "kaseta_aku"} <= set(granice):
+        wynik["klamra_aku"] = tuple(round(a - 2 * ODSTEP * v, 2) for a, v in zip(wynik["kaseta_aku"], os))
+    if plan.komora.element in granice:
+        glebiej = wynik.get("komora_aku", (0.0, 0.0, 0.0))
+        wynik[plan.komora.element] = tuple(round(a + (plan.komora.d["korpus_dl"] + ODSTEP) * v, 2) for a, v in zip(glebiej, os))
 
 
 def _razem(plan, granice):
@@ -72,7 +89,9 @@ def _miejsce(plan, klucz, granice):
         return ({"pokrywa_szafki": _przod_szafki(plan), "tyl_szafki": tuple(-v for v in _przod_szafki(plan))}.get(klucz) or _w_bok(plan, klucz, granice)), None
     if ksztalt == "rurowa":
         return (LEWO if "lew" in klucz else PRAWO if "praw" in klucz or klucz.startswith("szuflada") else None), None
-    return GORA if klucz in ("pokrywa", "uszczelka") else DOL if klucz == "narozniki" else None, None
+    if klucz in ("pokrywa", "uszczelka"):
+        return GORA, None
+    return DOL if klucz == "narozniki" or "_aku" in klucz else None, None
 
 
 def _os_galki(plan, ident):

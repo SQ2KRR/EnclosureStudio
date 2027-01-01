@@ -1,4 +1,16 @@
-# Stan projektu — Generator Pudełek 8.1
+# Stan projektu — Generator Pudełek 9.0
+
+## 9.0 — 1.01.2027
+
+**Komora akumulatora i trzy gotowe obudowy: niewydrukowane i niezłożone, sprawdzone tylko w programie.**
+
+**Co sprawdzono.** W FreeCAD 1.1.3 na Linuksie, dla trzech akumulatorów: akumulator przechodzi całą drogę wsuwania w 12 położeniach, wysunięty ząb go trzyma, zamek nie przebija płyty, kaseta schodzi w komorę, a wsuwki i klamra wchodzą w kasetę. Każda część to jedna poprawna bryła. Każdy akumulator ustawiono z czterech stron. W oknie na wirtualnym ekranie, po polsku, angielsku i rosyjsku, przeklikano panel, listę gotowych obudów, przeliczenie, dokumentację i eksport 3MF.
+
+**Skąd kształt.** Szyny, kaseta i klamra pochodzą z dodatku AkuZłącza 0.4, który też nie był drukowany. Główne wymiary szyny Parkside zmierzono suwmiarką. W DeWalcie cztery wymiary szyny (A, B, C, D), a w obu systemach część wymiarów korpusu, to szacunek. Dlatego tył prawdziwego akumulatora może wystawać albo chować się o 1–2 mm.
+
+**Czego nie sprawdzono:** wydruku, pasowania z prawdziwym akumulatorem, dojścia palcem do przycisku zwalniającego, wytrzymałości, szczelności, prądu i nagrzewania styków, FreeCAD 26.3, Windows ani Flatpaka.
+
+**Następne:** akumulator Parkside X12V. Ma trzon zamiast szyny, a położenie jego haczyków trzeba jeszcze zmierzyć.
 
 ## 8.1 — 1.01.2027
 

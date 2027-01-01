@@ -56,7 +56,18 @@ def lico_dlawika(p):
     return dlawik.lico(p, pas(p))
 
 
+def wysokosc_zebra(p):
+    """Żebro kończy się pod kołnierzem uszczelki, więc nie może wystawać przed niego."""
+    return min(p["zebro_wys"], pas(p) - p["sciana"]) if p["uszczelnienie"] else p["zebro_wys"]
+
+
+def wysieg_scianki(p):
+    """O ile cokół i pełne żebra wystają przed ściankę."""
+    return wysokosc_zebra(p) if p["cokol"] or p["zebra"] and p["zebra_pelne"] else 0.0
+
+
 def wymiary_obudowy(p, montaz):
     """Wymiary, których podzespół z biblioteki nie zna, dopóki nie trafi do konkretnej obudowy."""
     return {"lico_dlawika": lico_dlawika(p), "lico_anteny": gniazdo_anteny.lico(p, pas(p), montaz),
+            "dno_gr": p["dno"],
             "mufa_na_zewnatrz": 1.0 if gniazdo_anteny.na_zewnatrz(p, montaz) else 0.0}

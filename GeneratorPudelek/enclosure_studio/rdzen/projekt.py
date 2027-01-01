@@ -9,7 +9,7 @@ import json
 
 from .. import WERSJA
 from . import biblioteka as bib
-from . import pietra, styk
+from . import akumulator, pancerz, pietra, styk
 from enclosure_studio.jezyk import T, jezyk, znak
 
 FORMAT = "EnclosureStudio"
@@ -21,7 +21,8 @@ FORMAT = "EnclosureStudio"
 # 10: szafka z szufladami; starsza wersja postawiłaby wszystkie piętra jedno na drugim.
 # 11: radiostacja z panelami i drukowane gałki z generatora; starsza wersja nie zna ani jednego, ani drugiego.
 # 12: bieżniki opon i panele radiostacji, które układają się same; starsza wersja narysowałaby inną gałkę.
-SCHEMAT = 12
+# 13: komora akumulatora pod dnem; starsza wersja zbudowałaby samo pudełko bez niej.
+SCHEMAT = 13
 
 PARAMETRY = {
     "ksztalt": "prostokatna", "rura_wnetrze": "szuflada", "rura_sr": 0.0, "rura_dl": 0.0, "rura_sciana": 3.0,
@@ -43,7 +44,7 @@ PARAMETRY = {
     "radio_boki": "brak", "radio_boki_sposob": "nakretka", "radio_boki_ile": 1, "radio_boki_rozstaw": 40.0, "radio_boki_od_przodu": 0.0, "radio_boki_wys": 0.0,
     "radio_uchwyt": "brak", "radio_palak_sr": 28.0, "radio_palak_gr": 12.0, "radio_palak_pret": "m6", "radio_palak_budowa": "sam", "radio_palak_pozycja": "podstawka", "radio_luz_zebow": 0.35, "radio_masa": 3.0,
     "radio_raczki": "brak", "radio_raczki_sr": 22.0, "radio_raczki_wysieg": 50.0, "radio_wentylacja": "brak",
-    "barwy": "grafit",
+    "barwy": "grafit", "aku_styl": "gladki",
     "radio_tloczenia": "brak", "radio_tloczenia_gdzie": "gora_boki", "radio_tloczenia_szer": 8.0, "radio_tloczenia_wys": 1.6,
     "sciana": 2.4, "dno": 2.4, "pokrywa": 3.0, "promien": 4.0,
     "krawedz_dna": "faza", "krawedz_dna_wym": 1.0, "krawedz_pokrywy": "faza", "krawedz_pokrywy_wym": 1.0, "krawedz_styku": 0.3,
@@ -198,11 +199,13 @@ def zastosuj_profil(projekt, profil, uszczelnienie=False, wzmocnienie=False):
         p["narozniki_tpu"] = False
     if profil == "terenowa":
         p.update({**CECHY["teren"], **PROFILE[profil][1], "rozstaw_srub": 50.0})
+    if akumulator.element(projekt):
+        akumulator.przygotuj_obudowe(p)
     projekt["profil"] = profil
 
 
 # Ustawienia dostępne wprost w trybie prostym: ich zmiana nie jest „zmianą w zaawansowanym”.
-W_TRYBIE_PROSTYM = ("min_dx", "min_dy", "min_dz", "radiator", "napis", "napis_x", "napis_y", "napis_auto", "napis_czcionka", "napis_wys", "napis_gleb", "uszczelnienie", "barwa_pokrywy")
+W_TRYBIE_PROSTYM = ("min_dx", "min_dy", "min_dz", "radiator", "napis", "napis_x", "napis_y", "napis_auto", "napis_czcionka", "napis_wys", "napis_gleb", "uszczelnienie", "barwa_pokrywy", "aku_styl")
 
 
 # Kształt i wymiary rury wybiera się wprost w obu trybach, a profile opisują tylko pudełko.
@@ -267,6 +270,8 @@ def dodaj_element(projekt, definicja, x=0.0, y=0.0, kat=0):
                "z": mocowanie["odstep"], "kat": kat, "postawa": "lezy", "montaz": mocowanie.get("montaz", "dno"),
                "mocowanie": {}, "zlacza": {}, "wymiary": {}, "blokady": {}}
     projekt["elementy"].append(element)
+    if typ in akumulator.TYPY:
+        akumulator.przygotuj_obudowe(projekt["parametry"])
     return element
 
 
@@ -334,7 +339,7 @@ def postac(projekt, e):
     p = projekt["parametry"]
     if p["ksztalt"] in pietra.KSZTALTY:      # ścianka, w której siedzi dławik, należy do szuflady
         p = pietra.parametry(projekt, pietra.pietro(projekt, e))
-    return bib.Postac(projekt["definicje"][e["typ"]], e.get("wymiary"), styk.wymiary_obudowy(p, e["montaz"]))
+    return bib.Postac(projekt["definicje"][e["typ"]], e.get("wymiary"), {**styk.wymiary_obudowy(p, e["montaz"]), "sciana_zew": pancerz.lico_boku(p, projekt["wkrety"].get(p["wkret_pokrywy"]))})
 
 
 # ------------------------------------------------------------------ zapis i odczyt

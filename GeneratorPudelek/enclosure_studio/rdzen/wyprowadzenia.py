@@ -4,7 +4,7 @@ Otwór wynika z położenia złącza, nie z osobnych współrzędnych: przesuni�
 płytki zawsze przesuwa też jej wyprowadzenie.
 """
 
-from . import dioda, gniazdo_anteny, klapka, kratka, oprawa, pancerz, przycisk, sterowanie, uszczelka_zlacza, uszczelki_otworow
+from . import akumulator, dioda, gniazdo_anteny, klapka, kratka, oprawa, pancerz, przycisk, sterowanie, uszczelka_zlacza, uszczelki_otworow
 from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
 from .przestrzen import BOCZNE, SCIANY, Uklad, iloczyn, uklad_osi, wektorowy
 from enclosure_studio.jezyk import T
@@ -53,6 +53,8 @@ def otwory(p, z, granice, wkrety=None, zlacza=()):
         return [], []      # nad szufladą nie ma pokrywy, w której dałoby się coś wyciąć
     if z.sciana is None:
         return [], [("blad", T("{0}: złącze nie jest skierowane prostopadle do ścianki").format(z.nazwa))]
+    if z.rodzaj == akumulator.RODZAJ:
+        return [], []      # okno na przewody i śruby komory leżą w dnie, a wycina je plan
     if z.rodzaj == "okno":
         return _okno(p, z, granice)
     if dioda.wystepuje(z):

@@ -29,7 +29,7 @@ def _pierscien(plan, zewn, wewn, z0, z1):
     return slup(plan, zewn, z0, z1).cut(slup(plan, wewn, z0 - 1, z1 + 1))
 
 
-def _wykoncz(s, rodzaj, wielkosc, z, uwagi, nazwa):
+def wykoncz(s, rodzaj, wielkosc, z, uwagi, nazwa):
     """Faza albo zaokrąglenie krawędzi leżących na wysokości z.
 
     Gdy pełny wymiar nie mieści się przy danym promieniu naroży, próbujemy
@@ -57,11 +57,11 @@ def korpus(plan, uwagi):
     p, w = plan.p, plan.wnetrze
     brzeg = w.h - plan.szczelina
     zewn = _z_cokolem(plan, slup(plan, p["sciana"], -p["dno"], brzeg))
-    zewn = _wykoncz(zewn, p["krawedz_dna"], plan.krawedz_dna, -p["dno"], uwagi, "korpus")
+    zewn = wykoncz(zewn, p["krawedz_dna"], plan.krawedz_dna, -p["dno"], uwagi, "korpus")
     if p["uszczelnienie"]:
         zewn = _z_kolnierzem(plan, zewn, brzeg)
     if p["rodzaj_pokrywy"] != "wsuwana":
-        zewn = _wykoncz(zewn, "faza", p["krawedz_styku"], brzeg, uwagi, T("styk korpusu"))
+        zewn = wykoncz(zewn, "faza", p["krawedz_styku"], brzeg, uwagi, T("styk korpusu"))
     if p["rodzaj_pokrywy"] == "wsuwana":
         zewn = zewn.fuse(slup(plan, p["sciana"], brzeg - 1, brzeg + p["pokrywa"]))
     skorupa = zewn.cut(_komora(plan, brzeg + p["pokrywa"] + 1))
@@ -171,8 +171,8 @@ def pokrywa(plan, uwagi):
         s = _klin_pokrywy(plan, 0.2)
     else:
         s = slup(plan, plan.pas, h, h + p["pokrywa"])
-        s = _wykoncz(s, p["krawedz_pokrywy"], plan.krawedz_pokrywy, h + p["pokrywa"], uwagi, "pokrywa")
-        s = _wykoncz(s, "faza", p["krawedz_styku"], h, uwagi, T("styk pokrywy"))
+        s = wykoncz(s, p["krawedz_pokrywy"], plan.krawedz_pokrywy, h + p["pokrywa"], uwagi, "pokrywa")
+        s = wykoncz(s, "faza", p["krawedz_styku"], h, uwagi, T("styk pokrywy"))
     swoje = [k for k in plan.ksztalty if k.czesc == "pokrywa"]
     dodatki = grupy([k for k in swoje if k.dzialanie in (DODAJ, PODCIECIE)])
     listwa = _listwa_pokrywy(plan)

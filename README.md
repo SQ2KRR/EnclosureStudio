@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 8.1
+# Generator Pudełek (Enclosure Generator) 9.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 8.1 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 9.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 8.1](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-8.1.zip)
+### [⬇ Pobierz wersję 9.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-9.0.zip)
 
 <table>
 <tr>
@@ -29,8 +29,9 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 
 - Pudełka, rury z dekielkami i obudowy z szufladami w środku: do 10 pięter płytek za jedną pokrywą
 - Obudowa radiostacji do własnego TRX-a. Na liście czeka 18 gotowych: szczelne ze wzorem na ściankach, z żebrami albo z głośnikiem z przodu i wentylatorami
+- Akumulator DeWalt XR albo Parkside X20V na plecach pudełka, zlicowany ze ściankami, i trzy gotowe obudowy: sterownik, zasilacz i terenowa
 - Generator gałek do enkoderów i potencjometrów: 22 wzory, guma TPU z 14 bieżnikami, skale i podświetlenie. Gałkę przeciągasz myszą na oś, na planszy albo na modelu
-- Biblioteka 217 podzespołów: Arduino, ESP32, STM32, Raspberry Pi, wyświetlacze, czujniki, przekaźniki, przyciski i diody; do tego własne płytki
+- Biblioteka 219 podzespołów: Arduino, ESP32, STM32, Raspberry Pi, wyświetlacze, czujniki, przekaźniki, przyciski i diody; do tego własne płytki
 - Obudowa sama rośnie i maleje z zawartością albo trzyma wymiar wpisany w milimetrach
 - Widok wnętrza, widok rozłożony i rysunek złożeniowy do PDF
 - Mocowania, złącza, uszczelki TPU, napisy, wzory powierzchni i żebra jak w radiatorze
@@ -59,8 +60,9 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 
 ## Zanim użyjesz
 
+- Komory na akumulator nikt jeszcze nie wydrukował. Daj bezpiecznik tuż za stykami i odcięcie przy ok. 15 V, bo akumulator może nie mieć własnego zabezpieczenia.
 - Prototyp odbiornika RTK działa, ale jego szczelności nie sprawdzono i nie ma potwierdzonej klasy IP.
-- Większość wymiarów z biblioteki pochodzi z kart, zdjęć albo jest typowa. Przed drukiem zmierz swoją płytkę. Wersji 8.1 nie drukowano. Pałąk radiostacji obciąż na próbę, zanim zaczniesz ją za niego nosić.
+- Większość wymiarów z biblioteki pochodzi z kart, zdjęć albo jest typowa. Przed drukiem zmierz swoją płytkę. Wersji 9.0 nie drukowano. Pałąk radiostacji obciąż na próbę, zanim zaczniesz ją za niego nosić.
 
 ## Dokumentacja
 
@@ -68,6 +70,7 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 - [Instrukcja](GeneratorPudelek/README.md)
 - [Obudowa z szufladami](GeneratorPudelek/dokumentacja/SZUFLADY.md)
 - [Radiostacja i gałki](GeneratorPudelek/dokumentacja/RADIOSTACJA.md)
+- [Akumulator z tyłu](GeneratorPudelek/dokumentacja/AKUMULATOR.md)
 - [Ograniczenia](GeneratorPudelek/dokumentacja/OGRANICZENIA.md)
 - [Jak zbudować stację bazową RTK](https://github.com/SQ2KRR/GeneratorAnten/blob/main/QFHStudio/docs/STACJA_BS.md)
 - [Galeria stacji bazowej](grafiki/prototyp/bs/README.md)

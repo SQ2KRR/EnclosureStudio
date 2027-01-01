@@ -1,4 +1,6 @@
-# Zakres i ograniczenia wersji 8.1
+# Zakres i ograniczenia wersji 9.0
+
+**9.0:** komory akumulatora ani gotowych obudów z akumulatorem nie wydrukowano, nie złożono i nie obciążono. Komora działa tylko w zwykłym pudełku i wyklucza uszy do ściany oraz nakładki TPU na naroża. Wzory powierzchni kończą się na obudowie, a boki komory mogą być gładkie albo z rowkami. Program nie liczy prądu ani nagrzewania styków i nie zastępuje bezpiecznika. Gotowe obudowy nie mają narysowanych przewodów. Nie sprawdzono FreeCAD 26.3, Windows ani Flatpaka.
 
 **8.1:** przeciąganie gałek i trzymanie wymiarów sprawdzono w FreeCAD 1.1.3 na Linuksie, w oknie na wirtualnym ekranie, z myszą sterowaną przez program. Gałka luzem stoi czołem w tę samą stronę co gałki na obudowie i nie da się jej obrócić. Gałkę, która siedzi na osi, przeciągniesz tylko w widoku 3D; na planszy służy do tego przycisk **Zdejmij**. Przeciąganie nie działa w widoku **Rozłożona**, bo osie nie są tam na swoich miejscach.
 
