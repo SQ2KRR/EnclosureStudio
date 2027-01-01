@@ -40,7 +40,8 @@ class Gotowe(unittest.TestCase):
     def test_kazda_gotowa_radiostacja_jest_bez_bledow_i_ostrzezen(self):
         for klucz in radio_gotowe.GOTOWE:
             with self.subTest(klucz):
-                self.assertEqual(wazne(konstrukcja.zbuduj(zestaw(klucz))), [])
+                bez_rady = [u for u in wazne(konstrukcja.zbuduj(zestaw(klucz))) if "odcięcie przy ok. 15 V" not in u]      # ta rada towarzyszy każdemu akumulatorowi
+                self.assertEqual(bez_rady, [])
 
     def test_profil_ma_obiecana_wielkosc_i_miesci_sie_na_stole(self):
         for klucz, g in radio_gotowe.GOTOWE.items():
@@ -325,7 +326,7 @@ class NaPanelu(unittest.TestCase):
             p = zestaw(klucz)
             self.assertEqual(p["parametry"]["radio_samouklad"], not g.miejsca, klucz)
             for typ, punkty in g.miejsca.items():
-                self.assertEqual(sum(e["typ"] == typ and pietra.pietro(p, e) == "przod" for e in p["elementy"]), len(punkty), f"{klucz}: {typ}")
+                self.assertEqual(sum(e["typ"] == typ and pietra.pietro(p, e) in pietra.KONCE for e in p["elementy"]), len(punkty), f"{klucz}: {typ}")
 
 
 class Rozlozenie(unittest.TestCase):

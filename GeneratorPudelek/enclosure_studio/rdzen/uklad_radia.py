@@ -6,7 +6,7 @@ z zewnątrz. Program tylko proponuje układ; każdy element można potem przesun
 
 import math
 
-from . import galka, pietra, projekt as pr, radio, uklad_pieter, uklad_rury, walidacja
+from . import akumulator, galka, pietra, projekt as pr, radio, uklad_pieter, uklad_rury, walidacja
 from .konstrukcja import zbuduj
 from .uklad_rury import na_szufladzie, ustaw_w_scianie
 from .umieszczenie import umiesc
@@ -20,6 +20,7 @@ WKRETY = ("wkret_2x10", "wkret_2x6")     # od najmocniejszego; krótszy bierzemy
 MOCOWANIA_PANELU = ("slupki", "dociski", "brak")
 STROJENIE = ("enkoder_optyczny_38",)
 SZER_TYLU = 110.0
+SZER_SKRZYNKI = 75.0         # obok akumulatora zostaje zwykle tyle na złącza
 PANEL_BEZ_USZCZELKI = 5.4
 WENTYLATOR, GLOSNIK = "wentylator", "glosnik_okragly"
 LUZNO_W_RZEDZIE, NAJLUZNIEJ_PIONOWO, NAJLUZNIEJ_POZIOMO = 12.0, 16.0, 45.0
@@ -34,6 +35,8 @@ UDZIALY_SZEROKOSCI = 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3      # próby zwężenia 
 
 def gdzie(definicja):
     """Ścianka, na której element ma sens, albo 1, gdy jego miejsce jest na szufladzie."""
+    if definicja["id"] in akumulator.TYPY:
+        return pietra.PLECY
     if definicja.get("panel_radia"):
         return definicja["panel_radia"]
     if any(z["rodzaj"] == "okno" for z in definicja.get("zlacza", [])):
@@ -46,6 +49,9 @@ def gdzie(definicja):
 
 def przenies(projekt, e, nr):
     """Stawia element na wskazanej ściance albo szufladzie razem z tym, co się przez to zmienia."""
+    if e["typ"] in akumulator.TYPY:
+        akumulator.na_plecy(projekt, e)      # akumulator ma w radiostacji tylko jedno miejsce
+        return
     e["pietro"] = nr
     if nr in pietra.PANELE:
         _na_panel(projekt, e)
@@ -324,7 +330,7 @@ def rozloz_panel(projekt, nr, miejsce=None):
         blok = _przod(projekt, ruchome, miejsce)
     else:
         # Panel i tak ma szerokość przodu, więc złącza mogą stanąć luźno, a palce zmieszczą się między wtykami.
-        przod = max([SZER_TYLU, radio.wybrana_szerokosc_panelu(projekt, nr) - PRZY_BRZEGU] + [2 * max(-q[0], q[2]) for q in (_prostokat(projekt, e) for e in pietra.elementy(projekt, "przod"))])
+        przod = SZER_SKRZYNKI if pietra.z_plecami(projekt) else max([SZER_TYLU, radio.wybrana_szerokosc_panelu(projekt, nr) - PRZY_BRZEGU] + [2 * max(-q[0], q[2]) for q in (_prostokat(projekt, e) for e in pietra.elementy(projekt, "przod"))])
         blok = _Blok.rzedy(projekt, sorted(ruchome, key=_rodzaj_zlacza), miejsce[0] - PRZY_BRZEGU if miejsce else przod, MIEDZY_ZLACZAMI, NAJLUZNIEJ_POZIOMO if miejsce else 0.0)
     blok.ustaw(projekt)
 
@@ -339,7 +345,7 @@ def rozloz(projekt):
         if e["blokady"].get("pozycja") and "pietro" in e:
             continue
         nr = e["pietro"] if e.get("pietro") in pietra.PANELE else gdzie(projekt["definicje"][e["typ"]])
-        if nr in pietra.PANELE:
+        if nr in (*pietra.PANELE, pietra.PLECY):
             przenies(projekt, e, nr)
         else:
             przenies(projekt, e, e["pietro"] if e.get("pietro") not in (*pietra.PANELE, None) else 1)
@@ -384,7 +390,7 @@ def uloz(projekt, plytki=True):
     for nr in pietra.PANELE:
         rozloz_panel(projekt, nr)
     if plytki:
-        rozloz_szuflady(projekt, [e for e in projekt["elementy"] if pietra.pietro(projekt, e) not in pietra.PANELE and not e["blokady"].get("pozycja")])
+        rozloz_szuflady(projekt, [e for e in projekt["elementy"] if pietra.pietro(projekt, e) not in (*pietra.PANELE, pietra.PLECY) and not e["blokady"].get("pozycja")])
     wyrownaj_panele(projekt)
 
 
@@ -410,6 +416,8 @@ def _wymiar_plytki(projekt, e):
 def dostaw(projekt, e, nr, cel=(0.0, 0.0)):
     """Nowy element staje w wolnym miejscu panelu najbliżej punktu `cel` albo za ostatnim na szufladzie."""
     przenies(projekt, e, nr)
+    if e["typ"] in akumulator.TYPY:
+        return
     if nr not in pietra.PANELE:
         uklad_pieter.dostaw(projekt, e)
         return
@@ -501,6 +509,9 @@ def wejdz(projekt):
 
 def wyjdz(projekt):
     """W innych obudowach zostaje jedna pokrywa: przód trafia na nią, a złącza z tyłu na tylną ściankę."""
+    for e in (e for e in projekt["elementy"] if e.get("pietro") == pietra.PLECY):
+        e.pop("pietro")
+        e["blokady"].pop("pozycja", None)
     for e in projekt["elementy"]:
         if e.get("pietro") in pietra.PANELE and e["pietro"] != "przod" and not na_szufladzie(projekt["definicje"][e["typ"]]) and projekt["definicje"][e["typ"]]["zlacza"][0]["rodzaj"] != "glosnik":
             ustaw_w_scianie(e, projekt["definicje"][e["typ"]], "y+")

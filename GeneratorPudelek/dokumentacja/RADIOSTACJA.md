@@ -2,7 +2,7 @@
 
 Obudowa do własnego TRX-a, odbiornika albo wzmacniacza: prostokątny profil z szynami, z przodu ekran i pokrętła, z tyłu anteny i zasilanie, a w środku płytki na szufladach. Takiej obudowy jeszcze nie drukowano. Zacznij od próbników i jednej gałki.
 
-![18 gotowych radiostacji z listy](obrazy/gotowe_radiostacje.webp)
+![Gotowe radiostacje z listy](obrazy/gotowe_radiostacje.webp)
 
 *Modele z programu, nie zdjęcia wydruków.*
 
@@ -17,6 +17,7 @@ Masz już swoje płytki i gałki na planszy? Zaznacz **Zostaw moje elementy, zmi
 
 | Grupa | Co w niej jest |
 |---|---|
+| Płaskie, z akumulatorem z tyłu | Parkside albo DeWalt w tylnym narożu, obok skrzynka na złącza i radiator. Opis: [płaska radiostacja](AKUMULATOR.md#płaska-radiostacja) |
 | Nowoczesna, retro, wojskowa i biurkowa | Niska czarna ze świecącymi łukami, oliwkowa z miernikiem wskazówkowym i rączką na górze, zielona z osłonami i klawiaturą, szeroka niebieska z dwunastoma pokrętłami |
 | Szczelne, ze wzorem na ściankach | Zamiast żeber wzór, taki sam jak na gumie gałek. Uszczelki TPU na panelach, gniazdach i gałkach |
 | Szczelne, z żebrami | Słupy na narożach, żebra i pałąk |

@@ -7,7 +7,7 @@ wymiar i każdy element, a panele układają się same.
 import copy
 from dataclasses import dataclass, field
 
-from . import galka, pietra, powierzchnie, projekt as pr, radiator, uklad_radia, uklad_rury
+from . import akumulator, galka, pietra, powierzchnie, projekt as pr, radiator, uklad_radia, uklad_rury
 from enclosure_studio.jezyk import T
 
 STOL = 256.0                 # bok typowego stołu; większe radiostacje mówią wprost, że się na nim nie zmieszczą
@@ -35,7 +35,11 @@ RETRO = {**ZAOKRAGLONA, "radio_tloczenia": "plus", "radio_tloczenia_szer": 12.0,
 WOJSKOWA = {**SZCZELNA, "radio_raczki": "oslony", "radio_raczki_wysieg": 40.0, "radio_uchwyt": "brak", "barwy": "oliwkowy"}
 NOWOCZESNA = {**ZAOKRAGLONA, "radio_podpora": "skladana", "barwy": "czarny"}
 BIURKOWA = {**PRZEWIEWNA, "radiator": "brak", "naroza": "kolnierz", "zebra": False, "promien": 6.0, "radio_raczki": "brak", "radio_uchwyt": "brak", "radio_boki": "brak", "radio_wentylacja": "tyl_gora", "barwy": "niebieski"}
-GRUPY = {"style": T("Nowoczesna, retro, wojskowa i biurkowa"), "szczelne": T("Szczelne, ze wzorem na ściankach"), "terenowe": T("Szczelne, z żebrami"), "przewiewne": T("Z głośnikiem z przodu i wentylatorami"), "dodatki": T("Do kompletu")}
+PLASKA = {**SZCZELNA, "radio_podpora": "klejone", "radio_raczki": "brak", "radio_uchwyt": "palak", "radio_boki": "m6", "aku_styl": "rowki", "promien": 6.0}
+W_SZCZELINY = {"kratka": "szczeliny"}
+TYL_PLASKIEJ = {"so239_kolnierz": 1, "gniazdo_dc_m11": 1, "radiator_aluminiowy": 1}
+MIEJSCA_Z_TYLU = {"radiator_aluminiowy": ((0.0, 13.0),), "so239_kolnierz": ((-13.0, -20.4),), "gniazdo_dc_m11": ((17.0, -20.4),)}
+GRUPY = {"plaskie": T("Płaskie, z akumulatorem z tyłu"), "style": T("Nowoczesna, retro, wojskowa i biurkowa"), "szczelne": T("Szczelne, ze wzorem na ściankach"), "terenowe": T("Szczelne, z żebrami"), "przewiewne": T("Z głośnikiem z przodu i wentylatorami"), "dodatki": T("Do kompletu")}
 JAK_W_ZESTAWIE, Z_ZEBRAMI = "zestaw", "zebra"
 ZE_WZOREM = tuple(powierzchnie.RADIOWE)
 
@@ -56,9 +60,28 @@ class Gotowa:
     kratka: dict = field(default_factory=dict)        # wygląd otworów przed głośnikiem
     wzor_ust: dict = field(default_factory=dict)      # podziałka i głębokość, gdy mają być inne niż zwykle
     miejsca: dict = field(default_factory=dict)       # {typ: ((x, y), …)} na przednim panelu; bez nich układa program
+    akumulator: tuple = ()                            # (rodzaj, strona), gdy siedzi z tyłu radiostacji
 
 
 GOTOWE = {
+    "plaska": Gotowa(
+        "plaskie", T("Płaska"), T("Głośnik, duża gałka i ekran 2,4 cala w jednym rzędzie. Parkside leży w tylnym narożu, obok radiator i złącza, a z boku pałąk."), (229.0, 97.0, 167.0),
+        {"tft_24_ili9341": 1, "enkoder_optyczny_38": 1, "przycisk_metal_m10": 3, **MIKROFON, "glosnik_okragly": 1, **TYL_PLASKIEJ, **PLYTKI},
+        {"enkoder_optyczny_38": "teren"}, {"glosnik_okragly": "50 mm", "radiator_aluminiowy": "40 × 40 mm"}, PRZOD, {**PLASKA, "barwy": "grafit"}, "uszczelniana", kratka=W_SZCZELINY,
+        miejsca={"glosnik_okragly": ((-70.0, 14.0),), "gniazdo_mikrofonowe_8": ((-84.0, -31.0),), "jack_35_panel": ((-57.0, -31.0),), "enkoder_optyczny_38": ((-9.0, 0.0),), "tft_24_ili9341": ((58.0, 14.0),),
+                 "przycisk_metal_m10": ((34.0, -31.0), (58.0, -31.0), (82.0, -31.0)), **MIEJSCA_Z_TYLU}, akumulator=("pap20b3", "x-")),
+    "plaska_terenowa": Gotowa(
+        "plaskie", T("Płaska terenowa"), T("Oliwkowa, z kostką na ściankach i ekranem 2,42 cala za szybką. Z tyłu Parkside Performance, gniazdo antenowe i radiator."), (229.0, 93.0, 167.0),
+        {"oled_m242_ssd1309": 1, "enkoder_optyczny_38": 1, "potencjometr_9": 2, "przycisk_metal_m10": 2, **MIKROFON, "glosnik_okragly": 1, **TYL_PLASKIEJ, **PLYTKI},
+        {"enkoder_optyczny_38": "traktor", "potencjometr_9": "mala_opona"}, {"glosnik_okragly": "40 mm", "radiator_aluminiowy": "40 × 40 mm"}, PRZOD, {**PLASKA, "barwy": "oliwkowy"}, "uszczelniana", "kostka_terenowa", W_SZCZELINY,
+        miejsca={"glosnik_okragly": ((-74.0, 14.0),), "gniazdo_mikrofonowe_8": ((-85.0, -28.0),), "jack_35_panel": ((-60.0, -28.0),), "enkoder_optyczny_38": ((-16.0, 0.0),), "oled_m242_ssd1309": ((56.0, 13.0),),
+                 "potencjometr_9": ((24.0, -30.0), (50.0, -30.0)), "przycisk_metal_m10": ((73.0, -30.0), (91.0, -30.0)), **MIEJSCA_Z_TYLU}, akumulator=("pap204a1", "x-")),
+    "plaska_zasilacz": Gotowa(
+        "plaskie", T("Płaski zasilacz"), T("Woltomierz, dwa włączniki, bezpiecznik i cztery wyjścia z przodu. Z tyłu DeWalt DCB182 i radiator, w środku przetwornica 5 A."), (229.0, 87.0, 153.0),
+        {"woltomierz_led_48x29": 1, "przelacznik_kolyskowy_okragly_20": 2, "bezpiecznik_5x20": 1, "powerpole_panel": 2, "xt60e_panel": 1, "gniazdo_dc_m11": 1, "kontrolka_led_m8": 2, "radiator_aluminiowy": 1, "xl4015_modul": 1, "lm2596_modul": 1},
+        {}, {"radiator_aluminiowy": "50 × 50 mm"}, {t: "przod" for t in ("bezpiecznik_5x20", "powerpole_panel", "xt60e_panel", "gniazdo_dc_m11")}, {**PLASKA, "barwy": "czarny"}, "uszczelniana",
+        miejsca={"woltomierz_led_48x29": ((-68.0, 16.0),), "kontrolka_led_m8": ((-26.0, 16.0), (-6.0, 16.0)), "przelacznik_kolyskowy_okragly_20": ((28.0, 16.0), (62.0, 16.0)), "bezpiecznik_5x20": ((92.0, 16.0),),
+                 "xt60e_panel": ((-72.0, -20.0),), "powerpole_panel": ((-24.0, -20.0), (24.0, -20.0)), "gniazdo_dc_m11": ((72.0, -20.0),)}, akumulator=("dcb182", "x-")),
     "nowoczesna": Gotowa(
         "style", T("Nowoczesna"), T("Niska, czarna i zaokrąglona. Duża gałka między świecącymi łukami, a po bokach ogumione pokrętła na diody 3 mm."), (229.0, 114.0, 170.0),
         {"tft_28_ili9341": 1, "enkoder_optyczny_38": 1, "potencjometr_9": 3, "enkoder_ec11": 1, "przycisk_metal_m8": 9, "glosnik_okragly": 1, **MIKROFON, **TYL, **PLYTKI},
@@ -152,14 +175,20 @@ def zastosuj(projekt, klucz, biblioteka, wyposazenie=True, scianki=JAK_W_ZESTAWI
     p.update({k: v for k, v in pr.PARAMETRY.items() if k.startswith(("radio_", "radiator"))})
     p.update({**g.parametry, **dict(zip(("radio_szer", "radio_wys", "radio_gl"), g.wielkosc))})
     projekt["faktury"], projekt["trzymane"] = {}, {}
+    if akumulator.element(projekt):
+        akumulator.przygotuj_obudowe(p)
     if wyposazenie:
         _wyposaz(projekt, g, biblioteka)
     if pietra.radiowa(projekt):
         uklad_radia.rozloz(projekt)
     else:
         uklad_rury.ustaw_ksztalt(projekt, "radiowa")
+    if g.akumulator:
+        akumulator.zaloz(projekt, biblioteka, *g.akumulator)
     if wyposazenie:
         _dopasuj(projekt, g)
+    elif g.akumulator:
+        uklad_radia.uloz(projekt)
     if g.wzor != powierzchnie.GLADKA:
         powierzchnie.przypisz(projekt, g.wzor, ZE_WZOREM)
         for f in projekt["faktury"].values():
@@ -217,7 +246,7 @@ def _rozstaw(projekt, miejsca):
     for typ, punkty in miejsca.items():
         for e, (x, y) in zip([e for e in projekt["elementy"] if e["typ"] == typ], punkty):
             uklad_radia.postaw(projekt, e, x, y)
-    uklad_radia.rozloz_szuflady(projekt, [e for e in projekt["elementy"] if pietra.pietro(projekt, e) not in pietra.PANELE])
+    uklad_radia.rozloz_szuflady(projekt, [e for e in projekt["elementy"] if pietra.pietro(projekt, e) not in (*pietra.PANELE, pietra.PLECY)])
     projekt["parametry"]["radio_samouklad"] = False
 
 

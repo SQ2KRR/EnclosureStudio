@@ -16,6 +16,11 @@ KSZTALTY = ("szufladowa", "radiowa")       # obudowy złożone z kilku pudełek,
 KONCE = {"przod": T("Przód"), "tyl": T("Tył")}
 BOKI = {"gora": T("Góra"), "dol": T("Spód"), "lewo": T("Lewy bok"), "prawo": T("Prawy bok")}
 PANELE = {**KONCE, **BOKI}
+PLECY = "plecy"              # akumulator na tylnej ścianie radiostacji; to nie jest ścianka, którą się edytuje
+SCIANA_TYLU, DNO_SKRZYNKI = 3.6, 3.0
+# Skrzynka obok akumulatora nie ma szuflad, więc śruby panelu chowają się w niej, a z zewnątrz zostaje równa ścianka.
+SKRZYNKA_TYLNA = {"polozenie_srub": "wewnatrz", "naroza": "okragle", "zebra": False, "radiator": "brak", "dno": DNO_SKRZYNKI, "styk_pokrywy": "wpust", "podkladki_pod_lbami": True}
+PANEL_SKRZYNKI = 3.4         # grubszego panelu śruba M3×10 nie chwyciłaby w słupku wystarczająco głęboko
 KATY_PRZODU = {"y-": 0, "x+": 90, "y+": 180, "x-": 270}
 LOKALNE = {"x-": (-1, 0, 0), "x+": (1, 0, 0), "y-": (0, -1, 0), "y+": (0, 1, 0)}
 # Szuflada to pudełko otwarte od góry. Wszystko, co opisuje pokrywę i wygląd zwykłej obudowy, należy w szafce do jej korpusu.
@@ -58,6 +63,8 @@ def ile(projekt):
 def pietro(projekt, e):
     """Numer piętra elementu. Po zmniejszeniu liczby pięter element zjeżdża na najwyższe, a po zwiększeniu wraca na swoje."""
     nr = e.get("pietro", 1)
+    if nr == PLECY:
+        return nr if radiowa(projekt) else 1
     if nr in PANELE:
         return nr if radiowa(projekt) else 1
     return min(max(int(nr), 1), ile(projekt))
@@ -65,6 +72,11 @@ def pietro(projekt, e):
 
 def elementy(projekt, nr):
     return [e for e in projekt["elementy"] if pietro(projekt, e) == nr]
+
+
+def z_plecami(projekt):
+    """Czy radiostacja ma z tyłu akumulator, a obok niego skrzynkę."""
+    return radiowa(projekt) and any(e.get("pietro") == PLECY for e in projekt["elementy"])
 
 
 # ------------------------------------------------------------------ ustawienia piętra
@@ -130,10 +142,22 @@ def parametry(projekt, nr):
     """Parametry pudełka, którym jest szuflada. Wspólna pokrywa ma jedną grubość, więc decyduje najgrubsza potrzebna."""
     p, radio = projekt["parametry"], radiowa(projekt)
     if nr in PANELE:
-        return _panel(p, nr)
+        q = _panel(p, nr)
+        return skrzynka_tylna(q) if nr == "tyl" and z_plecami(projekt) else q
+    if nr == PLECY:
+        return {**p, "dno": SCIANA_TYLU}
     wspolna = p["szafka_czola"] == "wspolna" and not radio
     sciana = max(ustawienie(projekt, n, "pietro_scianka") for n in (range(1, ile(projekt) + 1) if wspolna else (nr,)))
     return {**p, **BEZ_POKRYWY, "sciana": sciana, "dno": ustawienie(projekt, nr, "pietro_dno_gr"), **(PLASKI_PRZOD if wspolna else {})}
+
+
+def skrzynka_tylna(q):
+    """Ścianka skrzynki ma od razu grubość brzegu z uszczelką, bo kołnierz wystawałby poza akumulator."""
+    from . import styk      # styk zna parametry pudełka, a pietra tylko je rozdziela
+    q = {**q, **SKRZYNKA_TYLNA, "pokrywa": min(q["pokrywa"], PANEL_SKRZYNKI)}
+    if q["uszczelnienie"]:
+        q["rozstaw_srub"] = min(q["rozstaw_srub"], 32.0)      # cienki panel ugina się nad uszczelką
+    return {**q, "sciana": styk.pas(q)}
 
 
 def naroze(p):

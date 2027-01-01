@@ -272,7 +272,9 @@ class PanelElementu(QtWidgets.QWidget):
         self._wariant(e, d)
         self._napiecie(e, d)
         self._polozenie(e)
-        if any(z["rodzaj"] in ("sterowanie", gniazdo_anteny.RODZAJ) for z in d.get("zlacza", [])):
+        if pietra.pietro(self.sesja.projekt, e) == pietra.PLECY:
+            pass      # akumulator nie ma ani innego miejsca, ani złącza do ustawienia
+        elif any(z["rodzaj"] in ("sterowanie", gniazdo_anteny.RODZAJ) for z in d.get("zlacza", [])):
             self._sterowanie(e)
         else:
             if any(z.get("panelowe") and z["rodzaj"] != "dlawik" for z in d.get("zlacza", [])):
@@ -331,9 +333,9 @@ class PanelElementu(QtWidgets.QWidget):
         if not d.get("warianty"):
             return
         nazwa, biezacy = d.get("warianty_nazwa", T("Rozmiar")), bib.wariant(d, e)
-        lista = Lista({w["nazwa"]: w["nazwa"] for w in d["warianty"]}, biezacy["nazwa"])
+        lista = Lista({w["nazwa"]: w["nazwa"] for w in d["warianty"]}, biezacy["nazwa"], podp("element_wariant"))
         lista.wybrano.connect(lambda n: self.sesja.zmien(lambda p: pr.ustaw_wariant(p, e["id"], n)))
-        self.tresc.addLayout(wiersz(nazwa, lista, nazwa.lower()))
+        self.tresc.addLayout(wiersz(nazwa, lista, "element_wariant"))
         if biezacy.get("ochrona") is False:
             ochrona = QtWidgets.QCheckBox(T("Mam osobną płytkę ochronną"))
             dymek(ochrona, podp("osobna_ochrona"))
@@ -358,6 +360,10 @@ class PanelElementu(QtWidgets.QWidget):
 
     def _polozenie(self, e):
         s = Sekcja(T("Położenie"))
+        if pietra.pietro(self.sesja.projekt, e) == pietra.PLECY:
+            s.dodaj(etykieta(T("Akumulator ma w radiostacji stałe miejsce w tylnym narożu. Stronę zmienisz w ustawieniach obudowy, w kroku „Akumulator z tyłu”."), "trzeci", True))
+            self.tresc.addWidget(s)
+            return
         if self.sesja.pietrowa:
             s.dodaj(wybor_pietra(self.sesja, pietra.pietro(self.sesja.projekt, e)))
         opis_z = T("Od panelu") if pietra.pietro(self.sesja.projekt, e) in pietra.PANELE and self.sesja.radiowa else T("Od szuflady") if self.sesja.rurowa else T("Od pokrywy") if e["montaz"] == "pokrywa" else T("Od dna")

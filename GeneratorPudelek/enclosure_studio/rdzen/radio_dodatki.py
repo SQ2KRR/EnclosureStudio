@@ -8,7 +8,7 @@ podpór, a w środku zostaje wolna droga dla szuflad.
 import math
 from dataclasses import dataclass
 
-from . import kratka, radiator, radio_tloczenia, sterowanie, wkrety
+from . import kratka, radiator, radio_plecy, radio_tloczenia, sterowanie, wkrety
 from .ksztalty import DODAJ, OTWOR, TLOCZENIE, pryzmat, pudlo, walec
 from .pancerz import ZATOPIENIE
 from .przestrzen import SWIAT, Uklad
@@ -103,7 +103,7 @@ def przerwa_w_slupach(plan, wym):
     """(od, do) wzdłuż profilu, gdzie na spodzie nie ma słupów śrub: tam składa się podpórka. None, gdy słupy biegną przez całą długość."""
     if plan.p["radio_podpora"] != "skladana":
         return None
-    dlugosci = {nr: wym.panele[nr].plan.polaczenie_pokrywy.glebokosc + ZA_SRUBA for nr in ("przod", "tyl") if wym.panele[nr].plan.polaczenie_pokrywy}
+    dlugosci = {nr: wym.panele[nr].plan.polaczenie_pokrywy.glebokosc + ZA_SRUBA for nr in wym.konce if wym.panele[nr].plan.polaczenie_pokrywy}
     od, do = dlugosci.get("przod", 0.0), wym.dl - dlugosci.get("tyl", 0.0)
     return (od, do) if do - od > 10.0 else None
 
@@ -164,6 +164,8 @@ def wysokosc_nozek(plan, wym):
 
 def miejsca_nozek(plan, wym, od_konca=OD_KONCA):
     x0, y0 = min(OD_BOKU, wym.w / 4), min(od_konca, wym.dl / 3)
+    if wym.plecy:
+        return [(x0, y0), (wym.w - x0, y0)]      # tylna para stoi pod komorą i skrzynką
     return [(x, y) for x in (x0, wym.w - x0) for y in (y0, wym.dl - y0)]
 
 
@@ -197,6 +199,12 @@ def _gniazda_klejone(plan, wym, p):
     for x, y in miejsca_nozek(plan, wym, max(OD_KONCA, r + wys + 3.5)):
         _wystep_spodu(plan, wym, x, y, r + 1.6, wys)
         plan.ksztalty.append(walec("korpus", OTWOR, x, -y, r + 0.3, wym.scianka + wys - 0.8, wym.scianka + wys + 1.0, SPOD, T("gniazdo nóżki")))
+    if not wym.plecy:
+        return
+    for czesc, x, y in radio_plecy.miejsca_nozek(wym, r + 1.6 + wys):
+        # Stożek zamiast skosu: komorę drukuje się na boku, a skrzynkę na dnie, więc brzeg ma być łagodny z każdej strony.
+        plan.ksztalty += [walec(czesc, DODAJ, x, -y, r + 1.6, wym.scianka + wys, wym.scianka - ZATOPIENIE, SPOD, WYSTEP, rozszerzenie=wys + ZATOPIENIE),
+                          walec(czesc, OTWOR, x, -y, r + 0.3, wym.scianka + wys - 0.8, wym.scianka + wys + 1.0, SPOD, T("gniazdo nóżki"))]
 
 
 @dataclass(frozen=True)
@@ -309,9 +317,10 @@ def _szczeliny_tylu(plan, wym, b, dl, krok):
     panel, brzeg = wym.panele["tyl"], 14.0
     lico, gruba = panel.plan.wnetrze.h + panel.plan.p["pokrywa"], panel.plan.p["pokrywa"] + 1.0
     wolne = _wolne_od_przeszkod(plan, wym, "tyl")
+    od, do = wym.plecy.skrzynka if wym.plecy else (0.0, wym.w)
     for z in _rownomiernie(brzeg + dl / 2, wym.h - brzeg - dl / 2, dl + 5.0):
         plan.ksztalty += [pudlo("pokrywa_tyl", OTWOR, x - b, y - dl / 2, x + b, y + dl / 2, lico - gruba, lico + 1.0, panel.uklad, T("szczelina"), r=b * 0.98)
-                          for q in _rownomiernie(brzeg, wym.w - brzeg, krok) if wolne(q - b, z - dl / 2, q + b, z + dl / 2)
+                          for q in _rownomiernie(od + brzeg, do - brzeg, krok) if wolne(q - b, z - dl / 2, q + b, z + dl / 2)
                           for x, y, _ in (panel.uklad.odwrotnie((q, wym.dl, z)),)]
 
 

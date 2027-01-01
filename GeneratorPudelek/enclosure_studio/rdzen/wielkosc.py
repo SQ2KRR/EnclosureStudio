@@ -40,8 +40,8 @@ def zmierz(plan):
     if not wym.radio:
         x0, x1 = wym.obrys_x
         return {"szafka_szer": x1 - x0, "szafka_gl": wym.yz + wym.czola}
-    obrysy = [wym.panele[nr].plan.obrys_zewnetrzny for nr in pietra.KONCE]
-    return {"radio_szer": max(q[2] - q[0] for q in obrysy), "radio_gl": wym.dl + wym.p["radio_panel_przod"] + wym.p["radio_panel_tyl"], "radio_wys": max(q[3] - q[1] for q in obrysy)}
+    obrysy = [wym.panele[nr].plan.obrys_zewnetrzny for nr in wym.konce]
+    return {"radio_szer": max(q[2] - q[0] for q in obrysy), "radio_gl": wym.yz + wym.p["radio_panel_przod"], "radio_wys": max(q[3] - q[1] for q in obrysy)}
 
 
 def trzymany(projekt, nazwa):

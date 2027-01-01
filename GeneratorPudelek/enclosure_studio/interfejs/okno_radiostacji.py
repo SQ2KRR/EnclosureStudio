@@ -12,6 +12,11 @@ TLO_ZDJECIA = "#98A1AD"      # w ciemnym wyglądzie; na jasnym kafelku obudowy w
 KOLUMNY = 4
 
 
+def zdjecie_radia(klucz, styl, rozmiar=OBRAZ):
+    obraz = obrazek("radiostacje", klucz, *rozmiar)
+    return obraz if styl.nazwa == "jasny" else na_tle(obraz, TLO_ZDJECIA)
+
+
 class OknoRadiostacji(QtWidgets.QDialog):
     def __init__(self, sesja, styl, rodzic):
         super().__init__(rodzic)
@@ -22,7 +27,7 @@ class OknoRadiostacji(QtWidgets.QDialog):
         t = pion(etykieta(T("Wybierz wielkość i styl. Na planszy zmienisz potem każdy element, gałkę i wymiar."), "drugi", True), odstep=8)
         for grupa, nazwa in radio_gotowe.GRUPY.items():
             t.addWidget(etykieta(nazwa, "tytul"))
-            g = self.galerie[grupa] = Galeria({k: (self._zdjecie(k, styl), q.nazwa, q.opis, self._dopisek(k, q)) for k, q in radio_gotowe.GOTOWE.items() if q.grupa == grupa}, KOLUMNY)
+            g = self.galerie[grupa] = Galeria({k: (zdjecie_radia(k, styl), q.nazwa, q.opis, self._dopisek(k, q)) for k, q in radio_gotowe.GOTOWE.items() if q.grupa == grupa}, KOLUMNY)
             g.wybrano.connect(lambda k, n=grupa: self._wybrano(n, k))
             g.zatwierdzono.connect(lambda _: self.accept())
             t.addWidget(g)
@@ -38,11 +43,6 @@ class OknoRadiostacji(QtWidgets.QDialog):
         self.otworz.setEnabled(False)
         self.setLayout(pion(przewijana(t), self.opis, poziom(self.zostaw, self.scianki, None, guzik(T("Anuluj"), self.reject, podpowiedz=podp("anuluj")), self.otworz), odstep=10, margines=14))
         self.layout().setStretch(0, 1)
-
-    @staticmethod
-    def _zdjecie(klucz, styl):
-        obraz = obrazek("radiostacje", klucz, *OBRAZ)
-        return obraz if styl.nazwa == "jasny" else na_tle(obraz, TLO_ZDJECIA)
 
     @staticmethod
     def _dopisek(klucz, q):

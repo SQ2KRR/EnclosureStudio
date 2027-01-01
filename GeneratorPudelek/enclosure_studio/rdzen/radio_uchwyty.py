@@ -111,9 +111,9 @@ def otwory_bokow(plan, wym):
     z = min(max(p["radio_boki_wys"] - wym.scianka if p["radio_boki_wys"] else wym.h / 2, r), wym.h - r)
     srodek = p["radio_boki_od_przodu"] - wym.czola if p["radio_boki_od_przodu"] else wym.dl / 2
     if p["radio_uchwyt"] == "palak":
-        # Pałąk obraca się na jednej osi. Bliżej przodu ma krótszą drogę wokół gałek, ale nadal łapie radiostację blisko środka ciężkości.
+        # Pałąk obraca się na jednej osi. Z akumulatorem z tyłu środek ciężkości leży głębiej, więc oś też. Bez niego bliżej przodu ma krótszą drogę wokół gałek, ale nadal łapie radiostację blisko środka ciężkości.
         od_konca = r + wysokosc_wystepu(plan, wym) + 3.5
-        return [(srodek if p["radio_boki_od_przodu"] else max(0.42 * wym.dl, min(od_konca, wym.dl / 2)), z)]
+        return [(srodek if p["radio_boki_od_przodu"] else max(0.42 * wym.dl, min(od_konca, wym.dl / 2)) if not wym.plecy else max(wym.dl - od_konca, wym.dl / 2), z)]
     if p["radio_boki_ile"] == 1:
         return [(srodek, z)]
     return [(srodek - p["radio_boki_rozstaw"] / 2, z), (srodek + p["radio_boki_rozstaw"] / 2, z)]
@@ -233,7 +233,7 @@ def _na_drodze(plan, y_osi):
 
 def _podstawka(plan, wym, q):
     """(kąt ramion, uniesienie przodu): jedno z ustawień co 15°, które daje kąt najbliższy zadanemu."""
-    stopa = wym.dl - 16.0, -wym.scianka - (wysokosc_nozek(plan, wym) if plan.p["radio_podpora"] in ("skladana", "nozki") else max(-wym.scianka - dol(plan), 0.0))
+    stopa = wym.yz - 16.0 if wym.plecy else wym.dl - 16.0, -wym.scianka - (wysokosc_nozek(plan, wym) if plan.p["radio_podpora"] in ("skladana", "nozki") else max(-wym.scianka - dol(plan), 0.0))
     wynik = []
     for k in range(1, 6):
         kat = 360.0 / ZEBY * k

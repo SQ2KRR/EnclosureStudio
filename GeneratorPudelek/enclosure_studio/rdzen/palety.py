@@ -38,6 +38,6 @@ def nazwy():
 
 def barwa(klucz, paleta=ZWYKLA, inna="pokrywa"):
     """Barwa rodzaju części w wybranym zestawie; nieznana część wygląda jak pokrywa."""
-    klucz = "korpus" if klucz == "komora_aku" else klucz      # komora przedłuża ścianki obudowy, więc ma ich barwę
+    klucz = "korpus" if klucz in ("komora_aku", "skrzynka_tylna") else klucz      # komora przedłuża ścianki obudowy, więc ma ich barwę
     rodzaj = max((k for k in BARWY if klucz.startswith(k)), key=len, default=inna)
     return PALETY.get(paleta, PALETY[ZWYKLA])[1].get(rodzaj, BARWY[rodzaj])

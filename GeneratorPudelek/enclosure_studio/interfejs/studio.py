@@ -406,7 +406,7 @@ class Studio(QtCore.QObject):
     def gotowe_akumulatory(self):
         okno = OknoAkumulatorow(self.sesja, self.styl, self.panel)
         if okno.exec() and okno.wybrana:
-            self.wstaw_z_akumulatorem(okno.wybrana)
+            (self.wstaw_radiostacje if okno.radiostacja else self.wstaw_z_akumulatorem)(okno.wybrana)
 
     def wstaw_z_akumulatorem(self, klucz):
         self._zacznij(aku_gotowe.nowa(klucz, self.sesja.biblioteka, self.sesja.nowy_projekt()))

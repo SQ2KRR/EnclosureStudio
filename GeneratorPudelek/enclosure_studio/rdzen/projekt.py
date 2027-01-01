@@ -22,7 +22,8 @@ FORMAT = "EnclosureStudio"
 # 11: radiostacja z panelami i drukowane gałki z generatora; starsza wersja nie zna ani jednego, ani drugiego.
 # 12: bieżniki opon i panele radiostacji, które układają się same; starsza wersja narysowałaby inną gałkę.
 # 13: komora akumulatora pod dnem; starsza wersja zbudowałaby samo pudełko bez niej.
-SCHEMAT = 13
+# 14: akumulator w tylnym narożu radiostacji; starsza wersja nie zna takiego miejsca.
+SCHEMAT = 14
 
 PARAMETRY = {
     "ksztalt": "prostokatna", "rura_wnetrze": "szuflada", "rura_sr": 0.0, "rura_dl": 0.0, "rura_sciana": 3.0,

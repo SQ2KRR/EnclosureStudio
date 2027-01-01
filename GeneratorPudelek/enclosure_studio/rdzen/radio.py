@@ -12,9 +12,10 @@ z do góry; zero leży w lewym dolnym narożu wnętrza.
 import dataclasses
 from dataclasses import dataclass, field
 
-from . import pietra, radio_dodatki, radio_tloczenia, radio_uchwyty, szuflada, wyprowadzenia
+from . import pietra, radio_dodatki, radio_plecy, radio_tloczenia, radio_uchwyty, szuflada, wyprowadzenia
 from .konstrukcja import ustal_wnetrze, zbuduj as zbuduj_pudelko
 from .ksztalty import DODAJ, OTWOR, pudlo
+from .mocowania import Mocowanie
 from .przestrzen import BOCZNE, SWIAT, Uklad, sciana_dla_osi
 from .szafka import PlanSzafki
 from .umieszczenie import Umieszczony
@@ -55,6 +56,7 @@ class Wymiary:
     panele: dict = field(default_factory=dict)       # nazwa → Panel
     pietra: list = field(default_factory=list)
     sruby: list = field(default_factory=list)
+    plecy: object = None        # akumulator ze skrzynką za pełną tylną ścianą
 
     wspolna, wpuszczane, przez_dna, boki_przewodow, radio = True, False, False, (), True
 
@@ -88,7 +90,7 @@ class Wymiary:
     @property
     def r_wew(self):
         """Promień wewnętrznych naroży profilu."""
-        return max((self.panele[nr].plan.r_wew for nr in pietra.KONCE if nr in self.panele), default=0.0)
+        return max((self.panele[nr].plan.r_wew for nr in self.konce if nr in self.panele), default=0.0)
 
     @property
     def wnetrze_x(self):
@@ -108,7 +110,16 @@ class Wymiary:
 
     @property
     def yz(self):
-        return self.dl + self.p["radio_panel_tyl"]
+        return radio_plecy.tyl(self) if self.plecy else self.dl + self.p["radio_panel_tyl"]
+
+    @property
+    def gr_tylu(self):
+        return radio_plecy.gr_panelu(self.p) if self.plecy else self.p["radio_panel_tyl"]
+
+    @property
+    def konce(self):
+        """Ścianki, którymi naprawdę kończy się profil; za pełną tylną ścianą panel tylny należy już do skrzynki."""
+        return ("przod",) if self.plecy else tuple(pietra.KONCE)
 
     def szyb(self, _):
         return 0.0
@@ -159,7 +170,7 @@ class PlanRadia(PlanSzafki):
 def na_wylot(plan, nr, k):
     """Czy wycięcie przechodzi przez cały panel; zagłębienia łbów i rowki uszczelek zostają pełne."""
     b, wym = k.bryla(), plan.szafka
-    od, do = (-wym.czola, 0.0) if nr == "przod" else (wym.dl, wym.dl + wym.p["radio_panel_tyl"])
+    od, do = (-wym.czola, 0.0) if nr == "przod" else (wym.yz - wym.gr_tylu, wym.yz)
     return b.dol[1] < od + 0.3 and b.gora[1] > do - 0.3
 
 
@@ -175,10 +186,12 @@ def zbuduj(projekt):
     plan.projekt = {**projekt, "przewody": _przewody(plan)}
     _skorupa(plan, wym)
     poczatek = len(plan.ksztalty)
+    if wym.plecy:
+        _wstaw_akumulator(plan, wym)
     _szyny(plan, wym)
     _zlacza_szuflad(plan, wym)
     radio_uchwyty.boki(plan, wym)
-    radio_tloczenia.zbuduj(plan, wym, lambda nr: _pas_konca(wym.panele[nr].plan))
+    radio_tloczenia.zbuduj(plan, wym, lambda nr: _pas_konca(wym.panele[nr].plan) if nr in wym.konce else 1.0)
     radio_dodatki.pola_na_czola(plan, wym)
     radio_dodatki.zbuduj(plan, wym)
     radio_uchwyty.zbuduj(plan, wym)
@@ -192,6 +205,7 @@ def zbuduj(projekt):
 def _wielkosc(projekt, wym):
     """Najpierw każda ścianka i szuflada osobno, potem wszystkie jeszcze raz we wspólnym profilu."""
     p, s = projekt["parametry"], projekt["parametry"]["sciana"]
+    plecy = wym.plecy = radio_plecy.policz(projekt)
     naturalne = {nr: _naturalny(projekt, nr) for nr in pietra.PANELE}
     glebokosc = {nr: w.h if w else 0.0 for nr, w in naturalne.items()}
     wym.lewo, wym.prawo = glebokosc["lewo"], glebokosc["prawo"]
@@ -200,19 +214,20 @@ def _wielkosc(projekt, wym):
     wym.szer = max(d[0] for d in szuflady.values())
     obok = wym.szer + 2 * (wym.luz + wym.skrzydlo) + wym.lewo + wym.prawo
     # Szyny dochodzą do samych paneli, więc elementy panelu muszą się zmieścić między nimi.
-    wym.w = max(obok, *(szer(naturalne[nr]) + 2 * _z_boku_panelu(p, wym, nr) for nr in pietra.KONCE if naturalne[nr]), *(szer(naturalne[nr]) for nr in ("gora", "dol")), NAJMNIEJSZE[0], p["radio_szer"] - 2 * s)
+    wym.w = max(obok, *(szer(naturalne[nr]) + 2 * _z_boku_panelu(p, wym, nr) for nr in wym.konce if naturalne[nr]), *(szer(naturalne[nr]) for nr in ("gora", "dol")), NAJMNIEJSZE[0], p["radio_szer"] - 2 * s,
+                radio_plecy.zajete_na_szerokosc(plecy) + max(szer(naturalne["tyl"]) + 2 * (plecy.scianka - s), radio_plecy.NAJWEZSZA_SKRZYNKA - 2 * s) if plecy else 0.0)
     wym.szer += wym.w - obok
     wym.x_szuflad = wym.lewo + wym.skrzydlo + wym.luz
     wym.spod = glebokosc["dol"]
     pionowo = _pietra_w_pionie(projekt, wym, szuflady)
-    wym.h = max(pionowo + glebokosc["gora"], *(wys(naturalne[nr]) for nr in ("przod", "tyl", "lewo", "prawo")), NAJMNIEJSZE[1], p["radio_wys"] - 2 * s)
-    for nr in pietra.KONCE:
+    wym.h = max(pionowo + glebokosc["gora"], *(wys(naturalne[nr]) for nr in ("przod", "tyl", "lewo", "prawo")), NAJMNIEJSZE[1], p["radio_wys"] - 2 * s, plecy.wysokosc - 2 * s if plecy else 0.0)
+    for nr in wym.konce:
         wym.panele[nr] = _panel(projekt, wym, nr, glebokosc[nr], min_dx=wym.w + 2 * s, min_dy=wym.h + 2 * s)
     od_przodu = {q.nr: _za_panelem(wym, "przod", q) for q in wym.pietra}
     od_tylu = {q.nr: _za_panelem(wym, "tyl", q) for q in wym.pietra}
     potrzeba = max(od_przodu[nr] + szuflady[nr][1] + od_tylu[nr] for nr in szuflady) + 2 * LUZ_KONCOW
-    wym.dl = max(potrzeba, sum(wym.panele[nr].plan.wnetrze.h for nr in pietra.KONCE), *(_z_pasami_koncow(wym, miara(naturalne[nr])) for nr, miara in (("lewo", szer), ("prawo", szer), ("gora", wys), ("dol", wys)) if naturalne[nr]),
-                 NAJMNIEJSZE[2], p["radio_gl"] - p["radio_panel_przod"] - p["radio_panel_tyl"])
+    wym.dl = max(potrzeba, sum(wym.panele[nr].plan.wnetrze.h for nr in wym.konce), *(_z_pasami_koncow(wym, miara(naturalne[nr])) for nr, miara in (("lewo", szer), ("prawo", szer), ("gora", wys), ("dol", wys)) if naturalne[nr]),
+                 NAJMNIEJSZE[2], p["radio_gl"] - p["radio_panel_przod"] - (radio_plecy.SCIANA_TYLU + plecy.glebokosc if plecy else p["radio_panel_tyl"]))
     _scianki(projekt, wym, glebokosc)
     ciasno = _wchodza_na_siebie(wym)
     if ciasno:
@@ -235,13 +250,17 @@ def wybrana_szerokosc_panelu(projekt, nr):
 def miejsce_na_panelach(projekt):
     """{ścianka: (szerokość, wysokość)} na elementy, bez pasów z szynami i rączkami."""
     wym = zbuduj(projekt).szafka
+    konce = {nr: (wym.w - 2 * _z_boku_panelu(projekt["parametry"], wym, nr), wym.h) for nr in wym.konce}
+    if wym.plecy:
+        x0, x1 = wym.plecy.skrzynka
+        konce["tyl"] = x1 - x0 - 2 * wym.plecy.scianka, wym.h - 2 * (wym.plecy.scianka - wym.scianka)
     boki = {"gora": (wym.w, wym.dl), "dol": (wym.w, wym.dl), "lewo": (wym.dl, wym.h), "prawo": (wym.dl, wym.h)}
-    return {**{nr: (wym.w - 2 * _z_boku_panelu(projekt["parametry"], wym, nr), wym.h) for nr in pietra.KONCE}, **boki}
+    return {**konce, **boki}
 
 
 def _z_pasami_koncow(wym, dlugosc):
     """Przy panelach profil ma kołnierz uszczelki i uszy śrub. Głośnik albo pokrętło na boku staje między nimi, bo inaczej wycinałoby w nich dziury."""
-    return dlugosc + 2 * max(_pas_konca(wym.panele[nr].plan) for nr in pietra.KONCE)
+    return dlugosc + 2 * max(_pas_konca(wym.panele[nr].plan) for nr in wym.konce)
 
 
 def kolnierz(plan):
@@ -265,7 +284,7 @@ def _scianki(projekt, wym, glebokosc):
 
 def _wchodza_na_siebie(wym):
     """O ile głośnik albo wentylator na boku zachodzi wzdłuż radiostacji na elementy przodu i tyłu."""
-    konce = {nr: _bryly_swiata(wym.panele[nr]) for nr in pietra.KONCE}
+    konce = {nr: _bryly_swiata(wym.panele[nr]) for nr in wym.konce}
     najwiecej = 0.0
     for nr in pietra.BOKI:
         for a in _bryly_swiata(wym.panele[nr]):
@@ -334,19 +353,30 @@ def _na_glebokosc(surowy, h):
 
 def _ustaw(wym, nr, plan):
     w = plan.wnetrze
+    if nr == "tyl" and wym.plecy:
+        return Panel(nr, plan, radio_plecy.uklad_panelu(wym, w))
     poczatek = {"przod": (0.0, 0.0, 0.0), "tyl": (wym.w, wym.dl, 0.0), "gora": (0.0, 0.0, wym.h), "dol": (0.0, wym.dl, 0.0), "lewo": (0.0, wym.dl, 0.0), "prawo": (wym.w, 0.0, 0.0)}[nr]
     return Panel(nr, plan, Uklad(OBROTY[nr], poczatek).zloz(Uklad(przesuniecie=(-w.x0, -w.y0, -w.h))))
 
 
 def _dopasuj_konce(projekt, wym):
     """Dwa pudełka mają razem wypełnić całą długość profilu: tylne zostaje najpłytsze, a przednie sięga do niego."""
-    s, tyl = wym.scianka, wym.panele["tyl"]
+    s = wym.scianka
+    if wym.plecy:
+        radio_plecy.ustaw(wym.plecy, wym)
+        x0, x1 = wym.plecy.skrzynka
+        wym.panele["tyl"] = _panel(projekt, wym, "tyl", radio_plecy.glebokosc_skrzynki(wym.plecy, wym.p), min_dx=x1 - x0, min_dy=wym.h + 2 * s)
+        wym.panele["przod"] = _panel(projekt, wym, "przod", wym.dl, min_dx=wym.w + 2 * s, min_dy=wym.h + 2 * s)
+        return
+    tyl = wym.panele["tyl"]
     wym.panele["tyl"] = _ustaw(wym, "tyl", tyl.plan)
     wym.panele["przod"] = _panel(projekt, wym, "przod", wym.dl - tyl.plan.wnetrze.h, min_dx=wym.w + 2 * s, min_dy=wym.h + 2 * s)
 
 
 def _za_panelem(wym, nr, q):
     """Ile miejsca przed szufladą zajmują elementy panelu na jej wysokości."""
+    if nr == "tyl" and wym.plecy:
+        return radio_plecy.ZAPAS_ZA_SCIANA
     panel, najdalej = wym.panele[nr], 0.0
     for u in panel.elementy.values():
         for b in u.wewnetrzne():
@@ -404,12 +434,31 @@ def _wstaw_panel(plan, panel):
     plan.umieszczone.update({i: w_ukladzie(u, v) for i, u in panel.elementy.items()})
     plan.mocowania.update(panel.plan.mocowania)
     for k in panel.plan.ksztalty:
-        czesc = czesc_panelu(panel.nazwa, k.czesc)
+        czesc = radio_plecy.SKRZYNKA if plan.szafka.plecy and panel.nazwa == "tyl" and k.czesc == "korpus" else czesc_panelu(panel.nazwa, k.czesc)
         if czesc and not radio_dodatki.pominac(plan, panel, k):
             plan.ksztalty.append(dataclasses.replace(k, czesc=czesc, uklad=v.zloz(k.uklad)))
     sruby = [panel.plan.polaczenie_pokrywy.wkret] * len(panel.plan.sruby) if panel.plan.polaczenie_pokrywy else []
     plan.szafka.sruby += sruby
     plan.wkrety_szuflady += sruby + panel.plan.wkrety_ramek
+
+
+def _wstaw_akumulator(plan, wym):
+    """Element stoi dokładnie tam, gdzie komora; w projekcie ma tylko stronę, a nie współrzędne."""
+    from . import akumulator
+    from .umieszczenie import umiesc
+    radio_plecy.dodaj_do_planu(plan, wym)
+    u = umiesc(plan.projekt, wym.plecy.element)
+    nowy = w_ukladzie(u, wym.plecy.komora.uklad.zloz(akumulator.odwrotnosc(akumulator.uklad_szyny(u))))
+    plan.umieszczone[u.id] = nowy
+    plan.mocowania[u.id] = Mocowanie()
+
+
+def panel_z_akumulatorem(plan):
+    """Plan panelu tylnego razem z akumulatorem obok niego, do podglądu i edycji na planszy."""
+    from .akumulator import odwrotnosc
+    panel, ident = plan.szafka.panele["tyl"], plan.komora.element
+    u = w_ukladzie(plan.umieszczone[ident], odwrotnosc(panel.uklad))
+    return dataclasses.replace(panel.plan, umieszczone={**panel.plan.umieszczone, ident: u}, mocowania={**panel.plan.mocowania, ident: Mocowanie()})
 
 
 def _wstaw_szuflade(plan, q):
@@ -427,7 +476,9 @@ def _skorupa(plan, wym):
     przod = SWIAT.zloz(szuflada.NA_CZOLE)
     plan.ksztalty.insert(0, pudlo("korpus", DODAJ, x0, -s, x1, wym.h + s, -wym.dl, 0.0, przod, SKORUPA, SKORUPA, r=pietra.naroze(wym.p)))
     plan.ksztalty.insert(1, pudlo("korpus", "podciecie", 0.0, 0.0, wym.w, wym.h, -wym.dl - 1.0, 1.0, przod, SKORUPA, SKORUPA))
-    for nr, od, do in (("przod", 0.0, wym.czola), ("tyl", -wym.dl - wym.p["radio_panel_tyl"], -wym.dl)):
+    for nr, od, do in (("przod", 0.0, wym.czola), ("tyl", -wym.yz, -wym.yz + wym.gr_tylu)):
+        if nr == "tyl" and wym.plecy:
+            x0, x1 = wym.plecy.skrzynka
         plan.ksztalty.insert(2, pudlo(f"pokrywa_{nr}", DODAJ, x0, -s, x1, wym.h + s, od, do, przod, PLYTA_PANELU, r=pietra.naroze(wym.p)))
 
 
@@ -467,7 +518,7 @@ def _zlacza_szuflad(plan, wym):
                 continue
             nr = {"y-": "przod", "y+": "tyl"}.get(z.sciana)
             od = wyprowadzenia.licowania(z, q.plan.wnetrze.granice, q.scianka)[1]
-            panel = plan.szafka.panele.get(nr)
+            panel = plan.szafka.panele.get(nr) if nr in wym.konce else None
             daleko = (q.przesuniecie[1] + q.uklad.przesuniecie[1] - q.scianka) if nr == "przod" else wym.dl - (q.przesuniecie[1] + q.uklad.przesuniecie[1] + q.gl)
             if panel is None or daleko > 3.0:
                 plan.uwagi.append(("informacja", z.element, T("{0}: kończy się w środku radiostacji; na panel wyprowadź je gniazdem z biblioteki").format(z.nazwa)))
@@ -501,7 +552,7 @@ def _do_radia(plan, nr, punkt):
 # ------------------------------------------------------------------ uwagi
 
 def _uwagi(plan, wym):
-    for nr in pietra.KONCE:
+    for nr in wym.konce:
         for u in wym.panele[nr].elementy.values():
             if any(_w_szynach(wym, plan.umieszczone[u.id], q) for q in wym.pietra):
                 plan.uwagi.append(("blad", u.id, T("{0}: zachodzi na szyny szuflad; odsuń go od boku panelu albo poszerz radiostację").format(u.e["nazwa"])))

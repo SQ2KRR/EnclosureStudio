@@ -10,10 +10,11 @@ działa wtedy wzdłuż warstw, a kanał szyny nie potrzebuje podpór.
 
 import Part
 
-from ..rdzen import akumulator as aku, pancerz, wkrety
-from ..rdzen.przestrzen import SWIAT, Uklad as Uklad_
+from ..rdzen import akumulator as aku, pancerz, pietra, radio_plecy, wkrety
+from ..rdzen.ksztalty import DODAJ, pudlo
+from ..rdzen.przestrzen import SWIAT
 from . import obudowa
-from .prymitywy import W, drut_prostokata, oczysc, polozenie, utrwal_polozenie
+from .prymitywy import W, bryla, drut_prostokata, oczysc, polozenie, utrwal_polozenie
 from enclosure_studio.jezyk import T
 
 KOMORA, KASETA, KLAMRA, USZCZELKA_KASETY, USZCZELKA_OKNA = "komora_aku", "kaseta_aku", "klamra_aku", "uszczelka_aku_kasety", "uszczelka_aku_okna"
@@ -30,7 +31,7 @@ GR_KLAMRY, NA_ZGIECIE = 3.0, 5.5
 OTWOR_KASETY, LEB = 2.7, (6.4, 2.0)
 ROWEK, GL_ROWKA, PASEK, WYS_PASKA = 3.4, 1.7, 2.4, 2.2      # uszczelka wypełnia rowek w ok. 90%, więc po skręceniu plastik opiera się na plastiku
 FAZA_SPODU, FAZA_TYLU = 2.0, 1.0
-CHWYT_DL, CHWYT_WYS = 26.0, 22.0      # krótkie, żeby pod wycięciem zostało grube ramię policzka
+CHWYT_WYS = 22.0
 RYFEL_GL, RYFEL_SZER, RYFEL_ODSTEP = 1.2, 3.0, 9.0
 DALEKO = 300.0
 METAL = "#C9CDD2"
@@ -114,6 +115,20 @@ def _uszczelka(obrys, lico):
 # ------------------------------------------------------------------ komora
 
 def _skorupa(plan, k, uwagi):
+    return _skorupa_radia(plan, k, uwagi) if plan.szafka else _skorupa_pudelka(plan, k, uwagi)
+
+
+def _skorupa_radia(plan, k, uwagi):
+    """Klocek za tylną ścianą profilu; z boku, u góry i u dołu leży w jednej płaszczyźnie z profilem."""
+    wym = plan.szafka
+    zew = wym.w + wym.scianka if wym.plecy.strona == "x+" else k.dlugosc - wym.scianka
+    s = bryla(pudlo("", DODAJ, zew - k.dlugosc, -wym.scianka, zew, wym.h + wym.scianka, -k.glebokosc, 0.0, SWIAT, r=pietra.naroze(plan.p)))
+    s = obudowa.wykoncz(s, "faza", FAZA_SPODU, -k.glebokosc, uwagi, T("komora akumulatora"))
+    s.Placement = polozenie(radio_plecy.NA_PLASKO.przesuniety((0.0, wym.dl + k.dno, 0.0))).multiply(s.Placement)
+    return utrwal_polozenie(s)
+
+
+def _skorupa_pudelka(plan, k, uwagi):
     """Pełny klocek o obrysie obudowy; fazę u góry ma taką samą jak dno, więc na styku powstaje równy rowek ozdobny."""
     p = plan.p
     gora, dol = -p["dno"], -p["dno"] - k.glebokosc
@@ -182,7 +197,7 @@ def _kolnierz(u, luz):
 def _chwyty(u):
     """Wycięcia w policzkach od strony otwartego końca: palce łapią akumulator za boki."""
     d, r = u.d, CHWYT_WYS / 2
-    srodek, y = -(d["d_poklad"] + d["korpus_wys"]) / 2 + 3, d["tyl_od_czola"] - CHWYT_DL + r
+    srodek, y = -(d["d_poklad"] + d["korpus_wys"]) / 2 + 3, d["tyl_od_czola"] - aku.DL_CHWYTU + r
     return [blok(-DALEKO, DALEKO, y, y + DALEKO, srodek - r, srodek + r), Part.makeCylinder(r, 2 * DALEKO, W(-DALEKO, y, srodek), W(1, 0, 0))]
 
 
@@ -207,9 +222,8 @@ def _w_obudowie(k, s):
 
 def _otwory_srub(plan, k):
     wkret = plan.projekt["wkrety"][aku.SRUBA]
-    lico = -plan.p["dno"]
-    glebokosc = wkret["dlugosc"] - plan.p["dno"] + wkrety.ZAPAS_CZUBKA
-    return [_walec(x, y, wkret["otwor"] + plan.p["kompensacja_otworow"], lico - glebokosc, lico + 1) for x, y in k.sruby]
+    glebokosc = wkret["dlugosc"] - k.dno + wkrety.ZAPAS_CZUBKA
+    return [_walec(x, y, wkret["otwor"] + plan.p["kompensacja_otworow"], k.wierzch - glebokosc, k.wierzch + 1) for x, y in k.sruby]
 
 
 def komora(plan, uwagi):
@@ -219,8 +233,16 @@ def komora(plan, uwagi):
     surowa = _skorupa(plan, k, uwagi).cut([_w_obudowie(k, s) for s in usun])
     surowa = surowa.fuse([_w_obudowie(k, s) for s in _wargi(u)])
     wkrety_ = [_walec(x, y, OTWOR_KASETY, k.polka - 8.5, k.polka + 1) for x, y in u.wkrety_kasety()]
-    usun = [blok(-otwor, otwor, u.tyl_kasety - LUZ_KASETY, u.czubek + 1.6, -u.d["d_poklad"] - 1.5, k.wierzch), _kolnierz(u, LUZ_KASETY), *_zamek(u), *wkrety_, _rowek(u.petla_kasety(), k.polka)]
-    return oczysc(surowa.cut([_w_obudowie(k, s) for s in usun] + _otwory_srub(plan, k)), T("komora akumulatora"))
+    usun = [blok(-otwor, otwor, u.tyl_kasety - LUZ_KASETY, u.czubek + 1.6, -u.d["d_poklad"] - 1.5, k.wierzch), _kolnierz(u, LUZ_KASETY), *_zamek(u), *wkrety_, _rowek(u.petla_kasety(), k.polka), *_otwory_srub(plan, k)]
+    gotowa = surowa.cut([_w_obudowie(k, s) for s in usun])
+    nozki = [s for s in plan.ksztalty if s.czesc == KOMORA]
+    return oczysc(z_nozkami(gotowa, nozki) if nozki else gotowa, T("komora akumulatora"))
+
+
+def z_nozkami(s, ksztalty):
+    """Podstawki pod samoprzylepne nóżki tylnej pary."""
+    s = s.fuse([bryla(k) for k in ksztalty if k.dzialanie == DODAJ])
+    return s.cut([bryla(k) for k in ksztalty if k.dzialanie != DODAJ])
 
 
 # ------------------------------------------------------------------ kaseta i klamra
@@ -337,15 +359,9 @@ def akumulator(d, schowany=0.0):
     return skrzynka.fuse([poklad, _szyna(d), zab(d, schowany), *_garb(d)]).removeSplitter()
 
 
-def _uklad_szyny(u):
-    """Z układu szyny do układu obudowy, liczone z samego elementu: on patrzy tyłem wzdłuż osi x, a szyna wzdłuż y."""
-    w = u.postac.w
-    return u.uklad.zloz(Uklad_(((0, 1, 0), (-1, 0, 0), (0, 0, 1)), (w["tyl_x"] - w["tyl_od_czola"], 0.0, w["plyta_z"])))
-
-
 def model(u):
     """(bryły, barwy) akumulatora i wsuwek we współrzędnych obudowy."""
-    d, miejsce = u.postac.w, polozenie(_uklad_szyny(u))
+    d, miejsce = u.postac.w, polozenie(aku.uklad_szyny(u))
     barwa = next(b.barwa for b in u.bryly if b.rola == "przelotowe")
     bryly = [akumulator(d), *wsuwki(Uklad(aku.Komora(u.id, d, SWIAT, 0.0, 0.0)))]
     for s in bryly:

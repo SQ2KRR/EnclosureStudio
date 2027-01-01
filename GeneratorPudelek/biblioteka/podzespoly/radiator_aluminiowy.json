@@ -1,0 +1,317 @@
+{
+ "schemat": 2,
+ "id": "radiator_aluminiowy",
+ "nazwa": "Radiator aluminiowy żebrowany 40–80 mm",
+ "skrot": "Radiator",
+ "kategoria": "Złącza panelowe",
+ "podgrupa": "Zasilanie",
+ "opis": "Prawdziwy radiator na tylnym panelu. Tranzystor albo stabilizator przykręca się do niego od środka, przez okno.",
+ "wymiary": {
+  "szer": {
+   "wartosc": 50.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość radiatora",
+   "krytyczny": true
+  },
+  "wys": {
+   "wartosc": 50.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość radiatora, wzdłuż żeber",
+   "krytyczny": true
+  },
+  "gleb": {
+   "wartosc": 20.0,
+   "zrodlo": "zalozenie",
+   "opis": "Od panelu do końców żeber"
+  },
+  "stopa": {
+   "wartosc": 4.0,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość podstawy"
+  },
+  "zebro": {
+   "wartosc": 1.6,
+   "zrodlo": "zalozenie",
+   "opis": "Grubość żebra"
+  },
+  "rozstaw_x": {
+   "wartosc": "szer - 8",
+   "zrodlo": "wyliczenie",
+   "opis": "Rozstaw śrub w poziomie"
+  },
+  "rozstaw_y": {
+   "wartosc": "wys - 8",
+   "zrodlo": "wyliczenie",
+   "opis": "Rozstaw śrub w pionie"
+  },
+  "sruba_sr": {
+   "wartosc": 3.4,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór pod śrubę M3"
+  },
+  "okno_x": {
+   "wartosc": "szer - 22",
+   "zrodlo": "wyliczenie",
+   "opis": "Okno na tranzystor: szerokość"
+  },
+  "okno_y": {
+   "wartosc": "wys - 22",
+   "zrodlo": "wyliczenie",
+   "opis": "Okno na tranzystor: wysokość"
+  },
+  "tyl": {
+   "wartosc": 12.0,
+   "zrodlo": "zalozenie",
+   "opis": "Miejsce za panelem na tranzystor"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "tranzystor",
+   "rola": "twarde",
+   "od": [
+    "-okno_x/2 + 1",
+    "-okno_y/2 + 1",
+    "-tyl"
+   ],
+   "do": [
+    "okno_x/2 - 1",
+    "okno_y/2 - 1",
+    0
+   ],
+   "barwa": "#23272C"
+  },
+  {
+   "nazwa": "podstawa",
+   "rola": "przelotowe",
+   "od": [
+    "-szer/2",
+    "-wys/2",
+    "panel_gr"
+   ],
+   "do": [
+    "szer/2",
+    "wys/2",
+    "panel_gr + stopa"
+   ],
+   "barwa": "#AEB6BE"
+  },
+  {
+   "nazwa": "żebro",
+   "rola": "przelotowe",
+   "od": [
+    "-szer/2 + 0*(szer - zebro)/6",
+    "-wys/2",
+    "panel_gr + stopa"
+   ],
+   "do": [
+    "-szer/2 + 0*(szer - zebro)/6 + zebro",
+    "wys/2",
+    "panel_gr + gleb"
+   ],
+   "barwa": "#AEB6BE"
+  },
+  {
+   "nazwa": "żebro",
+   "rola": "przelotowe",
+   "od": [
+    "-szer/2 + 1*(szer - zebro)/6",
+    "-wys/2",
+    "panel_gr + stopa"
+   ],
+   "do": [
+    "-szer/2 + 1*(szer - zebro)/6 + zebro",
+    "wys/2",
+    "panel_gr + gleb"
+   ],
+   "barwa": "#AEB6BE"
+  },
+  {
+   "nazwa": "żebro",
+   "rola": "przelotowe",
+   "od": [
+    "-szer/2 + 2*(szer - zebro)/6",
+    "-wys/2",
+    "panel_gr + stopa"
+   ],
+   "do": [
+    "-szer/2 + 2*(szer - zebro)/6 + zebro",
+    "wys/2",
+    "panel_gr + gleb"
+   ],
+   "barwa": "#AEB6BE"
+  },
+  {
+   "nazwa": "żebro",
+   "rola": "przelotowe",
+   "od": [
+    "-szer/2 + 3*(szer - zebro)/6",
+    "-wys/2",
+    "panel_gr + stopa"
+   ],
+   "do": [
+    "-szer/2 + 3*(szer - zebro)/6 + zebro",
+    "wys/2",
+    "panel_gr + gleb"
+   ],
+   "barwa": "#AEB6BE"
+  },
+  {
+   "nazwa": "żebro",
+   "rola": "przelotowe",
+   "od": [
+    "-szer/2 + 4*(szer - zebro)/6",
+    "-wys/2",
+    "panel_gr + stopa"
+   ],
+   "do": [
+    "-szer/2 + 4*(szer - zebro)/6 + zebro",
+    "wys/2",
+    "panel_gr + gleb"
+   ],
+   "barwa": "#AEB6BE"
+  },
+  {
+   "nazwa": "żebro",
+   "rola": "przelotowe",
+   "od": [
+    "-szer/2 + 5*(szer - zebro)/6",
+    "-wys/2",
+    "panel_gr + stopa"
+   ],
+   "do": [
+    "-szer/2 + 5*(szer - zebro)/6 + zebro",
+    "wys/2",
+    "panel_gr + gleb"
+   ],
+   "barwa": "#AEB6BE"
+  },
+  {
+   "nazwa": "żebro",
+   "rola": "przelotowe",
+   "od": [
+    "-szer/2 + 6*(szer - zebro)/6",
+    "-wys/2",
+    "panel_gr + stopa"
+   ],
+   "do": [
+    "-szer/2 + 6*(szer - zebro)/6 + zebro",
+    "wys/2",
+    "panel_gr + gleb"
+   ],
+   "barwa": "#AEB6BE"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "radiator",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "okno_x",
+    "wys": "okno_y",
+    "r": 2.0
+   },
+   "panel": {
+    "sruby_x": "rozstaw_x",
+    "sruby_y": "rozstaw_y",
+    "sruby_sr": "sruba_sr",
+    "panel_max": 6.0
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "szer",
+    "wys": "wys",
+    "r": 0.5,
+    "dlugosc": "panel_gr + gleb"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "wyprowadzenia",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Przykręć czterema śrubami M3 z nakrętkami. Między tranzystor a radiator daj pastę i podkładkę izolacyjną",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Model typowego radiatora, a nie konkretnego: zmierz swój i wpisz wymiary oznaczone jako niepewne.",
+  "Panel z PETG mięknie przy ok. 70 °C. Jeśli radiator się tak nagrzewa, daj pod niego podkładki dystansowe albo wydrukuj panel z ASA."
+ ],
+ "panel_radia": "tyl",
+ "zestaw": {
+  "inne": [
+   [
+    4,
+    "śruba M3 × 12 mm z nakrętką"
+   ],
+   [
+    1,
+    "pasta termoprzewodząca i podkładka izolacyjna pod tranzystor"
+   ]
+  ]
+ },
+ "wariant": "50 × 50 mm",
+ "warianty": [
+  {
+   "nazwa": "40 × 40 mm",
+   "wymiary": {
+    "szer": 40.0,
+    "wys": 40.0
+   }
+  },
+  {
+   "nazwa": "50 × 50 mm",
+   "wymiary": {
+    "szer": 50.0,
+    "wys": 50.0
+   }
+  },
+  {
+   "nazwa": "60 × 60 mm",
+   "wymiary": {
+    "szer": 60.0,
+    "wys": 60.0
+   }
+  },
+  {
+   "nazwa": "80 × 60 mm",
+   "wymiary": {
+    "szer": 80.0,
+    "wys": 60.0
+   }
+  }
+ ]
+}

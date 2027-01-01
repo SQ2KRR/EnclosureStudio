@@ -12,12 +12,12 @@ ODSTEP = 14.0                # między sąsiednimi częściami po rozłożeniu
 STYK = 0.5                   # części, których obrysy ledwo się stykają, nie wchodzą sobie w drogę
 PRZOD, TYL, GORA, DOL, LEWO, PRAWO = (0, -1, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1), (-1, 0, 0), (1, 0, 0)
 KIERUNKI_PANELI = {"przod": PRZOD, "tyl": TYL, "gora": GORA, "dol": DOL, "lewo": LEWO, "prawo": PRAWO}
-CZESCI_RADIA = {"pokrywa_przod": PRZOD, "uszczelka_przod": PRZOD, "raczka": PRZOD, "uszczelka_raczek": PRZOD, "pokrywa_tyl": TYL, "uszczelka_tyl": TYL,
+CZESCI_RADIA = {"pokrywa_przod": PRZOD, "uszczelka_przod": PRZOD, "raczka": PRZOD, "uszczelka_raczek": PRZOD, "pokrywa_tyl": TYL, "uszczelka_tyl": TYL, "skrzynka_tylna": TYL, "uszczelka_skrzynki": TYL,
                 "nozki": DOL, "podpora": DOL, "kablak": DOL, "rekojesc": GORA, "owijka": GORA}
 # Opona obejmuje gałkę, więc zaczynają się w tym samym miejscu, a schodzi pierwsza.
 NA_KONCU = ("opona", "korbka", "wskaznik", "swiecacy_znak")
 # Uszczelki siedzą w rowku panelu, a więc za jego krawędzią, choć wkłada się je przed nim.
-PRZED_PANELEM = ("uszczelka_przod", "uszczelka_tyl", "uszczelka_zlacza", "uszczelka_glosnika")
+PRZED_PANELEM = ("uszczelka_przod", "uszczelka_tyl", "uszczelka_skrzynki", "uszczelka_zlacza", "uszczelka_glosnika")
 W_ROWKU = 5.0
 
 
@@ -39,12 +39,14 @@ def przesuniecia(plan, granice):
 
 def _rozloz_komore(plan, granice, wynik):
     """Komora zsuwa się spod dna, a kaseta z uszczelkami wychodzi z niej ku obudowie, czyli tam, skąd się ją wkręca. Akumulator wyjeżdża do tyłu."""
-    os, dol = plan.komora.uklad.wektor((0, 1, 0)), granice["korpus"][0][2]
+    os, od_obudowy = plan.komora.uklad.wektor((0, 1, 0)), tuple(round(v) for v in plan.komora.uklad.wektor((0, 0, -1)))
+    koniec = _zakres(od_obudowy, granice["korpus"])[1]
     for klucz in ("uszczelka_aku_okna", "kaseta_aku", "uszczelka_aku_kasety", "komora_aku"):
         if klucz in granice:
-            o_ile = dol - ODSTEP - granice[klucz][1][2]
-            wynik[klucz] = (0.0, 0.0, round(o_ile, 2))
-            dol = granice[klucz][0][2] + o_ile
+            od, do = _zakres(od_obudowy, granice[klucz])
+            o_ile = koniec + ODSTEP - od
+            wynik[klucz] = tuple(round(o_ile * v, 2) + 0.0 for v in od_obudowy)
+            koniec = do + o_ile
     if {"klamra_aku", "kaseta_aku"} <= set(granice):
         wynik["klamra_aku"] = tuple(round(a - 2 * ODSTEP * v, 2) for a, v in zip(wynik["kaseta_aku"], os))
     if plan.komora.element in granice:
@@ -102,6 +104,8 @@ def _miejsce_elementu(plan, ident):
     u, projekt = plan.umieszczone[ident], plan.projekt
     if pietra.radiowa(projekt):
         nr = pietra.pietro(projekt, u.e)
+        if nr == pietra.PLECY:
+            return None, None
         return (KIERUNKI_PANELI[nr], None) if nr in pietra.PANELE else (PRZOD, f"szuflada_{nr}")
     if plan.p["ksztalt"] == "szufladowa":
         return _przod_szafki(plan), f"szuflada_{pietra.pietro(projekt, u.e)}"

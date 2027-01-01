@@ -4,7 +4,7 @@ import dataclasses
 
 import FreeCAD as App
 
-from ..rdzen import konstrukcja, pancerz, pietra, radio_dodatki, radio_uchwyty
+from ..rdzen import konstrukcja, pancerz, pietra, radio_dodatki, radio_plecy, radio_uchwyty
 from ..rdzen.ksztalty import DODAJ, OTWOR, PODCIECIE, pryzmat, pudlo
 from ..rdzen.przestrzen import SWIAT
 from . import gwint, obudowa, szafka
@@ -22,7 +22,7 @@ def na_miejsce(s, uklad):
 
 def korpus(plan, uwagi):
     """Oba pudełka stykają się plecami bez dna, więc zostaje sama rura prostokątna z kołnierzami, słupami śrub i żebrami."""
-    konce = [_koniec(plan, plan.szafka.panele[nr], uwagi) for nr in pietra.KONCE]
+    konce = [_koniec(plan, plan.szafka.panele[nr], uwagi) for nr in plan.szafka.konce]
     wlasne = [k for k in plan.wlasne if k.czesc == "korpus"]
     dodatki = grupy([k for k in wlasne if k.dzialanie != OTWOR])
     wyciecia, gwinty = otwory([k for k in wlasne if k.rodzaj != "gwint"]), []
@@ -67,7 +67,7 @@ def pokrywa(plan, panel, uwagi):
 
 def osobne(plan):
     """Części, które nie należą do żadnej ścianki ani szuflady: nóżki, podpórka, kabłąk, rączki."""
-    return list(dict.fromkeys(k.czesc for k in plan.wlasne if k.czesc != "korpus" and not k.czesc.startswith("pokrywa_")))
+    return list(dict.fromkeys(k.czesc for k in plan.wlasne if k.czesc not in ("korpus", radio_plecy.SKRZYNKA, "komora_aku") and not k.czesc.startswith("pokrywa_")))
 
 
 def panel_czesci(plan, klucz):
@@ -82,6 +82,10 @@ def obrot_do_druku(plan, klucz):
     """Kierunek części, która nie należy do żadnego panelu, zwrócony na stole drukarki w dół."""
     if klucz == "korpus":
         return W(0, 1, 0)      # profil stoi na tylnym końcu, więc szyny i żebra są pionowe
+    if klucz == radio_plecy.SKRZYNKA:
+        return W(0, -1, 0)     # dnem na stole, otwarta do góry
+    if klucz in ("kaseta_aku", radio_plecy.USZCZELKA) or klucz.startswith("uszczelka_aku"):
+        return W(0, -1, 0)     # płaskim kołnierzem na stole
     kierunek = radio_uchwyty.dol_w_druku(plan, klucz)
     return W(*kierunek) if kierunek else None
 

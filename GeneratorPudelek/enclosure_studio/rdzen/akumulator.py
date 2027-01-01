@@ -13,7 +13,7 @@ Z od górnej płyty akumulatora ku obudowie.
 import math
 from dataclasses import dataclass, field
 
-from . import pancerz
+from . import pancerz, pietra
 from .ksztalty import DODAJ, OTWOR, pudlo, walec
 from .przestrzen import BOCZNE, SCIANY, SWIAT, Uklad, pudlo_swiata, wektorowy, zderzenie
 from enclosure_studio.jezyk import T
@@ -39,6 +39,7 @@ NAD_KASETA = 5.0                 # część płyty pod kołnierzem kasety
 ZA_CZUBKIEM = 44.0               # od czubka wsuwki do tylnego końca komory: wsuwka, klamra, zgięcie przewodu i ścianka
 OKNO_OD, OKNO_DO = -32.8, -28.1  # okno na przewody, względem czubka wsuwki
 OKNO_POL = 13.0
+DL_CHWYTU = 26.0                 # wycięcie na palce; krótkie, żeby pod nim zostało grube ramię policzka
 WYS_PRZEWODOW = 9.0              # tyle potrzebuje przewód, żeby skręcić nad dnem
 SRUBA = "sruba_m3x10"
 ODSTEP_LBA = 0.6
@@ -55,7 +56,8 @@ class Komora:
     uklad: Uklad                 # z układu szyny do układu obudowy
     dlugosc: float               # komory, wzdłuż szyny
     polowa: float                # połowa jej szerokości
-    sruby: list = field(default_factory=list)
+    sruby: list = field(default_factory=list)      # w układzie szyny
+    dno: float = DNO_MIN         # grubość ściany, do której przykręca się komorę
 
     @property
     def spod(self):
@@ -119,7 +121,12 @@ def strona(projekt):
 # ------------------------------------------------------------------ zmiany w projekcie
 
 def dostepny(projekt):
-    return projekt["parametry"]["ksztalt"] == "prostokatna"
+    return projekt["parametry"]["ksztalt"] in ("prostokatna", "radiowa")
+
+
+def strony(projekt):
+    """W radiostacji akumulator leży w poprzek, więc wsuwa się go tylko z boku."""
+    return {k: v for k, v in STRONY.items() if k[0] == "x" or not pietra.radiowa(projekt)}
 
 
 def zaloz(projekt, biblioteka, klucz, sciana="y+"):
@@ -132,19 +139,37 @@ def zaloz(projekt, biblioteka, klucz, sciana="y+"):
         pr.usun_elementy(projekt, [stary["id"]])
     if klucz == BRAK:
         return
-    w = ustal_wnetrze(projekt)[0] if projekt["elementy"] else None
+    radio = pietra.radiowa(projekt)
+    sciana = sciana if sciana in strony(projekt) else "x-"
+    w = ustal_wnetrze(projekt)[0] if projekt["elementy"] and not radio else None
     typ, wariant, _ = RODZAJE[klucz]
     definicja = biblioteka.podzespoly[typ]
     e = pr.dodaj_element(projekt, definicja, kat=kat_dla_sciany(definicja, RODZAJ, sciana))
     if definicja.get("warianty"):
         pr.ustaw_wariant(projekt, e["id"], T(wariant))
+    if radio:
+        na_plecy(projekt, e)
     if w:
         _postaw_w_osi(projekt, e, w, sciana)
         dosun_do_sciany(projekt, e["id"], RODZAJ, {"x-": w.x0, "x+": w.x1, "y-": w.y0, "y+": w.y1}[sciana])
 
 
+def na_plecy(projekt, e):
+    """W radiostacji akumulator siedzi na tylnej ścianie, a jego położenie wynika z jej wielkości."""
+    e.update(pietro=pietra.PLECY, x=0.0, y=0.0)
+    e["blokady"]["pozycja"] = True      # na planszy nie ma go dokąd przesunąć
+    if strona(projekt) not in strony(projekt):
+        from .umieszczenie import kat_dla_sciany
+        e["kat"] = kat_dla_sciany(projekt["definicje"][e["typ"]], RODZAJ, "x-")
+    przygotuj_obudowe(projekt["parametry"])
+
+
 def przygotuj_obudowe(p):
-    """Usuwa z pudełka to, co nie może stać razem z komorą."""
+    """Usuwa z obudowy to, co nie może stać razem z komorą."""
+    if p["ksztalt"] == "radiowa":
+        # Tylne nóżki stoją pod komorą i skrzynką, a tam nie ma głębokiego słupka na śrubę.
+        p["radio_podpora"] = BRAK if p["radio_podpora"] == BRAK else "klejone"
+        return
     p["dno"] = min(max(p["dno"], DNO_MIN), DNO_MAX)
     p.update(uszy=BRAK, narozniki_tpu=False)
 
@@ -153,6 +178,16 @@ def _postaw_w_osi(projekt, e, w, sciana):
     from .umieszczenie import umiesc
     i = 1 if sciana[0] == "x" else 0
     e["xy"[i]] += w.srodek[i] - zlacze(umiesc(projekt, e)).punkt[i]
+
+
+def uklad_szyny(u):
+    """Z układu szyny do układu obudowy, liczone z samego elementu: on patrzy tyłem wzdłuż osi x, a szyna wzdłuż y."""
+    w = u.postac.w
+    return u.uklad.zloz(Uklad(((0, 1, 0), (-1, 0, 0), (0, 0, 1)), (w["tyl_x"] - w["tyl_od_czola"], 0.0, w["plyta_z"])))
+
+
+def odwrotnosc(uklad):
+    return Uklad(tuple(zip(*uklad.obrot)), uklad.odwrotnie((0.0, 0.0, 0.0)))
 
 
 # ------------------------------------------------------------------ wpływ na wnętrze
@@ -190,9 +225,9 @@ def dodaj_do_planu(plan):
         return
     k = plan.komora = _ustaw(plan, u, z)
     nowe = [_okno(plan, k)]
-    k.sruby = _rozstaw_sruby(plan, k)
+    k.sruby = _sruby_w_dnie(plan, k)
     przelot = plan.projekt["wkrety"][SRUBA]["przelot"] / 2
-    nowe += [walec("korpus", OTWOR, x, y, przelot, -plan.p["dno"] - 1, 1.0, SWIAT, T("otwór śruby komory"), u.id) for x, y in k.sruby]
+    nowe += [walec("korpus", OTWOR, x, y, przelot, -plan.p["dno"] - 1, 1.0, SWIAT, T("otwór śruby komory"), u.id) for x, y, _ in (k.uklad.punkt((x, y, 0.0)) for x, y in k.sruby)]
     plan.uwagi += [(poziom, u.id, tresc) for poziom, tresc in _uwagi(plan, k)]
     plan.ksztalty += nowe
 
@@ -202,7 +237,7 @@ def _przeszkoda(plan, moje, z):
     if len(moje) > 1:
         return T("obudowa może mieć tylko jeden akumulator na plecach; usuń pozostałe")
     if p["rodzaj_pokrywy"] == "brak" or p.get("panel"):
-        return T("komora akumulatora działa tylko w zwykłym pudełku; zmień kształt obudowy albo usuń akumulator")
+        return T("komora akumulatora działa tylko w zwykłym pudełku i w radiostacji; zmień kształt obudowy albo usuń akumulator")
     if z.sciana in BOCZNE and abs(z.plaszczyzna() - plan.wnetrze.granice[z.sciana] * (1 if z.sciana[1] == "+" else -1)) > 0.3:
         return T("akumulator nie dochodzi do ścianki, od której się go wkłada; wybierz go jeszcze raz w kroku „Akumulator z tyłu” albo ułóż płytki automatycznie")
     if z.sciana not in BOCZNE:
@@ -229,7 +264,7 @@ def _ustaw(plan, u, z):
     srodek = list(w.srodek)
     srodek[1 - i] = {"x-": w.x0, "x+": w.x1, "y-": w.y0, "y+": w.y1}[z.sciana] + sum(os) * (zew - d["tyl_od_czola"])
     wymiar = w.x1 - w.x0 + 2 * zew, w.y1 - w.y0 + 2 * zew
-    k = Komora(u.id, d, SWIAT, wymiar[1 - i], wymiar[i] / 2)
+    k = Komora(u.id, d, SWIAT, wymiar[1 - i], wymiar[i] / 2, dno=plan.p["dno"])
     k.uklad = Uklad(obrot, (*srodek, -plan.p["dno"] - k.wierzch))
     return k
 
@@ -267,8 +302,7 @@ def w_plycie(k, x, y):
     return not (przy_kasecie or w_zamku or nad_garbem)
 
 
-def _rozstaw_sruby(plan, k):
-    """Po trzy śruby na bok i dwie na środku, każda w najbliższym wolnym miejscu."""
+def _sruby_w_dnie(plan, k):
     wkret = plan.projekt["wkrety"][SRUBA]
     zew, r = lico(plan), wkret["srednica_lba"] / 2 + ODSTEP_LBA
     zajete = [b for _, b in _stojace_na_dnie(plan)] + [_nad_oknem(plan, k)]
@@ -276,11 +310,18 @@ def _rozstaw_sruby(plan, k):
     y0, y1, bok = tyl - k.dlugosc + zew + r, tyl - zew - r, k.polowa - zew - r
 
     def wolne(x, y):
-        if not (y0 <= y <= y1 and w_plycie(k, x, y)):
-            return False
         sx, sy, _ = k.uklad.punkt((x, y, 0))
         leb = pudlo_swiata((sx - r, sy - r, 0.05), (sx + r, sy + r, wkret["wysokosc_lba"] + 0.3))
         return not any(zderzenie(leb, b) for b in zajete)
+    return rozstaw_sruby(k, (y0, y1, bok), wolne)
+
+
+def rozstaw_sruby(k, zakres, wolny_leb):
+    """Po trzy śruby na bok i dwie na środku, każda w najbliższym miejscu, gdzie komora jest pełna, a nad łbem nic nie stoi."""
+    y0, y1, bok = zakres
+
+    def wolne(x, y):
+        return y0 <= y <= y1 and abs(x) <= bok + 1e-6 and w_plycie(k, x, y) and wolny_leb(x, y)
 
     srodek = (k.przod_kolnierza + PLYTA + k.d["y_zeba"]) / 2 - 2
     cele = [(s * bok, y) for y in (y0, (y0 + y1) / 2, y1) for s in (1, -1)] + [(12.0, srodek), (-12.0, srodek)]
@@ -289,7 +330,7 @@ def _rozstaw_sruby(plan, k):
         miejsce = _najblizsze(wolne, x, y)
         if miejsce and all(math.dist(miejsce, q) > 12.0 for q in wynik):
             wynik.append(miejsce)
-    return [k.uklad.punkt((x, y, 0))[:2] for x, y in wynik]
+    return wynik
 
 
 def _najblizsze(wolne, x, y, zasieg=24):
@@ -302,8 +343,8 @@ def _najblizsze(wolne, x, y, zasieg=24):
 def _uwagi(plan, k):
     d = k.d
     # Trzy śruby po jednej stronie nie utrzymają akumulatora, więc liczy się każda ćwiartka.
-    srodek = k.uklad.punkt((0, d["tyl_od_czola"] - k.dlugosc / 2, 0))
-    cwiartki = {(x > srodek[0], y > srodek[1]) for x, y in k.sruby}
+    srodek = d["tyl_od_czola"] - k.dlugosc / 2
+    cwiartki = {(x > 0, y > srodek) for x, y in k.sruby}
     if len(k.sruby) < 6 or len(cwiartki) < 4:
         yield "blad", T("na dnie jest miejsce tylko na {0} z co najmniej 6 śrub komory; odsuń płytki od ścianek albo powiększ obudowę").format(len(k.sruby))
     nad = _nad_oknem(plan, k)
@@ -315,7 +356,11 @@ def _uwagi(plan, k):
             yield "blad", T("obudowie brakuje {0:.1f} mm {1} na komorę akumulatora").format(brak, opis)
     if plan.p["uszczelnienie"]:
         yield "informacja", T("szczelność komory zależy od dwóch uszczelek TPU i od zalania wsuwek silikonem")
-    yield "ostrzezenie", T("akumulator od elektronarzędzi może nie mieć własnego zabezpieczenia: daj bezpiecznik tuż za stykami i odcięcie przy ok. 15 V")
+    yield "ostrzezenie", ostrzezenie_o_zabezpieczeniu()
+
+
+def ostrzezenie_o_zabezpieczeniu():
+    return T("akumulator od elektronarzędzi może nie mieć własnego zabezpieczenia: daj bezpiecznik tuż za stykami i odcięcie przy ok. 15 V")
 
 
 # ------------------------------------------------------------------ co dokupić i jak złożyć

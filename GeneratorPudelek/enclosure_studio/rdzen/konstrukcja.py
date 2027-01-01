@@ -951,7 +951,7 @@ def _ocen_uszczelke(plan):
     p = plan.p
     if not p["uszczelnienie"]:
         return
-    if p["rodzaj_pokrywy"] == "wkrety" and p["polozenie_srub"] == "wewnatrz":
+    if p["rodzaj_pokrywy"] == "wkrety" and p["polozenie_srub"] == "wewnatrz" and not p.get("podkladki_pod_lbami"):
         plan.uwagi.append(("blad", "", T("śruby stoją wewnątrz obwodu uszczelki i przebijają strefę suchą; ustaw śruby na zewnątrz")))
     x0, y0, x1, y1, r = os_uszczelki(plan)
     rozstaw = najwiekszy_rozstaw(plan.sruby)

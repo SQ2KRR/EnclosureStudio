@@ -148,6 +148,9 @@ def _kroki_radia(plan):
         if nr == "przod" and p["radio_raczki"] != "brak":
             tytul = T("Przykręć osłony panelu czterema śrubami M5") if p["radio_raczki"] == "oslony" else T("Przykręć rączki czterema śrubami M5")
             wynik.append(Krok(tytul, T("Wsuń nakrętki w szczeliny słupków, a śruby z podkładkami włóż od środka panelu. W szczelnej radiostacji pod każdy słupek połóż podkładkę TPU.")))
+    if plan.komora:
+        # Śruby komory i skrzynki wchodzą od środka, więc obie trafiają na pusty profil.
+        wynik = _kroki_plecow(plan) + wynik
     wynik.append(_krok_panelu(panele["tyl"].plan, T("Zamknij tył"), T("Śruby dokręcaj na krzyż.")))
     wynik.append(Krok(T("Wsuń szuflady od przodu"), T("Do oporu, aż skrzydła dotkną tylnego panelu. Przewody ułóż w wolnym miejscu za panelami.")))
     wynik += [Krok(T("Połącz przewodem: {0}").format(k["nazwa"]), T("Zostaw zapas, żeby przedni panel dało się odłożyć przed radiostacją.")) for k in pietra.miedzy_pietrami(plan.projekt)]
@@ -160,7 +163,17 @@ def _kroki_radia(plan):
         wynik.append(Krok(T("Obciąż pałąk na próbę"), T("Zawieś na nim trzykrotność masy radiostacji na kilka minut, zanim pierwszy raz ją podniesiesz.")))
     if "kablak" in plan.czesci():
         wynik.append(Krok(T("Załóż kabłąk na śruby {0}").format(p["radio_boki"].upper()), T("Dokręć pokrętłami. Kabłąk obraca się na nich do wygodnego kąta.")))
+    if plan.komora:
+        u = plan.umieszczone[plan.komora.element]
+        wynik += [Krok(tytul, opis, u.id) for tytul, opis in _zestaw(u).get("kroki_koncowe", [])]
     return wynik
+
+
+def _kroki_plecow(plan):
+    u, q = plan.umieszczone[plan.komora.element], plan.szafka.plecy
+    sruba = akumulator.nazwa_sruby(plan)
+    return [Krok(u.e["nazwa"], T("Wciśnij dwie wsuwki 6,3 mm w kasetę, zamknij je klamrą i zalej szczeliny neutralnym silikonem. Połóż uszczelkę, wkręć kasetę w komorę i od środka pustego profilu przykręć komorę do tylnej ściany: {0}.").format(f"{len(plan.komora.sruby)}× {sruba}"), u.id), *(Krok(tytul, opis, u.id) for tytul, opis in _zestaw(u).get("kroki", [])),
+            Krok(T("Przykręć skrzynkę tylną: {0}× {1}").format(len(q.sruby), sruba), T("Uszczelkę TPU połóż w rowku dookoła okna. Śruby wkręcasz od środka profilu długim wkrętakiem, tak samo jak śruby komory."))]
 
 
 def _na_sciance(nr, plan):

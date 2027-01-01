@@ -1,6 +1,8 @@
-# Generator Pudełek 9.0
+# Generator Pudełek 10.0
 
-**Nowość 9.0:** akumulator DeWalt albo Parkside na plecach pudełka, zlicowany ze ściankami, i trzy gotowe obudowy z akumulatorem. Opis: [akumulator z tyłu](dokumentacja/AKUMULATOR.md).
+**Nowość 10.0:** płaskie radiostacje z akumulatorem leżącym w tylnym narożu, obok skrzynki na złącza i radiator. Opis: [płaska radiostacja](dokumentacja/AKUMULATOR.md#płaska-radiostacja).
+
+**Od 9.0:** akumulator DeWalt albo Parkside na plecach pudełka, zlicowany ze ściankami, i trzy gotowe obudowy z akumulatorem. Opis: [akumulator z tyłu](dokumentacja/AKUMULATOR.md).
 
 **Od 8.1:** gałka z generatora jest zawsze osobną częścią, a na oś enkodera albo potencjometru przeciągasz ją myszą na planszy lub na modelu. Obudowa sama rośnie i maleje razem z zawartością, a wymiar wpisany w milimetrach jest trzymany. Opis: [gałki](dokumentacja/RADIOSTACJA.md#generator-gałek), [wielkość](dokumentacja/RADIOSTACJA.md#wielkość-w-milimetrach).
 
@@ -12,7 +14,7 @@
 
 **Od 5.0:** szuflady z płytkami w jednej obudowie, od 1 do 10 pięter, z wyborem drogi przewodów. Opis jest w [instrukcji szuflad](dokumentacja/SZUFLADY.md).
 
-**Od 4.0:** biblioteka popularnych płytek, dziś 219 pozycji, i żebra jak w radiatorze.
+**Od 4.0:** biblioteka popularnych płytek, dziś 220 pozycji, i żebra jak w radiatorze.
 
 **Od 3.0:** kompaktowe dekielki na wkręty i kreator komory bateryjnej (18650, 26650, AA; 1–3 ogniwa). Szczegóły w [instrukcji komór i dekielków](dokumentacja/KOMORY_I_DEKIELKI.md).
 

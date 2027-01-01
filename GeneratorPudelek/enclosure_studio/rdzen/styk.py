@@ -69,5 +69,5 @@ def wysieg_scianki(p):
 def wymiary_obudowy(p, montaz):
     """Wymiary, których podzespół z biblioteki nie zna, dopóki nie trafi do konkretnej obudowy."""
     return {"lico_dlawika": lico_dlawika(p), "lico_anteny": gniazdo_anteny.lico(p, pas(p), montaz),
-            "dno_gr": p["dno"],
+            "dno_gr": p["dno"], "panel_gr": p["pokrywa"],
             "mufa_na_zewnatrz": 1.0 if gniazdo_anteny.na_zewnatrz(p, montaz) else 0.0}

@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 10.0 — 1.01.2027
+
+- **Płaskie radiostacje z akumulatorem w tylnym narożu**, według odręcznego szkicu. Akumulator leży na boku i kończy się równo z bokiem, górą i tyłem. Obok stoi skrzynka tylna na gniazda i radiator, o tym samym obrysie.
+- **Trzy gotowe zestawy:** Płaska (głośnik, duża gałka i ekran w jednym rzędzie, Parkside PAP 20 B3), Płaska terenowa (PAP 204 A1) i Płaski zasilacz (DeWalt DCB182). Są pod przyciskami **Z akumulatorem** i **Gotowe radiostacje**.
+- Akumulator dołożysz też do każdej innej radiostacji w kroku **Akumulator z tyłu**. Wsuwa się go z lewej albo z prawej.
+- Nowy element w bibliotece: aluminiowy radiator żebrowany 40–80 mm, przykręcany do panelu tylnego.
+- Radiostacja z akumulatorem stoi na samoprzylepnych nóżkach; tylna para jest pod akumulatorem i skrzynką.
+- Poprawka: lista odmian elementu nie miała podpowiedzi.
+- Pudełka z 9.0 i radiostacje bez akumulatora się nie zmieniły. Projektu zapisanego w 10.0 starsza wersja nie otworzy.
+
 ## 9.0 — 1.01.2027
 
 - **Akumulator od elektronarzędzi na plecach pudełka.** W kroku **Akumulator z tyłu** wybierasz DeWalt DCB182, Parkside PAP 20 B3 albo PAP 204 A1. Program dodaje pod dnem drukowaną komorę o tym samym obrysie co obudowa, a akumulator kończy się równo ze ścianką. Obudowa sama dopasowuje długość i szerokość, a akumulator wypada na jej środku.

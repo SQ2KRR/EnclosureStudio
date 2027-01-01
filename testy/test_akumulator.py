@@ -7,11 +7,11 @@ import unittest
 
 os.environ["SQ2KRR_JEZYK"] = "pl"
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "GeneratorPudelek"))
-from enclosure_studio.rdzen import aku_gotowe, akumulator as aku, biblioteka, konstrukcja, montaz, projekt as pr, uklad_auto, walidacja
+from enclosure_studio.rdzen import aku_gotowe, akumulator as aku, biblioteka, konstrukcja, montaz, pietra, projekt as pr, radio_gotowe, radio_plecy, uklad_auto, uklad_radia, uklad_rury, walidacja, wielkosc
 
 try:
     import FreeCAD as App
-    from enclosure_studio.bryly import akumulator as ba, zespol
+    from enclosure_studio.bryly import akumulator as ba, elementy, zespol
     from enclosure_studio.dokument import eksport
 except ImportError:
     App = None
@@ -194,7 +194,7 @@ class Bryly(unittest.TestCase):
         """Otwór śruby nie może wyjść ani na szynę, ani na akumulator: tędy weszłaby woda."""
         for klucz, z in self.zespoly.items():
             k = z.plan.komora
-            for x, y in k.sruby:
+            for x, y, _ in (k.uklad.punkt((*q, 0.0)) for q in k.sruby):
                 koniec = ba.Part.makeCylinder(1.0, 0.8, App.Vector(x, y, -z.plan.p["dno"] - 8.5))
                 self.assertAlmostEqual(koniec.common(z.czesci[ba.KOMORA]).Volume, koniec.Volume, places=3, msg=klucz)
 
@@ -202,6 +202,148 @@ class Bryly(unittest.TestCase):
         for klucz, z in self.zespoly.items():
             s = eksport.do_druku(ba.KOMORA, z.czesci[ba.KOMORA], z.plan)
             self.assertAlmostEqual(s.BoundBox.ZLength, z.plan.komora.dlugosc, places=2)
+
+
+PLASKIE = [k for k, g in radio_gotowe.GOTOWE.items() if g.grupa == "plaskie"]
+
+
+def radiostacja(klucz, sciana):
+    """Zwykła gotowa radiostacja, do której ktoś dołożył akumulator w panelu."""
+    p = radio_gotowe.nowa("glosnik", BIBLIOTEKA)
+    p["parametry"].update(radio_szer=229.0, radio_gl=0.0)
+    aku.zaloz(p, BIBLIOTEKA, klucz, sciana)
+    uklad_radia.uloz(p)
+    return p
+
+
+class PlanPlaskiej(unittest.TestCase):
+    def test_kazdy_akumulator_z_obu_stron(self):
+        for klucz in aku.RODZAJE:
+            for sciana in ("x-", "x+"):
+                with self.subTest(klucz=klucz, sciana=sciana):
+                    p = radiostacja(klucz, sciana)
+                    plan = konstrukcja.zbuduj(p)
+                    self.assertEqual((aku.rodzaj(p), aku.strona(p)), (klucz, sciana))
+                    self.assertEqual(bledy(plan), [])
+                    self.assertGreaterEqual(len(plan.komora.sruby), 6)
+                    self.assertGreaterEqual(len(plan.szafka.plecy.sruby), 4)
+
+    def test_w_radiostacji_akumulator_wsuwa_sie_tylko_z_boku(self):
+        p = radiostacja("dcb182", "y+")
+        self.assertEqual(aku.strona(p), "x-")
+        self.assertEqual(set(aku.strony(p)), {"x-", "x+"})
+
+    def test_zmiana_ksztaltu_tam_i_z_powrotem(self):
+        p = pudelko("pap20b3", elementy=(("arduino_nano_usb_c", 0, 0),))
+        uklad_rury.ustaw_ksztalt(p, "radiowa")
+        self.assertTrue(pietra.z_plecami(p))
+        self.assertEqual(bledy(konstrukcja.zbuduj(p)), [])
+        uklad_rury.ustaw_ksztalt(p, "prostokatna")
+        self.assertEqual(pietra.pietro(p, aku.element(p)), 1)
+        self.assertNotIn("pozycja", aku.element(p)["blokady"])
+
+    def test_zapis_i_odczyt_nie_zmienia_planu(self):
+        p = radio_gotowe.nowa("plaska", BIBLIOTEKA)
+        q = pr.z_json(pr.do_json(p))
+        a, b = konstrukcja.zbuduj(p), konstrukcja.zbuduj(q)
+        self.assertEqual(a.komora.sruby, b.komora.sruby)
+        self.assertEqual(wielkosc.zmierz(a), wielkosc.zmierz(b))
+
+    def test_wielkosc_gotowej_zgadza_sie_z_opisem(self):
+        for klucz in PLASKIE:
+            g, w = radio_gotowe.GOTOWE[klucz].wielkosc, konstrukcja.zbuduj(radio_gotowe.nowa(klucz, BIBLIOTEKA)).szafka
+            for obiecane, jest in zip(g, (w.w + 2 * w.scianka, w.h + 2 * w.scianka, w.yz + w.czola)):
+                self.assertAlmostEqual(obiecane, jest, delta=0.6, msg=klucz)
+
+    def test_zostaw_moje_elementy_nie_zdejmuje_akumulatora(self):
+        p = radio_gotowe.nowa("plaska", BIBLIOTEKA)
+        radio_gotowe.zastosuj(p, "przenosna", BIBLIOTEKA, wyposazenie=False)
+        self.assertEqual(aku.rodzaj(p), "pap20b3")
+        self.assertEqual(p["parametry"]["radio_podpora"], "klejone")
+
+    def test_montaz_zaczyna_sie_od_komory_i_liczy_wszystkie_sruby(self):
+        plan = konstrukcja.zbuduj(radio_gotowe.nowa("plaska", BIBLIOTEKA))
+        tytuly = [k.tytul for k in montaz.kroki(plan)]
+        self.assertEqual(tytuly[0], aku.element(plan.projekt)["nazwa"])
+        self.assertTrue(any("skrzynkę tylną" in t for t in tytuly[:4]))
+        self.assertIn("Wsuń akumulator", tytuly)
+
+
+@unittest.skipUnless(App, "wymaga FreeCAD")
+class BrylyPlaskiej(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.zespoly = {k: zespol.zbuduj(radio_gotowe.nowa(k, BIBLIOTEKA)) for k in PLASKIE}
+        cls.zespoly["prawa"] = zespol.zbuduj(radiostacja("pap20b3", "x+"))
+
+    def test_bez_bledow_i_kazda_czesc_jest_jedna_bryla(self):
+        for klucz, z in self.zespoly.items():
+            self.assertEqual(z.raport.bledy, [], klucz)
+            for n in (*ba.CZESCI, radio_plecy.SKRZYNKA, radio_plecy.USZCZELKA, "korpus", "pokrywa_tyl"):
+                self.assertTrue(z.czesci[n].isValid(), (klucz, n))
+                self.assertEqual(len(z.czesci[n].Solids), 1, (klucz, n))
+
+    def test_tyl_jest_w_jednej_plaszczyznie_z_profilem(self):
+        for klucz, z in self.zespoly.items():
+            w, s = z.plan.szafka, z.plan.szafka.scianka
+            k, t, a = (q.BoundBox for q in (z.czesci["komora_aku"], z.czesci["skrzynka_tylna"], elementy.model(z.plan.umieszczone[z.plan.komora.element])[0][0]))
+            lewa = w.plecy.strona == "x-"
+            self.assertAlmostEqual((k.XMin, k.XMax)[not lewa], (-s, w.w + s)[not lewa], places=2)
+            self.assertAlmostEqual((t.XMin, t.XMax)[lewa], (-s, w.w + s)[lewa], places=2)
+            self.assertAlmostEqual((a.XMin, a.XMax)[not lewa], (-s, w.w + s)[not lewa], places=2)      # akumulator równo z bokiem
+            for q in (k, t):
+                self.assertAlmostEqual(q.ZMax, w.h + s, places=2)
+            self.assertAlmostEqual(k.YMax, z.czesci["pokrywa_tyl"].BoundBox.YMax, places=2)
+            self.assertAlmostEqual(k.YMax - a.YMax, aku.ZAPAS_SPODU, places=2)
+            self.assertLess(k.XMax if lewa else t.XMax, t.XMin if lewa else k.XMin)
+
+    def test_akumulator_wyjezdza_w_bok_mimo_palaka_i_pokretel(self):
+        for klucz, z in self.zespoly.items():
+            k = z.plan.komora
+            bryla = ba.akumulator(k.d, k.d["wys_zeba"])
+            bryla.Placement = ba.polozenie(k.uklad)
+            os = App.Vector(*k.uklad.wektor((0, 1, 0)))
+            sztywne = {n: s for n, s in z.czesci.items() if zespol.material(n) != "TPU"}
+            for dy in DROGA:
+                s = bryla.copy()
+                s.translate(os * dy)
+                for n, czesc in sztywne.items():
+                    if s.BoundBox.intersect(czesc.BoundBox):
+                        self.assertLess(s.common(czesc).Volume, 1e-4, (klucz, n, dy))
+
+    def test_sruby_trafiaja_w_material(self):
+        for klucz, z in self.zespoly.items():
+            w, k = z.plan.szafka, z.plan.komora
+            lico = w.dl + radio_plecy.SCIANA_TYLU
+            osie = [("komora_aku", *(k.uklad.punkt((x, y, 0))[i] for i in (0, 2))) for x, y in k.sruby] + [("skrzynka_tylna", x, q) for x, q in w.plecy.sruby]
+            for n, x, q in osie:
+                otwor = ba.Part.makeCylinder(1.1, 5.5, App.Vector(x, lico + 0.2, q), App.Vector(0, 1, 0))
+                scianka = ba.Part.makeCylinder(2.9, 5.0, App.Vector(x, lico + 0.2, q), App.Vector(0, 1, 0)).cut(ba.Part.makeCylinder(2.0, 5.0, App.Vector(x, lico + 0.2, q), App.Vector(0, 1, 0)))
+                self.assertLess(otwor.common(z.czesci[n]).Volume, 1e-3, (klucz, n))
+                self.assertLess(otwor.common(z.czesci["korpus"]).Volume, 1e-3, (klucz, n))
+                self.assertGreater(scianka.common(z.czesci[n]).Volume / scianka.Volume, 0.9, (klucz, n, x, q))
+
+    def test_przewody_maja_droge_do_skrzynki_i_do_akumulatora(self):
+        for klucz, z in self.zespoly.items():
+            w = z.plan.szafka
+            x0, z0, x1, z1 = w.plecy.okno
+            droga = ba.Part.makeBox(x1 - x0 - 8, 12, z1 - z0 - 8, App.Vector(x0 + 4, w.dl - 1, z0 + 4))
+            for n in ("korpus", "skrzynka_tylna", "uszczelka_skrzynki"):
+                self.assertLess(droga.common(z.czesci[n]).Volume, 1e-3, (klucz, n))
+
+    def test_uszczelka_skrzynki_siedzi_w_rowku(self):
+        for klucz, z in self.zespoly.items():
+            u = z.czesci["uszczelka_skrzynki"]
+            self.assertLess(u.common(z.czesci["skrzynka_tylna"]).Volume, 1e-3, klucz)
+            self.assertGreater(u.common(z.czesci["korpus"]).Volume, 1.0, klucz)      # dociska ją dopiero ściana profilu
+
+    def test_czesci_mieszcza_sie_na_stole(self):
+        for klucz in PLASKIE:
+            z = self.zespoly[klucz]
+            for n, s in z.czesci.items():
+                b = eksport.do_druku(n, s, z.plan).BoundBox
+                self.assertLess(max(b.XLength, b.YLength, b.ZLength), radio_gotowe.STOL, (klucz, n))
+            self.assertAlmostEqual(eksport.do_druku("komora_aku", z.czesci["komora_aku"], z.plan).BoundBox.ZLength, z.plan.komora.dlugosc, delta=0.01)
 
 
 if __name__ == "__main__":

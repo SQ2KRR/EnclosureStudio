@@ -1,4 +1,14 @@
-# Stan projektu — Generator Pudełek 9.0
+# Stan projektu — Generator Pudełek 10.0
+
+## 10.0 — 1.01.2027
+
+**Płaskie radiostacje z akumulatorem: niewydrukowane i niezłożone, sprawdzone tylko w programie.**
+
+**Co sprawdzono.** W FreeCAD 1.1.3 na Linuksie: trzy gotowe zestawy i radiostacja z akumulatorem po prawej. Akumulator wyjeżdża w bok w 12 położeniach i nie zawadza o pałąk ani pokrętła. Komora i skrzynka leżą w jednej płaszczyźnie z profilem. Śruby trafiają w pełny materiał, okna na przewody są wolne, a każda część to jedna poprawna bryła i mieści się na stole 256 mm. W planie sprawdzono wszystkie trzy akumulatory z obu stron. W oknie na wirtualnym ekranie, po polsku i rosyjsku, przeklikano listę, panel, przeliczenie, dokumentację i eksport.
+
+**Czego nie sprawdzono:** wydruku, pasowania z prawdziwym akumulatorem, równowagi na nóżkach i na pałąku, chłodzenia, szczelności, FreeCAD 26.3, Windows, Flatpaka ani ciemnego wyglądu.
+
+**Do pilnowania:** profil ma w druku 252 mm szerokości, więc na stole 256 mm nie zostaje miejsca na szerokie obrzeże.
 
 ## 9.0 — 1.01.2027
 

@@ -12,7 +12,7 @@ import FreeCAD as App
 from ..bryly import odcisk, zespol as zs
 from ..dokument import eksport, srodowisko, zapis
 from ..rdzen import biblioteka as bib
-from ..rdzen import galki, konstrukcja, kreator, na_wprost, pietra, projekt as pr, trasowanie, uklad_auto, uklad_pieter, uklad_radia, uklad_rury, umieszczenie, walidacja, wielkosc, wydruki
+from ..rdzen import galki, konstrukcja, kreator, na_wprost, pietra, projekt as pr, radio, trasowanie, uklad_auto, uklad_pieter, uklad_radia, uklad_rury, umieszczenie, walidacja, wielkosc, wydruki
 from ..rdzen.przestrzen import obejmij
 from .qt import QtCore, Signal
 from enclosure_studio.jezyk import T
@@ -108,7 +108,8 @@ class Sesja(QtCore.QObject):
 
     def _na_pietrze(self, ident):
         e = self.element(ident)
-        return e is None or pietra.pietro(self.projekt, e) == self.pietro
+        nr = None if e is None else pietra.pietro(self.projekt, e)
+        return nr in (None, self.pietro) or nr == pietra.PLECY and self.pietro == "tyl"
 
     def ustaw_szafki(self, nazwa, wartosc, nr=None, ostatecznie=True):
         """Ustawienie szuflady: wspólne albo tylko dla jednego piętra."""
@@ -161,6 +162,8 @@ class Sesja(QtCore.QObject):
         wskazane = [pietra.pietro(self.projekt, e) for e in self.zaznaczone_elementy]
         if wskazane and self.pietro not in wskazane:
             self.pietro = wskazane[0]
+        if self.pietro == pietra.PLECY:
+            self.pietro = "tyl"      # akumulator nie ma własnej ścianki, a siedzi tuż obok panelu tylnego
         if self.pietro in pietra.PANELE and not self.radiowa:
             self.pietro = 1
         if self.pietro not in pietra.PANELE:
@@ -168,6 +171,8 @@ class Sesja(QtCore.QObject):
         self.zaznaczenie = [i for i in self.zaznaczenie if self._na_pietrze(i)]
         szafka = self.calosc.szafka
         self.plan = (szafka.panele[self.pietro] if self.pietro in pietra.PANELE else szafka.pietra[self.pietro - 1]).plan
+        if self.pietro == "tyl" and self.calosc.komora:
+            self.plan = radio.panel_z_akumulatorem(self.calosc)
 
     def uloz_w_rurze(self):
         self.zmien(uklad_rury.uloz)
