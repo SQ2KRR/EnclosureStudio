@@ -1,4 +1,4 @@
-"""Drukowane próbki faktur: jedna wieża z siedmioma wzorami i kawałek pokrywy z ramkami.
+"""Drukowane próbki faktur: jedna wieża ze wszystkimi wzorami i kawałek pokrywy z ramkami.
 
 Wieża ma wzory na pionowych ściankach, czyli dokładnie tak, jak powstaną na
 bokach korpusu, i drukuje się w całości bez podpór. Dzięki temu jeden wydruk
@@ -19,7 +19,7 @@ from enclosure_studio.jezyk import T
 BOK, WYSOKOSC, SCIANKA = 32.0, 40.0, 2.4
 PAS_PODPISU = 8.0
 PODPISY = {"molet_rombowy": "MOLET", "kratka": "KRATKA", "skora_bydleca": T("SKÓRA"), "plaster_miodu": "PLASTER",
-           "zebra_pionowe": T("ŻEBRA"), "drobne_ziarno": "ZIARNO", "splot_techniczny": "SPLOT"}
+           "zebra_pionowe": T("ŻEBRA"), "drobne_ziarno": "ZIARNO", "splot_techniczny": "SPLOT", "kostka_terenowa": "KOSTKA", "jodelka": T("JODEŁKA"), "ukosne_zebra": T("UKOŚNE")}
 
 
 @dataclass(frozen=True)
@@ -55,7 +55,7 @@ def _wykonaj(generator):
 
 
 def wieza(projekt=None):
-    """Ośmiokątna tuleja: siedem ścianek z fakturą i jedna gładka; wynikiem jest SiatkaCzesci."""
+    """Wielokątna tuleja: po jednej ściance na wzór i jedna gładka; wynikiem jest SiatkaCzesci."""
     ustawienia = _ustawienia(projekt)
     ile = len(faktury.WZORY) + 1
     apotema = BOK / (2 * math.tan(math.pi / ile))

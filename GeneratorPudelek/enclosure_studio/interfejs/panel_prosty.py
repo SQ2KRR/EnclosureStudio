@@ -2,15 +2,15 @@
 
 from ..bryly import zespol as zs
 from ..dokument import srodowisko
-from ..rdzen import pietra, podpowiedzi, powierzchnie as pw, faktury, radiator, uklad_rury
+from ..rdzen import palety, pietra, podpowiedzi, powierzchnie as pw, radiator, uklad_radia, uklad_rury
 from ..rdzen import projekt as pr
 from ..rdzen.pismo import CZCIONKI
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.umieszczenie import W_POKRYWIE
 from ..rdzen.wnetrze import BOCZNE
-from .kontrolki import Karta, Komunikat, Lista, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, wielka, wskaz
+from .kontrolki import Karta, Komunikat, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, wielka, wskaz
 from .panel_elementu import wiersz, wiersze_uszczelki, wybor_miejsca, wybor_scianki, wybor_wyprowadzenia
-from .panel_faktury import BOKI
+from .panel_faktury import BOKI, GaleriaWzorow
 from .panel_obudowy import StronaParametrow
 from .panel_radia import UstawieniaRadia
 from .panel_rury import UstawieniaRury, wybor_ksztaltu
@@ -18,11 +18,13 @@ from .panel_szafki import UstawieniaSzafki
 from .qt import Qt, QtCore, QtWidgets, Signal
 from enclosure_studio.jezyk import T
 
+GDZIE_W_RADIU = {"boki": T("Boki"), "pokrywa": T("Góra"), "wszedzie": T("Boki i góra")}
 GDZIE = {"boki": T("Ścianki"), "pokrywa": T("Pokrywa"), "wszedzie": T("Ścianki i pokrywa")}
 POWIERZCHNIE = {"boki": BOKI, "pokrywa": ("pokrywa",), "wszedzie": (*BOKI, "pokrywa")}
 RODZAJE_POMIJANE = (*W_POKRYWIE, "regulacja")      # okna, diody i otwory na wkrętak dobiera program albo tryb zaawansowany
 Z_MIEJSCEM = ("sterowanie", "antena")              # te stoją w pokrywie albo w ściance, więc zamiast wyprowadzenia mają miejsce
 NAJWIECEJ_NAZW = 4
+SZCZELNE_PROFILE = ("uszczelniana", "terenowa")
 
 
 class PanelProsty(StronaParametrow):
@@ -57,14 +59,16 @@ class PanelProsty(StronaParametrow):
         self.napis.editingFinished.connect(self._napis)
         self.sekcja_napisu = self._krok(T("Napis")).dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()}))
         t.addWidget(self.sekcja_napisu)
-        self.wzor = Lista({pw.GLADKA: T("Gładka"), **{k: w.nazwa for k, w in faktury.WZORY.items()}, "rozne": T("Różne na ściankach")}, pw.GLADKA)
+        self.wzor = GaleriaWzorow(styl)
         self.wzor.wybrano.connect(lambda _: self._faktura())
+        self.rozne_wzory = etykieta(T("Każda ścianka ma tu swój wzór. Wybór z listy da wszystkim ten sam."), "drugi", True)
         self.gdzie = Wybor(GDZIE, "boki", podpowiedz=podp("prosty_gdzie"))
         self.gdzie.wybrano.connect(lambda _: self._faktura())
-        self.sekcja_faktury = self._krok(T("Faktura")).dodaj(wiersz(T("Wzór"), self.wzor, "prosty_faktura"), self.gdzie)
+        self.sekcja_faktury = self._krok(T("Faktura")).dodaj(self.gdzie, self.wzor, self.rozne_wzory, guzik(T("Zobacz na obudowie i dopasuj…"), lambda: self.przejdz.emit("faktura"), podpowiedz=podp("prosty_faktura")))
         t.addWidget(self.sekcja_faktury)
         self.sekcja_radiatora = self._krok(T("Żebra jak w radiatorze")).dodaj(self.wybor("radiator", radiator.MIEJSCA, 2))
         t.addWidget(self.sekcja_radiatora)
+        t.addWidget(self._krok(T("Kolory w widoku 3D")).dodaj(self.lista("barwy", palety.nazwy())))
         self.stan = pion(odstep=6)
         t.addWidget(self._krok(T("Sprawdzenie i eksport")).dodaj(self.stan))
         t.addStretch(1)
@@ -92,20 +96,22 @@ class PanelProsty(StronaParametrow):
     def _uszczelnij(self):
         if self.sesja.rurowa:
             self.sesja.zmien(lambda p: uklad_rury.uszczelnij(p, self.szczelna.isChecked()))
+        elif self._szczelna_z_profilu():
+            self.sesja.zmien(lambda p: uklad_radia.uszczelnij(p, self.szczelna.isChecked()))
         else:
             self._profil()
+
+    def _szczelna_z_profilu(self):
+        """Pudełko w tych profilach zawsze ma uszczelkę, ale radiostacja z wentylatorem musi umieć się jej pozbyć."""
+        return self.sesja.radiowa and self.sesja.projekt["profil"] in SZCZELNE_PROFILE
 
     def _napis(self):
         if self.napis.text() != self.p["napis"]:
             self.sesja.zmien(lambda p: p["parametry"].update(napis=self.napis.text()))
 
     def _faktura(self):
-        wzor, gdzie = self.wzor.currentData(), next(k for k, g in self.gdzie.przyciski.items() if g.isChecked())
-        if wzor == "rozne":
-            self.odswiez()
-            return
-        nowe = {} if wzor == pw.GLADKA else {n: pw.domyslna(wzor) for n in POWIERZCHNIE[gdzie]}
-        self.sesja.zmien(lambda p: p.update(faktury=nowe))
+        if self.wzor.biezaca:
+            self.sesja.zmien(lambda p: pw.przypisz(p, self.wzor.biezaca, [n for n in POWIERZCHNIE[self.gdzie.biezaca] if n in pw.dostepne(p)]))
 
     # ---- odświeżanie
 
@@ -115,7 +121,7 @@ class PanelProsty(StronaParametrow):
         self.rura.odswiez()
         self.szafka.odswiez()
         self.radio.odswiez()
-        for sekcja, widac in ((self.sekcja_profilu, not rurowa and not szufladowa), (self.sekcja_faktury, not rurowa and not self.sesja.pietrowa), (self.sekcja_radiatora, not rurowa),
+        for sekcja, widac in ((self.sekcja_profilu, not rurowa and not szufladowa), (self.sekcja_faktury, not rurowa and not szufladowa), (self.sekcja_radiatora, not rurowa),
                               (self.sekcja_uszczelnienia, not szufladowa), (self.sekcja_napisu, not szufladowa)):
             sekcja.setVisible(widac)
         self._ponumeruj()
@@ -123,9 +129,11 @@ class PanelProsty(StronaParametrow):
         self.profil.ustaw(projekt["profil"])
         self.wzmocnij.setChecked(self.p["zebra"] and self.p["oslony_zlaczy"])
         self.szczelna.setChecked(self.p["uszczelnienie"])
-        self.szczelna.setEnabled(rurowa or projekt["profil"] not in ("uszczelniana", "terenowa"))
+        self.szczelna.setEnabled(rurowa or self.sesja.radiowa or projekt["profil"] not in SZCZELNE_PROFILE)
         if not self.napis.hasFocus():
             self.napis.setText(self.p["napis"])
+        for klucz, g in self.gdzie.przyciski.items():
+            g.setText((GDZIE_W_RADIU if self.sesja.radiowa else GDZIE)[klucz])
         self._pokaz_fakture(pw.przypisane(projekt))
         self._pokaz_uszczelki()
         self._pokaz_zmiany(pr.zmienione_poza_profilem(projekt))
@@ -134,8 +142,11 @@ class PanelProsty(StronaParametrow):
 
     def _pokaz_fakture(self, przypisane):
         wzory = {f["wzor"] for f in przypisane.values()}
-        self.wzor.ustaw(pw.GLADKA if not wzory else wzory.pop() if len(wzory) == 1 else "rozne")
-        gdzie = next((k for k, n in POWIERZCHNIE.items() if set(n) == set(przypisane)), None)
+        self.wzor.ustaw(pw.GLADKA if not wzory else next(iter(wzory)) if len(wzory) == 1 else None)
+        self.wzor.odswiez()
+        self.rozne_wzory.setVisible(len(wzory) > 1)
+        dostepne = pw.dostepne(self.sesja.projekt)
+        gdzie = next((k for k, n in POWIERZCHNIE.items() if {q for q in n if q in dostepne} == set(przypisane)), None)
         if gdzie:
             self.gdzie.ustaw(gdzie)
 

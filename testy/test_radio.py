@@ -185,9 +185,9 @@ class Galki(unittest.TestCase):
         self.assertGreater(q.gora, self.OS.koniec)
         self.assertTrue(any("zakryć całą oś" in t for _, t in uwagi))
 
-    def test_za_mala_galka_rezygnuje_z_opony(self):
+    def test_za_mala_galka_rezygnuje_z_grubej_opony(self):
         _, wys, ust = galka.gotowa("strojenie")
-        q, uwagi = galka.policz(ust, 18.0, wys, 0.0, self.OS)
+        q, uwagi = galka.policz({**ust, "opona_gr": 5.0}, 18.0, wys, 0.0, self.OS)
         self.assertFalse(q.opona)
         self.assertTrue(any("oponę" in t for _, t in uwagi))
 

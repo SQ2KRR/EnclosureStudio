@@ -53,7 +53,7 @@ def _bez_slupow_na_srodku_spodu(plan, konce):
 
 
 def _koniec(plan, panel, uwagi):
-    swoje = [k for k in panel.plan.ksztalty if not radio_dodatki.pominac(plan.p, panel, k)]
+    swoje = [k for k in panel.plan.ksztalty if not radio_dodatki.pominac(plan, panel, k)]
     caly = obudowa.korpus(dataclasses.replace(panel.plan, ksztalty=swoje), uwagi)
     a = NIESKONCZONOSC
     return na_miejsce(caly.common(bryla(pudlo("", DODAJ, -a, -a, a, a, 0.0, a, panel.uklad.__class__()))), panel.uklad)
@@ -94,7 +94,7 @@ ZAPAS_PROBKI = 8.0
 
 def probnik_palaka(projekt):
     """[(nazwa, bryła)]: kawałek boku z gwintem i zębami, koniec ramienia i pokrętło, każde ułożone tak jak cała część."""
-    p = {**projekt["parametry"], "ksztalt": "radiowa", "radio_palak_pozycja": "rekojesc", "radio_raczki": "brak", "radio_szer": 0.0, "radio_wys": 0.0, "radio_gl": 0.0}
+    p = {**projekt["parametry"], "ksztalt": "radiowa", "radio_palak_pozycja": "rekojesc", "radio_palak_budowa": "calosc", "radio_raczki": "brak", "radio_szer": 0.0, "radio_wys": 0.0, "radio_gl": 0.0}
     radio_uchwyty.wybierz(p, "radio_uchwyt", "palak")
     # Pusta radiostacja ma te same zęby i ten sam gwint, a liczy się od razu.
     plan = konstrukcja.zbuduj({**projekt, "parametry": p, "elementy": [], "przewody": []})

@@ -7,7 +7,7 @@ z biblioteki, gdzie są jawnie oznaczone jako założenia do zmierzenia.
 
 import math
 
-from . import galka, kratka
+from . import galka, kratka, obejma
 from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
 from enclosure_studio.jezyk import T
 
@@ -37,7 +37,7 @@ def otwory(p, z, wew, zew, czesc, uklad, profil):
         ksztalty += _tulejka(z, q, wew, czesc, uklad)
     if q.get("galka_sr"):
         lico = zew - (0.0 if q.get("od_srodka") else wneka)
-        ksztalty += _nowa_galka(z, q, lico, uklad, uwagi) if z.ustawienia.get("galka") else _galka(z, q, lico, uklad, uwagi)
+        ksztalty += _nowa_galka(z, q, lico, wew, zew, czesc, uklad, uwagi) if z.ustawienia.get("galka") else _galka(z, q, lico, uklad, uwagi)
     if q.get("swiatlowod_dl"):
         ksztalty += _swiatlowod(z, q, wew, zew, uklad)
     return ksztalty, uwagi
@@ -77,11 +77,18 @@ def srednica_wneki(z, q):
     return max(q.get("wneka_sr", 0.0), q.get("nakretka_sr", 0.0) + 3.0)
 
 
+def polowy(z):
+    """(pół szerokości, pół wysokości) zajętego miejsca razem z wnęką, w osiach pokrywy; prostokątny miernik nie zabiera całego kwadratu."""
+    q = z.panel or {}
+    pierscien = galka.zasieg_z_obejma(z.ustawienia["galka"], q["galka_sr"]) if q.get("galka_sr") and z.ustawienia.get("galka") else 0.0
+    kolo = max(srednica_wneki(z, q) if q.get("galka_sr") or q.get("nakretka_sr") else 0.0, 2 * pierscien)
+    a, b = (max([kolo] + [k.get("srednica", k.get(bok, 0.0)) for k in (z.gniazdo, z.wtyczka) if k]) / 2 for bok in ("szer", "wys"))
+    return (b, a) if abs(z.szerokosc[1]) > 0.5 else (a, b)
+
+
 def zasieg(z):
     """Promień koła zajętego na zewnętrznej powierzchni razem z wnęką."""
-    q = z.panel or {}
-    boki = [k.get("srednica", max(k.get("szer", 0.0), k.get("wys", 0.0))) for k in (z.gniazdo, z.wtyczka) if k]
-    return max(srednica_wneki(z, q) if q.get("galka_sr") or q.get("nakretka_sr") else 0.0, *boki) / 2
+    return max(polowy(z))
 
 
 def zasieg_od_srodka(z):
@@ -155,10 +162,11 @@ def osadzenie_galki(z, grubosc):
     return lico + NAD_WNEKA, os_elementu(z, q, lico)
 
 
-def _nowa_galka(z, q, lico, uklad, uwagi):
-    g, nowe = galka.policz(z.ustawienia["galka"], q["galka_sr"], q["galka_wys"], lico + NAD_WNEKA, os_elementu(z, q, lico), z.nazwa)
+def _nowa_galka(z, q, lico, wew, zew, czesc, uklad, uwagi):
+    g, nowe = galka.policz(z.ustawienia["galka"], q["galka_sr"], q["galka_wys"], lico + NAD_WNEKA, os_elementu(z, q, lico), z.nazwa, zew)
     uwagi += nowe
-    return galka.ksztalty(g, z.element, uklad, z.element)
+    w_scianie = obejma.w_panelu(g.obejma, czesc, wew, {"uklad": uklad, "wlasciciel": z.element}) if g.obejma else []
+    return galka.ksztalty(g, z.element, uklad, z.element) + w_scianie
 
 
 def _przekroj_osi(r, plaska, n=40):

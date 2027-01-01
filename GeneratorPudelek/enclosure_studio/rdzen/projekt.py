@@ -20,7 +20,8 @@ FORMAT = "EnclosureStudio"
 # 9: żebrowanie jak w radiatorze; starsza wersja narysowałaby obudowę bez niego.
 # 10: szafka z szufladami; starsza wersja postawiłaby wszystkie piętra jedno na drugim.
 # 11: radiostacja z panelami i drukowane gałki z generatora; starsza wersja nie zna ani jednego, ani drugiego.
-SCHEMAT = 11
+# 12: bieżniki opon i panele radiostacji, które układają się same; starsza wersja narysowałaby inną gałkę.
+SCHEMAT = 12
 
 PARAMETRY = {
     "ksztalt": "prostokatna", "rura_wnetrze": "szuflada", "rura_sr": 0.0, "rura_dl": 0.0, "rura_sciana": 3.0,
@@ -37,11 +38,13 @@ PARAMETRY = {
     "pietro_uchwyt": "wyciecie", "pietro_uchwyt_szer": 24.0, "pietro_uchwyt_x": 0.0, "pietro_uchwyt_sr": 4.0, "pietro_blokada": "zatrzask", "pietro_stop": True,
     "pietro_etykieta": "numer", "pietro_etykieta_wys": 5.0,
     "pietro_przepust": "wyciecie", "pietro_przepust_szer": 20.0, "pietro_przepust_wys": 8.0, "pietro_przepust_x": 0.0,
-    "radio_szer": 0.0, "radio_wys": 0.0, "radio_gl": 0.0, "radio_panel_przod": 5.0, "radio_panel_tyl": 4.5, "radio_zapas": 6.0,
+    "radio_szer": 0.0, "radio_wys": 0.0, "radio_gl": 0.0, "radio_panel_przod": 5.0, "radio_panel_tyl": 4.5, "radio_zapas": 6.0, "radio_samouklad": True,
     "radio_podpora": "skladana", "radio_podpora_kat": 12.0, "radio_nozka_wys": 9.0, "radio_nozka_sr": 14.0,
     "radio_boki": "brak", "radio_boki_sposob": "nakretka", "radio_boki_ile": 1, "radio_boki_rozstaw": 40.0, "radio_boki_od_przodu": 0.0, "radio_boki_wys": 0.0,
-    "radio_uchwyt": "brak", "radio_palak_sr": 28.0, "radio_palak_gr": 12.0, "radio_palak_pret": "m6", "radio_palak_pozycja": "podstawka", "radio_luz_zebow": 0.35, "radio_masa": 3.0,
+    "radio_uchwyt": "brak", "radio_palak_sr": 28.0, "radio_palak_gr": 12.0, "radio_palak_pret": "m6", "radio_palak_budowa": "sam", "radio_palak_pozycja": "podstawka", "radio_luz_zebow": 0.35, "radio_masa": 3.0,
     "radio_raczki": "brak", "radio_raczki_sr": 22.0, "radio_raczki_wysieg": 50.0, "radio_wentylacja": "brak",
+    "barwy": "grafit",
+    "radio_tloczenia": "brak", "radio_tloczenia_gdzie": "gora_boki", "radio_tloczenia_szer": 8.0, "radio_tloczenia_wys": 1.6,
     "sciana": 2.4, "dno": 2.4, "pokrywa": 3.0, "promien": 4.0,
     "krawedz_dna": "faza", "krawedz_dna_wym": 1.0, "krawedz_pokrywy": "faza", "krawedz_pokrywy_wym": 1.0, "krawedz_styku": 0.3,
     "luz_plytki": 0.3, "odstep_elementow": 1.0, "luz_pokrywy": 0.5,
@@ -91,7 +94,8 @@ OPISY = {
     "radio_panel_przod": (T("Grubość przedniego panelu"), "mm", 2.4, 8.0), "radio_panel_tyl": (T("Grubość tylnego panelu"), "mm", 2.4, 8.0), "radio_zapas": (T("Miejsce na przewody za panelami"), "mm", 0.0, 40.0),
     "radio_podpora_kat": (T("Kąt uniesienia przodu"), "°", 3.0, 25.0), "radio_nozka_wys": (T("Wysokość nóżek"), "mm", 5.0, 25.0), "radio_nozka_sr": (T("Średnica nóżek"), "mm", 8.0, 25.0),
     "radio_palak_sr": (T("Średnica rękojeści pałąka"), "mm", 20.0, 40.0), "radio_palak_gr": (T("Grubość ramion pałąka"), "mm", 8.0, 20.0), "radio_masa": (T("Masa gotowej radiostacji"), "kg", 0.5, 20.0), "radio_luz_zebow": (T("Luz zębów pałąka"), "mm", 0.1, 0.8),
-    "radio_raczki_sr": (T("Średnica rączek z przodu"), "mm", 16.0, 32.0), "radio_raczki_wysieg": (T("Wysięg rączek od panelu"), "mm", 38.0, 80.0),
+    "radio_raczki_sr": (T("Średnica rączek z przodu"), "mm", 16.0, 32.0), "radio_raczki_wysieg": (T("Wysięg rączek od panelu"), "mm", 25.0, 80.0),
+    "radio_tloczenia_szer": (T("Szerokość tłoczenia"), "mm", 4.0, 20.0), "radio_tloczenia_wys": (T("Wysokość tłoczenia"), "mm", 0.8, 3.0),
     "radio_boki_rozstaw": (T("Rozstaw otworów na boku"), "mm", 20.0, 150.0), "radio_boki_od_przodu": (T("Otwory na boku: od przodu (0 = środek)"), "mm", 0.0, 300.0), "radio_boki_wys": (T("Otwory na boku: od spodu (0 = środek)"), "mm", 0.0, 200.0),
     "sciana": (T("Ścianka"), "mm", 1.2, 6.0), "dno": (T("Dno"), "mm", 1.2, 6.0), "pokrywa": (T("Pokrywa"), "mm", 1.6, 8.0),
     "promien": (T("Promień naroży"), "mm", 0.0, 20.0), "krawedz_dna_wym": (T("Krawędź podstawy"), "mm", 0.2, 8.0),
@@ -370,7 +374,13 @@ def przenies(dane):
 
 
 def _przenies_schemat(dane):
-    """Schemat 1 miał jedną fazę dla podstawy i pokrywy; nowy projekt ma wyglądać dokładnie tak jak stary."""
+    """Schemat 1 miał jedną fazę dla podstawy i pokrywy, a radiostacje do schematu 11 układało się ręcznie i miały mniejsze naroża; nowy projekt ma wyglądać dokładnie tak jak stary."""
+    if dane.get("schemat", 0) < 12 and dane.get("elementy"):
+        dane.setdefault("parametry", {}).setdefault("radio_samouklad", False)
+    if dane.get("schemat", 0) < 12 and dane.get("parametry", {}).get("ksztalt") == "radiowa":
+        stare = {**PARAMETRY, **dane["parametry"]}
+        dane["parametry"]["promien"] = min(stare["promien"], stare["sciana"] + 3.0)
+        dane["parametry"].setdefault("radio_palak_budowa", "calosc")
     if dane.get("schemat", 0) >= 2:
         return dane
     p = dane.setdefault("parametry", {})
@@ -426,6 +436,11 @@ class Historia:
     def nadpisz(self, projekt):
         """Zmiana, której nie cofa się razem z projektem, np. oznaczenie wydrukowanej części."""
         self._stany[self._pozycja] = copy.deepcopy(projekt)
+
+    @property
+    def ostatni(self):
+        """Projekt sprzed bieżącej zmiany, tylko do odczytu."""
+        return self._stany[self._pozycja]
 
     @property
     def mozna_cofnac(self):

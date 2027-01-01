@@ -266,7 +266,7 @@ def _krawedzie(plan):
 def _do_obrysu(plan, x, y):
     """Odległość punktu pokrywy od jej zewnętrznego obrysu, z uwzględnieniem zaokrąglonych naroży."""
     w, d = plan.wnetrze, plan.pas
-    r = max(plan.r_wew + d, plan.p["promien"] + d - plan.p["sciana"])
+    r = max(plan.r_wew + d, krawedzie.promien_zewnetrzny(plan.p) + d - plan.p["sciana"])
     ax, ay = min(x - w.x0, w.x1 - x) + d, min(y - w.y0, w.y1 - y) + d
     return r - math.hypot(r - ax, r - ay) if ax < r and ay < r else min(ax, ay)
 
@@ -372,8 +372,32 @@ def _pokrywa_na_wkrety(plan):
     plan.polaczenie_pokrywy = pol = wkrety.dobierz(wkret, p["pokrywa"] - wglebienie + plan.szczelina, slupek)
     if not pol.poprawne:
         plan.uwagi.append(("blad", "", T("śruby pokrywy: {0}").format(pol.komunikat)))
+    if na_zewnatrz and p["naroza"] == "kolnierz":
+        _pelny_kolnierz(plan, pol)
     for x, y in plan.sruby:
         _slupek_pokrywy(plan, x, y, wkret, pol, wglebienie, na_zewnatrz)
+
+
+def _pelny_kolnierz(plan, pol):
+    """Zamiast osobnych uszu gładka rama dookoła, w której siedzą śruby: brzeg nie ma o co zaczepić, a panel wygląda jak w gotowym sprzęcie."""
+    p, w, s = plan.p, plan.wnetrze, plan.p["sciana"]
+    ru = wnetrze.srednica_slupka(plan.projekt) / 2 + 0.5
+    d = max(max(w.x0 - x, x - w.x1, w.y0 - y, y - w.y1) for x, y in plan.sruby) + ru
+    w_narozu = max(w.x0 - plan.sruby[0][0], 0.0)
+    # Narożna śruba stoi na przekątnej, więc zbyt duże zaokrąglenie odsłoniłoby jej łeb.
+    r = max(min((math.sqrt(2) * (d - w_narozu) - ru) / (math.sqrt(2) - 1), krawedzie.promien_zewnetrzny(p) + d - s), 1.0)
+    brzeg, szczyt, wysieg, ucho = w.h - plan.szczelina, w.h + p["pokrywa"], d - s, T("ucho śruby")
+    f = plan.krawedz_pokrywy
+    rama = lambda czesc, o, z0, z1, promien, e=0.0: pudlo(czesc, DODAJ, w.x0 - o, w.y0 - o, w.x1 + o, w.y1 + o, z0, z1, SWIAT, ucho, r=max(promien, 0.5), rozszerzenie=e)
+    plan.ksztalty.append(rama("pokrywa", d, w.h, szczyt - f, r))
+    if f > 0.05:
+        plan.ksztalty.append(rama("pokrywa", d - f, szczyt, szczyt - f, r - f, f))
+    # Pod śrubą ma zostać tworzywo aż do końca otworu; niżej rama schodzi do ścianki skosem 45°.
+    gr = max(pol.glebokosc + 2.0 - (ru - 1.0), GR_KOLNIERZA)
+    plan.ksztalty += [rama("korpus", d, brzeg - gr, brzeg, r), rama("korpus", s, brzeg - gr - wysieg, brzeg - gr, r - wysieg, wysieg)]
+
+
+GR_KOLNIERZA = 4.0           # prosta część pełnego kołnierza nad skosem
 
 
 def _slupek_pokrywy(plan, x, y, wkret, pol, wglebienie, na_zewnatrz):

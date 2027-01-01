@@ -6,7 +6,7 @@ z zewnątrz. Program tylko proponuje układ; każdy element można potem przesun
 
 import math
 
-from . import galka, pietra, uklad_pieter, walidacja
+from . import galka, pietra, projekt as pr, radio, uklad_pieter, uklad_rury, walidacja
 from .konstrukcja import zbuduj
 from .uklad_rury import na_szufladzie, ustaw_w_scianie
 from .umieszczenie import umiesc
@@ -20,6 +20,10 @@ WKRETY = ("wkret_2x10", "wkret_2x6")     # od najmocniejszego; krótszy bierzemy
 MOCOWANIA_PANELU = ("slupki", "dociski", "brak")
 STROJENIE = ("enkoder_optyczny_38",)
 SZER_TYLU = 110.0
+PANEL_BEZ_USZCZELKI = 5.4
+WENTYLATOR, GLOSNIK = "wentylator", "glosnik_okragly"
+LUZNO_W_RZEDZIE, NAJLUZNIEJ_PIONOWO, NAJLUZNIEJ_POZIOMO = 12.0, 16.0, 45.0
+PRZY_BRZEGU = 5.0           # luz między elementami a brzegiem panelu, po obu stronach razem
 DOCISK = 3.6                 # o tyle słupki docisków wystają poza płytkę
 SZEROKIE = ("antena", "dlawik")
 
@@ -122,6 +126,13 @@ def zaloz_galke(e, z, sr, wys, ust):
     e["wymiary"].update(galka_sr={"wartosc": sr, "zrodlo": "potwierdzone"}, galka_wys={"wartosc": wys, "zrodlo": "potwierdzone"})
 
 
+def zmien_galke(projekt, e, **zmiany):
+    """Zmienia wygląd gałki, a zostawia jej wielkość; prosta gałka staje się przy tym gałką z generatora."""
+    z = projekt["definicje"][e["typ"]]["zlacza"][0]["id"]
+    ustawienia = e["zlacza"].setdefault(z, {})
+    ustawienia["galka"] = {**galka.pelne(ustawienia.get("galka") or {"krawedz": 0.8}), **zmiany}
+
+
 # ------------------------------------------------------------------ rozkład na ściankach
 
 def _prostokat(projekt, e):
@@ -171,15 +182,24 @@ class _Blok:
         return cls(miejsca, max((b.szer for b in bloki), default=0.0), wys)
 
     @classmethod
-    def rzedy(cls, projekt, elementy, szer, odstep=ODSTEP):
-        """Elementy w rzędach nie szerszych niż `szer`; ostatni rząd nie zostaje z jednym elementem, gdy da się podzielić równiej."""
+    def rzedy(cls, projekt, elementy, szer, odstep=ODSTEP, luzno=0.0, do=0.0):
+        """Elementy w rzędach nie szerszych niż `szer`; ostatni rząd nie zostaje z jednym elementem, gdy da się podzielić równiej.
+
+        `luzno` to największy odstęp, do jakiego rząd wolno rozsunąć, a `do` szerokość, której nie może przy tym przekroczyć (0 = `szer`).
+        """
         bloki = [cls.element(projekt, e) for e in elementy]
         if not bloki:
             return cls()
-        suma = sum(b.szer + odstep for b in bloki) - odstep
-        ile = max(math.ceil(suma / max(szer, max(b.szer for b in bloki)) - 1e-6), 1)
-        w_rzedzie = math.ceil(len(bloki) / ile)
-        return cls.pod_soba([cls.obok(bloki[k:k + w_rzedzie], odstep) for k in range(0, len(bloki), w_rzedzie)], odstep)
+        dlugosc = lambda rzad: sum(b.szer + odstep for b in rzad) - odstep
+        w_rzedzie = math.ceil(len(bloki) / max(math.ceil(dlugosc(bloki) / max(szer, max(b.szer for b in bloki)) - 1e-6), 1))
+        podziel = lambda ile: [bloki[k:k + ile] for k in range(0, len(bloki), ile)]
+        # Elementy mają różne szerokości, więc podział po równo potrafi zostawić jeden rząd za długi.
+        while w_rzedzie > 1 and max(map(dlugosc, podziel(w_rzedzie))) > szer + 1e-6:
+            w_rzedzie -= 1
+        rzedy = podziel(w_rzedzie)
+        najszerszy = max(sum(b.szer for b in rzad) for rzad in rzedy)
+        odstep_w_rzedzie = max(odstep, min(luzno, ((do or szer) - najszerszy) / max(w_rzedzie - 1, 1)))
+        return cls.pod_soba([cls.obok(rzad, odstep_w_rzedzie) for rzad in rzedy], odstep)
 
     def ustaw(self, projekt):
         for e, x, y in self.miejsca:
@@ -191,17 +211,69 @@ def _srednica_galki(projekt, e):
     return umiesc(projekt, e).postac.liczba("galka_sr") if "galka_sr" in projekt["definicje"][e["typ"]]["wymiary"] else 0.0
 
 
-def _przod(projekt, elementy):
-    ekrany = [e for e in elementy if any(z["rodzaj"] == "okno" for z in projekt["definicje"][e["typ"]].get("zlacza", []))]
-    galki = [e for e in elementy if e not in ekrany and (_srednica_galki(projekt, e) or e["typ"].startswith("pokretlo") or "enkoder" in e["typ"])]
-    duze = [e for e in galki if max(_wymiar(projekt, e)) >= DUZA_GALKA]
-    male, reszta = [e for e in galki if e not in duze], [e for e in elementy if e not in ekrany + galki]
-    gora_lewa, gora_prawa = _Blok.obok([_Blok.element(projekt, e) for e in ekrany]), _Blok.obok([_Blok.element(projekt, e) for e in duze])
-    gniazda = [e for e in reszta if projekt["definicje"][e["typ"]]["kategoria"] == "Złącza panelowe"]
-    pod_ekranem = max(gora_lewa.szer, 70.0)
-    lewa = _Blok.pod_soba([gora_lewa, _Blok.rzedy(projekt, [e for e in reszta if e not in gniazda], pod_ekranem), _Blok.rzedy(projekt, gniazda, pod_ekranem)])
-    prawa = _Blok.pod_soba([gora_prawa, _Blok.rzedy(projekt, male, max(gora_prawa.szer * 1.3, 75.0))])
-    return _Blok.obok([lewa, prawa], MIEDZY_BLOKAMI)
+class _Przod:
+    """Elementy przedniego panelu podzielone na grupy, które mają stać razem."""
+
+    def __init__(self, projekt, elementy, miejsce):
+        self.projekt, self.miejsce, definicje = projekt, miejsce, projekt["definicje"]
+        self.wybrana = radio.wybrana_szerokosc_panelu(projekt, "przod")
+        self.ekrany = [e for e in elementy if any(z["rodzaj"] == "okno" for z in definicje[e["typ"]].get("zlacza", []))]
+        galki = [e for e in elementy if e not in self.ekrany and (_srednica_galki(projekt, e) or e["typ"].startswith("pokretlo") or "enkoder" in e["typ"])]
+        self.duze = [e for e in galki if max(_wymiar(projekt, e)) >= DUZA_GALKA]
+        self.male, reszta = [e for e in galki if e not in self.duze], [e for e in elementy if e not in self.ekrany + galki]
+        self.gniazda = [e for e in reszta if definicje[e["typ"]]["kategoria"] == "Złącza panelowe"]
+        self.glosniki = [e for e in reszta if any(z["rodzaj"] == "glosnik" for z in definicje[e["typ"]].get("zlacza", []))]
+        self.przyciski = [e for e in reszta if e not in self.gniazda + self.glosniki]
+
+    def blok(self, grupa):
+        return _Blok.obok([_Blok.element(self.projekt, e) for e in grupa])
+
+    def rzedy(self, grupa, szer, sasiad=0.0):
+        """Rząd rozsuwa się najwyżej do szerokości tego, co stoi nad nim, żeby kolumna nie urosła poza panel."""
+        ciasny = _Blok.rzedy(self.projekt, grupa, szer)
+        return _Blok.rzedy(self.projekt, grupa, szer, luzno=LUZNO_W_RZEDZIE, do=max(ciasny.szer, sasiad)) if self.miejsce else ciasny
+
+    def pod_soba(self, bloki, najwiecej=NAJLUZNIEJ_PIONOWO):
+        return _Blok.pod_soba(bloki, _rowny_odstep([q.wys for q in bloki], self.miejsce[1], ODSTEP, najwiecej) if self.miejsce else ODSTEP)
+
+    def obok(self, bloki):
+        return _Blok.obok(bloki, _rowny_odstep([q.szer for q in bloki], self.miejsce[0], MIEDZY_BLOKAMI, NAJLUZNIEJ_POZIOMO) if self.miejsce else MIEDZY_BLOKAMI)
+
+    def obok_siebie(self):
+        """Głośnik i ekran z lewej, duża gałka z prawej, a pod nimi drobniejsze elementy."""
+        ekrany, duze = self.blok(self.ekrany), self.blok(self.duze)
+        male = self.rzedy(self.male, max(duze.szer * 1.3, 75.0), duze.szer)
+        # Bez ekranu nic nie wyznacza szerokości lewej strony, więc bierze ona całe wolne miejsce, zamiast rosnąć w górę.
+        pod_ekranem = max(ekrany.szer, 70.0) if self.ekrany else max(self.wybrana - PRZY_BRZEGU - MIEDZY_BLOKAMI - max(duze.szer, male.szer) - self._szer_glosnikow(), SZER_TYLU - self._szer_glosnikow(), 40.0)
+        return self.obok([self.pod_soba([_Blok.element(self.projekt, e) for e in self.glosniki]), self.pod_soba([ekrany, self.rzedy(self.przyciski, pod_ekranem, ekrany.szer), self.rzedy(self.gniazda, pod_ekranem, ekrany.szer)]),
+                          self.pod_soba([duze, male])])
+
+    def _szer_glosnikow(self):
+        return max((_wymiar(self.projekt, e)[0] + MIEDZY_BLOKAMI for e in self.glosniki), default=0.0)
+
+    def jedno_nad_drugim(self, szer):
+        """Duży ekran na wąskim panelu: przyciski w kolumnie obok niego, a głośnik i gałki dopiero pod spodem."""
+        ekrany, duze = self.blok(self.ekrany), self.blok(self.duze)
+        kolumna, obok_galki = szer - ekrany.szer - MIEDZY_BLOKAMI, szer - duze.szer - MIEDZY_BLOKAMI - self._szer_glosnikow()
+        z_boku = self.przyciski and kolumna >= max(_wymiar(self.projekt, e)[0] for e in self.przyciski)
+        gora = [ekrany] + ([self.rzedy(self.przyciski, kolumna)] if z_boku else [])
+        dol = [self.pod_soba([_Blok.element(self.projekt, e) for e in self.glosniki]), self.pod_soba([self.rzedy([] if z_boku else self.przyciski, obok_galki), self.rzedy(self.male, obok_galki), self.rzedy(self.gniazda, obok_galki)]), duze]
+        return self.pod_soba([self.obok(gora), self.obok(dol)])
+
+
+def _przod(projekt, elementy, miejsce=None):
+    """`miejsce` to (szerokość, wysokość) panelu, na którym odstępy mają się wyrównać; bez niego blok jest najmniejszy, jaki się da."""
+    ciasny, luzny = _Przod(projekt, elementy, None), _Przod(projekt, elementy, miejsce)
+    wybrana = ciasny.wybrana
+    if wybrana and ciasny.ekrany and ciasny.duze and wybrana < ciasny.obok_siebie().szer + PRZY_BRZEGU > ciasny.jedno_nad_drugim(wybrana).szer + PRZY_BRZEGU:
+        return luzny.jedno_nad_drugim(wybrana)
+    return luzny.obok_siebie()
+
+
+def _rowny_odstep(dlugosci, miejsce, najmniej, najwiecej):
+    """Tyle samo wolnego przy brzegach i między blokami, w rozsądnych granicach."""
+    pelne = [d for d in dlugosci if d > 0]
+    return min(max((miejsce - sum(pelne)) / (len(pelne) + 1), najmniej), najwiecej)
 
 
 def _rodzaj_zlacza(e):
@@ -212,17 +284,17 @@ def _rodzaj_zlacza(e):
     return 2 if any(k in nazwa for k in ("xt60", "powerpole", "gniazdo_dc", "bezpiecznik")) else 1
 
 
-def rozloz_panel(projekt, nr):
-    """Układa od nowa wszystko, co na tym panelu nie jest zablokowane."""
+def rozloz_panel(projekt, nr, miejsce=None):
+    """Układa od nowa wszystko, co na tym panelu nie jest zablokowane; bez `miejsca` najciaśniej, jak się da."""
     ruchome = [e for e in pietra.elementy(projekt, nr) if not e["blokady"].get("pozycja")]
     if not ruchome:
         return
     if nr == "przod":
-        blok = _przod(projekt, ruchome)
+        blok = _przod(projekt, ruchome, miejsce)
     else:
         # Panel i tak ma szerokość przodu, więc złącza mogą stanąć luźno, a palce zmieszczą się między wtykami.
-        przod = max([SZER_TYLU] + [2 * max(-q[0], q[2]) for q in (_prostokat(projekt, e) for e in pietra.elementy(projekt, "przod"))])
-        blok = _Blok.rzedy(projekt, sorted(ruchome, key=_rodzaj_zlacza), przod, MIEDZY_ZLACZAMI)
+        przod = max([SZER_TYLU, radio.wybrana_szerokosc_panelu(projekt, nr) - PRZY_BRZEGU] + [2 * max(-q[0], q[2]) for q in (_prostokat(projekt, e) for e in pietra.elementy(projekt, "przod"))])
+        blok = _Blok.rzedy(projekt, sorted(ruchome, key=_rodzaj_zlacza), miejsce[0] - PRZY_BRZEGU if miejsce else przod, MIEDZY_ZLACZAMI, NAJLUZNIEJ_POZIOMO if miejsce else 0.0)
     blok.ustaw(projekt)
 
 
@@ -238,9 +310,48 @@ def rozloz(projekt):
         else:
             przenies(projekt, e, e["pietro"] if e.get("pietro") not in (*pietra.PANELE, None) else 1)
             plytki.append(e)
+    uloz(projekt, plytki)
+
+
+def wyrownaj_panele(projekt, panele=pietra.KONCE):
+    """Panel bywa większy, niż potrzebują jego elementy, bo rządzą nim szuflady albo wybrana wielkość; wtedy odstępy rosną równo."""
+    if not projekt["elementy"]:
+        return
+    miejsca = radio.miejsce_na_panelach(projekt)
+    for nr in panele:
+        rozloz_panel(projekt, nr, miejsca[nr])
+
+
+def po_zmianie(przed, projekt):
+    """Dopóki nikt niczego nie przesunął, każda zmiana elementów albo wielkości układa radiostację od nowa.
+
+    Pierwsze ręczne przesunięcie wyłącza układanie, bo program nie może psuć czyjegoś ustawienia.
+    """
+    p, stare = projekt["parametry"], przed["parametry"]
+    if not (pietra.radiowa(projekt) and pietra.radiowa(przed) and p["radio_samouklad"]):
+        return
+    dawne, nowe = ({e["id"]: e for e in q["elementy"]} for q in (przed, projekt))
+    if stare["radio_samouklad"] and any(_przesunieto(dawne[i], nowe[i]) for i in dawne.keys() & nowe.keys()):
+        p["radio_samouklad"] = False
+    elif p != stare or projekt["profil"] != przed["profil"] or przed["elementy"] != projekt["elementy"]:
+        uloz(projekt, plytki=dawne.keys() != nowe.keys() or not stare["radio_samouklad"])
+
+
+def _przesunieto(stary, nowy):
+    """Ruch na tej samej ściance albo między szufladami; przeniesienie na inną ściankę to dopiero wybór miejsca."""
+    bylo, jest = stary.get("pietro", 1), nowy.get("pietro", 1)
+    if bylo == jest:
+        return (stary["x"], stary["y"]) != (nowy["x"], nowy["y"])
+    return not {bylo, jest} & set(pietra.PANELE)
+
+
+def uloz(projekt, plytki=True):
+    """Układa panele, nie zmieniając ścianek, na których stoją elementy; na prośbę dzieli też płytki między szuflady."""
     for nr in pietra.PANELE:
         rozloz_panel(projekt, nr)
-    rozloz_szuflady(projekt, plytki)
+    if plytki:
+        rozloz_szuflady(projekt, [e for e in projekt["elementy"] if pietra.pietro(projekt, e) not in pietra.PANELE and not e["blokady"].get("pozycja")])
+    wyrownaj_panele(projekt)
 
 
 def rozloz_szuflady(projekt, plytki):
@@ -275,6 +386,54 @@ def dostaw(projekt, e, nr, cel=(0.0, 0.0)):
     dx, dy = max([60.0, szer / 2, abs(cel[0]) + szer / 2] + [abs(v) for q in inne for v in (q[0], q[2])]), max([20.0, wys / 2, abs(cel[1]) + wys / 2] + [abs(v) for q in inne for v in (q[1], q[3])])
     miejsce = pietra.wolne_miejsce((-dx, -dy, dx, dy), szer, wys, inne, cel, 2.0) or (max((q[2] for q in inne), default=0.0) + szer / 2, 0.0)
     e["x"], e["y"] = round(miejsce[0] - (x0 + x1) / 2, 1), round(miejsce[1] - (y0 + y1) / 2, 1)
+
+
+def postaw(projekt, e, x, y):
+    """Środek miejsca, które element zajmuje na panelu, trafia we wskazany punkt."""
+    _Blok([(e, x, y)]).ustaw(projekt)
+
+
+def ustaw_rozmiar(projekt, e, nazwa):
+    """Rozmiar z biblioteki; element zachowuje przy tym swoją nazwę, bo samo „77 mm” na liście części nic nie mówi."""
+    pr.ustaw_wariant(projekt, e["id"], nazwa)
+    e["nazwa"] = projekt["definicje"][e["typ"]]["skrot"]
+
+
+def przewiewna_kratka(e):
+    """Promienie przepuszczają dużo więcej powietrza niż drobne otwory, a i tak nie wpuszczą palca."""
+    e["zlacza"].setdefault("panel", {})["kratka"] = "promienie"
+
+
+def uszczelnij(projekt, tak):
+    """Uszczelki radiostacji bez zmiany reszty profilu."""
+    p = projekt["parametry"]
+    uklad_rury.uszczelnij(projekt, tak)
+    if not tak:
+        # Bez wpustu uszczelki wkręty ramki ekranu tracą podest, więc trzyma je sama grubość panelu.
+        p["radio_panel_przod"] = max(p["radio_panel_przod"], PANEL_BEZ_USZCZELKI)
+
+
+def wybierz_wentylacje(projekt, gdzie):
+    """Szczelina i uszczelka wykluczają się, a wybór szczelin jest nowszy, więc to on wygrywa."""
+    projekt["parametry"]["radio_wentylacja"] = gdzie
+    if gdzie != "brak" and projekt["parametry"]["uszczelnienie"]:
+        uszczelnij(projekt, False)
+
+
+def ustaw_sztuki(projekt, definicja, sciana, ile, rozmiar):
+    """Tyle sztuk elementu na ściance, ile wybrano z listy: wentylatory z tyłu albo głośnik na górze czy z przodu."""
+    typ = definicja["id"]
+    if typ == WENTYLATOR and ile and projekt["parametry"]["uszczelnienie"]:
+        uszczelnij(projekt, False)
+    moje = [e for e in projekt["elementy"] if e["typ"] == typ]
+    pr.usun_elementy(projekt, [e["id"] for e in moje[ile:]])
+    nowe = [pr.dodaj_element(projekt, definicja) for _ in range(ile - len(moje))]
+    for e in moje[:ile] + nowe:
+        ustaw_rozmiar(projekt, e, rozmiar)
+        if typ == WENTYLATOR and e in nowe:
+            przewiewna_kratka(e)
+        if e in nowe or pietra.pietro(projekt, e) != sciana:
+            dostaw(projekt, e, sciana)
 
 
 # ------------------------------------------------------------------ zmiana kształtu obudowy

@@ -4,7 +4,7 @@ import os
 
 from ..dokument import eksport, srodowisko
 from ..rdzen import biblioteka as bib
-from ..rdzen import galka, gniazdo_anteny, klapka, mocowania, na_wprost, pietra, projekt as pr, przewody, przycisk, sterowanie, uklad_pieter, uklad_radia, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
+from ..rdzen import bieznik, galka, gniazdo_anteny, klapka, kratka, mocowania, na_wprost, obejma, pietra, projekt as pr, przewody, przycisk, sterowanie, uklad_pieter, uklad_radia, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.rura_wnetrze import NIEDOSTEPNE
 from ..rdzen.przestrzen import NAZWY_POSTAW, NAZWY_SCIAN
@@ -17,7 +17,7 @@ from .panel_rury import na_osi, wiersze_montazu
 from .qt import QtCore, QtWidgets
 from enclosure_studio.jezyk import T, znak
 
-PROSTA_GALKA, WLASNA_GALKA = "prosta", "wlasna"
+PROSTA_GALKA, WLASNA_GALKA, BEZ_GUMY = "prosta", "wlasna", "brak"
 NIE_NA_PANELU = ("wsporniki", "ramka", "polka", "szyny", "zatrzaski", "pionowe")      # te wyrastają z korpusu, którego pod panelem radiostacji nie ma
 FILTR_ZLACZA = T("Złącze anteny (*.json)")
 MONTAZ = {"dno": T("na dnie"), "pokrywa": T("na pokrywie"), "x-": T("na lewej ściance"), "x+": T("na prawej ściance"),
@@ -277,6 +277,7 @@ class PanelElementu(QtWidgets.QWidget):
             if diody:
                 self.tresc.addWidget(SekcjaDiod(self.sesja, self.styl, e, diody, self.osobne_diody, self.zbuduj))
         self._galka(e, d)
+        self._kratka(e, d)
         if self.sesja.pietrowa:
             self._do_innej_szuflady(e)
         self._wymiary(e, d)
@@ -478,7 +479,40 @@ class PanelElementu(QtWidgets.QWidget):
         jaka = next((k for k in galka.GOTOWE if ust and galka.gotowa(k) == (w.get("galka_sr"), w.get("galka_wys"), galka.pelne(ust))), WLASNA_GALKA if ust else PROSTA_GALKA)
         lista = Lista({PROSTA_GALKA: T("Prosta"), **{k: v[0] for k, v in galka.GOTOWE.items()}, **({WLASNA_GALKA: T("Własna")} if jaka == WLASNA_GALKA else {})}, jaka)
         lista.wybrano.connect(lambda v: self._wybierz_galke(e, z, v))
-        self.tresc.addWidget(Sekcja(T("Gałka")).dodaj(wiersz(T("Wzór"), lista, "galka_gotowe"), guzik(T("Zaprojektuj gałkę…"), lambda: self._projektuj_galke(e, z), podpowiedz=podp("zaprojektuj_galke"))))
+        self.tresc.addWidget(Sekcja(T("Gałka")).dodaj(wiersz(T("Wzór"), lista, "galka_gotowe"), *self._szybkie_zmiany_galki(e, galka.pelne(ust)),
+                                                      guzik(T("Zaprojektuj gałkę…"), lambda: self._projektuj_galke(e, z), podpowiedz=podp("zaprojektuj_galke"))))
+
+    def _kratka(self, e, d):
+        """Otwory przed głośnikiem albo wentylatorem i ozdobny pierścień wokół nich."""
+        z = next((q["id"] for q in d.get("zlacza", []) if q["rodzaj"] == kratka.RODZAJ), None)
+        if z is None:
+            return
+        ust = e["zlacza"].get(z, {})
+        zmien = lambda **zmiany: self.sesja.zmien(lambda _: e["zlacza"].setdefault(z, {}).update(zmiany))
+        wzor = Lista(kratka.WZORY, ust.get("kratka", kratka.ZWYKLA))
+        wzor.wybrano.connect(lambda v: zmien(kratka=v))
+        oprawa = Lista(kratka.OPRAWY, ust.get("oprawa", "brak"))
+        oprawa.wybrano.connect(lambda v: zmien(oprawa=v))
+        self.tresc.addWidget(Sekcja(T("Kratka")).dodaj(wiersz(T("Otwory"), wzor, "kratka_wzor"), wiersz(T("Oprawa"), oprawa, "kratka_oprawa")))
+
+    def _szybkie_zmiany_galki(self, e, u):
+        """Guma, obejma i światło bez otwierania generatora; gałka zachowuje swoją wielkość."""
+        zmien = lambda **zmiany: self.sesja.zmien(lambda p: uklad_radia.zmien_galke(p, e, **zmiany))
+        if u["ksztalt"] in galka.Z_OPONA:
+            guma = Lista({BEZ_GUMY: T("Bez gumy"), **bieznik.NAZWY}, u["bieznik"] if u["opona"] else BEZ_GUMY)
+            guma.wybrano.connect(lambda v: zmien(opona=False) if v == BEZ_GUMY else zmien(**galka.z_opona(v, max(u["opona_gr"], galka.najciensza_opona(v)))))
+            yield wiersz(T("Guma TPU"), guma, "galka_opona")
+        if u["opona"]:
+            opis, jednostka, od, do = galka.OPISY["opona_gr"]
+            grubosc = Liczba(od, do, u["opona_gr"], jednostka)
+            grubosc.valueChanged.connect(lambda v: zmien(opona_gr=v))
+            yield wiersz(opis, grubosc, "galka_opona_gr")
+        pod_galka = Lista(obejma.RODZAJE, u["obejma"])
+        pod_galka.wybrano.connect(lambda v: zmien(obejma=v, **dict(zip(("obejma_szer", "obejma_wys"), obejma.WIELKOSCI.get(v, ())))))
+        yield wiersz(T("Obejma pod gałką"), pod_galka, "galka_obejma")
+        swiatlo = Lista(galka.SWIATLA, u["swiatlo"])
+        swiatlo.wybrano.connect(lambda v: zmien(swiatlo=v))
+        yield wiersz(T("Podświetlenie"), swiatlo, "galka_swiatlo")
 
     def _wybierz_galke(self, e, z, wzor):
         if wzor == PROSTA_GALKA:

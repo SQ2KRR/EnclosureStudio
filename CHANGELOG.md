@@ -1,5 +1,23 @@
 # Historia zmian
 
+## 7.0 — 1.01.2027
+
+- **Gotowe radiostacje z listy.** 18 zestawów z obrazkami, od przenośnej po XXL, razem z wyposażeniem. Cztery mają nowe style: nowoczesna, retro, wojskowa i biurkowa. Po wybraniu zmienisz w nich wszystko, a ścianki wybierasz osobno: gładkie, z żebrami albo ze wzorem.
+- **Radiostacja szczelna bez żeber.** Na ściankach są wzory jak na pudełkach, a śruby siedzą w gładkim kołnierzu zamiast w uszach. Doszły trzy wzory: kostka terenowa, jodełka i ukośne żebra.
+- **Głośnik z przodu i do czterech wentylatorów 12 V z tyłu**, od 30 do 120 mm. Do wyboru jest sześć rodzajów otworów i dwie oprawy, które drukujesz w dowolnym kolorze.
+- **Gałki z gumą.** 14 bieżników na dużych i małych gałkach, regulowana grubość gumy, obejma na panelu ze skalą albo świecącymi łukami, gałki na diodę 3 mm. Gotowych gałek jest teraz 22.
+- **Łatwiej je znaleźć:** na górze panelu są przyciski **Gotowe radiostacje** i **Gałki i pokrętła**, a na pasku FreeCAD ich ikony.
+- **Widoki jednym kliknięciem:** Złożona, Wnętrze z przezroczystą skorupą, Rozłożona i Przecięta.
+- **Rysunek złożeniowy** do PDF: rozłożona obudowa z numerami i listą części, rzuty z wymiarami, zakupy i kolejność montażu.
+- **Pałąk szerszy niż stół 256 mm** program dzieli na dwa ramiona i rękojeść, skręcane prętem gwintowanym. W 6.0 był zawsze w jednym kawałku.
+- Nowe części radiostacji: rączka na górze z owijką TPU, osłony po bokach panelu i tłoczenia ścianek.
+- Panele radiostacji układają się same po każdej zmianie, dopóki czegoś nie przesuniesz ręcznie.
+- Sześć zestawów kolorów w widoku 3D.
+- Biblioteka: miernik wskazówkowy 64×56, klawiatura membranowa 4×4 oraz wentylatory 92 i 120 mm. Razem 217 pozycji.
+- Poprawki w radiostacji: nowy element staje w wolnym miejscu, a nie na innym; żebra i słupy omijają głośnik i pokrętła; głośnik na górze i na boku nie wycina już dziur w kołnierzach ani nie trafia na szyny szuflad.
+- Poprawka: po rosyjsku długie nazwy grup ucinały kafelki biblioteki.
+- Pudełka, rury i szuflady są takie same jak w 6.0. Projekty z 6.0 otwierają się w 7.0 i zachowują układ; radiostacja z głośnikiem na górze bywa o 1–2 mm głębsza, bo głośnik omija teraz kołnierze. Projektu zapisanego w 7.0 starsza wersja nie otworzy.
+
 ## 6.0 — 31.12.2026
 
 - **Nowy kształt: Radiostacja.** Prostokątny profil z szynami do własnego TRX-a, odbiornika albo wzmacniacza. Z przodu ekran, przyciski, duża gałka strojenia i małe pokrętła, z tyłu anteny i zasilanie, na górze głośnik, w środku od 1 do 10 szuflad z płytkami. Program sam rozkłada elementy po ściankach.

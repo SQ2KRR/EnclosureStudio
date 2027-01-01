@@ -5,7 +5,6 @@ from ..rdzen.ksztalty import DODAJ, OTWOR, PODCIECIE, pudlo
 from ..rdzen.przestrzen import iloczyn
 from ..rdzen.szafka_korpus import CZESC_POKRYWY, CZESC_TYLU, POKRYWA, SKORUPA
 from .qt import Qt, QtCore, QtGui
-from enclosure_studio.jezyk import T
 
 P, PF = QtCore.QPointF, QtGui.QPolygonF
 PRZEWOD = "#C9544C"

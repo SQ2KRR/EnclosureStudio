@@ -59,11 +59,11 @@ def obrot_druku(klucz, bryla, plan=None, z_faktura=False):
 
 
 def _obrot_zwykly(klucz, bryla, plan, z_faktura):
-    if klucz.startswith(("zatyczka", "klapka", "podkladka", "uszczelka_zlacza", "opona")):
+    if klucz.startswith(("zatyczka", "klapka", "podkladka", "uszczelka_zlacza")):
         # Największa płaska ściana (kołnierz) ląduje na stole.
         f = max((x for x in bryla.Faces if isinstance(x.Surface, Part.Plane)), key=lambda x: x.Area)
         return App.Rotation(f.normalAt(0, 0), W(0, 0, -1))
-    if klucz.startswith(("galka", "swiatlowod")) and plan:
+    if klucz.startswith(("galka", "swiatlowod", "swiecacy_znak", "ramka_glosnika")) and plan:
         # Licem na stole, komorą na nakrętkę do góry; część mogła stać w ściance bocznej.
         os = next(k.uklad.wektor((0, 0, 1)) for k in plan.ksztalty if k.czesc == klucz)
         licem = App.Rotation(W(*os), W(0, 0, -1))
@@ -71,7 +71,7 @@ def _obrot_zwykly(klucz, bryla, plan, z_faktura):
             # Kołnierz, wypukłe czoło albo skala wolą stać na spodzie.
             return min((licem, App.Rotation(W(*os), W(0, 0, 1))), key=lambda obrot: round(_wisi(bryla, obrot)))
         return licem
-    if klucz.startswith(("korbka", "wskaznik")) and plan:
+    if klucz.startswith(("opona", "korbka", "wskaznik", "kolnierz_galki", "swiecace_luki")) and plan:
         return App.Rotation(W(*next(k.uklad.wektor((0, 0, 1)) for k in plan.ksztalty if k.czesc == klucz)), W(0, 0, 1))
     if klucz.startswith(("koszyk", "obejma")) and plan:
         # Element mógł zostać obrócony, a koszyk ma stać na dnie; obejma leży na boku, bo wtedy warstwy biegną wzdłuż łuku.
@@ -216,13 +216,16 @@ def zapisz_pierscienie(pierscien, sztuk, sciezka):
     return _zapisz_step(bryla, rdzen + ".step") if rozszerzenie.lower() == ".step" else _zapisz_siatke(_siatka(bryla), rdzen + rozszerzenie.lower())
 
 
-def zapisz_galke(ksztalty, czesci, sciezka):
-    """Gałka z generatora: każda część w osobnym pliku, ułożona do druku. Zwraca listę plików."""
+def zapisz_galke(ksztalty, czesci, sciezka, siatki=None):
+    """Gałka z generatora: każda część w osobnym pliku, ułożona do druku. Zwraca listę plików. Opona ze wzorem ma siatkę zamiast bryły."""
     rdzen, rozszerzenie = os.path.splitext(sciezka)
     rozszerzenie = rozszerzenie.lower() if rozszerzenie.lower() in (".3mf", ".stl", ".step") else ".3mf"
     plan, pliki = SimpleNamespace(ksztalty=ksztalty, rura=None, szafka=None), []
     for klucz, s in czesci.items():
-        dopisek = "" if klucz.startswith("galka") else "-" + bezpieczna_nazwa(zs.PREFIKSY[klucz.partition("_")[0]])
+        dopisek = "" if klucz.startswith("galka") else "-" + bezpieczna_nazwa(zs.PREFIKSY[zs.rodzaj_czesci(klucz)])
+        if klucz in (siatki or {}) and rozszerzenie != ".step":
+            pliki.append(_zapisz_siatke(siatka_do_druku(klucz, siatki[klucz], s, plan), rdzen + dopisek + rozszerzenie))
+            continue
         gotowa = do_druku(klucz, s, plan)
         pliki.append(_zapisz_step(gotowa, rdzen + dopisek + ".step") if rozszerzenie == ".step" else _zapisz_siatke(_siatka(gotowa), rdzen + dopisek + rozszerzenie))
     return pliki
@@ -341,7 +344,7 @@ def _wiersze_faktur(gotowy):
     for siatka in gotowy.faktury.values():
         for o in siatka.opisy:
             f = przypisane[o["powierzchnia"]]
-            wynik.append(T("  {0}: {1}, podziałka {2:g} mm, {3} {4:g} mm, {5} tys. trójkątów").format(powierzchnie.POWIERZCHNIE[o['powierzchnia']].nazwa, faktury.WZORY[f['wzor']].nazwa.lower(), f['podzialka'], T('wypukłość') if f['kierunek'] == 'wypukla' else T('głębokość'), f['glebokosc'], o['trojkaty'] // 1000))
+            wynik.append(T("  {0}: {1}, podziałka {2:g} mm, {3} {4:g} mm, {5} tys. trójkątów").format(powierzchnie.dostepne(gotowy.plan.projekt)[o['powierzchnia']].nazwa, faktury.WZORY[f['wzor']].nazwa.lower(), f['podzialka'], T('wypukłość') if f['kierunek'] == 'wypukla' else T('głębokość'), f['glebokosc'], o['trojkaty'] // 1000))
     if "pokrywa" in gotowy.faktury and orientacja_pokrywy(gotowy.plan, True) == "na_krawedzi":
         wynik.append(T("  Pokrywa stoi na krawędzi: włącz obramowanie (brim) i podpory pod listwą zakładki oraz tulejkami diod."))
     return wynik

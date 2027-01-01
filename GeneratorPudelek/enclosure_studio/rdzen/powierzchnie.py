@@ -11,14 +11,15 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import faktury, relief, sterowanie
-from .ksztalty import DODAJ, NA_ZEWNATRZ, OTWOR, odsun_wielokat
+from . import faktury, pietra, radiator, radio, radio_dodatki, relief, sterowanie
+from .ksztalty import DODAJ, NA_ZEWNATRZ, OTWOR, TLOCZENIE, odsun_wielokat
 from .przestrzen import SCIANY, iloczyn
 from enclosure_studio.jezyk import T
 
 MIN_SCIANKA = 1.2             # tyle materiału musi zostać pod wgłębieniem
 MAKS_WYPUKLOSC = 1.5
 GLADKA = "gladka"
+WIEKSZY_WZOR, GLEBSZY_WZOR = 1.8, 1.4
 RAMKI = {"plaska": T("Płaska"), "wypukla": T("Wypukła"), "zaglebiona": T("Zagłębiona")}
 KIERUNKI = {"wypukla": T("Wypukła"), "wklesla": T("Wklęsła")}
 ZAKONCZENIA = {"sciete": T("Równo ścięte"), "cale_komorki": T("Tylko całe pola"), "lagodne": T("Łagodne")}
@@ -59,6 +60,20 @@ POWIERZCHNIE = {
 }
 
 
+# Profil radiostacji drukuje się na stojąco, więc wzór dostają jego trzy widoczne ścianki. Panele leżą w druku licem na stole i zostają gładkie.
+RADIOWE = {
+    "pokrywa": Powierzchnia(T("Góra radiostacji"), "korpus", "pokrywa", (1, 0, 0), (0, 1, 0)),
+    "lewa": Powierzchnia(T("Lewy bok radiostacji"), "korpus", "x-", (0, -1, 0), (0, 0, 1)),
+    "prawa": Powierzchnia(T("Prawy bok radiostacji"), "korpus", "x+", (0, 1, 0), (0, 0, 1)),
+}
+SCIANKI_RADIA = {"pokrywa": "gora", "lewa": "lewo", "prawa": "prawo"}
+
+
+def dostepne(projekt):
+    """Powierzchnie, które w tym kształcie obudowy mogą mieć wzór."""
+    return RADIOWE if pietra.radiowa(projekt) else POWIERZCHNIE
+
+
 # ------------------------------------------------------------------ ustawienia
 
 def domyslna(wzor):
@@ -67,6 +82,23 @@ def domyslna(wzor):
     return {"wzor": wzor, "podzialka": w.podzialka, "glebokosc": w.glebokosc, "kierunek": "wypukla",
             "zakonczenie": "cale_komorki" if w.komorkowy else "sciete", "ziarno": 7,
             "ramka": "plaska", "ramka_szer": 1.2, "ramka_wys": 0.4, "tabliczka": True, "najwezej": 5.0, "pasy": {k: v for k, (_, v) in PASY.items()}}
+
+
+def przypisz(projekt, wzor, nazwy):
+    """Ten sam wzór na podanych powierzchniach, a reszta gładka. Żebra radiatora schodzą z miejsc, na które wchodzi wzór, bo jedno zasłania drugie."""
+    projekt["faktury"] = {} if wzor == GLADKA else {n: startowa(projekt, wzor) for n in nazwy}
+    if projekt["faktury"]:
+        radiator.ustap(projekt["parametry"], sciany=any(dostepne(projekt)[n].sciana != "pokrywa" for n in nazwy), pokrywa="pokrywa" in nazwy)
+
+
+def startowa(projekt, wzor):
+    """Na dużej radiostacji drobny wzór z pudełka zlałby się w szum, więc zaczyna się od większego i głębszego."""
+    f = domyslna(wzor)
+    if pietra.radiowa(projekt):
+        # Między tłoczeniami zostają tylko trójkąty, więc duże pola wzoru by się w nich nie zmieściły.
+        razy = WIEKSZY_WZOR if projekt["parametry"]["radio_tloczenia"] == "brak" else 1.0
+        f.update(podzialka=min(round(f["podzialka"] * razy, 1), faktury.WZORY[wzor].zakres[1]), glebokosc=min(round(f["glebokosc"] * GLEBSZY_WZOR, 1), MAKS_WYPUKLOSC))
+    return f
 
 
 def uzupelnij(faktura):
@@ -84,21 +116,21 @@ def uzupelnij(faktura):
 def przypisane(projekt):
     """Powierzchnie z fakturą: {nazwa: pełne ustawienia}."""
     zapis = projekt.get("faktury", {})
-    return {n: f for n in POWIERZCHNIE if (f := uzupelnij(zapis.get(n)))}
+    return {n: f for n in dostepne(projekt) if (f := uzupelnij(zapis.get(n)))}
 
 
 def dopasuj(plan, nazwa, faktura):
     """Ogranicza głębokość do grubości ścianki i poszerza pas przy styku; zwraca (ustawienia, uwagi)."""
-    f, uwagi, pow_ = copy.deepcopy(faktura), [], POWIERZCHNIE[nazwa]
-    p = plan.p
-    grubosc = {"pokrywa": p["pokrywa"], "dno": p["dno"]}.get(nazwa, p["sciana"])
+    f, uwagi, pow_ = copy.deepcopy(faktura), [], dostepne(plan.projekt)[nazwa]
+    p, radio_ = plan.p, pietra.radiowa(plan.projekt)
+    grubosc = p["sciana"] if radio_ else {"pokrywa": p["pokrywa"], "dno": p["dno"]}.get(nazwa, p["sciana"])
     zapas = round(max(grubosc - MIN_SCIANKA, 0.0), 2)
     if f["kierunek"] == "wklesla" and f["glebokosc"] > zapas:
         uwagi.append(("ostrzezenie", "", T("faktura „{0}”: wgłębienie zmniejszono z {1:.2f} do {2:.2f} mm, żeby zostało {3:g} mm ścianki; pogrub ją, jeśli wzór ma być głębszy").format(pow_.nazwa, f['glebokosc'], zapas, MIN_SCIANKA)))
         f["glebokosc"] = zapas
     if f["ramka"] == "zaglebiona" and f["ramka_wys"] > zapas:
         f["ramka_wys"] = zapas
-    boczna = pow_.sciana not in ("pokrywa", "dno")
+    boczna = pow_.sciana not in ("pokrywa", "dno") and not radio_
     if boczna and not p["uszczelnienie"] and "wklesla" in (f["kierunek"], "wklesla" if f["ramka"] == "zaglebiona" else ""):
         # Przy zakładce pokrywy ścianka ma tylko połowę grubości, więc wgłębienie nie może tam sięgać.
         f["pasy"]["styk"] = max(f["pasy"]["styk"], p["zakladka"] + 0.4)
@@ -114,6 +146,8 @@ def dopasuj(plan, nazwa, faktura):
 
 def poziom(plan, nazwa):
     """Odległość powierzchni od początku układu wzdłuż jej normalnej."""
+    if pietra.radiowa(plan.projekt):
+        return {"pokrywa": plan.szafka.h, "lewa": 0.0, "prawa": plan.szafka.w}[nazwa] + plan.szafka.scianka
     pow_ = POWIERZCHNIE[nazwa]
     return plan.wnetrze.granice[pow_.sciana] + _grubosc(plan, pow_)
 
@@ -137,7 +171,19 @@ def promien_zewnetrzny(plan, odsuniecie):
     return max(r, plan.p["promien"] + odsuniecie - plan.p["sciana"]) if odsuniecie > 0 else r
 
 
+def _obrys_radia(plan, nazwa):
+    """Ścianka profilu między kołnierzami uszczelek obu paneli, bez zaokrąglonych krawędzi."""
+    wym, pow_ = plan.szafka, RADIOWE[nazwa]
+    r = max(pietra.naroze(plan.p) - wym.scianka, 0.0)
+    od, do = radio.kolnierz(wym.panele["przod"].plan), wym.dl - radio.kolnierz(wym.panele["tyl"].plan)
+    a = [pow_.rzut(q) for q in ((r, od, r), (wym.w - r, do, wym.h - r))]
+    (x0, x1), (y0, y1) = (sorted(q[i] for q in a) for i in range(2))
+    return relief.Petla(np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), ["krawedzie"] * 4)
+
+
 def _obrys(plan, nazwa):
+    if pietra.radiowa(plan.projekt):
+        return _obrys_radia(plan, nazwa)
     p, w, pow_ = plan.p, plan.wnetrze, POWIERZCHNIE[nazwa]
     if nazwa in ("pokrywa", "dno"):
         koniec = "pokrywy" if nazwa == "pokrywa" else "dna"
@@ -189,20 +235,20 @@ def _przekroj(k, pow_, c):
     return np.array([pow_.rzut(k.uklad.punkt((a, b, lokalnie))) for a, b in punkty])
 
 
-def _dobudowki(plan, pow_):
+def _dobudowki(plan, pow_, lico):
     """Żebra, uszy, osłony i ramka ekranu: ich obrys też dostaje gładki pas. Oddaje (punkty, klasa)."""
     for k in plan.ksztalty:
         if k.czesc != pow_.czesc or k.dzialanie != DODAJ or k.opis not in NA_ZEWNATRZ:
             continue
-        w_plaszczyznie = _przekroj(k, pow_, plan.wnetrze.granice[pow_.sciana] + _grubosc(plan, pow_)) if k.wlasciciel else None
+        # Ukośne tłoczenie oddaje swój prawdziwy zarys, bo prostokąt wokół niego zająłby całą ściankę.
+        w_plaszczyznie = _przekroj(k, pow_, lico) if k.wlasciciel or k.opis == TLOCZENIE else None
         if w_plaszczyznie is not None:
             yield w_plaszczyznie, _klasa(plan, k)
             continue
-        b = k.bryla()
-        i = 0 if pow_.sciana[0] == "x" else 1
-        lico = plan.wnetrze.granice[pow_.sciana] + plan.p["sciana"]
+        b, i = k.bryla(), next(i for i in range(3) if pow_.normalna[i])
         znak = pow_.normalna[i]
-        if pow_.sciana in ("pokrywa", "dno") or max(b.dol[i] * znak, b.gora[i] * znak) < lico + 0.05 or min(b.dol[i] * znak, b.gora[i] * znak) > lico:
+        plaska = pow_.sciana in ("pokrywa", "dno") and not plan.szafka      # w pudełku pokrywa i dno nie mają żeber ani uszu na licu
+        if plaska or max(b.dol[i] * znak, b.gora[i] * znak) < lico + 0.05 or min(b.dol[i] * znak, b.gora[i] * znak) > lico:
             continue
         a, c = pow_.rzut(b.dol), pow_.rzut(b.gora)
         yield _prostokat(min(a[0], c[0]), min(a[1], c[1]), max(a[0], c[0]), max(a[1], c[1])), "krawedzie"
@@ -210,7 +256,7 @@ def _dobudowki(plan, pow_):
 
 def zarys(plan, nazwa, prostokat_napisu=None):
     """(obrys, wycięcia) powierzchni policzone z samego planu, bez brył — dla podglądu i rozpoznawania otworów."""
-    pow_, c = POWIERZCHNIE[nazwa], poziom(plan, nazwa)
+    pow_, c = dostepne(plan.projekt)[nazwa], poziom(plan, nazwa)
     wyciecia = []
     for k in plan.ksztalty:
         if k.czesc != pow_.czesc or k.dzialanie != OTWOR:
@@ -218,7 +264,7 @@ def zarys(plan, nazwa, prostokat_napisu=None):
         punkty = _przekroj(k, pow_, c)
         if punkty is not None:
             wyciecia.append(relief.Petla(punkty, [_klasa(plan, k)] * len(punkty)))
-    wyciecia += [relief.Petla(q, [klasa] * len(q)) for q, klasa in _dobudowki(plan, pow_)]
+    wyciecia += [relief.Petla(q, [klasa] * len(q)) for q, klasa in _dobudowki(plan, pow_, c)]
     if nazwa == "pokrywa" and prostokat_napisu is not None:
         b = prostokat_napisu
         punkty = _prostokat(b.dol[0], b.dol[1], b.gora[0], b.gora[1])
@@ -228,6 +274,8 @@ def zarys(plan, nazwa, prostokat_napisu=None):
 
 def przeszkody(plan, nazwa, zarysy=(), tabliczka=True):
     """Pola, które muszą zostać płaskie, choć otwór ich nie pokazuje: gniazda nakrętek, gałek i tło napisu."""
+    if pietra.radiowa(plan.projekt):
+        return _przeszkody_radia(plan, nazwa)
     pow_, wynik = POWIERZCHNIE[nazwa], []
     litery = [z.punkty for z in zarysy if z.klasy[0] == "napis"]
     if tabliczka and litery:
@@ -254,6 +302,13 @@ def przeszkody(plan, nazwa, zarysy=(), tabliczka=True):
         promien = sterowanie.zasieg(z) if z.rodzaj == "sterowanie" else k.get("srednica", max(k.get("szer", 0), k.get("wys", 0))) / 2
         wynik.append(relief.Przeszkoda(*pow_.rzut(z.punkt), promien, "sterowanie" if z.rodzaj == "sterowanie" else "zlacza"))
     return wynik
+
+
+def _przeszkody_radia(plan, nazwa):
+    """Głośnik, pokrętło albo gniazdo na tej ściance razem z miejscem, które zajmuje przed nią."""
+    pow_, panel = RADIOWE[nazwa], plan.szafka.panele[SCIANKI_RADIA[nazwa]]
+    return [relief.Przeszkoda(*pow_.rzut(panel.uklad.punkt(z.punkt)), radio_dodatki.promien_czola(panel.plan, u, z), "sterowanie" if z.rodzaj == "sterowanie" else "zlacza")
+            for u in panel.elementy.values() for z in u.zlacza if z.otwarte and z.sciana == "pokrywa"]
 
 
 def rozpoznaj(punkty, zewnetrzna, obrys, wyciecia):

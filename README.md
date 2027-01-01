@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 6.0
+# Generator Pudełek (Enclosure Generator) 7.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 6.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 7.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 6.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-6.0.zip)
+### [⬇ Pobierz wersję 7.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-7.0.zip)
 
 <table>
 <tr>
@@ -23,12 +23,15 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 </tr>
 </table>
 
+<p align="center"><img src="grafiki/radiostacje.webp" width="100%" alt="Gotowe radiostacje z listy. To modele z programu, jeszcze niewydrukowane"><br><sub>Gotowe radiostacje z listy. To modele z programu, jeszcze niewydrukowane</sub></p>
+
 ## Możliwości
 
 - Pudełka, rury z dekielkami i obudowy z szufladami w środku: do 10 pięter płytek za jedną pokrywą
-- Obudowa radiostacji do własnego TRX-a: panel z ekranem i gałkami, gniazda anten, głośnik, rączki i pałąk do noszenia
-- Generator gałek do enkoderów i potencjometrów, 12 wzorów
-- Biblioteka 215 podzespołów: Arduino, ESP32, STM32, Raspberry Pi, wyświetlacze, czujniki, przekaźniki, przyciski i diody; do tego własne płytki
+- Obudowa radiostacji do własnego TRX-a. Na liście czeka 18 gotowych: szczelne ze wzorem na ściankach, z żebrami albo z głośnikiem z przodu i wentylatorami
+- Generator gałek do enkoderów i potencjometrów: 22 wzory, guma TPU z 14 bieżnikami, skale i podświetlenie
+- Biblioteka 217 podzespołów: Arduino, ESP32, STM32, Raspberry Pi, wyświetlacze, czujniki, przekaźniki, przyciski i diody; do tego własne płytki
+- Widok wnętrza, widok rozłożony i rysunek złożeniowy do PDF
 - Mocowania, złącza, uszczelki TPU, napisy, wzory powierzchni i żebra jak w radiatorze
 - Komory na ogniwa 18650, 26650 i AA/NiMH
 - Współpraca z Generatorem Anten
@@ -50,11 +53,12 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 3. Zmierz suwmiarką wymiary oznaczone jako szacunek i potwierdź je w trybie **Zaawansowany**.
 4. Naciśnij **Przelicz bryły**, wydrukuj próbniki, a dopiero potem całą obudowę.
 5. Chcesz najpierw obejrzeć gotowy projekt? Otwórz **Menu → Gotowe projekty → ESP32 z akumulatorem 18650**.
+6. Robisz radiostację? Naciśnij w panelu **Gotowe radiostacje** i kliknij obrazek. Resztę zmienisz na planszy.
 
 ## Zanim użyjesz
 
 - Prototyp odbiornika RTK działa, ale jego szczelności nie sprawdzono i nie ma potwierdzonej klasy IP.
-- Większość wymiarów z biblioteki pochodzi z kart, zdjęć albo jest typowa. Przed drukiem zmierz swoją płytkę. Wersji 6.0 nie drukowano. Pałąk radiostacji obciąż na próbę, zanim zaczniesz ją za niego nosić.
+- Większość wymiarów z biblioteki pochodzi z kart, zdjęć albo jest typowa. Przed drukiem zmierz swoją płytkę. Wersji 7.0 nie drukowano. Pałąk radiostacji obciąż na próbę, zanim zaczniesz ją za niego nosić.
 
 ## Dokumentacja
 

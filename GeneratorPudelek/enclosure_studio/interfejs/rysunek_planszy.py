@@ -11,6 +11,7 @@ from ..rdzen import biblioteka as bib, pietra
 from ..rdzen import przewody as prz
 from ..rdzen import wyprowadzenia
 from ..rdzen.konstrukcja import prostokat_napisu
+from ..rdzen.krawedzie import promien_zewnetrzny
 from ..rdzen.ksztalty import DODAJ, GALKI, NA_ZEWNATRZ, OTWOR, odsun_wielokat
 from ..rdzen.przestrzen import iloczyn, otoczka
 from .kontrolki import ladna_podzialka, pl
@@ -242,7 +243,7 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget
             return
         w, pas, par = plan.wnetrze, plan.pas, plan.p
         z0, z1 = -par["dno"], w.h + par["pokrywa"]
-        zewn = self._sciezka_prostokata((w.x0 - pas, w.y0 - pas, z0), (w.x1 + pas, w.y1 + pas, z1), par["promien"] + pas - par["sciana"])
+        zewn = self._sciezka_prostokata((w.x0 - pas, w.y0 - pas, z0), (w.x1 + pas, w.y1 + pas, z1), promien_zewnetrzny(par) + pas - par["sciana"])
         wewn = self._sciezka_prostokata((w.x0, w.y0, 0), (w.x1, w.y1, w.h), plan.r_wew)
         p.setPen(QtGui.QPen(self.styl["tekst_trzeci"], 1.2))
         p.setBrush(self.styl["scianka"])
@@ -315,7 +316,13 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget
             s.addEllipse(self.rzutuj(k.uklad.punkt((x, y, 0))), r * self.skala, r * self.skala)
         elif wzdluz and k.rodzaj == "pryzmat":
             zarys = odsun_wielokat(list(k.dane), k.rozszerzenie) if k.rozszerzenie > 0 else k.dane
-            s.addPolygon(self._wielokat([k.uklad.punkt((x, y, 0)) for x, y in zarys]))
+            # Zarys bywa wklęsły, jak rączka na górze, więc rysujemy go wprost, a nie jego otoczkę.
+            s.addPolygon(PF([self.rzutuj(k.uklad.punkt((x, y, 0))) for x, y in zarys]))
+        elif wzdluz and k.rodzaj == "pudlo" and k.dane[4] > 0.5 and max(abs(v) for v in k.uklad.wektor((1, 0, 0))) > 0.99:
+            x0, y0, x1, y1, r = k.dane
+            r += max(k.rozszerzenie, 0.0)
+            pole = QtCore.QRectF(self.rzutuj(k.uklad.punkt((x0 - max(k.rozszerzenie, 0.0), y0 - max(k.rozszerzenie, 0.0), 0))), self.rzutuj(k.uklad.punkt((x1 + max(k.rozszerzenie, 0.0), y1 + max(k.rozszerzenie, 0.0), 0)))).normalized()
+            s.addRoundedRect(pole, r * self.skala, r * self.skala)
         elif wzdluz and k.rodzaj == "otoczka":
             xa, ya, ra, xb, yb, rb = k.dane
             pkt = [(x + r * math.cos(t * math.pi / 18), y + r * math.sin(t * math.pi / 18)) for x, y, r in ((xa, ya, ra), (xb, yb, rb)) for t in range(36)]
@@ -534,7 +541,7 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget
 
     def _rysuj_pokrywe(self, p, plan, dolem=False):
         w, pas, czesc = plan.wnetrze, plan.p["sciana"] if dolem else plan.pas, "korpus" if dolem else "pokrywa"
-        s = self._sciezka_prostokata((w.x0 - pas, w.y0 - pas, 0), (w.x1 + pas, w.y1 + pas, 0), plan.p["promien"] + pas - plan.p["sciana"])
+        s = self._sciezka_prostokata((w.x0 - pas, w.y0 - pas, 0), (w.x1 + pas, w.y1 + pas, 0), promien_zewnetrzny(plan.p) + pas - plan.p["sciana"])
         for k in plan.ksztalty:
             # Same trzony: faza ma ten sam zarys, a suma dwóch pokrywających się ścieżek potrafi w Qt zgubić fragment.
             if k.czesc == czesc and k.opis == "ucho śruby" and not k.rozszerzenie:

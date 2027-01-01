@@ -138,8 +138,19 @@ class Sesja(QtCore.QObject):
         uklad_pieter.dostaw(projekt, e)
 
     def rozloz_radio(self, nr=None):
-        """Układa od nowa jeden panel albo całą radiostację."""
-        self.zmien(lambda p: uklad_radia.rozloz(p) if nr is None else uklad_radia.rozloz_panel(p, nr))
+        """Układa od nowa jeden panel albo całą radiostację; po ułożeniu całości program pilnuje jej dalej sam."""
+        def zmiana(p):
+            if nr is None:
+                uklad_radia.rozloz(p)
+                p["parametry"]["radio_samouklad"] = True
+            else:
+                uklad_radia.rozloz_panel(p, nr)
+                uklad_radia.wyrownaj_panele(p, (nr,))
+        self.zmien(zmiana, uklada=True)
+
+    def ustaw_sztuki(self, typ, sciana, ile, rozmiar):
+        """Wentylatory z tyłu i głośnik wybiera się wprost z listy, bez szukania ich w bibliotece."""
+        self.zmien(lambda p: uklad_radia.ustaw_sztuki(p, self.biblioteka.podzespoly[typ], sciana, ile, rozmiar))
 
     def _wybierz_plan(self):
         """Edytor pracuje na planie jednej szuflady; w pozostałych obudowach to po prostu cały plan."""
@@ -181,9 +192,11 @@ class Sesja(QtCore.QObject):
         self._wybierz_plan()
         self.raport = walidacja.sprawdz(self.calosc)
 
-    def zmien(self, funkcja, ostatecznie=True):
-        """Wykonuje zmianę na projekcie; zmiana przejściowa (przeciąganie) nie trafia do historii."""
+    def zmien(self, funkcja, ostatecznie=True, uklada=False):
+        """Wykonuje zmianę na projekcie; zmiana przejściowa (przeciąganie) nie trafia do historii. `uklada` mówi, że funkcja sama rozstawiła elementy."""
         funkcja(self.projekt)
+        if ostatecznie and not uklada:
+            uklad_radia.po_zmianie(self.historia.ostatni, self.projekt)
         self.przelicz()
         if ostatecznie:
             self._popraw_przewody()
@@ -198,6 +211,8 @@ class Sesja(QtCore.QObject):
 
     def zatwierdz(self):
         """Kończy zmianę przejściową jednym wpisem w historii."""
+        uklad_radia.po_zmianie(self.historia.ostatni, self.projekt)
+        self.przelicz()
         self._popraw_przewody()
         if self.historia.zapisz(self.projekt):
             self.zmieniono.emit()
@@ -263,12 +278,18 @@ class Sesja(QtCore.QObject):
 
     # ---- działania na elementach
 
-    def dodaj(self, typ, x, y, wymiary=None):
+    def _start(self, x, y):
+        """Element dodany bez wskazania miejsca zaczyna od środka planu."""
+        if x is not None:
+            return x, y
+        return tuple(round(v, 1) for v in self.plan.wnetrze.srodek) if self.plan else (0.0, 0.0)
+
+    def dodaj(self, typ, x=None, y=None, wymiary=None):
         definicja = self.biblioteka.podzespoly[typ]
         nowy = {}
 
         def zmiana(p):
-            e = pr.dodaj_element(p, definicja, x, y)
+            e = pr.dodaj_element(p, definicja, *self._start(x, y))
             e["wymiary"].update(wymiary or {})
             nowy.update(id=e["id"])
             if typ == TYP_ANTENY:
@@ -281,12 +302,12 @@ class Sesja(QtCore.QObject):
         self.zaznacz([nowy["id"]])
 
     def _cel_nowego(self, definicja, x, y):
-        """(piętro, punkt): w radiostacji gniazdo trafia na otwarty panel, a płytka na otwartą szufladę; gdy widać co innego, każde na swoje zwykłe miejsce."""
+        """(piętro, punkt): w radiostacji element upuszczony na planszę zostaje na otwartej ściance, a dodany bez wskazania miejsca trafia na swoją: głośnik na górę, gniazdo na tył."""
         if not self.radiowa:
             return (self.pietro,)
-        zwykle = uklad_radia.gdzie(definicja)
-        if (zwykle in pietra.PANELE) == (self.pietro in pietra.PANELE):
-            return self.pietro, (x, y)
+        zwykle, na_panel = uklad_radia.gdzie(definicja), self.pietro in pietra.PANELE
+        if (zwykle in pietra.PANELE) == na_panel and (x is not None or not na_panel):
+            return self.pietro, self._start(x, y)
         return (zwykle,)
 
     def usun_zaznaczone(self):

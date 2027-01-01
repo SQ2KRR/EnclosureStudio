@@ -5,7 +5,7 @@ bez podpór. Kształty są wypukłymi wielokątami o płaskich ścianach: fazy r
 z nich wprost, bez zawodnego zaokrąglania krawędzi gotowej bryły.
 """
 
-from . import wkrety
+from . import krawedzie, wkrety
 from .ksztalty import DODAJ, OTWOR, pudlo, slup, walec
 from .przestrzen import BOCZNE, SWIAT
 from enclosure_studio.jezyk import T
@@ -141,7 +141,7 @@ def _miejsca_zeber(plan, sciana, zlacza, wkret):
         polowa = polowa_slupa(plan, wkret)
         zajete += [(a - polowa, a + polowa, False) for x, y in plan.sruby[4:] for s, a in [strona_sruby(plan, x, y)] if s == sciana]
     else:
-        r = max(p["promien"] - p["sciana"], 0.0) + 1.0
+        r = max(krawedzie.promien_zewnetrzny(p) - p["sciana"], 0.0) + 1.0
         zajete += [(poczatek - 50, poczatek + r, False), (koniec - r, koniec + 50, False)]
     return _podzial(sorted(zajete), pol, p["zebro_rozstaw"])
 

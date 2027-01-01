@@ -5,13 +5,14 @@ import time
 from ..bryly.probniki import RODZAJE as PROBNIKI
 from ..dokument import srodowisko
 from ..rdzen import biblioteka as bib
-from ..rdzen import faktury, kreator, powierzchnie as pw, projekt as pr, radio_dodatki, radio_uchwyty, szafka, uklad_auto, walidacja, konstrukcja
+from ..rdzen import faktury, kreator, powierzchnie as pw, projekt as pr, radio_dodatki, radio_gotowe, radio_uchwyty, szafka, uklad_auto, walidacja, konstrukcja
 from ..rdzen.podpowiedzi import tekst as podp
 from .biblioteka_panel import OknoWymiarow, miniatura
 from .kontrolki import Karta, Komunikat, Lista, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom, przewijana
 from .okna import wstaw_probnik
 from .panel_diod import wiersz
 from .panel_obudowy import MATERIALY
+from .okno_radiostacji import OknoRadiostacji
 from .panel_ukladu import MiniaturaUkladu
 from .qt import Qt, QtCore, QtWidgets
 from enclosure_studio.jezyk import T
@@ -145,12 +146,22 @@ class OknoPierwszej(QtWidgets.QDialog):
             self._pytanie(T("Którędy pójdą przewody między szufladami?"), szafka.DROGI, "droga", "szafka_przewody", 3)
             return
         if self.o.ksztalt == "radiowa":
+            self.srodek.addWidget(guzik(T("Wybierz gotową radiostację z listy…"), self._gotowa_radiostacja, "glowny", podp("gotowe_radiostacje")))
+            self.srodek.addWidget(etykieta(T("Albo odpowiedz na pytania i złóż własną:"), "drugi"))
             self._pytanie(T("Co ma być pod spodem?"), radio_dodatki.PODPORY, "podpora", "radio_podpora")
             self._pytanie(T("Za co będziesz ją nosić?"), radio_uchwyty.UCHWYTY, "uchwyt", "radio_uchwyt", 1)
             self._pytanie(T("Rączki z przodu, jak w szafie rack?"), radio_uchwyty.RACZKI, "raczki", "radio_raczki", 3)
             self._pytanie(T("Otwory z gwintem na bokach?"), radio_dodatki.BOKI, "boki", "radio_boki", 5)
         self._pytanie(T("Gdzie będzie pracować?"), {k: v[0] for k, v in kreator.WARUNKI.items()}, "warunki", "kreator_warunki", 3, odswiez=True)
         self.srodek.addWidget(etykieta(kreator.WARUNKI[self.o.warunki][1] + ("" if self.o.warunki == "dom" else T(" Szczelność sprawdź próbą wodną, zanim zostawisz elektronikę na deszczu.")), "trzeci", True))
+
+    def _gotowa_radiostacja(self):
+        """Gotowa ma już układ i wyposażenie, więc reszta pytań jest niepotrzebna."""
+        okno = OknoRadiostacji(self.sesja, self.styl, self)
+        okno.zostaw.setVisible(False)
+        if okno.exec() and okno.wybrana:
+            self.projekt = radio_gotowe.nowa(okno.wybrana, self.sesja.biblioteka, self.sesja.nowy_projekt(), okno.scianki.currentData())
+            self.accept()
 
     def _zawartosc(self):
         self.srodek.addWidget(etykieta(T("Wybierz płytki i inne elementy. Plusem dodasz więcej sztuk."), "drugi", True))

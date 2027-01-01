@@ -5,6 +5,7 @@ import os
 from .. import NAZWA, WERSJA, sciezka
 from ..dokument import srodowisko, szablony, zapis
 from ..rdzen.podpowiedzi import tekst as podp
+from . import widok_3d
 from .kontrolki import Komunikat, Wybor, dymek, guzik, linia, menu, oproznij, pion, poziom, wlacz_dymki, wskaz
 from .panel_elementu import PanelElementu
 from .panel_faktury import PanelFaktury
@@ -12,7 +13,8 @@ from .panel_obudowy import ZALEZNE, PanelObudowy, PanelUszczelki
 from .panel_prosty import PanelProsty, zapisz_tpu_do_katalogu
 from .panel_raportu import PanelRaportu
 from .panel_ukladu import PanelUkladu
-from .qt import Qt, QtCore, QtWidgets
+from .qt import Qt, QtCore, QtGui, QtWidgets
+from .styl import ikona_studia
 from .wyszukiwarka import Wyszukiwarka, spis
 from enclosure_studio.jezyk import T
 from enclosure_studio.wyglad import Naglowek
@@ -48,7 +50,7 @@ class PanelBoczny(QtWidgets.QWidget):
         self.widoczne = QtWidgets.QStackedWidget()
         self.widoczne.addWidget(self.prosty)
         self.widoczne.addWidget(self.strony)
-        uklad = pion(self._naglowek(), self.zakladki, self.widoczne, linia(), self._stopka(), odstep=8)
+        uklad = pion(self._naglowek(), self.zakladki, self.widoczne, linia(), self._widok(), linia(), self._stopka(), odstep=8)
         uklad.setContentsMargins(10, 8, 10, 10)
         uklad.setStretch(2, 1)
         srodek = QtWidgets.QWidget()
@@ -120,8 +122,20 @@ class PanelBoczny(QtWidgets.QWidget):
         self.wybor_trybu.wybrano.connect(self.ustaw_tryb)
         self.ogloszenia = pion(odstep=6)
         p = QtWidgets.QWidget()
-        p.setLayout(pion(self.nazwa, self.ogloszenia, self.wybor_trybu, self.wyszukiwarka, odstep=8))
+        p.setLayout(pion(self.nazwa, self.ogloszenia, self._skroty(), self.wybor_trybu, self.wyszukiwarka, odstep=8))
         return p
+
+    def _skroty(self):
+        """Dwa najczęstsze początki pracy stoją na wierzchu; w menu nikt ich nie znajdował."""
+        w = QtWidgets.QWidget()
+        przyciski = [guzik(nazwa, akcja, podpowiedz=podp(klucz)) for nazwa, akcja, klucz in (
+            (T("Gotowe radiostacje"), self.studio.gotowe_radiostacje, "gotowe_radiostacje"), (T("Gałki i pokrętła"), self.studio.galki, "generator_galek"))]
+        for g, plik in zip(przyciski, ("radiostacja.svg", "galka.svg")):
+            g.setIcon(QtGui.QIcon(ikona_studia(20, plik)))
+            g.setIconSize(QtCore.QSize(20, 20))
+            g.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+        w.setLayout(poziom(*przyciski, odstep=6))
+        return w
 
     def _przelacz_dymki(self, tak):
         srodowisko.ustawienia().SetBool("Dymki", tak)
@@ -211,6 +225,34 @@ class PanelBoczny(QtWidgets.QWidget):
             zamknij = lambda akcja: (oproznij(self.ogloszenia), akcja())
             self.ogloszenia.addLayout(poziom(*(guzik(nazwa, lambda a=akcja: zamknij(a), podpowiedz=podpowiedz) for nazwa, podpowiedz, akcja in przyciski), None))
 
+    # ---- widok
+
+    def _widok(self):
+        """Stale widoczny: po przeliczeniu brył jednym kliknięciem widać wnętrze albo rozłożoną obudowę."""
+        self.widok = Wybor(widok_3d.TRYBY, widok_3d.PLANSZA, 3, podpowiedz=podp("widok_bryl"), opis=T("Widok obudowy"))
+        self.widok.wybrano.connect(self.studio.wybierz_widok)
+        self.rysunek = guzik(T("Rysunek…"), self.studio.rysunek_zlozeniowy, podpowiedz=podp("rysunek_zlozeniowy"))
+        self.rysunek.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+        self.widok.layout().addWidget(self.rysunek, 1, 2)
+        for g in (*self.widok.przyciski.values(), self.rysunek):
+            g.setStyleSheet("padding: 4px 2px;")
+        self.suwak = dymek(QtWidgets.QSlider(Qt.Horizontal), podp("suwak_widoku"))
+        self.suwak.setRange(0, 100)
+        self.suwak.valueChanged.connect(lambda v: self.studio.suwak_3d(v / 100))
+        self.suwak.setVisible(False)
+        w = QtWidgets.QWidget()
+        w.setLayout(pion(self.widok, self.suwak, odstep=6))
+        return w
+
+    def odswiez_widok(self):
+        tryb = self.studio.biezacy_widok
+        self.widok.ustaw(tryb)
+        self.suwak.setVisible(tryb in widok_3d.Z_SUWAKIEM)
+        if tryb in widok_3d.Z_SUWAKIEM:
+            self.suwak.blockSignals(True)
+            self.suwak.setValue(int(100 * self.studio.widok_3d.suwak[tryb]))
+            self.suwak.blockSignals(False)
+
     # ---- stopka
 
     def _stopka(self):
@@ -236,9 +278,16 @@ class PanelBoczny(QtWidgets.QWidget):
         if not self.nazwa.hasFocus():
             self.nazwa.setText(s.projekt["nazwa"])
 
-    def komunikat(self, poziom_, tresc):
+    def komunikat(self, poziom_, tresc, *przyciski):
         oproznij(self.wiadomosc)
         self.wiadomosc.addWidget(Komunikat(self.studio.styl, poziom_, tresc))
+        if przyciski:
+            self.wiadomosc.addLayout(poziom(*przyciski, None))
+
+    def pokaz_bledy(self, bledy):
+        """Sama liczba błędów nic nie mówi: pierwszy z nich widać od razu, a przycisk prowadzi do reszty."""
+        self.komunikat("blad", T("Obudowa przeliczona, błędy: {0}. Pierwszy: {1}.").format(len(bledy), bledy[0].tresc.rstrip(".")),
+                       guzik(T("Pokaż wszystkie"), lambda: self.pokaz_strone("kontrola"), podpowiedz=podp("pokaz_bledy")))
 
     def zajety(self, tak):
         """Na czas obliczeń edycja jest wyłączona, a główny przycisk służy do przerwania."""

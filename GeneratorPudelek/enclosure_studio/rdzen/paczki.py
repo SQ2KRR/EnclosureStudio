@@ -20,7 +20,7 @@ from enclosure_studio.jezyk import T
 FORMAT, WERSJA = "GeneratorPudelek.paczka", "1.0"
 OBRAZY = (".jpg", ".jpeg", ".png")
 NAJWIEKSZY_PLIK, NAJWIECEJ_PLIKOW = 12 * 1024 * 1024, 200
-ROLE = ("plytka", "twarde", "przelotowe", "przewody", "rezerwa")
+ROLE = ("plytka", "twarde", "przelotowe", "na_panelu", "przewody", "rezerwa")      # „na_panelu”: część leżąca na zewnętrznym licu, która zasłania na nim miejsce
 RODZAJE_ZLACZY = ("usb_c", "usb_micro", "usb_mini", "sma", "gwintowane", "prostokatne", "okragle", "okno", "dostep", "regulacja", "sterowanie", "dlawik", "antena")
 
 

@@ -161,7 +161,7 @@ def _znajdz(mapa, k):
 
 def naloz(siatka, bryla, plan, nazwa, faktura, prostokat_napisu, dokladnosc=1.0, limit=600000):
     """Generator: zastępuje trójkąty powierzchni reliefem. Oddaje opisy kroków, na końcu zmienia `siatka`."""
-    pow_, c = powierzchnie.POWIERZCHNIE[nazwa], powierzchnie.poziom(plan, nazwa)
+    pow_, c = powierzchnie.dostepne(plan.projekt)[nazwa], powierzchnie.poziom(plan, nazwa)
     obrys, wyciecia = powierzchnie.zarys(plan, nazwa, prostokat_napisu)
     yield from naloz_na_plaszczyzne(
         siatka, bryla, pow_, c, nazwa, faktura, lambda punkty, zewnetrzna: powierzchnie.rozpoznaj(punkty, zewnetrzna, obrys, wyciecia),
@@ -235,7 +235,8 @@ def kroki_czesci(klucz, bryla, plan, uwagi, prostokat_napisu=None):
     Niepowodzenie na jednej powierzchni zostawia ją gładką i dopisuje uwagę,
     a pozostałe faktury powstają normalnie.
     """
-    przypisane = {n: f for n, f in powierzchnie.przypisane(plan.projekt).items() if powierzchnie.POWIERZCHNIE[n].czesc == klucz}
+    dostepne = powierzchnie.dostepne(plan.projekt)
+    przypisane = {n: f for n, f in powierzchnie.przypisane(plan.projekt).items() if dostepne[n].czesc == klucz}
     if not przypisane:
         return None
     p = plan.p
@@ -243,7 +244,7 @@ def kroki_czesci(klucz, bryla, plan, uwagi, prostokat_napisu=None):
     dokladnosc = DOKLADNOSC.get(p["dokladnosc_faktur"], 1.0)
     limity = _podzial_limitu(plan, przypisane, dokladnosc, p["limit_trojkatow"] * 1000)
     for nazwa, faktura in przypisane.items():
-        opis = powierzchnie.POWIERZCHNIE[nazwa].nazwa.lower()
+        opis = dostepne[nazwa].nazwa.lower()
         yield f"faktura: {opis}"
         gotowa, nowe = powierzchnie.dopasuj(plan, nazwa, faktura)
         uwagi += nowe
@@ -256,13 +257,13 @@ def kroki_czesci(klucz, bryla, plan, uwagi, prostokat_napisu=None):
             if not relief.zamknieta(kopia.trojkaty):
                 raise BladReliefu(T("siatka nie jest szczelna"))
         except (BladReliefu, ValueError) as blad:
-            uwagi.append(("ostrzezenie", "", T("faktura „{0}” nie powstała ({1}); powierzchnia została gładka").format(powierzchnie.POWIERZCHNIE[nazwa].nazwa, blad)))
+            uwagi.append(("ostrzezenie", "", T("faktura „{0}” nie powstała ({1}); powierzchnia została gładka").format(dostepne[nazwa].nazwa, blad)))
             continue
         siatka = kopia
         if siatka.opisy[-1]["krok"] > faktura["podzialka"] / 4 + 1e-6:
-            uwagi.append(("ostrzezenie", "", T("faktura „{0}”: limit trójkątów wymusił rzadką siatkę {1:.2f} mm przy podziałce {2:g} mm; zwiększ limit w sekcji „Siatka i druk”").format(powierzchnie.POWIERZCHNIE[nazwa].nazwa, siatka.opisy[-1]['krok'], faktura['podzialka'])))
+            uwagi.append(("ostrzezenie", "", T("faktura „{0}”: limit trójkątów wymusił rzadką siatkę {1:.2f} mm przy podziałce {2:g} mm; zwiększ limit w sekcji „Siatka i druk”").format(dostepne[nazwa].nazwa, siatka.opisy[-1]['krok'], faktura['podzialka'])))
         if not siatka.opisy[-1]["trojkaty"]:
-            uwagi.append(("ostrzezenie", "", T("faktura „{0}”: gładkie pasy zajmują całą powierzchnię; zwęź je").format(powierzchnie.POWIERZCHNIE[nazwa].nazwa)))
+            uwagi.append(("ostrzezenie", "", T("faktura „{0}”: gładkie pasy zajmują całą powierzchnię; zwęź je").format(dostepne[nazwa].nazwa)))
     return siatka if any(o["trojkaty"] for o in siatka.opisy) else None
 
 

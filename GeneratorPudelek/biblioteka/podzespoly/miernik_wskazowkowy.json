@@ -1,0 +1,190 @@
+{
+ "schemat": 2,
+ "id": "miernik_wskazowkowy",
+ "nazwa": "Miernik wskazówkowy 64×56 mm (typ 85C1)",
+ "skrot": "Miernik 64×56",
+ "kategoria": "Elementy sterujące",
+ "podgrupa": "Światła",
+ "opis": "Tani amperomierz albo woltomierz ze wskazówką. Do mocy, SWR, napięcia i siły sygnału.",
+ "wymiary": {
+  "front_dl": {
+   "wartosc": 64.0,
+   "zrodlo": "karta",
+   "opis": "Szerokość czoła",
+   "krytyczny": true
+  },
+  "front_szer": {
+   "wartosc": 56.0,
+   "zrodlo": "karta",
+   "opis": "Wysokość czoła",
+   "krytyczny": true
+  },
+  "front_gr": {
+   "wartosc": 11.0,
+   "zrodlo": "karta",
+   "opis": "Czoło nad panelem"
+  },
+  "otwor_sr": {
+   "wartosc": 54.0,
+   "zrodlo": "karta",
+   "opis": "Otwór w ściance",
+   "krytyczny": true
+  },
+  "tyl": {
+   "wartosc": 46.0,
+   "zrodlo": "zalozenie",
+   "opis": "Głębokość za ścianką z zaciskami",
+   "krytyczny": true
+  },
+  "szpilki_x": {
+   "wartosc": 52.0,
+   "zrodlo": "karta",
+   "opis": "Rozstaw szpilek M3",
+   "krytyczny": true
+  },
+  "szpilki_y": {
+   "wartosc": -22.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szpilki od osi otworu w pionie",
+   "krytyczny": true,
+   "uwaga": "Zmierz na swoim mierniku: szpilki bywają w różnych narożach."
+  },
+  "szpilka_sr": {
+   "wartosc": 3.4,
+   "zrodlo": "zalozenie",
+   "opis": "Otwór na szpilkę M3"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "cewka",
+   "rola": "twarde",
+   "od": [
+    "-(otwor_sr - 2)/2",
+    "-(otwor_sr - 2)/2",
+    "-tyl"
+   ],
+   "do": [
+    "(otwor_sr - 2)/2",
+    "(otwor_sr - 2)/2",
+    0
+   ],
+   "barwa": "#23272C",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "szyjka",
+   "rola": "przelotowe",
+   "od": [
+    "-(otwor_sr - 2)/2",
+    "-(otwor_sr - 2)/2",
+    0
+   ],
+   "do": [
+    "(otwor_sr - 2)/2",
+    "(otwor_sr - 2)/2",
+    8.0
+   ],
+   "barwa": "#23272C",
+   "ksztalt": "walec",
+   "os": 2
+  },
+  {
+   "nazwa": "czoło",
+   "rola": "na_panelu",
+   "od": [
+    "-front_dl/2",
+    "-front_szer/2",
+    0
+   ],
+   "do": [
+    "front_dl/2",
+    "front_szer/2",
+    "front_gr"
+   ],
+   "barwa": "#23272C"
+  },
+  {
+   "nazwa": "tarcza",
+   "rola": "na_panelu",
+   "od": [
+    "-front_dl/2 + 5",
+    "-front_szer/2 + 18",
+    "front_gr"
+   ],
+   "do": [
+    "front_dl/2 - 5",
+    "front_szer/2 - 4",
+    "front_gr + 0.4"
+   ],
+   "barwa": "#F2EBD9"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "miernik wskazówkowy",
+   "gniazdo": {
+    "ksztalt": "okrag",
+    "srednica": "otwor_sr"
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "front_dl",
+    "wys": "front_szer",
+    "r": 2.0,
+    "dlugosc": "front_gr"
+   },
+   "panel": {
+    "panel_max": 8.0,
+    "sruby_x": "szpilki_x",
+    "sruby_dy": "szpilki_y",
+    "sruby_sr": "szpilka_sr"
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "zaciski",
+   "punkt": [
+    0,
+    0,
+    "-tyl"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Włóż od zewnątrz i dokręć od środka nakrętki na szpilkach",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Czoło, otwór i rozstaw szpilek pochodzą z opisów sklepowych typu 85C1. Położenie szpilek w pionie jest założeniem: zmierz je przed drukiem."
+ ],
+ "panel_radia": "przod"
+}

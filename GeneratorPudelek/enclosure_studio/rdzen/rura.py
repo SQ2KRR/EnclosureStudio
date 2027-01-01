@@ -12,7 +12,6 @@ from . import dekielek, gniazdo_anteny, rura_boki, rura_wnetrze, umieszczenie, w
 from .biblioteka import Postac
 from .konstrukcja import CZESCI_TPU, Plan, uwaga_szczelnosci
 from .ksztalty import DODAJ
-from .przestrzen import zderzenie
 from .umieszczenie import Umieszczony
 from enclosure_studio.jezyk import T
 

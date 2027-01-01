@@ -3,7 +3,7 @@
 import os
 
 from ..dokument import eksport, srodowisko
-from ..rdzen import krawedzie, pietra, podpowiedzi, radiator, radio_dodatki, styk, szafka_korpus, uklad_rury, wkrety
+from ..rdzen import krawedzie, palety, pietra, podpowiedzi, radiator, radio_dodatki, styk, szafka_korpus, uklad_radia, uklad_rury, wkrety
 from ..rdzen import projekt as pr
 from ..rdzen import uszczelka as obl
 from ..rdzen.pismo import CZCIONKI
@@ -20,7 +20,7 @@ from enclosure_studio.jezyk import T, znak
 POKRYWY = {"wkrety": T("Wkręty"), "zatrzaski": T("Zatrzaski"), "wsuwana": T("Wsuwana")}
 SRUBY = {"wewnatrz": T("Wewnątrz"), "na_zewnatrz": T("Na zewnątrz")}
 WENTYLACJA = {"brak": T("Brak"), "sciany": T("Ścianki"), "pokrywa": T("Pokrywa"), "sciany_i_pokrywa": T("Obie")}
-NAROZA = {"okragle": T("Zaokrąglone"), "pancerne": T("Słupy śrub")}
+NAROZA = {"okragle": T("Zaokrąglone"), "kolnierz": T("Pełny kołnierz"), "pancerne": T("Słupy śrub")}
 MOCOWANIE_SZYBKI = {"klejona": T("Wklejana"), "ramka": T("Przykręcana ramka")}
 SZYBKI = {"pet": (T("PET z butelki, 0,3 mm"), 0.3), "1": ("1 mm", 1.0), "2": ("2 mm", 2.0), "3": (T("Pleksi 3 mm"), 3.0)}
 USZY = {"brak": T("Brak"), "2": T("Dwa"), "4": T("Cztery")}
@@ -57,9 +57,10 @@ class StronaParametrow(QtWidgets.QWidget):
         self.pola[nazwa] = w
         return w
 
-    def wybor(self, nazwa, opcje, kolumny=0):
+    def wybor(self, nazwa, opcje, kolumny=0, zmiana=None):
+        """`zmiana(projekt, wartość)` zastępuje zwykłe wpisanie parametru, gdy pociąga on za sobą inne."""
         w = Wybor(opcje, self.p[nazwa], kolumny, podpowiedz=podpowiedzi.tekst(nazwa), opis=podpowiedzi.NAZWY.get(nazwa, ""))
-        w.wybrano.connect(lambda v, n=nazwa: self.sesja.zmien(lambda p: p["parametry"].update({n: v})))
+        w.wybrano.connect(lambda v, n=nazwa: self.sesja.zmien(lambda p: zmiana(p, v) if zmiana else p["parametry"].update({n: v})))
         self.wybory[nazwa] = w
         return w
 
@@ -138,7 +139,7 @@ class PanelObudowy(StronaParametrow):
         self.sekcja_napisu = Sekcja(T("Napis")).dodaj(self.napis, self.wybor("napis_czcionka", {k: v[0] for k, v in CZCIONKI.items()}), self.pole("napis_wys"), self.pole("napis_gleb"),
                                           self.pstryczek("napis_auto", T("Ustaw w wolnym miejscu")), etykieta(T("Napis można przeciągać na planszy w widoku z góry. Na rurze dostaje płaskie pole."), "trzeci", True))
         t.addWidget(self.sekcja_napisu)
-        self.sekcja_wentylacji = Sekcja(T("Wentylacja"), False).dodaj(self.wybor("wentylacja", WENTYLACJA, 2), self.wybor("szafka_wentylacja", szafka_korpus.WENTYLACJA, 2), self.wybor("radio_wentylacja", radio_dodatki.WENTYLACJA, 2),
+        self.sekcja_wentylacji = Sekcja(T("Wentylacja"), False).dodaj(self.wybor("wentylacja", WENTYLACJA, 2), self.wybor("szafka_wentylacja", szafka_korpus.WENTYLACJA, 2), self.wybor("radio_wentylacja", radio_dodatki.WENTYLACJA, 2, uklad_radia.wybierz_wentylacje),
                                                                      *(self.pole(n) for n in ("szczelina_szer", "szczelina_dl", "szczelina_odstep")))
         t.addWidget(self.sekcja_wentylacji)
         self._pudelkowa(Sekcja(T("Wzmocnienia"), False).dodaj(self.pstryczek("stopki_slupkow", T("Stopki u nasady słupków")), self.pole("stopka_wym"),
@@ -153,6 +154,7 @@ class PanelObudowy(StronaParametrow):
         self.sekcja_radiatora = Sekcja(T("Żebra jak w radiatorze"), False).dodaj(self.wybor("radiator", radiator.MIEJSCA, 2), *(self.pole(n) for n in ("radiator_wys", "radiator_gr", "radiator_przerwa")),
                                                          etykieta(T("To wygląd i sztywność. Tworzywo słabo przewodzi ciepło, więc do chłodzenia włącz wentylację."), "trzeci", True))
         t.addWidget(self.sekcja_radiatora)
+        t.addWidget(Sekcja(T("Kolory w widoku 3D"), False).dodaj(self.lista("barwy", palety.nazwy())))
         t.addWidget(Sekcja(T("Dławiki kablowe"), False).dodaj(self.pole("luz_gwintu"), self.pstryczek("podkladki_dlawikow", T("Podkładka TPU pod kołnierz")), self.pole("podkladka_gr"),
                                                            etykieta(T("Dławik dodasz z biblioteki, z grupy „Złącza panelowe”. Rozmiar wybierzesz w zakładce Element."), "trzeci", True)))
         t.addWidget(Sekcja(T("Gniazdo anteny"), False).dodaj(self.pole("luz_anteny"), etykieta(T("Gniazdo G 1/2 dodasz z biblioteki albo zamienisz na nie dławik: zakładka Element, „Przeznaczenie”."), "trzeci", True)))

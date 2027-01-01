@@ -27,7 +27,7 @@ RODZAJE = {
     "gwint": T("Gwint pod dławik (trzy luzy)"), "gwint_anteny": T("Gniazdo do anteny G 1/2 (trzy luzy)"), "gwint_dekielka": T("Gwint dekielka rury (trzy luzy)"), "szuflada": T("Prowadnice szuflady (trzy luzy)"), "palak": T("Zęby pałąka i gwint na boku radiostacji"), "przyciski": T("Drukowane przyciski (trzy luzy, dwie grubości)"),
     "diody": T("Światła diod: prześwit i światłowody"), "koszyk": T("Łoże i obejma koszyka 18650"),
     "pokrywa": T("Plaster pokrywy (okno i otwory)"), "zlacza": T("Wycinek ścianki ze złączami"),
-    "faktury": T("Wieża siedmiu faktur"), "faktura_pokrywy": T("Kawałek pokrywy z fakturą i ramkami"),
+    "faktury": T("Wieża ze wszystkimi fakturami"), "faktura_pokrywy": T("Kawałek pokrywy z fakturą i ramkami"),
 }
 
 

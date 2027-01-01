@@ -108,6 +108,27 @@ Każda ścianka radiostacji jest pokrywą osobnego, płaskiego pudełka (`szafka
 
 Moletka składa się z płaskich trójkątów, bo jądro przecina je szybciej niż kawałki powierzchni krzywych. `zespol.kontrola` porównuje najpierw granice i płaszczyzny ścian, a jądra pyta dopiero o pary, które mogą się stykać.
 
+### Moduły dodane w 7.0
+
+| Moduł | Zadanie |
+|---|---|
+| `rdzen/radio_gotowe.py`, `interfejs/okno_radiostacji.py` | Gotowe radiostacje: opis zestawu i lista z obrazkami |
+| `rdzen/radio_tloczenia.py` | Wypukłe listwy na ściankach profilu |
+| `rdzen/palety.py` | Zestawy kolorów w widoku 3D |
+| `rdzen/bieznik.py`, `opona_siatka.py`, `bryly/opona.py` | Bieżnik opony: wzór zwinięty dookoła gałki jako zamknięta siatka |
+| `rdzen/obejma.py`, `bryly/obejma.py` | Obejma pod gałką, skala i świecące łuki |
+| `rdzen/rozstrzelenie.py`, `interfejs/widok_3d.py` | Widok rozłożony, przezroczysta skorupa i przekrój |
+| `rdzen/odnosniki.py`, `interfejs/rysunek_zlozeniowy.py`, `zdjecia_3d.py`, `okno_rysunku.py` | Rysunek złożeniowy: numery, zdjęcia brył i arkusze PDF |
+| `interfejs/galeria.py` | Kafelki z obrazkami |
+
+Gotowa radiostacja to wpis w `GOTOWE`: wielkość, elementy, gałki, parametry i wzór. `zastosuj` zamienia go w zwykły projekt, a panele układa `uklad_radia`. Pole `miejsca` ustawia elementy na sztywno i wyłącza układanie, bo rozmieszczenie jest wtedy częścią stylu. Obrazek nowego zestawu leży w `zasoby/radiostacje/<klucz>.png`; test pilnuje, że go nie brakuje.
+
+Uszy śrub zastępuje `naroza = "kolnierz"`: gładka rama, w której siedzą śruby. Zewnętrzny promień profilu (`pietra.naroze`) może być większy niż promień, od którego liczy się wnętrze, ale w narożu zawsze zostaje 0,8 grubości ścianki.
+
+Opona ze wzorem ma dwie postacie: gładką bryłę do kontroli i plików STEP oraz siatkę do druku i podglądu. Tak samo działają ścianki ze wzorem.
+
+Szyna obok głośnika na boku sięga od ścianki aż do szuflady, dlatego `radio._odcinki_szyny` robi w niej przerwę na głośnik, jego pierścień i elementy paneli.
+
 ## Numer wersji
 
 Numer ma postać **X.Y** i jeden dla całego zestawu.
@@ -166,7 +187,7 @@ Oczko siatki to podziałka podzielona przez `probki` wzoru, razy dokładność. 
 
 JSON z polami `format`, `schemat`, `nazwa`, `profil`, `parametry`, `elementy`, `definicje`, `wkrety`, `przewody`, `faktury`. Definicje podzespołów i wkrętów są wewnątrz projektu, więc plik otworzy się także na komputerze bez Twojej biblioteki.
 
-- Aktualny schemat to **11**. Migracja jest w `projekt.py`. Schemat 11 dodaje kształt `radiowa`, parametry `radio_*`, nazwy ścianek (`przod`, `tyl`, `gora`, `dol`, `lewo`, `prawo`) w polu `pietro` i ustawienia `galka` złącza; stare projekty dają te same bryły. Schemat 10 dodaje kształt `szufladowa`, parametry `szafka_*` i `pietro_*`, słownik `pietra` z własnymi ustawieniami szuflad i pole `pietro` elementu; stare projekty zostają pudełkiem albo rurą. Schemat 7 dodaje kształt rurowy (`ksztalt`, `rura_*`, `szuflada_*`, `dekielek_*`), `uszczelki_pokrywy` i pole `wydruki` z odciskami wydrukowanych części; stare projekty zostają pudełkiem i dają te same bryły. Schemat 6 dodaje uszczelki otworów i luz gwintu anteny; stare projekty mają uszczelki otworów wyłączone, więc dają te same bryły. Schemat 5 dodaje wymiary uszczelki szybki i pierścienie złączy; stare projekty dostają dawny przekrój 2,2 × 1,6 mm i wyłączone pierścienie. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
+- Aktualny schemat to **12**. Migracja jest w `projekt.py`. Schemat 12 dodaje bieżnik opony, obejmę i światło w `galka`, pola `kratka` i `oprawa` złącza oraz parametry `radio_samouklad`, `radio_palak_budowa`, `radio_tloczenia*` i `barwy`; stare radiostacje dostają wyłączone układanie, dawny promień naroży i pałąk w jednym kawałku. Schemat 11 dodaje kształt `radiowa`, parametry `radio_*`, nazwy ścianek (`przod`, `tyl`, `gora`, `dol`, `lewo`, `prawo`) w polu `pietro` i ustawienia `galka` złącza; stare projekty dają te same bryły. Schemat 10 dodaje kształt `szufladowa`, parametry `szafka_*` i `pietro_*`, słownik `pietra` z własnymi ustawieniami szuflad i pole `pietro` elementu; stare projekty zostają pudełkiem albo rurą. Schemat 7 dodaje kształt rurowy (`ksztalt`, `rura_*`, `szuflada_*`, `dekielek_*`), `uszczelki_pokrywy` i pole `wydruki` z odciskami wydrukowanych części; stare projekty zostają pudełkiem i dają te same bryły. Schemat 6 dodaje uszczelki otworów i luz gwintu anteny; stare projekty mają uszczelki otworów wyłączone, więc dają te same bryły. Schemat 5 dodaje wymiary uszczelki szybki i pierścienie złączy; stare projekty dostają dawny przekrój 2,2 × 1,6 mm i wyłączone pierścienie. Schemat 4 dodaje światła diod i koszyki; stare projekty dają te same bryły. Nowe parametry schematu 3 mają wartości domyślne, które odtwarzają zachowanie 0.2.0. Schemat 1 miał jedną fazę; staje się dwiema krawędziami o tym samym wymiarze, dzięki czemu stary projekt daje tę samą bryłę.
 - Nieznane pola są zachowywane przy odczycie i zapisie.
 - Projekt o nowszym schemacie jest odrzucany, a okno podaje działającą wersję i tę, którą trzeba zainstalować. Numer bierze z pola `wersja_dodatku`, które dopisuje `eksport.zapisz_projekt`.
 
@@ -222,7 +243,7 @@ Koszyk budowany jest na miejscu, a nie z gotowych plików. Otwory w jego uszach 
 2. Dopisz ją do `WZORY` z typową podziałką, głębokością, zakresem i liczbą próbek.
 3. Uruchom `testy.test_faktury` i `testy.test_faktury_bryly`. Sprawdzą zakres, powtarzalność i siatkę na każdej powierzchni.
 
-Galeria, podgląd, próbnik i eksport biorą wzór z tej listy. Test pilnuje, że jest ich dokładnie siedem uzgodnionych, więc przy dodawaniu zmień go świadomie.
+Galeria, podgląd, próbnik i eksport biorą wzór z tej listy. Ten sam wzór pojawi się na radiostacji i na oponach gałek; obrazek bieżnika dodaj do `zasoby/biezniki`.
 
 ## Jak dodać sposób mocowania
 

@@ -103,8 +103,9 @@ def bryla(k):
         from . import moletka     # ten moduł też korzysta z prymitywów
         s = moletka.zbuduj(k.dane, z0, z1)
     elif k.rodzaj in GALKI:
-        from . import galka      # moduł gałek sam korzysta z prymitywów
-        s = galka.zbuduj(k.dane[0]) if k.rodzaj == "galka" else galka.wskaznik(k.dane[0])
+        from . import galka, obejma, opona      # moduły gałek same korzystają z prymitywów
+        s = {"galka": galka.zbuduj, "wskaznik_galki": galka.wskaznik, "opona_galki": opona.zbuduj, "swiecacy_znak": galka.swiecacy_znak,
+             "obejma": obejma.pierscien, "swiecace_luki": obejma.luki, "rowek_obejmy": obejma.rowek}[k.rodzaj](k.dane[0])
     else:
         s = _graniastoslup(k.dane, z0, z1, k.rozszerzenie, na_koncu)
     s.Placement = polozenie(k.uklad)

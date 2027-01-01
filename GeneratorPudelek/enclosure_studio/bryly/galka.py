@@ -2,6 +2,7 @@
 
 import math
 
+import numpy as np
 import Part
 
 from ..rdzen import galka as opis
@@ -9,6 +10,7 @@ from ..rdzen.ksztalty import DODAJ
 from . import napisy
 from .prymitywy import W, grupy, oczysc, otoczka_okregow, otwory, polacz
 
+LUZ_WKLADKI, GL_SWIATLA = 0.1, 2.0
 PONAD = 1.0          # narzędzia wycinające wychodzą poza bryłę, żeby ściany się nie pokrywały
 
 
@@ -22,7 +24,9 @@ def zbuduj(g):
         wyciecia += _wciecia(g, *opis.wciecia(g))
     if g.opona:
         wyciecia.append(_rowek_opony(g))
-    if u["wskaznik"] != "brak":
+    if u["swiatlo"] != "brak":
+        wyciecia += _kanal_swiatla(g, 0.0)
+    if u["wskaznik"] != "brak" and u["swiatlo"] != "kreska":
         wyciecia += _wskaznik(g)
     s = s.cut(wyciecia)
     if u["mocowanie"] == "zeberka":
@@ -40,10 +44,36 @@ def czesci(ksztalty):
     return wynik
 
 
+def siatki(ksztalty, trojkatow=None):
+    """{część: SiatkaCzesci} opon ze wzorem ze ścianki; `trojkatow` ogranicza dokładność na potrzeby podglądu."""
+    from ..rdzen import opona_siatka
+    from .relief_siatka import SiatkaCzesci
+    return {czesc: SiatkaCzesci(punkty, trojkaty, np.zeros(len(trojkaty), dtype=np.int64)) for czesc, (punkty, trojkaty) in opona_siatka.z_ksztaltow(ksztalty, trojkatow).items()}
+
+
 def wskaznik(g):
     """Ta sama kreska albo kropka jako osobna bryła do druku drugim kolorem."""
     calosc = _korpus(g)
     return Part.makeCompound([calosc.common(k) for k in _wskaznik(g)]).Solids[0]
+
+
+def swiecacy_znak(g):
+    """Przezroczysta wkładka: bierze światło z diody w osi potencjometru i wyprowadza je na czoło gałki."""
+    czesci = _kanal_swiatla(g, LUZ_WKLADKI)
+    calosc = czesci[0].fuse(czesci[1:]).removeSplitter() if len(czesci) > 1 else czesci[0]
+    return _korpus(g).common(calosc).Solids[0]
+
+
+def _kanal_swiatla(g, luz):
+    """Studnia nad osią, a przy świecącym wskaźniku także rowek do brzegu czoła."""
+    u, od = g.u, g.os.koniec + 0.5 + luz if luz else g.os.koniec - PONAD
+    luk = u["wypuklosc"] if u["czolo"] != "plaskie" else 0.0
+    if u["swiatlo"] == "kropka":
+        return [Part.makeCylinder(u["swiatlo_sr"] / 2 - luz, g.gora + PONAD - od, W(0, 0, od))]
+    szer, dno = min(max(g.r_gora * 0.12, 1.6), 3.0) / 2 - luz, max(g.gora - luk - GL_SWIATLA, g.os.koniec + 0.6)
+    # Rowek nie dochodzi do samego brzegu, więc wkładka nie wysuwa się na bok.
+    return [Part.makeCylinder(min(u["swiatlo_sr"], g.os.sr) / 2 - luz, g.gora + PONAD - od, W(0, 0, od)),
+            Part.makeBox(2 * szer, g.r_gora * 0.84 - luz, g.gora + PONAD - dno - luz, W(-szer, 0, dno + luz))]
 
 
 # ------------------------------------------------------------------ korpus
@@ -146,9 +176,9 @@ def _wciecia(g, ile, promien, gl):
 def _rowek_opony(g):
     """Boki rowka są pod 45°, więc gałka nie potrzebuje podpór, a opona sama się w nim środkuje."""
     dol, gora, r = g.opona
-    skos = g.r - r
-    zostaje = [Part.makeCylinder(r, gora - dol, W(0, 0, dol)), Part.makeCone(g.r, r, skos, W(0, 0, dol)), Part.makeCone(r, g.r, skos, W(0, 0, gora - skos))]
-    return Part.makeCylinder(g.r + PONAD, gora - dol, W(0, 0, dol)).cut(zostaje)
+    skos = g.r_dol - r
+    zostaje = [Part.makeCylinder(r, gora - dol, W(0, 0, dol)), Part.makeCone(g.r_dol, r, skos, W(0, 0, dol)), Part.makeCone(r, g.r_dol, skos, W(0, 0, gora - skos))]
+    return Part.makeCylinder(g.r_dol + PONAD, gora - dol, W(0, 0, dol)).cut(zostaje)
 
 
 # ------------------------------------------------------------------ od spodu

@@ -75,7 +75,7 @@ class Umieszczony:
     def wewnetrzne(self):
         """Bryły, które muszą się zmieścić w środku; złącza z otwartym wyprowadzeniem mogą wystawać."""
         wychodzi = any(z.otwarte and z.rodzaj not in W_POKRYWIE for z in self.zlacza)
-        return [b for b in self.bryly if not (b.rola == "przelotowe" and wychodzi)]
+        return [b for b in self.bryly if not (b.rola in ("przelotowe", "na_panelu") and wychodzi)]
 
 
 def _wtyczka_w_srodku(z):
@@ -101,6 +101,7 @@ def umiesc(projekt, e, wysokosc=0.0, postac_=None):
     if e["montaz"] == "pokrywa":
         z = wysokosc - e["z"] - _przy_pokrywie(p, e, obrot, najnizej)
     u = Umieszczony(e, p, Uklad(obrot, (e["x"] - srodek[0], e["y"] - srodek[1], z - najnizej)))
+    _wysun_na_lico(projekt["parametry"], u)
     brak = max((gniazdo_anteny.brak_pod_osia(projekt["parametry"], q) for q in u.zlacza
                 if q.rodzaj == gniazdo_anteny.RODZAJ and q.otwarte and q.sciana in BOCZNE), default=0.0)
     if brak:
@@ -115,6 +116,15 @@ def umiesc(projekt, e, wysokosc=0.0, postac_=None):
                 dz = max(dz, wysokosc - max(q.plaszczyzna() for q in okna))
             u = Umieszczony(e, p, u.uklad.przesuniety((0, 0, dz)))
     return u
+
+
+def _wysun_na_lico(p, u):
+    """Czoło miernika albo klawiatura leży na zewnętrznym licu, więc jej miejsce zależy od grubości ścianki, której definicja nie zna."""
+    z = next((z for z in u.zlacza if z.panelowe and z.otwarte), None)
+    if z is None or not any(b.rola == "na_panelu" for b in u.bryly):
+        return
+    grubosc = p["pokrywa"] if z.sciana == "pokrywa" else p["sciana"]
+    u.bryly = [b.przesunieta(tuple(grubosc * q for q in z.os)) if b.rola == "na_panelu" else b for b in u.bryly]
 
 
 def _przy_pokrywie(p, e, obrot, najnizej):

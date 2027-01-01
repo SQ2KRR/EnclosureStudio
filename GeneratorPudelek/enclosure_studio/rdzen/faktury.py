@@ -1,4 +1,4 @@
-"""Siedem faktur obudowy jako pola wysokości, niezależne od FreeCAD.
+"""Faktury obudowy i opon na gałkach jako pola wysokości, niezależne od FreeCAD.
 
 Algorytmy pochodzą z Surface Studio: molet i kratka mają jego dokładny profil
 zęba (RGE i RKE), splot skośny jego macierz przeplotu, a skóra rozwija jego
@@ -18,6 +18,7 @@ from enclosure_studio.jezyk import T
 KAT_ZEBA = 90.0              # kąt wierzchołkowy zęba moletu, jak w Surface Studio
 KAT_POCHYLENIA = 30.0        # pochylenie rowków moletu rombowego od pionu
 PIERWIASTEK3 = math.sqrt(3.0)
+WYSOKOSC_KOSTKI = 0.75       # wysokość klocka jako część jego szerokości
 
 
 @dataclass(frozen=True)
@@ -153,6 +154,44 @@ def zebra_pionowe(x, y, p):
     return glad((0.86 - s) / 0.42)
 
 
+# ------------------------------------------------------------------ bieżniki
+
+def _garb(s):
+    """Klocek o skośnych bokach: 0 w rowku, 1 na wierzchu; `s` to 0 w środku klocka i 1 w środku rowka."""
+    return np.clip((0.80 - s) / 0.24, 0.0, 1.0)
+
+
+def kostka_terenowa(x, y, p):
+    """Klocki w rzędach przesuniętych o pół, jak na oponie terenowej."""
+    t, h = p["podzialka"], WYSOKOSC_KOSTKI * p["podzialka"]
+    rzad = np.round(y / h)
+    u = x / t + 0.5 * np.mod(rzad, 2)
+    # Rowek ma w obu kierunkach tę samą szerokość w milimetrach, choć klocek jest szerszy niż wyższy.
+    w_bok, w_gore = np.abs(u - np.round(u)) * 2.0, 1.0 - (1.0 - np.abs(y / h - rzad) * 2.0) * WYSOKOSC_KOSTKI
+    return np.minimum(_garb(w_bok), _garb(w_gore))
+
+
+def _srodki_kostki(x, y, p):
+    t, h = p["podzialka"], WYSOKOSC_KOSTKI * p["podzialka"]
+    rzad = np.round(y / h)
+    pol = 0.5 * np.mod(rzad, 2)
+    return (np.round(x / t + pol) - pol) * t, rzad * h
+
+
+def jodelka(x, y, p):
+    """Ukośne żebra zmieniające kierunek co kilka podziałek; razem tworzą strzałki."""
+    t, okres = p["podzialka"], 6.0 * p["podzialka"]
+    zygzak = np.abs(y / okres - np.floor(y / okres) - 0.5) * okres
+    s = (x + zygzak) / t
+    return _garb(np.abs(s - np.round(s)) * 2.0)
+
+
+def ukosne_zebra(x, y, p):
+    """Proste żebra pod kątem 45°."""
+    s = (x - y) / (p["podzialka"] * math.sqrt(2.0))
+    return _garb(np.abs(s - np.round(s)) * 2.0)
+
+
 # ------------------------------------------------------------------ plaster miodu
 
 def _sasiedni_szesciokat(x, y, t):
@@ -243,8 +282,11 @@ WZORY = {
                           drobne_ziarno, 1.1, 0.25, (0.7, 3.0), 7, 0.4),
     "splot_techniczny": Wzor(T("Splot techniczny"), T("Płaskie pasma w splocie skośnym, jak tkanina węglowa."),
                              splot_techniczny, 2.6, 0.45, (1.4, 8.0), 14, 0.25),
+    "kostka_terenowa": Wzor(T("Kostka terenowa"), T("Klocki jak na oponie terenowej, w rzędach przesuniętych o pół."), kostka_terenowa, 6.0, 0.8, (3.0, 16.0), 22, 0.2, True),
+    "jodelka": Wzor(T("Jodełka"), T("Skośne żebra ułożone w strzałki, jak bieżnik traktora."), jodelka, 4.0, 0.7, (2.0, 12.0), 16, 0.2),
+    "ukosne_zebra": Wzor(T("Ukośne żebra"), T("Równe żebra pod kątem 45°."), ukosne_zebra, 3.0, 0.7, (1.6, 10.0), 14, 0.2),
 }
-_SRODKI = {"molet_rombowy": _srodki_rombow, "kratka": _srodki_kratki, "plaster_miodu": _srodki_plastra}
+_SRODKI = {"molet_rombowy": _srodki_rombow, "kratka": _srodki_kratki, "plaster_miodu": _srodki_plastra, "kostka_terenowa": _srodki_kostki}
 
 
 def wysokosci(kod, x, y, parametry):
@@ -262,6 +304,8 @@ def sasiedztwo(kod, podzialka):
     t, c, s = podzialka, math.cos(math.radians(KAT_POCHYLENIA)), math.sin(math.radians(KAT_POCHYLENIA))
     if kod == "plaster_miodu":
         return ((t, 0.0), (t / 2, t * PIERWIASTEK3 / 2)), (((0, 0), (1, 0), (0, 1)), ((1, 0), (0, 1), (1, 1)))
+    if kod == "kostka_terenowa":
+        return ((t, 0.0), (t / 2, t * WYSOKOSC_KOSTKI)), (((0, 0), (1, 0), (0, 1)), ((1, 0), (0, 1), (1, 1)))
     if kod == "molet_rombowy":
         # Romb styka się bokami tylko po skosie, więc kępą są trzy pola z dwóch sąsiednich rzędów; inaczej znikałyby naroża.
         kwadrat = ((0, 0), (1, 0), (0, 1), (1, 1))
@@ -274,6 +318,8 @@ def promien_komorki(kod, podzialka):
     if kod == "molet_rombowy":
         kat = math.radians(KAT_POCHYLENIA)
         return podzialka / (2 * math.sin(kat))
+    if kod == "kostka_terenowa":
+        return math.hypot(podzialka, podzialka * WYSOKOSC_KOSTKI) / 2
     return podzialka / math.sqrt(2) if kod == "kratka" else podzialka / PIERWIASTEK3
 
 

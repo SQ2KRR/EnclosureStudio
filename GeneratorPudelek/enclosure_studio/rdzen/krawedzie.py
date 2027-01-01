@@ -9,6 +9,11 @@ PRZY_LBIE = 0.6          # płaski pas między zagłębieniem łba a fazą lub z
 ZAPAS_STYKU = 0.6        # prosta część boku pokrywy, żeby krawędź nie doszła do styku
 
 
+def promien_zewnetrzny(p):
+    """Promień naroży od zewnątrz; panele radiostacji mają go większy niż promień, od którego liczy się wnętrze i uszczelka."""
+    return p.get("promien_zewn", p["promien"])
+
+
 def najwiekszy(rodzaj, bok, spod):
     """Największy wymiar, przy którym naroże ścianki `bok` i płyty `spod` nie robi się cieńsze niż minimum."""
     if rodzaj == "faza":

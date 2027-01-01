@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 6.0
+# Generator Pudełek (Enclosure Generator) 7.0
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 6.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 7.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 6.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-6.0.zip)
+### [⬇ Download version 7.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-7.0.zip)
 
 <table>
 <tr>
@@ -23,12 +23,15 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 </tr>
 </table>
 
+<p align="center"><img src="grafiki/radiostacje.webp" width="100%" alt="Ready-made radios from the list. These are models from the program, not printed yet"><br><sub>Ready-made radios from the list. These are models from the program, not printed yet</sub></p>
+
 ## Features
 
 - Boxes, tubes with end caps, and enclosures with drawers inside: up to 10 floors of boards behind one lid
-- A radio enclosure for your own TRX: a panel with display and knobs, antenna sockets, speaker, handles and a carrying bail
-- A knob generator for encoders and potentiometers, 12 designs
-- A library of 215 components: Arduino, ESP32, STM32, Raspberry Pi, displays, sensors, relays, buttons and LEDs, plus your own boards
+- A radio enclosure for your own TRX. The list has 18 ready-made ones: sealed with patterned walls, finned, or with a front speaker and fans
+- A knob generator for encoders and potentiometers: 22 designs, TPU rubber with 14 treads, scales and lighting
+- A library of 217 components: Arduino, ESP32, STM32, Raspberry Pi, displays, sensors, relays, buttons and LEDs, plus your own boards
+- Inside view, exploded view and an assembly drawing in PDF
 - Mounts, connectors, TPU seals, lettering, surface patterns and heat-sink style fins
 - Compartments for 18650, 26650 and AA/NiMH cells
 - Works with Generator Anten
@@ -50,11 +53,12 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 3. Measure the dimensions marked as estimates and confirm them in **Advanced** mode.
 4. Press **Calculate solids**. Print the test pieces first, then the whole enclosure.
 5. To look at a finished project first, open **Menu → Gotowe projekty → ESP32 z akumulatorem 18650**.
+6. Building a radio? Press **Ready-made radios** in the panel and click a picture. You can change the rest on the layout.
 
 ## Before you use it
 
 - The RTK receiver prototype works, but its sealing has not been tested and it has no confirmed IP rating.
-- Most library dimensions come from datasheets or photos, or are typical values. Measure your board before printing. Version 6.0 has not been test-printed. Load-test the carrying bail of the radio before you carry the radio by it.
+- Most library dimensions come from datasheets or photos, or are typical values. Measure your board before printing. Version 7.0 has not been test-printed. Load-test the carrying bail of the radio before you carry the radio by it.
 
 ## Documentation
 

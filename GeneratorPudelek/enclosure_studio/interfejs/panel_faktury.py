@@ -5,12 +5,14 @@ import copy
 from ..dokument import srodowisko
 from ..rdzen import faktury, powierzchnie as pw
 from ..rdzen.podpowiedzi import tekst as podp
-from .kontrolki import Karta, Komunikat, PoleParametru, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom
+from .galeria import Galeria
+from .kontrolki import Komunikat, PoleParametru, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom
 from .panel_obudowy import StronaParametrow
 from .podglad_faktury import miniatura
-from .qt import Qt, QtCore, QtGui, QtWidgets, Signal
+from .qt import QtCore, QtGui, QtWidgets, Signal
 from enclosure_studio.jezyk import T
 
+W_RADIU = {"pokrywa": T("Góra"), "lewa": T("Lewy bok"), "prawa": T("Prawy bok")}
 SKROTY = {"pokrywa": T("Pokrywa"), "przod": T("Przód"), "tyl": T("Tył"), "lewa": T("Lewa"), "prawa": T("Prawa"), "dno": T("Dno")}
 BOKI = ("przod", "tyl", "lewa", "prawa")
 DOKLADNOSCI = {"szkic": T("Szkic"), "normalna": T("Normalna"), "wysoka": T("Wysoka")}
@@ -19,32 +21,30 @@ LOSOWE = ("skora_bydleca", "drobne_ziarno")
 KAFELEK = (76, 54)
 
 
-class KafelekWzoru(Karta):
-    """Kawałek ścianki w powiększeniu, oświetlony z lewej u góry."""
+class GaleriaWzorow(Galeria):
+    """Wzory powierzchni w jednej skali, więc widać też, który jest drobny, a który gruby."""
 
-    def __init__(self, obraz, nazwa, opis):
-        podpis = etykieta(nazwa, "trzeci", True)
-        podpis.setAlignment(Qt.AlignHCenter | Qt.AlignTop)
-        podpis.setMinimumHeight(26)
-        self.rysunek = QtWidgets.QLabel()
-        self.rysunek.setAlignment(Qt.AlignCenter)
-        super().__init__(pion(self.rysunek, podpis, odstep=3), 4)
-        self.setCursor(Qt.PointingHandCursor)
-        dymek(self, opis)
-        self.setFocusPolicy(Qt.TabFocus)
-        self.setAccessibleName(nazwa)
-        self.pokaz(obraz)
+    def __init__(self, styl):
+        opisy = {pw.GLADKA: (T("Gładka"), T("Bez faktury")), **{k: (w.nazwa, w.opis) for k, w in faktury.WZORY.items()}}
+        super().__init__({k: (_kafelek(k, styl), nazwa, opis, "") for k, (nazwa, opis) in opisy.items()}, 4)
+        self.styl, self._motyw = styl, styl.nazwa
 
-    def pokaz(self, obraz):
-        mapa = QtGui.QPixmap.fromImage(obraz)
-        mapa.setDevicePixelRatio(2.0)
-        self.rysunek.setPixmap(mapa)
+    def odswiez(self):
+        """Obrazki mają barwę obudowy z bieżącego motywu."""
+        if self._motyw == self.styl.nazwa:
+            return
+        self._motyw = self.styl.nazwa
+        for kod, k in self.kafelki.items():
+            k.pokaz(_kafelek(kod, self.styl))
 
-    def keyPressEvent(self, z):
-        if z.key() in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter):
-            self.klik.emit()
-        else:
-            super().keyPressEvent(z)
+
+def _kafelek(kod, styl):
+    szer, wys = 2 * KAFELEK[0], 2 * KAFELEK[1]
+    if kod != pw.GLADKA:
+        return miniatura(kod, styl.lico, szer, wys, mm=13.0)
+    obraz = QtGui.QImage(szer, wys, QtGui.QImage.Format_ARGB32)
+    obraz.fill(styl.lico)
+    return obraz
 
 
 class PanelFaktury(StronaParametrow):
@@ -52,47 +52,21 @@ class PanelFaktury(StronaParametrow):
 
     def __init__(self, sesja, styl):
         super().__init__(sesja, styl)
-        self.nazwa, self._stan, self._motyw = "pokrywa", None, None
+        self.nazwa, self._stan = "pokrywa", None
         t = self.tresc
         self.wybor_powierzchni = Wybor(SKROTY, self.nazwa, 3, podpowiedz=podp("powierzchnia"), opis=T("Powierzchnia z fakturą"))
         self.wybor_powierzchni.wybrano.connect(self._wybierz_powierzchnie)
-        self.tylko_pudelko = etykieta(T("Faktury działają na pudełku. Rura i obudowa z szufladami zostają gładkie, a wybrane wzory wrócą po zmianie kształtu."), "drugi", True)
+        self.tylko_pudelko = etykieta("", "drugi", True)
         t.addWidget(self.tylko_pudelko)
         t.addWidget(Sekcja(T("Powierzchnia")).dodaj(self.wybor_powierzchni))
-        t.addWidget(Sekcja(T("Wzór")).dodaj(self._galeria()))
+        self.galeria = GaleriaWzorow(styl)
+        self.galeria.wybrano.connect(self._wybierz_wzor)
+        t.addWidget(Sekcja(T("Wzór")).dodaj(self.galeria))
         self.ustawienia = pion(odstep=4)
         t.addLayout(self.ustawienia)
         t.addWidget(self._druk())
         t.addStretch(1)
         self.odswiez()
-
-    # ---- galeria
-
-    def _galeria(self):
-        self.kafelki = {}
-        siatka = QtWidgets.QGridLayout()
-        siatka.setSpacing(5)
-        opisy = {pw.GLADKA: (T("Gładka"), T("Bez faktury"))}
-        opisy.update({k: (w.nazwa, w.opis) for k, w in faktury.WZORY.items()})
-        for i, (kod, (nazwa, opis)) in enumerate(opisy.items()):
-            k = KafelekWzoru(self._obraz_kafelka(kod), nazwa, opis)
-            k.klik.connect(lambda c=kod: self._wybierz_wzor(c))
-            self.kafelki[kod] = k
-            siatka.addWidget(k, i // 4, i % 4)
-        w = QtWidgets.QWidget()
-        w.setLayout(siatka)
-        siatka.setContentsMargins(0, 0, 0, 0)
-        self._motyw = self.styl.nazwa
-        return w
-
-    def _obraz_kafelka(self, kod):
-        szer, wys = 2 * KAFELEK[0], 2 * KAFELEK[1]
-        if kod == pw.GLADKA:
-            obraz = QtGui.QImage(szer, wys, QtGui.QImage.Format_ARGB32)
-            obraz.fill(self.styl.lico)
-            return obraz
-        # Wszystkie kafelki w tej samej skali, więc widać też, który wzór jest drobny, a który gruby.
-        return miniatura(kod, self.styl.lico, szer, wys, mm=13.0)
 
     # ---- stan
 
@@ -115,7 +89,7 @@ class PanelFaktury(StronaParametrow):
             self.sesja.zmien(lambda p: p["faktury"].pop(self.nazwa, None))
             return
         stara = self.faktura or srodowisko.ostatnia_faktura()
-        nowa = pw.domyslna(kod)
+        nowa = pw.startowa(self.sesja.projekt, kod)
         if stara:
             # Obramowania i ramka opisują obudowę, a nie wzór, więc zmiana wzoru ich nie zeruje.
             nowa.update({k: copy.deepcopy(stara[k]) for k in ("pasy", "ramka", "ramka_szer", "ramka_wys", "kierunek", "tabliczka", "najwezej") if k in stara})
@@ -135,18 +109,21 @@ class PanelFaktury(StronaParametrow):
     # ---- odświeżanie
 
     def odswiez(self):
+        dostepne, w_radiu = pw.dostepne(self.sesja.projekt), self.sesja.radiowa
+        if self.nazwa not in dostepne:
+            self.nazwa = "pokrywa"
+            self.wybor_powierzchni.ustaw(self.nazwa)
+        self.tylko_pudelko.setText(T("W radiostacji wzór dostają góra i oba boki. Panele leżą w druku licem na stole, a na spodzie stoją nóżki.") if w_radiu
+                                   else T("Faktury działają na pudełku i na radiostacji. Rura i obudowa z szufladami zostają gładkie, a wybrane wzory wrócą po zmianie kształtu."))
         self.tylko_pudelko.setVisible(self.sesja.rurowa or self.sesja.pietrowa)
         super().odswiez()
         f = self.faktura
-        for kod, k in self.kafelki.items():
-            k.zaznacz(kod == (f["wzor"] if f else pw.GLADKA))
-        if self._motyw != self.styl.nazwa:
-            self._motyw = self.styl.nazwa
-            for kod, k in self.kafelki.items():
-                k.pokaz(self._obraz_kafelka(kod))
+        self.galeria.ustaw(f["wzor"] if f else pw.GLADKA)
+        self.galeria.odswiez()
         z_faktura = pw.przypisane(self.sesja.projekt)
         for n, g in self.wybor_powierzchni.przyciski.items():
-            g.setText(SKROTY[n] + ("  ▦" if n in z_faktura else ""))
+            g.setVisible(n in dostepne)
+            g.setText((W_RADIU if w_radiu else SKROTY).get(n, SKROTY[n]) + ("  ▦" if n in z_faktura else ""))
         # Struktura strony zależy tylko od wzoru i rodzaju ramki; liczby odświeżamy bez przebudowy, żeby suwak nie znikał spod myszy.
         stan = (self.nazwa, f and (f["wzor"], f["kierunek"], f["ramka"], f["zakonczenie"], f["tabliczka"]), bool(z_faktura), self.styl.nazwa)
         if stan != self._stan:
@@ -237,7 +214,7 @@ class PanelFaktury(StronaParametrow):
 
     def _powiel(self, nazwy):
         wzor = self.faktura
-        self.sesja.zmien(lambda p: p["faktury"].update({n: copy.deepcopy(wzor) for n in nazwy}))
+        self.sesja.zmien(lambda p: p["faktury"].update({n: copy.deepcopy(wzor) for n in nazwy if n in pw.dostepne(p)}))
 
     # ---- druk
 
@@ -263,6 +240,7 @@ class PasekPodgladu(QtCore.QObject):
         self.aktywny = aktywny
         self.okno.plansza.lico = aktywny
         if aktywny:
+            self.okno.pokaz_calosc()
             self._na_planszy(self.panel.nazwa)
         self.okno.plansza.update()
 

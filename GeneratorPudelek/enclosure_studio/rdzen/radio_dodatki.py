@@ -8,8 +8,8 @@ podpór, a w środku zostaje wolna droga dla szuflad.
 import math
 from dataclasses import dataclass
 
-from . import radiator, wkrety
-from .ksztalty import DODAJ, OTWOR, otoczka, pryzmat, pudlo, walec
+from . import kratka, radiator, radio_tloczenia, sterowanie, wkrety
+from .ksztalty import DODAJ, OTWOR, TLOCZENIE, pryzmat, pudlo, walec
 from .pancerz import ZATOPIENIE
 from .przestrzen import SWIAT, Uklad
 from .szafka_korpus import SKORUPA      # zarys całego profilu w planie, a nie osobny kształt
@@ -18,7 +18,10 @@ from enclosure_studio.jezyk import T
 PODPORY = {"skladana": T("Składana podpórka i nóżki"), "nozki": T("Przykręcane nóżki TPU"), "klejone": T("Gniazda na samoprzylepne nóżki"), "brak": T("Gładki spód")}
 BOKI = {"brak": T("Bez otworów"), "m4": "M4", "m5": "M5", "m6": "M6", "m8": "M8"}
 SPOSOBY = {"nakretka": T("Nakrętka wciśnięta od środka"), "wkladka": T("Mosiężna wkładka"), "gwintownik": T("Otwór do nagwintowania")}
-WENTYLACJA = {"brak": T("Brak"), "gora": T("Góra"), "boki": T("Boki"), "gora_boki": T("Góra i boki"), "gora_spod": T("Góra i spód")}
+WENTYLACJA = {"brak": T("Brak"), "gora": T("Góra"), "boki": T("Boki"), "gora_boki": T("Góra i boki"), "gora_spod": T("Góra i spód"),
+              "tyl": T("Tył"), "tyl_boki": T("Tył i boki"), "tyl_gora": T("Tył i góra")}
+SCIANKI_SZCZELIN = {"gora": ("gora",), "boki": ("lewo", "prawo"), "gora_boki": ("gora", "lewo", "prawo"), "gora_spod": ("gora", "dol"),
+                    "tyl": ("tyl",), "tyl_boki": ("tyl", "lewo", "prawo"), "tyl_gora": ("tyl", "gora")}
 PODPORA, NOZKI = "podpora", "nozki"
 WYSTEP, OTWOR_BOKU, WIDELKI = T("występ boczny"), T("otwór na boku"), T("widełki podpórki")
 
@@ -36,6 +39,7 @@ class Gwint:
 
 
 GWINTY = {"m4": Gwint(4.0, 7.0, 3.2, 3.3, 5.6, 8.1), "m5": Gwint(5.0, 8.0, 4.0, 4.2, 6.4, 9.5), "m6": Gwint(6.0, 10.0, 5.0, 5.0, 8.0, 12.7), "m8": Gwint(8.0, 13.0, 6.5, 6.8, 9.7, 12.7)}
+LUZ_CZOLA, PRZY_CZOLE, WYS_POLA = 2.0, 4.0, 15.0      # pola przed pokrętłem na boku: luz, odsunięcie żeber i wysokość skosu 45°
 ZA_SRUBA = 4.0               # tyle słupa zostaje za końcem śruby panelu
 OD_KONCA = 16.0              # nóżki i podpórka omijają kołnierze uszczelek na końcach profilu
 OD_BOKU = 15.0               # i słupy śrub w narożach
@@ -49,12 +53,50 @@ SPIECIE = "sruba_m3x10"
 WZDLUZ_X = Uklad(((0, 0, 1), (1, 0, 0), (0, 1, 0)))
 
 
-def pominac(p, panel, k):
-    """Na spodzie nie ma żeber: stoi na nim cała radiostacja."""
+def pominac(plan, panel, k):
+    """Na spodzie nie ma żeber, bo stoi na nim cała radiostacja. Żebro, które trafiłoby na głośnik albo pokrętło, znika całe: krótkie kikuty wyglądają jak błąd."""
     if k.opis not in (T("żebro"), radiator.OPIS) or k.czesc != "korpus":
         return False
-    b = [panel.uklad.zloz(k.uklad).punkt(k.uklad.odwrotnie(n)) for n in k.bryla().naroza()]
-    return max(q[2] for q in b) < 0.5
+    naroza, wym = [panel.uklad.zloz(k.uklad).punkt(k.uklad.odwrotnie(n)) for n in k.bryla().naroza()], plan.szafka
+    zakres = [(min(q[i] for q in naroza), max(q[i] for q in naroza)) for i in range(3)]
+    if zakres[2][1] < 0.5:
+        return True
+    nr = "gora" if zakres[2][0] > wym.h - 1.0 else "lewo" if zakres[0][1] < 1.0 else "prawo"
+    od, do = zakres[0 if nr == "gora" else 2]
+    return any(od < b and do > a for a, b in _zajete_na_boku(wym, nr))
+
+
+def _zajete_na_boku(wym, nr):
+    """[(od, do)] w poprzek profilu: miejsca, przed którymi stoi coś większego od żebra."""
+    panel, os = wym.panele[nr], 0 if nr in ("gora", "dol") else 2
+    wynik = []
+    for u in panel.elementy.values():
+        for z in (z for z in u.zlacza if z.otwarte and z.sciana == "pokrywa"):
+            srodek, r = panel.uklad.punkt(z.punkt)[os], promien_czola(panel.plan, u, z) + PRZY_CZOLE
+            wynik.append((srodek - r, srodek + r))
+    return wynik
+
+
+def promien_czola(plan, u, z):
+    """Promień wokół osi złącza, który zajmuje przed ścianką kratka, gałka, kołnierz albo łeb elementu."""
+    lico, okragle = plan.wnetrze.h + plan.p["pokrywa"], z.rodzaj in ("sterowanie", "dostep", "dioda")
+    r = [kratka.zasieg(z) if z.rodzaj == kratka.RODZAJ else z.gniazdo["srednica"] / 2 + 2.0 if "srednica" in z.gniazdo else math.hypot(z.gniazdo["szer"], z.gniazdo["wys"]) / 2]
+    if z.rodzaj == "sterowanie":
+        r.append(sterowanie.zasieg(z))
+    for b in (b for b in u.bryly if b.gora[2] > lico + 0.3 and b.rola != "przewody"):
+        polowy = [max(abs(b.dol[i] - z.punkt[i]), abs(b.gora[i] - z.punkt[i])) for i in range(2)]
+        r.append(max(polowy) if okragle else math.hypot(*polowy))
+    return max(r)
+
+
+def pola_na_czola(plan, wym):
+    """Słupy śrub i żebra profilu biegną przez całą długość, więc przed pokrętłem albo gniazdem na boku powierzchnia ma być płaska."""
+    for nr in ("gora", "lewo", "prawo"):
+        panel = wym.panele[nr]
+        lico = panel.plan.wnetrze.h + panel.plan.p["pokrywa"]
+        for u in panel.elementy.values():
+            for z in (z for z in u.zlacza if z.otwarte and z.sciana == "pokrywa" and z.rodzaj != kratka.RODZAJ):
+                plan.ksztalty.append(walec("korpus", OTWOR, z.punkt[0], z.punkt[1], promien_czola(panel.plan, u, z) + LUZ_CZOLA, lico, lico + WYS_POLA, panel.uklad, T("pole kratki"), u.id, WYS_POLA))
 
 
 def przerwa_w_slupach(plan, wym):
@@ -235,21 +277,23 @@ def _rama(plan, q, wkret):
 
 def _wentylacja(plan, wym, p):
     """Szczeliny wzdłuż profilu, czyli w druku pionowe."""
-    gdzie = p["radio_wentylacja"]
-    if gdzie == "brak":
+    gdzie = SCIANKI_SZCZELIN.get(p["radio_wentylacja"])
+    if not gdzie:
         return
     if p["uszczelnienie"]:
         plan.uwagi.append(("ostrzezenie", "", T("szczelina wentylacyjna i szczelność wykluczają się; radiostacja została bez szczelin")))
         return
     b, dl, krok = p["szczelina_szer"] / 2, p["szczelina_dl"], p["szczelina_szer"] + p["szczelina_odstep"]
-    ys, s, gruba = _rownomiernie(12.0 + dl / 2, wym.dl - 12.0 - dl / 2, dl + 6.0), wym.scianka, wym.scianka + 1.0
+    ys, gruba = _rownomiernie(12.0 + dl / 2, wym.dl - 12.0 - dl / 2, dl + 6.0), wym.scianka + 1.0
+    if "tyl" in gdzie:
+        _szczeliny_tylu(plan, wym, b, dl, krok)
     for nr in ("gora", "dol"):
-        if nr == "gora" and gdzie.startswith("gora") or nr == "dol" and gdzie == "gora_spod":
+        if nr in gdzie:
             z0, z1 = (wym.h - 0.5, wym.h + gruba) if nr == "gora" else (-gruba, 0.5)
             wolne = _wolne_od_przeszkod(plan, wym, nr)
             for x in _rownomiernie(wym.w * 0.15, wym.w * 0.85, krok):
                 plan.ksztalty += [pudlo("korpus", OTWOR, x - b, y - dl / 2, x + b, y + dl / 2, z0, z1, SWIAT, T("szczelina"), r=b * 0.98) for y in ys if wolne(x - b, y - dl / 2, x + b, y + dl / 2)]
-    if not gdzie.endswith("boki"):
+    if "lewo" not in gdzie:
         return
     szyny = [(q.z - wym.polka - b, q.z + q.dno + wym.p["szafka_luz_pion"] + wym.polka + b) for q in wym.pietra]
     for nr, x0, x1 in (("lewo", -gruba, 0.5), ("prawo", wym.w - 0.5, wym.w + gruba)):
@@ -260,13 +304,27 @@ def _wentylacja(plan, wym, p):
             plan.ksztalty += [pudlo("korpus", OTWOR, y - dl / 2, z - b, y + dl / 2, z + b, x0, x1, WZDLUZ_X, T("szczelina"), r=b * 0.98) for y in ys if wolne(y - dl / 2, z - b, y + dl / 2, z + b)]
 
 
+def _szczeliny_tylu(plan, wym, b, dl, krok):
+    """Szczeliny w całej wolnej części tylnego panelu, między złączami i wentylatorami."""
+    panel, brzeg = wym.panele["tyl"], 14.0
+    lico, gruba = panel.plan.wnetrze.h + panel.plan.p["pokrywa"], panel.plan.p["pokrywa"] + 1.0
+    wolne = _wolne_od_przeszkod(plan, wym, "tyl")
+    for z in _rownomiernie(brzeg + dl / 2, wym.h - brzeg - dl / 2, dl + 5.0):
+        plan.ksztalty += [pudlo("pokrywa_tyl", OTWOR, x - b, y - dl / 2, x + b, y + dl / 2, lico - gruba, lico + 1.0, panel.uklad, T("szczelina"), r=b * 0.98)
+                          for q in _rownomiernie(brzeg, wym.w - brzeg, krok) if wolne(q - b, z - dl / 2, q + b, z + dl / 2)
+                          for x, y, _ in (panel.uklad.odwrotnie((q, wym.dl, z)),)]
+
+
 def _wolne_od_przeszkod(plan, wym, nr):
     """Funkcja mówiąca, czy prostokąt na ściance omija jej elementy, żebra, słupy śrub i występy."""
-    osie, granica = {"gora": ((0, 1), lambda b: b.gora[2] > wym.h + 0.5), "dol": ((0, 1), lambda b: b.dol[2] < -0.5), "lewo": ((1, 2), lambda b: b.dol[0] < -0.5), "prawo": ((1, 2), lambda b: b.gora[0] > wym.w + 0.5)}[nr]
-    bryly = [k.bryla() for k in plan.ksztalty if k.czesc == "korpus" and k.dzialanie == DODAJ and k.wlasciciel != SKORUPA]
+    osie, granica = {"gora": ((0, 1), lambda b: b.gora[2] > wym.h + 0.5), "dol": ((0, 1), lambda b: b.dol[2] < -0.5), "lewo": ((1, 2), lambda b: b.dol[0] < -0.5), "prawo": ((1, 2), lambda b: b.gora[0] > wym.w + 0.5), "tyl": ((0, 2), lambda b: b.dol[1] > wym.dl - 0.5)}[nr]
+    # Płyta tylnego panelu nie jest przeszkodą, bo to w niej powstają szczeliny; przeszkadzają tylko mocowania elementów.
+    czesc, bez = ("pokrywa_tyl", (SKORUPA, "")) if nr == "tyl" else ("korpus", (SKORUPA,))
+    bryly = [k.bryla() for k in plan.ksztalty if k.czesc == czesc and k.dzialanie == DODAJ and k.wlasciciel not in bez and k.opis != TLOCZENIE]
     zajete = [(b, 1.5) for b in bryly if granica(b)] + [(b, 6.0) for i in wym.panele[nr].elementy for b in plan.umieszczone[i].bryly]
     prostokaty = [(b.dol[osie[0]] - m, b.dol[osie[1]] - m, b.gora[osie[0]] + m, b.gora[osie[1]] + m) for b, m in zajete]
-    return lambda x0, y0, x1, y1: not any(x0 < q[2] and x1 > q[0] and y0 < q[3] and y1 > q[1] for q in prostokaty)
+    poza_listwami = radio_tloczenia.omija([k for k in plan.ksztalty if k.opis == TLOCZENIE and granica(k.bryla())], osie)
+    return lambda x0, y0, x1, y1: not any(x0 < q[2] and x1 > q[0] and y0 < q[3] and y1 > q[1] for q in prostokaty) and poza_listwami(x0, y0, x1, y1)
 
 
 def _rownomiernie(od, do, krok):

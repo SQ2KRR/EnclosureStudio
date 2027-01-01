@@ -2,10 +2,10 @@
 
 from ..rdzen import montaz, uzytecznosc
 from ..rdzen.podpowiedzi import tekst as podp
-from .kontrolki import Karta, Komunikat, Sekcja, dymek, etykieta, oproznij, pion, przewijana
+from .kontrolki import Karta, Komunikat, Sekcja, dymek, etykieta, oproznij, pion, przewijana, z_przecinkami
 from .panel_wydrukow import SekcjaWydrukow
 from .qt import Qt, QtWidgets
-from enclosure_studio.jezyk import T, znak
+from enclosure_studio.jezyk import T
 
 TYTULY = {"blad": T("Do poprawienia"), "ostrzezenie": T("Ostrzeżenia"), "informacja": T("Informacje")}
 
@@ -44,7 +44,7 @@ class PanelRaportu(QtWidgets.QWidget):
         self._montaz()
         if inne:
             s = Sekcja(T("Do kupienia albo ucięcia"), False)
-            self.tresc.addWidget(s.dodaj(*(etykieta(f"{ile} × {opis}".replace(".", znak()), zawijaj=True) for ile, opis in inne)))
+            self.tresc.addWidget(s.dodaj(*(etykieta(z_przecinkami(f"{ile} × {opis}"), zawijaj=True) for ile, opis in inne)))
 
     def _uzytecznosc(self, oceny):
         """Także dobre wyniki: brak uwag nie mówi, czy coś w ogóle sprawdzono."""

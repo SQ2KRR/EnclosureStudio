@@ -151,7 +151,7 @@ class OknoPlanszy(QtWidgets.QWidget):
 
     def _pasek_pieter(self):
         """Numery szuflad i widok całej szafki; widać go tylko wtedy, gdy obudowa jest szafką."""
-        self.pietra, self._pokazane_pietra = poziom(odstep=6), None
+        self.pietra, self._pokazane_pietra, self._byla_calosc = poziom(odstep=6), None, False
         self.nazwa_pietra = etykieta("", "trzeci")
         self.pasek_pieter = QtWidgets.QWidget()
         self.opis_pieter = etykieta("", "drugi")
@@ -173,19 +173,35 @@ class OknoPlanszy(QtWidgets.QWidget):
             self.opis_pieter.setVisible(not s.radiowa or ile <= Z_PODPISEM)      # przy dziesięciu szufladach podpis nie mieści się w wąskim oknie
             opcje = {**(pietra.PANELE if s.radiowa else {}), **{str(n): str(n) for n in range(1, ile + 1)}, CALA: T("Całość") if s.radiowa else T("Cała obudowa")}
             self.wybor_pietra = Wybor(opcje, biezace, ciasny=True, podpowiedz=podp("panel_na_planszy" if s.radiowa else "pietro_na_planszy"), opis=T("Ścianka albo szuflada na planszy") if s.radiowa else T("Szuflada na planszy"))
-            self.wybor_pietra.wybrano.connect(self._pokaz_pietro)
+            self.wybor_pietra.wybrano.connect(self.pokaz_scianke)
             self.pietra.addWidget(self.wybor_pietra)
         self.wybor_pietra.ustaw(biezace)
+        if s.cala_szafka != self._byla_calosc:
+            # Do ścianki wchodzi się też kliknięciem na planszy, upuszczeniem elementu i z listy w panelu.
+            self._byla_calosc = s.cala_szafka
+            self._dobierz_widok()
         self.nazwa_pietra.setText("" if s.radiowa else T("Kliknij szufladę, żeby ją otworzyć.") if s.cala_szafka else pietra.nazwa(s.projekt, s.pietro))
 
-    def _pokaz_pietro(self, klucz):
-        cala = klucz == CALA
-        self.studio.sesja.pokaz_pietro(None if cala else klucz if klucz in pietra.PANELE else int(klucz))
-        if cala and self.plansza.nazwa_rzutu in ("gora", "dol"):
-            self.pokaz_widok(PRZODY[self.studio.sesja.projekt["parametry"]["szafka_przod"]])      # z góry widać tylko najwyższą szufladę
-        elif not cala and self.plansza.nazwa_rzutu in PRZODY.values():
-            self.pokaz_widok("gora")
+    def pokaz_calosc(self):
+        """Z zewnątrz widać całą radiostację, a nie jedną jej ściankę."""
+        s = self.studio.sesja
+        if s.radiowa and not s.cala_szafka:
+            s.pokaz_pietro(None)
+            self.plansza.dopasuj()
+
+    def pokaz_scianke(self, klucz):
+        """Ścianka, szuflada albo całość, od razu w widoku, w którym da się ją zrozumieć."""
+        self.studio.sesja.pokaz_pietro(None if klucz == CALA else klucz if klucz in pietra.PANELE else int(klucz))
+        self._dobierz_widok()
         self.plansza.dopasuj()
+
+    def _dobierz_widok(self):
+        """Pojedynczą ściankę albo szufladę ogląda się z góry, a całość od przodu; z boku widać tylko jej krawędź."""
+        s = self.studio.sesja
+        if s.cala_szafka and self.plansza.nazwa_rzutu in ("gora", "dol"):
+            self.pokaz_widok(PRZODY[s.projekt["parametry"]["szafka_przod"]])
+        elif not s.cala_szafka and self.plansza.nazwa_rzutu in PRZODY.values():
+            self.pokaz_widok("gora")
 
     def _dolny_pasek(self):
         siatka = Wybor(SIATKI, str(self.plansza.siatka), ciasny=True, podpowiedz=podp("siatka_planszy"))

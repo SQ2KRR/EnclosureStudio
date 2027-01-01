@@ -42,6 +42,7 @@ def zastosuj(doc, projekt, gotowy=None):
     doc.openTransaction(T("Generator Pudełek: przelicz obudowę"))
     try:
         dane = znajdz_projekt(doc) or _nowy_projekt(doc)
+        paleta = obiekty.wybrana_paleta(dane)
         obiekty.wpisz_projekt(dane, projekt)
         nowe = _uzgodnij_czesci(dane, gotowy) + _uzgodnij_podglady(dane, projekt)
         _uzgodnij_faktury(dane, gotowy)
@@ -53,6 +54,8 @@ def zastosuj(doc, projekt, gotowy=None):
             _ubierz(o)
         for o in podglady(dane):
             obiekty.pokoloruj_element(o)
+        if obiekty.wybrana_paleta(dane) != paleta:
+            obiekty.przemaluj(czesci(dane) + faktury(dane), projekt["parametry"]["barwy"])
     except Exception:
         doc.abortTransaction()
         doc.recompute()

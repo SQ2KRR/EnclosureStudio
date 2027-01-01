@@ -11,7 +11,8 @@ from ..bryly import uszczelki
 from ..bryly.prymitywy import drut_prostokata
 from ..rdzen import uszczelka as obl
 from ..rdzen import uszczelka_zlacza
-from .obiekty import BARWY, WidokStudia, _Bezstanowy
+from ..rdzen.palety import BARWY
+from .obiekty import WidokStudia, _Bezstanowy
 from enclosure_studio.jezyk import T
 
 GRUPA = T("Uszczelka")

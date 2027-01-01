@@ -1,6 +1,8 @@
-# Zakres i ograniczenia wersji 6.0
+# Zakres i ograniczenia wersji 7.0
 
-**6.0:** radiostacji, pałąka, rączek ani żadnej gałki z generatora nie wydrukowano. Wytrzymałość rękojeści to prosty rachunek zginania dla trzykrotnej masy, bez zmęczenia, pełzania i temperatury, dlatego przed noszeniem zrób próbę obciążenia. Wymiary kołnierza SO-239, gniazda DC, głośnika Visaton K 50 i enkodera E38S6 pochodzą z kart, pozostałych nowych gniazd i pokręteł to wartości typowe. Szczelności nie badano. Radiostacja nie ma faktur ani napisów przy gniazdach i gałkach.
+**7.0:** żadnej gotowej radiostacji, gałki z gumą, obejmy ani pałąka z trzech części nie wydrukowano ani nie złożono; sprawdzono je tylko w programie. Zestawy z wentylatorami nie są szczelne. Wzór na ściance i bieżnik opony są w plikach 3MF i STL, a w STEP te części są gładkie. Czoło, otwór i rozstaw szpilek miernika 64×56 pochodzą z opisów sklepowych, a położenie szpilek w pionie jest założeniem. Zestawy XL i XXL liczą się kilka minut i potrzebują ok. 3 GB wolnej pamięci.
+
+**6.0:** radiostacji, pałąka, rączek ani żadnej gałki z generatora nie wydrukowano. Wytrzymałość rękojeści to prosty rachunek zginania dla trzykrotnej masy, bez zmęczenia, pełzania i temperatury, dlatego przed noszeniem zrób próbę obciążenia. Wymiary kołnierza SO-239, gniazda DC, głośnika Visaton K 50 i enkodera E38S6 pochodzą z kart, pozostałych nowych gniazd i pokręteł to wartości typowe. Szczelności nie badano. Radiostacja nie ma napisów przy gniazdach i gałkach.
 
 **5.0:** obudowy z szufladami nie wydrukowano ani nie złożono. Luzy prowadnic i siła zatrzasku to wartości z rachunku, dlatego zacznij od próbnika prowadnic. Tej obudowy nie da się uszczelnić i nie ma ona faktur.
 
@@ -33,6 +35,8 @@
 | Automatyczne piętrowanie na półkach w pudełku | Brak. Płytki na piętrach ustawia kształt **Szuflady**, a w pudełku półkę wybierasz ręcznie |
 | Obliczenia cieplne | Brak. Cel „Lepsze chłodzenie” tylko zwiększa odstępy i odsuwa elementy spod innych |
 | Obliczenia wytrzymałościowe | Tylko rękojeść pałąka radiostacji, w przybliżeniu. Reszta to sprawdzone rozwiązania konstrukcyjne bez obliczeń nośności |
+| Wzór na panelach i na spodzie radiostacji | Brak. Panele leżą w druku licem na stole, a na spodzie stoją nóżki |
+| Skala na gałkach i obejmach w innym kolorze | Brak osobnej części. Wgłębione cyfry wypełnia się farbą |
 | Radiostacja: gniazdo USB płytki z ekranem na przednim panelu | Brak wyjścia. Gniazdo zostaje w środku; USB wyprowadź na panel gniazdem z biblioteki |
 
 ## Co działa z zastrzeżeniem

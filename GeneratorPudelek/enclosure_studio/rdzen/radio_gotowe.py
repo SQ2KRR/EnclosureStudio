@@ -1,0 +1,233 @@
+"""Gotowe radiostacje do wyboru z listy: korpus ze wzorem albo z żebrami, moletowane uchwyty i wyposażenie, od przenośnej po największą.
+
+Gotowa radiostacja to zwykły projekt. Po wybraniu można w niej zmienić każdy
+wymiar i każdy element, a panele układają się same.
+"""
+
+import copy
+from dataclasses import dataclass, field
+
+from . import galka, pietra, powierzchnie, projekt as pr, radiator, uklad_radia, uklad_rury
+from enclosure_studio.jezyk import T
+
+STOL = 256.0                 # bok typowego stołu; większe radiostacje mówią wprost, że się na nim nie zmieszczą
+UCHWYTY = {"radio_podpora": "nozki", "radio_boki": "m8", "radio_boki_sposob": "nakretka", "radio_boki_ile": 1, "radio_uchwyt": "palak", "radio_palak_pozycja": "podstawka",
+           "radio_raczki": "moletowane", "szybka_usz_scisk": 15.0}
+# Uszczelka z daszkiem potrzebuje kilka razy mniejszego docisku niż płaska, więc długi panel nie ugina się między śrubami.
+SZCZELNA = {**UCHWYTY, "naroza": "kolnierz", "mocowanie_szybki": "ramka", "rozstaw_srub": 50.0, "uszczelka_przekroj": "daszkowy", "uszczelka_szer": 2.2, "uszczelka_wys": 2.6, "uszczelka_scisk": 15.0, "krawedz_pokrywy_wym": 1.4, "sciana": 3.0, "dno": 3.0}
+# Tylny panel zostaje gładki: między gniazdami i szczelinami żebra byłyby poszatkowane.
+ZEBRA = {"radiator": "sciany", "radiator_wys": 6.0, "radiator_gr": 2.4, "radiator_przerwa": 5.0}
+TEREN = {**UCHWYTY, **ZEBRA}
+# Powietrze wchodzi szczelinami po bokach, a wentylatory wyrzucają je z tyłu; dlatego te wersje nie mają uszczelek.
+PRZEWIEWNA = {**TEREN, "uszczelnienie": False, "uszczelki_zlaczy": False, "uszczelki_otworow": False, "uszczelki_pokrywy": False, "radio_wentylacja": "tyl_boki", "szczelina_dl": 36.0, "szczelina_szer": 3.0, "szczelina_odstep": 5.0,
+              "radio_panel_przod": uklad_radia.PANEL_BEZ_USZCZELKI}
+STOLOWA = {"radio_podpora": "skladana", "radio_boki": "brak", "radio_uchwyt": "brak"}
+TYL = {"so239_kolnierz": 1, "xt60e_panel": 1, "bezpiecznik_5x20": 1, "zacisk_masy_m5": 1}
+TYL_BAZY = {**TYL, "so239_kolnierz": 2, "powerpole_panel": 1}
+MIKROFON = {"gniazdo_mikrofonowe_8": 1, "jack_35_panel": 1}
+PLYTKI = {"stm32_black_pill": 1, "si5351_bez_sma": 1, "tda2030": 1, "lm2596_modul": 1}
+PRZOD = {"glosnik_okragly": "przod"}
+BOCZNA = ("podswietlana", 18.0, 15.0, {"obejma": "brak"})      # sama gałka, bo przy krawędzi panelu na obejmę nie ma miejsca
+W_SIATCE, W_RAMCE = {"kratka": "siatka", "oprawa": "pierscien"}, {"oprawa": "ramka"}
+# Style mają gładki kołnierz zamiast uszu śrub, a grubsza ścianka pozwala mocniej zaokrąglić profil.
+ZAOKRAGLONA = {**SZCZELNA, "sciana": 4.0, "dno": 4.0, "promien": 9.0, "krawedz_pokrywy_wym": 2.0, "radio_raczki": "brak", "radio_uchwyt": "brak", "radio_boki": "brak"}
+RETRO = {**ZAOKRAGLONA, "radio_tloczenia": "plus", "radio_tloczenia_szer": 12.0, "radio_tloczenia_wys": 2.4, "radio_uchwyt": "gorny", "barwy": "oliwkowy"}
+WOJSKOWA = {**SZCZELNA, "radio_raczki": "oslony", "radio_raczki_wysieg": 40.0, "radio_uchwyt": "brak", "barwy": "oliwkowy"}
+NOWOCZESNA = {**ZAOKRAGLONA, "radio_podpora": "skladana", "barwy": "czarny"}
+BIURKOWA = {**PRZEWIEWNA, "radiator": "brak", "naroza": "kolnierz", "zebra": False, "promien": 6.0, "radio_raczki": "brak", "radio_uchwyt": "brak", "radio_boki": "brak", "radio_wentylacja": "tyl_gora", "barwy": "niebieski"}
+GRUPY = {"style": T("Nowoczesna, retro, wojskowa i biurkowa"), "szczelne": T("Szczelne, ze wzorem na ściankach"), "terenowe": T("Szczelne, z żebrami"), "przewiewne": T("Z głośnikiem z przodu i wentylatorami"), "dodatki": T("Do kompletu")}
+JAK_W_ZESTAWIE, Z_ZEBRAMI = "zestaw", "zebra"
+ZE_WZOREM = tuple(powierzchnie.RADIOWE)
+
+
+@dataclass(frozen=True)
+class Gotowa:
+    grupa: str
+    nazwa: str
+    opis: str
+    wielkosc: tuple                                   # szerokość, wysokość i głębokość profilu; 0 zostawia najmniejszą
+    elementy: dict                                    # {typ: ile sztuk}
+    galki: dict = field(default_factory=dict)         # {typ: wzór gałki albo (wzór, średnica, wysokość, zmiany)}
+    warianty: dict = field(default_factory=dict)      # {typ: rozmiar z biblioteki}
+    sciany: dict = field(default_factory=dict)        # {typ: ścianka}, gdy ma być inna niż zwykle
+    parametry: dict = field(default_factory=lambda: TEREN)
+    profil: str = "terenowa"
+    wzor: str = powierzchnie.GLADKA                   # na bokach i na górze
+    kratka: dict = field(default_factory=dict)        # wygląd otworów przed głośnikiem
+    wzor_ust: dict = field(default_factory=dict)      # podziałka i głębokość, gdy mają być inne niż zwykle
+    miejsca: dict = field(default_factory=dict)       # {typ: ((x, y), …)} na przednim panelu; bez nich układa program
+
+
+GOTOWE = {
+    "nowoczesna": Gotowa(
+        "style", T("Nowoczesna"), T("Niska, czarna i zaokrąglona. Duża gałka między świecącymi łukami, a po bokach ogumione pokrętła na diody 3 mm."), (229.0, 114.0, 170.0),
+        {"tft_28_ili9341": 1, "enkoder_optyczny_38": 1, "potencjometr_9": 3, "enkoder_ec11": 1, "przycisk_metal_m8": 9, "glosnik_okragly": 1, **MIKROFON, **TYL, **PLYTKI},
+        {"enkoder_optyczny_38": ("nowoczesna", 46.0, 20.0, {"obejma_szer": 5.6}), "potencjometr_9": BOCZNA, "enkoder_ec11": BOCZNA}, {"glosnik_okragly": "50 mm"}, {t: "tyl" for t in MIKROFON}, NOWOCZESNA, "uszczelniana", "drobne_ziarno",
+        miejsca={"tft_28_ili9341": ((-32.0, 8.0),), "enkoder_optyczny_38": ((48.0, 0.0),), "potencjometr_9": ((-91.0, 24.0), (-91.0, -24.0), (91.0, 24.0)), "enkoder_ec11": ((91.0, -24.0),),
+                 "przycisk_metal_m8": ((-66.0, -36.0), (-49.0, -36.0), (-32.0, -36.0), (-15.0, -36.0), (2.0, -36.0), (21.0, 38.0), (74.0, 38.0), (21.0, -38.0), (74.0, -38.0))}),
+    "retro": Gotowa(
+        "style", T("Retro"), T("Oliwkowa skrzynka z krzyżami na blasze, miernikiem wskazówkowym, głośnikiem za siatką i gałką z tarczą 0–100. Na górze rączka z owijką."), (225.0, 168.0, 190.0),
+        {"max7219_8cyfr": 1, "miernik_wskazowkowy": 1, "glosnik_okragly": 1, "enkoder_optyczny_38": 1, "przelacznik_dzwigniowy_m6": 3, **MIKROFON, **TYL, **PLYTKI},
+        {"enkoder_optyczny_38": "tarcza"}, {"glosnik_okragly": "66 mm"}, {**PRZOD, **{t: "tyl" for t in MIKROFON}}, RETRO, "uszczelniana", kratka=W_RAMCE,
+        miejsca={"miernik_wskazowkowy": ((-49.0, 46.0),), "glosnik_okragly": ((-49.0, -33.0),), "max7219_8cyfr": ((50.0, 56.0),), "przelacznik_dzwigniowy_m6": ((22.0, 24.0), (50.0, 17.0), (78.0, 10.0)), "enkoder_optyczny_38": ((50.0, -39.0),)}),
+    "wojskowa": Gotowa(
+        "style", T("Wojskowa"), T("Osłony po bokach panelu chronią klawiaturę, gniazda i ogumione gałki. Ścianki mają skośne żebra."), (229.0, 152.0, 210.0),
+        {"lcd_1602": 1, "klawiatura_membranowa_4x4": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 6, "przycisk_metal_m10": 4, "gniazdo_gwintowane": 3, "glosnik_okragly": 1, **TYL, "powerpole_panel": 1, **PLYTKI},
+        {"enkoder_optyczny_38": "teren", "potencjometr_16": "mala_opona"}, {"glosnik_okragly": "66 mm", "gniazdo_gwintowane": "GX16"}, {"gniazdo_gwintowane": "przod"}, WOJSKOWA, "uszczelniana", "ukosne_zebra", kratka=W_SIATCE,
+        wzor_ust={"podzialka": 9.0, "glebokosc": 1.4},
+        miejsca={"lcd_1602": ((-48.0, 47.0),), "klawiatura_membranowa_4x4": ((33.0, 29.0),), "enkoder_optyczny_38": ((61.0, -41.0),), "potencjometr_16": ((82.0, 56.0), (82.0, 30.0), (82.0, 4.0), (-78.0, -18.0), (-48.0, -18.0), (-18.0, -18.0)),
+                 "przycisk_metal_m10": ((-84.0, 12.0), (-60.0, 12.0), (-36.0, 12.0), (-12.0, 12.0)), "gniazdo_gwintowane": ((-78.0, -50.0), (-48.0, -50.0), (-18.0, -50.0))}),
+    "biurkowa": Gotowa(
+        "style", T("Biurkowa"), T("Szeroki niebieski panel: ekran pośrodku, dwanaście pokręteł, klawisze pasm i głośnik za rzędami otworów. Z tyłu wentylator 80 mm."), (322.0, 150.0, 240.0),
+        {"tft_43_ssd1963": 1, "enkoder_optyczny_38": 1, "potencjometr_9": 12, "przycisk_metal_m8": 21, "gniazdo_mikrofonowe_8": 1, "jack_635_panel": 2, "glosnik_okragly": 1, **TYL_BAZY, "gniazdo_n_kolnierz": 1, "wentylator": 1, **PLYTKI},
+        {"enkoder_optyczny_38": "strojenie", "potencjometr_9": "klasyczna"}, {"glosnik_okragly": "57 mm", "wentylator": "80 mm"}, PRZOD, BIURKOWA, kratka={"kratka": "rzedy"},
+        miejsca={"tft_43_ssd1963": ((0.0, 28.0),), "glosnik_okragly": ((-107.0, 14.0),), "enkoder_optyczny_38": ((95.0, -34.0),),
+                 "potencjometr_9": (*((x, y) for y in (59.0, -31.0) for x in (-138.5, -117.5, -96.5, -75.5)), *((138.0, y) for y in (56.0, 26.0, -4.0, -34.0))),
+                 "przycisk_metal_m8": (*((x, y) for y in (60.0, 42.0, 24.0) for x in (77.0, 95.0, 113.0)), *((x, y) for y in (-26.0, -46.0) for x in (-47.5, -28.5, -9.5, 9.5, 28.5, 47.5))),
+                 "gniazdo_mikrofonowe_8": ((-136.0, -57.0),), "jack_635_panel": ((-110.0, -57.0), (-86.0, -57.0))}),
+    "przenosna": Gotowa(
+        "szczelne", T("Przenośna"), T("Ekran 3,5 cala, duża gałka ze świecącymi łukami i cztery ogumione pokrętła. Na ściankach plaster miodu."), (214.0, 149.0, 150.0),
+        {"tft_35_ili9488": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 3, "enkoder_ec11": 1, "przycisk_metal_m10": 4, **MIKROFON, "glosnik_okragly": 1, **TYL, **PLYTKI},
+        {"enkoder_optyczny_38": "nowoczesna", "potencjometr_16": "mala_guma", "enkoder_ec11": "mala_guma"}, {"glosnik_okragly": "50 mm"}, parametry=SZCZELNA, profil="uszczelniana", wzor="plaster_miodu"),
+    "polowa": Gotowa(
+        "szczelne", T("Polowa"), T("Głębsza, z miejscem na akumulator i głośnikiem 77 mm na górze. Kostka na ściankach taka sama jak na oponie gałki."), (228.0, 142.0, 200.0),
+        {"tft_35_ili9488": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 4, "enkoder_ec11": 1, "przycisk_metal_m10": 5, **MIKROFON, "glosnik_okragly": 1, **TYL, "powerpole_panel": 1, **PLYTKI},
+        {"enkoder_optyczny_38": "teren", "potencjometr_16": "mala_opona", "enkoder_ec11": "mala_opona"}, {"glosnik_okragly": "77 mm"}, parametry=SZCZELNA, profil="uszczelniana", wzor="kostka_terenowa"),
+    "bazowa": Gotowa(
+        "szczelne", T("Bazowa"), T("Ekran 4 cale nad gałkami, sześć pokręteł i dwa gniazda antenowe. Molet rombowy na ściankach i na gałkach."), (225.0, 175.0, 220.0),
+        {"tft_40_st7796": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 4, "enkoder_ec11": 2, "przycisk_metal_m10": 6, **MIKROFON, "glosnik_okragly": 1, **TYL_BAZY, **PLYTKI},
+        {"enkoder_optyczny_38": "moleta", "potencjometr_16": "mala_guma", "enkoder_ec11": "mala_guma"}, {"glosnik_okragly": "66 mm"}, parametry=SZCZELNA, profil="uszczelniana", wzor="molet_rombowy"),
+    "duza": Gotowa(
+        "szczelne", T("Duża bazowa"), T("Największa szczelna na stół 256 mm. Ekran 4,3 cala i miejsce na wzmacniacz z zasilaczem. Jodełka jak na oponie traktora."), (226.0, 190.0, 245.0),
+        {"tft_43_ssd1963": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 6, "enkoder_ec11": 2, "przycisk_metal_m10": 6, **MIKROFON, "jack_635_panel": 1, "glosnik_okragly": 1, **TYL_BAZY, "gniazdo_n_kolnierz": 1, **PLYTKI},
+        {"enkoder_optyczny_38": "traktor", "enkoder_ec11": "mala_opona"}, {"glosnik_okragly": "77 mm"}, parametry=SZCZELNA, profil="uszczelniana", wzor="jodelka"),
+    "terenowa": Gotowa(
+        "terenowe", T("Terenowa"), T("Słupy, żebra i pałąk. Ekran 3,5 cala, duża gałka z oponą terenową i głośnik 77 mm na górze."), (228.0, 142.0, 200.0),
+        {"tft_35_ili9488": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 4, "enkoder_ec11": 1, "przycisk_metal_m10": 5, **MIKROFON, "glosnik_okragly": 1, **TYL, "powerpole_panel": 1, **PLYTKI},
+        {"enkoder_optyczny_38": "teren"}, {"glosnik_okragly": "77 mm"}),
+    "terenowa_duza": Gotowa(
+        "terenowe", T("Terenowa duża"), T("Ta sama budowa z ekranem 4,3 cala, ośmioma pokrętłami i miejscem na wzmacniacz z zasilaczem."), (226.0, 190.0, 245.0),
+        {"tft_43_ssd1963": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 6, "enkoder_ec11": 2, "przycisk_metal_m10": 6, **MIKROFON, "jack_635_panel": 1, "glosnik_okragly": 1, **TYL_BAZY, "gniazdo_n_kolnierz": 1, **PLYTKI},
+        {"enkoder_optyczny_38": "traktor", "enkoder_ec11": "mala_opona"}, {"glosnik_okragly": "77 mm"}),
+    "domowa": Gotowa(
+        "przewiewne", T("Domowa"), T("Głośnik 66 mm obok gałki, ekran 3,5 cala, z tyłu szczeliny i dwa wentylatory 60 mm."), (228.0, 205.0, 220.0),
+        {"tft_35_ili9488": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 2, "enkoder_ec11": 1, "przycisk_metal_m10": 6, **MIKROFON, "glosnik_okragly": 1, **TYL_BAZY, "wentylator": 2, **PLYTKI},
+        {"enkoder_optyczny_38": "teren"}, {"glosnik_okragly": "66 mm", "wentylator": "60 mm"}, PRZOD, PRZEWIEWNA),
+    "nadajnik": Gotowa(
+        "przewiewne", T("Duża z chłodzeniem"), T("Głośnik 77 mm z przodu, ekran 4,3 cala i dwa wentylatory 80 mm. Mieści się na stole 256 mm."), (229.0, 218.0, 245.0),
+        {"tft_43_ssd1963": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 2, "enkoder_ec11": 1, "przycisk_metal_m10": 6, **MIKROFON, "glosnik_okragly": 1, **TYL_BAZY, "wentylator": 2, **PLYTKI},
+        {"enkoder_optyczny_38": "traktor", "enkoder_ec11": "mala_opona"}, {"glosnik_okragly": "77 mm", "wentylator": "80 mm"}, PRZOD, PRZEWIEWNA),
+    "xl": Gotowa(
+        "przewiewne", T("XL"), T("Ekran 5 cali, głośnik 77 mm, siedem pokręteł i trzy wentylatory 80 mm."), (320.0, 191.0, 270.0),
+        {"tft_5_hdmi": 1, "enkoder_optyczny_38": 1, "potencjometr_16": 4, "enkoder_ec11": 2, "przycisk_metal_m10": 6, **MIKROFON, "glosnik_okragly": 1, **TYL_BAZY, "gniazdo_n_kolnierz": 1, "wentylator": 3, **PLYTKI},
+        {"enkoder_optyczny_38": "teren", "enkoder_ec11": "mala_opona"}, {"glosnik_okragly": "77 mm", "wentylator": "80 mm"}, PRZOD, PRZEWIEWNA),
+    "xxl": Gotowa(
+        "przewiewne", T("XXL"), T("Ekran 5 cali, dwie duże gałki, głośnik 77 mm i dwa wentylatory 120 mm. Zmieści się w niej cały wzmacniacz mocy."), (322.0, 266.0, 300.0),
+        {"tft_5_hdmi": 1, "enkoder_optyczny_38": 2, "potencjometr_16": 6, "enkoder_ec11": 2, "przycisk_metal_m10": 8, **MIKROFON, "jack_635_panel": 1, "glosnik_okragly": 1, **TYL_BAZY, "gniazdo_n_kolnierz": 1, "wentylator": 2, **PLYTKI},
+        {"enkoder_optyczny_38": "traktor", "enkoder_ec11": "mala_opona"}, {"glosnik_okragly": "77 mm", "wentylator": "120 mm"}, PRZOD, PRZEWIEWNA),
+    "wzmacniacz": Gotowa(
+        "dodatki", T("Wzmacniacz mocy"), T("Wysokie żebra, trzy wentylatory 60 mm z tyłu, woltomierz, włączniki i kontrolki."), (228.0, 134.0, 240.0),
+        {"woltomierz_led_48x29": 1, "przelacznik_kolyskowy_okragly_20": 1, "przelacznik_dzwigniowy_m6": 2, "przelacznik_obrotowy_25": 1, "kontrolka_led_m8": 4, "so239_kolnierz": 2, "powerpole_panel": 2, "zacisk_masy_m5": 1, "bezpiecznik_5x20": 1, "wentylator": 3, "przekaznik_2": 1, "arduino_nano": 1, "lm2596_modul": 1},
+        {"przelacznik_obrotowy_25": "strzalka"}, {"wentylator": "60 mm"}, parametry={**PRZEWIEWNA, **STOLOWA, "radiator_wys": 10.0}),
+    "tuner": Gotowa(
+        "dodatki", T("Skrzynka antenowa"), T("Dwie duże gałki ze skalą, przełącznik cewki i cztery gniazda antenowe z tyłu."), (226.0, 120.0, 180.0),
+        {"potencjometr_24": 2, "przelacznik_obrotowy_25": 1, "przelacznik_dzwigniowy_m6": 1, "kontrolka_led_m8": 2, "so239_kolnierz": 3, "gniazdo_n_kolnierz": 1, "zacisk_masy_m5": 1},
+        {"potencjometr_24": "skala", "przelacznik_obrotowy_25": "strzalka"}, parametry={**TEREN, **STOLOWA}),
+    "glosnik": Gotowa(
+        "dodatki", T("Głośnik zewnętrzny"), T("Głośnik 77 mm z przodu, regulacja głośności i wzmacniacz w środku."), (183.0, 130.0, 140.0),
+        {"glosnik_okragly": 1, "potencjometr_16": 1, "przelacznik_dzwigniowy_m6": 1, "jack_35_panel": 1, "gniazdo_dc_m11": 1, "tda2030": 1},
+        {"potencjometr_16": "mala_opona"}, {"glosnik_okragly": "77 mm"}, {**PRZOD, "jack_35_panel": "tyl"}),
+    "zasilacz": Gotowa(
+        "dodatki", T("Zasilacz do biurkowej"), T("Ta sama wysokość i głębokość. Dwa mierniki wskazówkowe, włączniki, bezpiecznik z przodu i nawiew za rzędami otworów."), (170.0, 150.0, 240.0),
+        {"miernik_wskazowkowy": 2, "przelacznik_kolyskowy_19x13": 2, "kontrolka_led_m8": 2, "bezpiecznik_5x20": 1, "wentylator": 2, "powerpole_panel": 2, "zacisk_masy_m5": 1, "xl4015_modul": 1},
+        {}, {"wentylator": "60 mm"}, {"bezpiecznik_5x20": "przod"}, BIURKOWA,
+        miejsca={"miernik_wskazowkowy": ((38.0, 36.0), (38.0, -30.0)), "przelacznik_kolyskowy_19x13": ((-58.0, 50.0), (-28.0, 50.0)), "kontrolka_led_m8": ((-58.0, 28.0), (-28.0, 28.0)), "bezpiecznik_5x20": ((-43.0, 4.0),)}),
+}
+
+
+def zastosuj(projekt, klucz, biblioteka, wyposazenie=True, scianki=JAK_W_ZESTAWIE):
+    """Zmienia projekt w gotową radiostację. Bez `wyposazenia` zostają elementy, które już są, a zmienia się wielkość i wygląd."""
+    g, p = GOTOWE[klucz], projekt["parametry"]
+    pr.zastosuj_profil(projekt, g.profil)
+    p.update({k: v for k, v in pr.PARAMETRY.items() if k.startswith(("radio_", "radiator"))})
+    p.update({**g.parametry, **dict(zip(("radio_szer", "radio_wys", "radio_gl"), g.wielkosc))})
+    projekt["faktury"] = {}
+    if wyposazenie:
+        _wyposaz(projekt, g, biblioteka)
+    if pietra.radiowa(projekt):
+        uklad_radia.rozloz(projekt)
+    else:
+        uklad_rury.ustaw_ksztalt(projekt, "radiowa")
+    if wyposazenie:
+        _dopasuj(projekt, g)
+    if g.wzor != powierzchnie.GLADKA:
+        powierzchnie.przypisz(projekt, g.wzor, ZE_WZOREM)
+        for f in projekt["faktury"].values():
+            f.update(g.wzor_ust)
+    zmien_scianki(projekt, scianki)
+
+
+def zmien_scianki(projekt, wyglad):
+    """Ten sam zestaw z innymi ściankami: gładkimi, z żebrami albo z dowolnym wzorem."""
+    if wyglad == JAK_W_ZESTAWIE:
+        return
+    projekt["faktury"] = {}
+    projekt["parametry"].update(ZEBRA if wyglad == Z_ZEBRAMI else {"radiator": radiator.BRAK})
+    if wyglad not in (Z_ZEBRAMI, powierzchnie.GLADKA):
+        powierzchnie.przypisz(projekt, wyglad, ZE_WZOREM)
+
+
+def _wyposaz(projekt, g, biblioteka):
+    projekt.update(elementy=[], przewody=[])
+    for typ, ile in g.elementy.items():
+        for _ in range(ile):
+            e = pr.dodaj_element(projekt, biblioteka.podzespoly[typ])
+            if typ in g.warianty:
+                # Biblioteka jest już w języku użytkownika, a po rosyjsku także „mm” pisze się inaczej.
+                uklad_radia.ustaw_rozmiar(projekt, e, T(g.warianty[typ]))
+
+
+def _dopasuj(projekt, g):
+    """Gałki i ścianki inne niż zwykle; po nich panele trzeba ułożyć jeszcze raz, bo zmieniły się wielkości."""
+    for e in projekt["elementy"]:
+        if e["typ"] in g.sciany:
+            uklad_radia.przenies(projekt, e, g.sciany[e["typ"]])
+        if e["typ"] in g.galki:
+            _zaloz_galke(projekt, e, g.galki[e["typ"]])
+        if e["typ"] == uklad_radia.GLOSNIK and g.kratka:
+            e["zlacza"].setdefault(projekt["definicje"][e["typ"]]["zlacza"][0]["id"], {}).update(g.kratka)
+        if e["typ"] == uklad_radia.WENTYLATOR:
+            uklad_radia.przewiewna_kratka(e)
+    uklad_radia.uloz(projekt)
+    if g.miejsca:
+        _rozstaw(projekt, g.miejsca)
+
+
+def _zaloz_galke(projekt, e, wzor):
+    """`wzor` to nazwa gotowej gałki albo (nazwa, średnica, wysokość, zmiany)."""
+    if isinstance(wzor, str):
+        uklad_radia.zaproponuj_galke(projekt, e, wzor)
+        return
+    nazwa, sr, wys, zmiany = wzor
+    uklad_radia.zaloz_galke(e, projekt["definicje"][e["typ"]]["zlacza"][0]["id"], sr, wys, {**galka.gotowa(nazwa)[2], **zmiany})
+
+
+def _rozstaw(projekt, miejsca):
+    """Panel zaprojektowany z góry; program nie układa go potem od nowa, bo rozmieszczenie jest częścią stylu."""
+    for typ, punkty in miejsca.items():
+        for e, (x, y) in zip([e for e in projekt["elementy"] if e["typ"] == typ], punkty):
+            uklad_radia.postaw(projekt, e, x, y)
+    uklad_radia.rozloz_szuflady(projekt, [e for e in projekt["elementy"] if pietra.pietro(projekt, e) not in pietra.PANELE])
+    projekt["parametry"]["radio_samouklad"] = False
+
+
+def nowa(klucz, biblioteka, projekt=None, scianki=JAK_W_ZESTAWIE):
+    """Gotowa radiostacja w nowym projekcie; `projekt` może wnieść domyślne luzy i śruby użytkownika."""
+    projekt = projekt or pr.nowy()
+    projekt.update(nazwa=GOTOWE[klucz].nazwa, wkrety=copy.deepcopy(biblioteka.wkrety))
+    zastosuj(projekt, klucz, biblioteka, scianki=scianki)
+    return projekt
+
+
+def na_zwykly_stol(klucz):
+    return max(GOTOWE[klucz].wielkosc) <= STOL - 5.0

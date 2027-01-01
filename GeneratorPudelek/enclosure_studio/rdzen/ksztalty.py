@@ -14,10 +14,12 @@ from enclosure_studio.jezyk import T
 DODAJ, PODCIECIE, OTWOR = "dodaj", "podciecie", "otwor"
 # Kształty stojące na zewnątrz obudowy: nie zajmują wnętrza, a faktura omija je gładkim pasem.
 NA_ZEWNATRZ = (T("ucho śruby"), T("ucho montażowe"), T("żebro"), T("żebro radiatora"), T("osłona złącza"), T("kołnierz złącza"), T("kołnierz dławika"), T("pole anteny"), T("cokół pola anteny"), T("ramka okna"),
-               T("czoło szuflady"), T("uchwyt szuflady"), T("skrzydło szuflady"))
+               T("czoło szuflady"), T("uchwyt szuflady"), T("skrzydło szuflady"), T("tłoczenie"))
+TLOCZENIE = T("tłoczenie")
 
 
-GALKI = "galka", "wskaznik_galki"          # gotowe bryły opisane przez `rdzen.galka.Galka` w `dane`
+# Gotowe bryły opisane w `dane` przez `rdzen.galka.Galka`, `rdzen.bieznik.Opona` albo `rdzen.obejma.Obejma`.
+GALKI = "galka", "wskaznik_galki", "opona_galki", "swiecacy_znak", "obejma", "swiecace_luki", "rowek_obejmy"
 
 
 @dataclass(frozen=True)

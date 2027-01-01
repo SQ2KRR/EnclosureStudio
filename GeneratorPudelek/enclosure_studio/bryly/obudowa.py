@@ -5,6 +5,7 @@ import Part
 from ..rdzen.ksztalty import DODAJ, NA_ZEWNATRZ, OTWOR, PODCIECIE, Ksztalt
 from ..rdzen.mocowania import LUZ_NAD_LBEM
 from ..rdzen import styk
+from ..rdzen.krawedzie import promien_zewnetrzny
 from ..rdzen.przestrzen import SWIAT
 from ..rdzen.wnetrze import LISTWA_GR, LUZ_LISTWY
 from . import gwint, napisy
@@ -20,7 +21,7 @@ def slup(plan, odsuniecie, z0, z1):
     r = max(plan.r_wew + d, 0.0)
     if d > 0:
         # Naroże zewnętrzne trzyma promień z parametrów, także gdy wewnętrzny musiał zmaleć.
-        r = max(r, plan.p["promien"] + d - plan.p["sciana"])
+        r = max(r, promien_zewnetrzny(plan.p) + d - plan.p["sciana"])
     return slup_prostokata(w.x0 - d, w.y0 - d, w.x1 + d, w.y1 + d, r, z0, z1)
 
 
@@ -140,7 +141,7 @@ def _z_kolnierzem(plan, zewn, brzeg):
     dodatek = plan.pas - p["sciana"]
     if dodatek < 0.05:
         return zewn
-    d, r = p["sciana"], max(plan.r_wew + p["sciana"], p["promien"])
+    d, r = p["sciana"], max(plan.r_wew + p["sciana"], promien_zewnetrzny(p))
     dol = brzeg - WYS_KOLNIERZA
     skos = Ksztalt("korpus", DODAJ, "pudlo", (w.x0 - d, w.y0 - d, w.x1 + d, w.y1 + d, r), dol - dodatek, dol, SWIAT, rozszerzenie=dodatek)
     return zewn.multiFuse([slup(plan, plan.pas, dol, brzeg), bryla(skos)])

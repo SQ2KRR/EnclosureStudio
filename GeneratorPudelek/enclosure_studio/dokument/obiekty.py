@@ -6,6 +6,7 @@ przelicza więc całą obudowę tak samo jak zmiana w edytorze.
 """
 
 import hashlib
+import json
 
 import FreeCAD as App
 import Mesh
@@ -14,6 +15,7 @@ import Part
 from .. import WERSJA, sciezka
 from ..rdzen import projekt as pr
 from ..rdzen import przewody
+from ..rdzen.palety import ZWYKLA, barwa
 from ..bryly import elementy, zespol
 from enclosure_studio.jezyk import T
 
@@ -24,12 +26,6 @@ WLASCIWOSCI = {
     "KrawedzPokrywy": "krawedz_pokrywy_wym",
     "LuzPlytki": "luz_plytki", "LuzPodPokrywa": "luz_pokrywy", "RozstawSrub": "rozstaw_srub",
     "UszczelkaSzerokosc": "uszczelka_szer", "UszczelkaWysokosc": "uszczelka_wys",
-}
-BARWY = {
-    "korpus": (0.24, 0.27, 0.31), "pokrywa": (0.33, 0.37, 0.42), "polka": (0.55, 0.50, 0.40),
-    "szybka": (0.62, 0.80, 0.93), "oprawa": (0.24, 0.27, 0.31), "podkladka": (0.64, 0.79, 0.28), "popychacz": (0.86, 0.45, 0.20), "pierscien": (0.55, 0.50, 0.40), "uszczelka": (0.64, 0.79, 0.28), "szuflada": (0.40, 0.45, 0.51), "uchwyt": (0.94, 0.54, 0.14), "tyl": (0.33, 0.37, 0.42), "narozniki": (0.64, 0.79, 0.28), "zatyczka": (0.64, 0.79, 0.28), "klapka": (0.64, 0.79, 0.28),
-    "wkladka": (0.62, 0.80, 0.93), "swiatlowod": (0.86, 0.91, 0.95), "koszyk": (0.80, 0.82, 0.85), "obejma": (0.94, 0.54, 0.14),
-    "nozki": (0.64, 0.79, 0.28), "podpora": (0.40, 0.45, 0.51), "kablak": (0.40, 0.45, 0.51), "raczka": (0.24, 0.27, 0.31), "palak": (0.24, 0.27, 0.31), "pokretlo": (0.94, 0.54, 0.14), "opona": (0.23, 0.25, 0.27), "korbka": (0.80, 0.82, 0.85), "wskaznik": (0.94, 0.54, 0.14), "glosnik": (0.55, 0.50, 0.40),
 }
 _pamiec = {}
 
@@ -212,17 +208,26 @@ class WidokFaktury(WidokStudia):
     IKONA = "faktura.svg"
 
 
+def wybrana_paleta(dane):
+    return json.loads(dane.Projekt)["parametry"].get("barwy", ZWYKLA) if dane.Projekt else ZWYKLA
+
+
+def przemaluj(czesci, paleta):
+    """Nowy zestaw barw na istniejących częściach. Bez jego zmiany nikt ich nie rusza, bo kolor mógł ustawić użytkownik."""
+    for o in czesci if App.GuiUp else ():
+        o.ViewObject.ShapeColor = barwa(o.Klucz, paleta, "korpus")
+
+
 def ubierz_czesc(obj):
     if not App.GuiUp:
         return
     v = obj.ViewObject
     WidokCzesci(v)
-    klucz = max((k for k in BARWY if obj.Klucz.startswith(k)), key=len, default="korpus")
-    v.ShapeColor = BARWY[klucz]
+    v.ShapeColor = barwa(obj.Klucz, wybrana_paleta(obj.Zrodlo), "korpus")
     v.LineColor = (0.08, 0.09, 0.10)
     v.LineWidth = 1.0
     # Tysiące krawędzi moletki zlałyby się w czarną plamę.
-    v.DisplayMode = "Shaded" if obj.Klucz.startswith(("palak", "raczka")) else "Flat Lines"
+    v.DisplayMode = "Shaded" if obj.Klucz.startswith(("palak", "chwyt_palaka", "raczka")) else "Flat Lines"
     if obj.Klucz.startswith("szybka"):
         v.Transparency = 60
 
@@ -232,7 +237,7 @@ def ubierz_fakture(obj):
         return
     v = obj.ViewObject
     WidokFaktury(v)
-    v.ShapeColor = BARWY[obj.Klucz]
+    v.ShapeColor = barwa(obj.Klucz, wybrana_paleta(obj.Zrodlo))
     v.DisplayMode = "Shaded"
 
 

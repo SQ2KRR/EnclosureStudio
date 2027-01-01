@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, replace
 from itertools import combinations
 
-from . import biblioteka, dekielek, montaz, na_wprost, pietra, przewody, radiator, rura_boki, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
+from . import biblioteka, dekielek, montaz, na_wprost, pietra, przewody, radiator, rura_boki, sterowanie, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
 from .ksztalty import DODAJ, NA_ZEWNATRZ
 from .przestrzen import NAZWY_SCIAN, iloczyn, obejmij, pudlo_swiata, suma, zderzenie
 from .wnetrze import BOCZNE, LISTWA_GR, LUZ_LISTWY, nad_soba, sciany_zderzenia
@@ -82,14 +82,14 @@ def _sprawdz_szafke(plan):
         uwagi += [replace(u, tresc=T("Szuflada {0}: {1}").format(q.nr, u.tresc)) for u in sprawdz(q.plan).uwagi]
     for q in plan.szafka.panele.values() if plan.szafka.radio else ():
         uwagi += [replace(u, tresc=f"{pietra.PANELE[q.nazwa]}: {u.tresc}") for u in sprawdz(q.plan).uwagi]
-    return Raport(uwagi + list(_gabaryty(plan)) + list(_bez_faktur(plan)))
+    return Raport(uwagi + list(_gabaryty(plan)) + list((_faktury if plan.szafka.radio else _bez_faktur)(plan)))
 
 
 def sprawdz(plan):
     if plan.szafka:
         return _sprawdz_szafke(plan)
     uwagi = [Uwaga(poziom, ident, _z_nazwa(plan, ident, tresc)) for poziom, ident, tresc in plan.uwagi]
-    for kontrola in _KONTROLE_RURY if plan.rura else (_niepotwierdzone, _zakresy, _zderzenia_elementow, _przy_sciankach, _mocowania_z_elementami, _wkrety,
+    for kontrola in _KONTROLE_RURY if plan.rura else (_niepotwierdzone, _zakresy, _zderzenia_elementow, _przed_panelem, _przy_sciankach, _mocowania_z_elementami, _wkrety,
                      _strefy_anten, _przewody, _montaz, _wkladanie, _kolejnosc, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _faktury, _radiator):
         uwagi += kontrola(plan)
     return Raport(uwagi)
@@ -166,6 +166,24 @@ def _zderzenia_elementow(plan):
             yield Uwaga(poziom, a.id, T("przewody: {0} ({1}) zachodzą na {2} ({3})").format(a.e['nazwa'], przewody_[0].nazwa, b.e['nazwa'], przewody_[1].nazwa), "przewody")
         elif _pierwsze_zderzenie(a.sztywne(), b.sztywne(), odstep):
             yield Uwaga(INFORMACJA, a.id, T("{0} i {1} są bliżej niż {2:g} mm").format(a.e['nazwa'], b.e['nazwa'], odstep))
+
+
+def _przed_panelem(plan):
+    """Czoło miernika albo klawiatura leży na zewnątrz, więc kontrola wnętrza nie zobaczy, że zasłania sąsiada."""
+    for u in plan.umieszczone.values():
+        for b in (b for b in u.bryly if b.rola == "na_panelu"):
+            for v in (v for v in plan.umieszczone.values() if v.id != u.id):
+                if any(c.rola == "na_panelu" and zderzenie(b, c) for c in v.bryly) and u.id > v.id or any(_zaslania(b, z) for z in v.zlacza if z.otwarte and z.sciana == "pokrywa" and z.rodzaj == "sterowanie"):
+                    yield Uwaga(BLAD, u.id, T("{0} ({1}) zachodzi na {2}; rozsuń je na panelu").format(u.e['nazwa'], b.nazwa, v.e['nazwa']), "zderzenie")
+
+
+def _zaslania(b, z):
+    """Czy koło gałki albo prostokąt gniazda wchodzi pod płaską część leżącą na panelu."""
+    a = sterowanie.polowy(z)
+    if "srednica" in z.gniazdo and abs(a[0] - a[1]) < 0.1:
+        najblizej = [min(max(z.punkt[i], b.dol[i]), b.gora[i]) for i in range(2)]
+        return math.dist(najblizej, z.punkt[:2]) < a[0] - 0.2
+    return all(z.punkt[i] - a[i] < b.gora[i] - 0.2 and z.punkt[i] + a[i] > b.dol[i] + 0.2 for i in range(2))
 
 
 def _pierwsze_zderzenie(a, b, luz):
@@ -441,13 +459,13 @@ def _faktury(plan):
         return      # brak numpy zgłasza już generator
     dysza, przypisane = plan.p["dysza"], powierzchnie.przypisane(plan.projekt)
     for nazwa, f in przypisane.items():
-        wzor, opis = faktury.WZORY[f["wzor"]], powierzchnie.POWIERZCHNIE[nazwa].nazwa
+        wzor, opis = faktury.WZORY[f["wzor"]], powierzchnie.dostepne(plan.projekt)[nazwa].nazwa
         potrzeba = math.ceil(dysza / wzor.szczegol * 10 - 1e-6) / 10
         if f["podzialka"] < potrzeba - 1e-6:
             yield Uwaga(OSTRZEZENIE, "", T("faktura „{0}”: przy podziałce {1:g} mm najdrobniejszy szczegół ma {2:.2f} mm; dla dyszy {3:g} mm daj co najmniej {4:g} mm").format(opis, f['podzialka'], f['podzialka'] * wzor.szczegol, dysza, potrzeba), "faktura")
     if "dno" in przypisane and przypisane["dno"]["kierunek"] == "wypukla":
         yield Uwaga(OSTRZEZENIE, "", T("wypukła faktura dna leży na stole drukarki i ogranicza przyczepność; wybierz wklęsłą"), "faktura")
-    if "pokrywa" in przypisane and plan.p["orientacja_pokrywy"] == "licem_w_dol":
+    if "pokrywa" in przypisane and plan.p["orientacja_pokrywy"] == "licem_w_dol" and not plan.szafka:
         yield Uwaga(OSTRZEZENIE, "", T("faktura pokrywy drukowanej licem na stole straci szczegóły; ustaw druk na krawędzi"), "faktura")
 
 
@@ -469,9 +487,9 @@ def _gabaryty(plan):
 
 
 def _bez_faktur(plan):
-    """Relief powstaje na ściankach pudełka i jego pokrywie; rura i szafka nie mają takich powierzchni."""
+    """Relief powstaje na ściankach pudełka i na profilu radiostacji; rura i szafka nie mają takich powierzchni."""
     if plan.projekt.get("faktury"):
-        yield Uwaga(INFORMACJA, "", T("faktury działają tylko na pudełku, więc ta obudowa zostaje gładka; wybrane wzory wrócą po zmianie kształtu"), "faktura")
+        yield Uwaga(INFORMACJA, "", T("faktury działają na pudełku i na radiostacji, więc ta obudowa zostaje gładka; wybrane wzory wrócą po zmianie kształtu"), "faktura")
 
 
 _KONTROLE_RURY = (_niepotwierdzone, _zakresy, _zderzenia_elementow, _w_rurze, _mocowania_z_elementami, _wkrety, _strefy_anten, _przewody,

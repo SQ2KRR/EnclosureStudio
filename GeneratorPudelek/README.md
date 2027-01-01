@@ -1,10 +1,12 @@
-# Generator Pudełek 6.0
+# Generator Pudełek 7.0
 
-**Nowość 6.0:** radiostacja do własnego TRX-a, pałąk i rączki do noszenia oraz generator gałek. Opis jest w [instrukcji radiostacji](dokumentacja/RADIOSTACJA.md).
+**Nowość 7.0:** 18 gotowych radiostacji z listy, gałki z gumą i bieżnikiem, widok wnętrza i rysunek złożeniowy do PDF. Opis jest w [instrukcji radiostacji](dokumentacja/RADIOSTACJA.md).
+
+**Od 6.0:** radiostacja do własnego TRX-a, pałąk i rączki do noszenia oraz generator gałek.
 
 **Od 5.0:** szuflady z płytkami w jednej obudowie, od 1 do 10 pięter, z wyborem drogi przewodów. Opis jest w [instrukcji szuflad](dokumentacja/SZUFLADY.md).
 
-**Od 4.0:** biblioteka popularnych płytek, dziś 215 pozycji, w bibliotece i żebra jak w radiatorze.
+**Od 4.0:** biblioteka popularnych płytek, dziś 217 pozycji, i żebra jak w radiatorze.
 
 **Od 3.0:** kompaktowe dekielki na wkręty i kreator komory bateryjnej (18650, 26650, AA; 1–3 ogniwa). Szczegóły w [instrukcji komór i dekielków](dokumentacja/KOMORY_I_DEKIELKI.md).
 
@@ -18,7 +20,7 @@ Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druk
 4. W trybie **Prosty** wybierz profil, na przykład **Terenowa**: grube ścianki, żebra i uszczelka. Potem przejdź przez złącza, napis i fakturę.
 5. Przycisk **Zaproponuj układ…** rozmieści podzespoły sam.
 6. Zmierz wymiary oznaczone jako szacunek i potwierdź je w trybie **Zaawansowany**, w zakładce **Element**.
-7. Naciśnij **Przelicz bryły**, wydrukuj próbniki, a potem całą obudowę.
+7. Naciśnij **Przelicz bryły**, wydrukuj próbniki, a potem całą obudowę. Przyciski **Wnętrze** i **Rozłożona** pokażą, jak się składa, a **Rysunek…** zapisze to w PDF.
 
 Najechanie myszą na dowolny przycisk albo pole pokazuje, do czego służy. Na początek możesz też otworzyć gotowy projekt **ESP32 z akumulatorem 18650**: **Menu → Gotowe projekty**.
 
@@ -30,7 +32,7 @@ Gotowy projekt zapiszesz jako własny szablon. Pojawi się wśród gotowych proj
 |---|---|
 | `dokumentacja/INSTALACJA.md` | Linux Mint, Ubuntu, Flatpak, AppImage, Windows |
 | `dokumentacja/SZUFLADY.md` | Obudowa z szufladami: ustawienia, przewody, druk i składanie |
-| `dokumentacja/RADIOSTACJA.md` | Radiostacja, pałąk, rączki i generator gałek |
+| `dokumentacja/RADIOSTACJA.md` | Gotowe radiostacje, rysunek złożeniowy, pałąk, rączki i generator gałek |
 | `dokumentacja/OGRANICZENIA.md` | Czego ta wersja nie robi i czego nie sprawdzono |
 | `dokumentacja/BIBLIOTEKA.md` | Jak dodać podzespół lub element sterujący |
 | `dokumentacja/DOKUMENTACJA_TECHNICZNA.md` | Budowa programu, format danych, dodawanie wzorów |

@@ -1,11 +1,11 @@
 {
  "schemat": 2,
  "id": "wentylator",
- "nazwa": "Wentylator kwadratowy 30–80 mm",
+ "nazwa": "Wentylator kwadratowy 30–120 mm",
  "skrot": "Wentylator",
  "kategoria": "Moduły",
  "podgrupa": "Przekaźniki i sterowniki",
- "opis": "Wentylator pod kratką, przykręcany czterema śrubami M3.",
+ "opis": "Zwykły wentylator 12 V pod kratką, przykręcany czterema śrubami.",
  "wymiary": {
   "bok": {
    "wartosc": 40.0,
@@ -158,6 +158,22 @@
     "bok": 80.0,
     "grubosc": 25.0,
     "rozstaw": 71.5
+   }
+  },
+  {
+   "nazwa": "92 mm",
+   "wymiary": {
+    "bok": 92.0,
+    "grubosc": 25.0,
+    "rozstaw": 82.5
+   }
+  },
+  {
+   "nazwa": "120 mm",
+   "wymiary": {
+    "bok": 120.0,
+    "grubosc": 25.0,
+    "rozstaw": 105.0
    }
   }
  ],

@@ -5,22 +5,26 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from ..bryly import galka as bryly_galki
+from ..bryly import galka as bryly_galki, zespol
 from ..dokument import eksport, galka_obiekt, srodowisko
-from ..rdzen import galka
+from ..rdzen import bieznik, galka, obejma
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.przestrzen import SWIAT
 from ..rdzen.walidacja import do_pokazania
-from .kontrolki import Komunikat, Lista, PoleParametru, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, pl, poziom, przewijana
+from .galeria import Galeria, obrazek
+from .kontrolki import Komunikat, Lista, PoleParametru, Sekcja, dymek, etykieta, guzik, oproznij, pion, pl, poziom, przewijana
 from .panel_diod import wiersz
 from .podglad_bryly import PodgladBryly
 from .qt import Qt, QtCore, QtWidgets
 from enclosure_studio.jezyk import T
 
-BARWY = {"galka": "#8A929C", "opona": "#3A3F46", "korbka": "#C9CDD2", "wskaznik": "#F08A24"}
+BARWY = {"galka": "#8A929C", "opona": "#3A3F46", "korbka": "#C9CDD2", "wskaznik": "#F08A24", "kolnierz_galki": "#5B636E", "swiecace_luki": "#59ADFA", "swiecacy_znak": "#59ADFA"}
+TROJKATY_PODGLADU = 9000     # podgląd rysuje się w Pythonie, a przy tylu trójkątach gałka jeszcze płynnie się obraca
 IDENT = "g"                  # koniec nazw części gałki, która nie należy do żadnego elementu
 ZAKRES_SR, ZAKRES_WYS = (10.0, 120.0), (8.0, 60.0)
 OSIE_DL = 6.0, 40.0
+OBRAZ, MALY_OBRAZ = (92, 74), (72, 54)
+CALKOWITE = ("boki", "obejma_luki")
 
 
 class OknoGalki(QtWidgets.QDialog):
@@ -28,7 +32,7 @@ class OknoGalki(QtWidgets.QDialog):
 
     def __init__(self, styl, rodzic, ust=None, sr=None, wys=None, osadzenie=None, nazwa=""):
         super().__init__(rodzic)
-        self.styl, self.osadzenie, self.nazwa, self.czesci, self.ksztalty = styl, osadzenie, nazwa, {}, []
+        self.styl, self.osadzenie, self.nazwa, self.czesci, self.ksztalty, self.szkice = styl, osadzenie, nazwa, {}, [], {}
         gotowe = galka.gotowa("strojenie")
         self.ust, self.sr, self.wys = galka.pelne(ust) if ust else gotowe[2], sr or gotowe[0], wys or gotowe[1]
         self.setWindowTitle(T("Gałka: {0}").format(nazwa) if nazwa else T("Generator gałek"))
@@ -53,11 +57,14 @@ class OknoGalki(QtWidgets.QDialog):
 
     def _ustawienia(self):
         t = pion(odstep=6)
-        self.gotowe = Wybor({k: v[0] for k, v in galka.GOTOWE.items()}, None, 2, podpowiedz=podp("galka_gotowe"), opis=T("Gotowe gałki"))
+        self.gotowe = Galeria({k: (obrazek("galki", k, *OBRAZ), v[0], podp("galka_gotowe"), "") for k, v in galka.GOTOWE.items()}, 4)
         self.gotowe.wybrano.connect(self._gotowa)
         t.addWidget(Sekcja(T("Wzór")).dodaj(self.gotowe))
+        self.sekcja_opony = Sekcja(T("Opona i bieżnik")).dodaj(self._pstryczek("opona", T("Miękka opona TPU na boku gałki"), self._wlacz_opone), self._bieznik(), self._pole("opona_gr"), self._pole("bieznik_gl"), self._pole("bieznik_skok"))
         self.pole_sr, self.pole_wys = self._wymiar(T("Średnica"), self.sr, ZAKRES_SR, "sr"), self._wymiar(T("Wysokość"), self.wys, ZAKRES_WYS, "wys")
         t.addWidget(Sekcja(T("Wielkość")).dodaj(self.pole_sr, self.pole_wys))
+        t.addWidget(self.sekcja_opony)
+        t.addWidget(self._obejma())
         if self.osadzenie is None:
             t.addWidget(self._os())
         self.wszystko = dymek(QtWidgets.QCheckBox(T("Wszystkie ustawienia")), podp("galka_wszystko"))
@@ -65,11 +72,12 @@ class OknoGalki(QtWidgets.QDialog):
         t.addWidget(self.wszystko)
         self.dokladne = [
             Sekcja(T("Kształt i bok")).dodaj(wiersz(T("Kształt"), self._lista("ksztalt", galka.KSZTALTY, T("Kształt gałki")), "galka_ksztalt"), wiersz(T("Bok"), self._lista("chwyt", galka.CHWYTY, T("Bok gałki")), "galka_chwyt"),
-                                             self._pole("boki"), self._pole("zwezenie"), self._pole("kolnierz_szer"), self._pole("kolnierz_wys"), self._pstryczek("opona", T("Miękka opona TPU"))),
+                                             self._pole("boki"), self._pole("zwezenie"), self._pole("kolnierz_szer"), self._pole("kolnierz_wys")),
             Sekcja(T("Czoło")).dodaj(wiersz(T("Czoło"), self._lista("czolo", galka.CZOLA, T("Czoło gałki")), "galka_czolo"), self._pole("wypuklosc"), self._pole("krawedz"),
                                      wiersz(T("Dla palca"), self._lista("palec", galka.PALCE, T("Dołek albo korbka")), "galka_palec"), self._pole("palec_sr")),
             Sekcja(T("Wskaźnik i skala")).dodaj(wiersz(T("Wskaźnik"), self._lista("wskaznik", galka.WSKAZNIKI, T("Wskaźnik na gałce")), "galka_wskaznik"),
                                                self._pstryczek("wskaznik_osobno", T("Wskaźnik jako osobna część w innym kolorze")), wiersz(T("Skala"), self._lista("skala", galka.SKALE, T("Skala na kołnierzu")), "galka_skala")),
+            Sekcja(T("Światło")).dodaj(wiersz(T("Podświetlenie"), self._lista("swiatlo", galka.SWIATLA, T("Podświetlenie gałki")), "galka_swiatlo"), self._pole("swiatlo_sr")),
             Sekcja(T("Trzymanie na osi")).dodaj(wiersz(T("Mocowanie"), self._lista("mocowanie", galka.MOCOWANIA, T("Mocowanie gałki na osi")), "galka_mocowanie"), self._pole("luz"),
                                                self._pstryczek("rowki", T("Oś z 18 rowkami")), self._pstryczek("obciaznik", T("Komora na obciążnik"))),
         ]
@@ -98,9 +106,9 @@ class OknoGalki(QtWidgets.QDialog):
     def _pole(self, nazwa):
         opis, jednostka, od, do = galka.OPISY[nazwa]
         w = PoleParametru(self.styl, opis, jednostka, od, do, self.ust[nazwa], podp(f"galka_{nazwa}"))
-        if nazwa == "boki":
+        if nazwa in CALKOWITE:
             w.pole.setDecimals(0)
-        w.zmieniono.connect(lambda v, _, n=nazwa: self._zmien(n, int(round(v)) if n == "boki" else v))
+        w.zmieniono.connect(lambda v, _, n=nazwa: self._zmien(n, int(round(v)) if n in CALKOWITE else v))
         self.pola[nazwa] = w
         return w
 
@@ -110,9 +118,9 @@ class OknoGalki(QtWidgets.QDialog):
         self.wybory[nazwa] = w
         return w
 
-    def _pstryczek(self, nazwa, opis):
+    def _pstryczek(self, nazwa, opis, akcja=None):
         w = dymek(QtWidgets.QCheckBox(opis), podp(f"galka_{nazwa}"))
-        w.clicked.connect(lambda v, n=nazwa: self._zmien(n, bool(v)))
+        w.clicked.connect(lambda v, n=nazwa: akcja(bool(v)) if akcja else self._zmien(n, bool(v)))
         self.pstryczki[nazwa] = w
         return w
 
@@ -122,7 +130,39 @@ class OknoGalki(QtWidgets.QDialog):
         self.zapis = guzik(T("Zapisz do druku…"), self._zapisz, podpowiedz=podp("galka_zapisz"))
         return poziom(None, guzik(T("Zamknij"), self.reject, podpowiedz=podp("zamknij_okno")), self.zapis, guzik(T("Utwórz w dokumencie"), self._utworz, "glowny", podp("galka_utworz")))
 
+    def _obejma(self):
+        """Pierścień na panelu wokół gałki, z własnym zestawem wymiarów."""
+        self.obejma = Galeria({k: (obrazek("obejmy", k, *MALY_OBRAZ), nazwa, podp("galka_obejma"), "") for k, nazwa in obejma.RODZAJE.items()}, 5)
+        self.obejma.wybrano.connect(self._wybrano_obejme)
+        self.skala_obejmy = self._lista("obejma_skala", obejma.SKALE, T("Skala na obejmie"))
+        self.wiersz_skali = QtWidgets.QWidget()
+        self.wiersz_skali.setLayout(pion(wiersz(T("Podziałka"), self.skala_obejmy, "galka_obejma_skala")))
+        return Sekcja(T("Obejma na panelu")).dodaj(self.obejma, self.wiersz_skali, *(self._pole(n) for n in ("obejma_szer", "obejma_wys", "obejma_luki", "obejma_luk")))
+
+    def _wybrano_obejme(self, rodzaj):
+        """Tarcza ze skalą i świecące łuki potrzebują innej szerokości niż zwykły pierścień."""
+        if rodzaj in obejma.WIELKOSCI:
+            self.ust["obejma_szer"], self.ust["obejma_wys"] = obejma.WIELKOSCI[rodzaj]
+        self._zmien("obejma", rodzaj)
+
+    def _bieznik(self):
+        self.bieznik = Galeria({k: (obrazek("biezniki", k, *MALY_OBRAZ), nazwa, podp("galka_bieznik"), "") for k, nazwa in bieznik.NAZWY.items()}, 5)
+        self.bieznik.wybrano.connect(self._wybrano_bieznik)
+        return self.bieznik
+
     # ---- zmiany
+
+    def _wlacz_opone(self, tak):
+        """Opona pasuje do prostego boku, więc przy innym kształcie jej włączenie wybiera walec."""
+        if tak and self.ust["ksztalt"] not in galka.Z_OPONA:
+            self.ust["ksztalt"] = "walec"
+        self._zmien("opona", tak)
+
+    def _wybrano_bieznik(self, wzor):
+        """Każdy bieżnik ma własną głębokość i odstęp, przy których żebra są dość grube do druku."""
+        _, gl, skok = bieznik.WZORY[wzor]
+        self.ust.update(bieznik_gl=gl, bieznik_skok=skok, opona_gr=max(self.ust["opona_gr"], galka.najciensza_opona(wzor)))
+        self._zmien("bieznik", wzor)
 
     def _gotowa(self, nazwa):
         self.sr, self.wys, self.ust = galka.gotowa(nazwa)
@@ -160,13 +200,21 @@ class OknoGalki(QtWidgets.QDialog):
             w.setChecked(bool(u[n]))
         for s in self.dokladne:
             s.setVisible(pelne)
+        z_opona = u["opona"] and u["ksztalt"] in galka.Z_OPONA
         stopien, okragla = u["ksztalt"] == "stopien", u["ksztalt"] in ("walec", "stozek", "stopien")
-        for n, widac in (("boki", u["ksztalt"] in ("gwiazda", "wielokat")), ("zwezenie", u["ksztalt"] == "stozek"), ("kolnierz_szer", stopien), ("kolnierz_wys", stopien), ("wypuklosc", u["czolo"] != "plaskie"), ("palec_sr", u["palec"] == "dolek")):
+        for n, widac in (("boki", u["ksztalt"] in ("gwiazda", "wielokat")), ("zwezenie", u["ksztalt"] == "stozek"), ("kolnierz_szer", stopien), ("kolnierz_wys", stopien), ("wypuklosc", u["czolo"] != "plaskie"), ("palec_sr", u["palec"] == "dolek"),
+                         ("opona_gr", z_opona), ("bieznik_gl", z_opona and u["bieznik"] != "gladka"), ("bieznik_skok", z_opona and u["bieznik"] != "gladka")):
             self.pola[n].setVisible(widac)
+        for n, widac in (("obejma_szer", u["obejma"] != "brak"), ("obejma_wys", u["obejma"] != "brak"), ("obejma_luki", u["obejma"] == "swiatlo"), ("obejma_luk", u["obejma"] == "swiatlo"), ("swiatlo_sr", u["swiatlo"] != "brak")):
+            self.pola[n].setVisible(widac)
+        self.wiersz_skali.setVisible(u["obejma"] == "skala")
+        self.obejma.ustaw(u["obejma"])
+        self.bieznik.setVisible(z_opona)
+        self.bieznik.ustaw(u["bieznik"])
         self.wybory["chwyt"].setEnabled(okragla and not u["opona"])
         self.wybory["skala"].setEnabled(stopien)
         self.wybory["palec"].setEnabled(u["ksztalt"] not in ("strzalka", "gwiazda"))
-        self.pstryczki["opona"].setEnabled(u["ksztalt"] == "walec")
+        self.pstryczki["opona"].setChecked(bool(z_opona))
         self.pstryczki["wskaznik_osobno"].setEnabled(u["wskaznik"] != "brak")
 
     # ---- wynik
@@ -183,18 +231,23 @@ class OknoGalki(QtWidgets.QDialog):
         self.ksztalty = galka.ksztalty(g, IDENT, SWIAT)
         QtWidgets.QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
-            self.czesci = bryly_galki.czesci(self.ksztalty)
+            self.czesci, self.szkice = bryly_galki.czesci(self.ksztalty), bryly_galki.siatki(self.ksztalty, TROJKATY_PODGLADU)
         except (RuntimeError, ValueError, ArithmeticError) as blad:      # błędy jądra brył dziedziczą po RuntimeError
             self.czesci, uwagi = {}, uwagi + [("blad", T("tej gałki nie da się zbudować: {0}").format(blad))]
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
-        self.podglad.pokaz([(s, BARWY[k.partition("_")[0]]) for k, s in self.czesci.items()])
+        self.podglad.pokaz([(self._szkic(k, s), BARWY[zespol.rodzaj_czesci(k)]) for k, s in self.czesci.items()])
         oproznij(self.wynik)
         self.wynik.addWidget(etykieta(self._opis(g), "drugi", True))
         for poziom_, tresc in uwagi:
             self.wynik.addWidget(Komunikat(self.styl, poziom_, do_pokazania(tresc)))
         if self.osadzenie is None:
             self.zapis.setEnabled(bool(self.czesci))
+
+    def _szkic(self, klucz, bryla):
+        """Opona ze wzorem ze ścianki jest siatką; w podglądzie rzadszą niż w pliku."""
+        siatka = self.szkice.get(klucz)
+        return (siatka.punkty.tolist(), siatka.trojkaty.tolist()) if siatka else bryla
 
     def _opis(self, g):
         wynik = T("Ø{0} × {1} mm.").format(pl(2 * g.r), pl(g.gora - g.dol))
@@ -217,7 +270,7 @@ class OknoGalki(QtWidgets.QDialog):
 
     def zapisz_w(self, plik):
         try:
-            pliki = eksport.zapisz_galke(self.ksztalty, self.czesci, plik)
+            pliki = eksport.zapisz_galke(self.ksztalty, self.czesci, plik, bryly_galki.siatki(self.ksztalty))
         except (OSError, RuntimeError, ValueError) as blad:
             self.wynik.addWidget(Komunikat(self.styl, "blad", T("Nie zapisano: {0}").format(blad)))
             return []
@@ -228,7 +281,7 @@ class OknoGalki(QtWidgets.QDialog):
         if not self.czesci:
             return
         try:
-            galka_obiekt.utworz(App.ActiveDocument or App.newDocument(T("Gałka")), self.czesci, T("Gałka {0}x{1}").format(pl(self.sr), pl(self.wys)))
+            galka_obiekt.utworz(App.ActiveDocument or App.newDocument(T("Gałka")), self.czesci, T("Gałka {0}x{1}").format(pl(self.sr), pl(self.wys)), bryly_galki.siatki(self.ksztalty))
         except (RuntimeError, ValueError) as blad:
             self.wynik.addWidget(Komunikat(self.styl, "blad", str(blad)))
             return

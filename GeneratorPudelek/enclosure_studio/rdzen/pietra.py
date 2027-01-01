@@ -43,6 +43,7 @@ BOK_RADIA = {"rodzaj_pokrywy": "plyta", "uszczelnienie": False, "zakladka": 0.0,
 
 
 ROZSTAW_SZCZELNY = 60.0
+NAROZE_WEW = 3.0             # skrzydła szuflad leżą w narożach profilu, więc większe zaokrąglenie wnętrza zabrałoby im oparcie
 WLASNE_TRYBY = ("okno", "dostep", "sterowanie", "dlawik", "antena", "glosnik", "dioda", "regulacja")      # te rodzaje złączy nie znają trybu „w środku”
 
 
@@ -135,14 +136,18 @@ def parametry(projekt, nr):
     return {**p, **BEZ_POKRYWY, "sciana": sciana, "dno": ustawienie(projekt, nr, "pietro_dno_gr"), **(PLASKI_PRZOD if wspolna else {})}
 
 
+def naroze(p):
+    """Zewnętrzny promień profilu radiostacji: najwyżej taki, przy którym w samym narożu zostaje 0,8 grubości ścianki."""
+    return min(p["promien"], NAROZE_WEW + 1.45 * p["sciana"])
+
+
 def _panel(p, nr):
     if nr in KONCE:
-        # Skrzydła szuflad leżą w narożach profilu, więc duże zaokrąglenie zabrałoby im oparcie.
         # Żebra radiatora na panelu mają sens tylko z tyłu: z przodu są gałki i ekran.
         radiator = {"pokrywa": "brak", "sciany_i_pokrywa": "sciany"}.get(p["radiator"], p["radiator"]) if nr == "przod" else p["radiator"]
         # Panel jest dłuższy niż zwykła pokrywa, a uszczelka działa tylko wtedy, gdy nie ugnie się między śrubami.
         rozstaw = min(p["rozstaw_srub"], ROZSTAW_SZCZELNY) if p["uszczelnienie"] else p["rozstaw_srub"]
-        return {**p, "radiator": radiator, "rozstaw_srub": rozstaw, "promien": min(p["promien"], p["sciana"] + 3.0), **PANEL_RADIA, "pokrywa": p[f"radio_panel_{nr}"], "styk_pokrywy": "plaski" if nr == "tyl" else "wpust", "napis": p["napis"] if nr == "przod" else ""}
+        return {**p, "radiator": radiator, "rozstaw_srub": rozstaw, "promien": min(p["promien"], p["sciana"] + NAROZE_WEW), "promien_zewn": naroze(p), **PANEL_RADIA, "pokrywa": p[f"radio_panel_{nr}"], "styk_pokrywy": "plaski" if nr == "tyl" else "wpust", "napis": p["napis"] if nr == "przod" else ""}
     return {**p, **PANEL_RADIA, **BOK_RADIA, "pokrywa": p["sciana"]}
 
 

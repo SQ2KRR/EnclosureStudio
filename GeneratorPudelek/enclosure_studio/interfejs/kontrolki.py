@@ -2,6 +2,7 @@
 
 import html
 import math
+import re
 
 from .qt import Qt, QtCore, QtGui, QtWidgets, Signal
 from .styl import STANY, ZNAKI
@@ -21,6 +22,11 @@ def pl(wartosc, miejsca=1):
 PODPOWIEDZ = "podpowiedz"      # własność z treścią dymka: zostaje także wtedy, gdy dymki są wyłączone, i czyta ją wyszukiwarka
 OPIS = "opis"                  # własność z nazwą ustawienia, po której znajduje je wyszukiwarka
 _dymki = {"wlaczone": True}
+
+
+def z_przecinkami(tekst):
+    """Znak dziesiętny tylko w liczbach: kropka po skrócie „ok.” i na końcu zdania zostaje kropką."""
+    return re.sub(r"(?<=\d)\.(?=\d)", znak(), tekst)
 
 
 def nazwij(widzet, opis):

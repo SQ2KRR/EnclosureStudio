@@ -1,0 +1,402 @@
+{
+ "schemat": 2,
+ "id": "klawiatura_membranowa_4x4",
+ "nazwa": "Klawiatura membranowa 4×4",
+ "skrot": "Klawiatura 4×4",
+ "kategoria": "Elementy sterujące",
+ "podgrupa": "Przyciski i przełączniki",
+ "opis": "Cienka, naklejana na panel. Taśma ze złączem przechodzi przez szczelinę.",
+ "wymiary": {
+  "szer": {
+   "wartosc": 69.2,
+   "zrodlo": "karta",
+   "opis": "Szerokość",
+   "krytyczny": true
+  },
+  "wys": {
+   "wartosc": 76.9,
+   "zrodlo": "karta",
+   "opis": "Wysokość",
+   "krytyczny": true
+  },
+  "gr": {
+   "wartosc": 0.8,
+   "zrodlo": "karta",
+   "opis": "Grubość"
+  },
+  "szczelina_szer": {
+   "wartosc": 23.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szerokość szczeliny na taśmę"
+  },
+  "szczelina_wys": {
+   "wartosc": 4.0,
+   "zrodlo": "zalozenie",
+   "opis": "Wysokość szczeliny",
+   "uwaga": "Musi przez nią przejść złącze na końcu taśmy."
+  },
+  "od_dolu": {
+   "wartosc": 5.0,
+   "zrodlo": "zalozenie",
+   "opis": "Szczelina od dolnego brzegu",
+   "krytyczny": true
+  },
+  "zagiecie": {
+   "wartosc": 12.0,
+   "zrodlo": "zalozenie",
+   "opis": "Miejsce na zagiętą taśmę"
+  }
+ },
+ "bryly": [
+  {
+   "nazwa": "taśma",
+   "rola": "twarde",
+   "od": [
+    "-10",
+    "-1",
+    "-zagiecie"
+   ],
+   "do": [
+    "10",
+    "1",
+    0
+   ],
+   "barwa": "#C9CDD2"
+  },
+  {
+   "nazwa": "taśma w szczelinie",
+   "rola": "przelotowe",
+   "od": [
+    "-10",
+    "-0.5",
+    0
+   ],
+   "do": [
+    "10",
+    "0.5",
+    4.0
+   ],
+   "barwa": "#C9CDD2"
+  },
+  {
+   "nazwa": "folia",
+   "rola": "na_panelu",
+   "od": [
+    "-szer/2",
+    "-od_dolu",
+    0
+   ],
+   "do": [
+    "szer/2",
+    "wys - od_dolu",
+    "gr"
+   ],
+   "barwa": "#2B2F36"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    -30.8,
+    "wys - od_dolu - 10.0 - 6.2",
+    "gr"
+   ],
+   "do": [
+    -18.4,
+    "wys - od_dolu - 10.0 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    -14.4,
+    "wys - od_dolu - 10.0 - 6.2",
+    "gr"
+   ],
+   "do": [
+    -2.0,
+    "wys - od_dolu - 10.0 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    2.0,
+    "wys - od_dolu - 10.0 - 6.2",
+    "gr"
+   ],
+   "do": [
+    14.4,
+    "wys - od_dolu - 10.0 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    18.4,
+    "wys - od_dolu - 10.0 - 6.2",
+    "gr"
+   ],
+   "do": [
+    30.8,
+    "wys - od_dolu - 10.0 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#C4574A"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    -30.8,
+    "wys - od_dolu - 26.4 - 6.2",
+    "gr"
+   ],
+   "do": [
+    -18.4,
+    "wys - od_dolu - 26.4 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    -14.4,
+    "wys - od_dolu - 26.4 - 6.2",
+    "gr"
+   ],
+   "do": [
+    -2.0,
+    "wys - od_dolu - 26.4 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    2.0,
+    "wys - od_dolu - 26.4 - 6.2",
+    "gr"
+   ],
+   "do": [
+    14.4,
+    "wys - od_dolu - 26.4 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    18.4,
+    "wys - od_dolu - 26.4 - 6.2",
+    "gr"
+   ],
+   "do": [
+    30.8,
+    "wys - od_dolu - 26.4 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#C4574A"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    -30.8,
+    "wys - od_dolu - 42.8 - 6.2",
+    "gr"
+   ],
+   "do": [
+    -18.4,
+    "wys - od_dolu - 42.8 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    -14.4,
+    "wys - od_dolu - 42.8 - 6.2",
+    "gr"
+   ],
+   "do": [
+    -2.0,
+    "wys - od_dolu - 42.8 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    2.0,
+    "wys - od_dolu - 42.8 - 6.2",
+    "gr"
+   ],
+   "do": [
+    14.4,
+    "wys - od_dolu - 42.8 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    18.4,
+    "wys - od_dolu - 42.8 - 6.2",
+    "gr"
+   ],
+   "do": [
+    30.8,
+    "wys - od_dolu - 42.8 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#C4574A"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    -30.8,
+    "wys - od_dolu - 59.2 - 6.2",
+    "gr"
+   ],
+   "do": [
+    -18.4,
+    "wys - od_dolu - 59.2 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    -14.4,
+    "wys - od_dolu - 59.2 - 6.2",
+    "gr"
+   ],
+   "do": [
+    -2.0,
+    "wys - od_dolu - 59.2 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    2.0,
+    "wys - od_dolu - 59.2 - 6.2",
+    "gr"
+   ],
+   "do": [
+    14.4,
+    "wys - od_dolu - 59.2 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#B9C0C8"
+  },
+  {
+   "nazwa": "klawisz",
+   "rola": "na_panelu",
+   "od": [
+    18.4,
+    "wys - od_dolu - 59.2 - 6.2",
+    "gr"
+   ],
+   "do": [
+    30.8,
+    "wys - od_dolu - 59.2 + 6.2",
+    "gr + 0.5"
+   ],
+   "barwa": "#C4574A"
+  }
+ ],
+ "otwory": [],
+ "zlacza": [
+  {
+   "rodzaj": "sterowanie",
+   "panelowe": true,
+   "punkt": [
+    0,
+    0,
+    0
+   ],
+   "os": [
+    0,
+    0,
+    1
+   ],
+   "sciana_od_czola": 0,
+   "wtyk_od_czola": 0,
+   "id": "panel",
+   "nazwa": "klawiatura",
+   "gniazdo": {
+    "ksztalt": "prostokat",
+    "szer": "szczelina_szer",
+    "wys": "szczelina_wys",
+    "r": 0.5
+   },
+   "wtyczka": {
+    "ksztalt": "prostokat",
+    "szer": "szczelina_szer",
+    "wys": "szczelina_wys",
+    "r": 0.5,
+    "dlugosc": "gr"
+   },
+   "panel": {
+    "panel_max": 20.0
+   }
+  }
+ ],
+ "strefy": [],
+ "przylacza": [
+  {
+   "id": "nozki",
+   "nazwa": "złącze taśmy",
+   "punkt": [
+    0,
+    0,
+    "-zagiecie"
+   ]
+  }
+ ],
+ "plaszczyzna_montazu": 0,
+ "montaz_opis": "Przełóż taśmę przez szczelinę, zdejmij papier i przyklej klawiaturę do panelu",
+ "mocowanie": {
+  "rodzaj": "brak",
+  "mozliwe": [
+   "brak"
+  ],
+  "odstep": 0.0,
+  "montaz": "pokrywa"
+ },
+ "nakladki": {},
+ "zdjecia": [],
+ "uwagi": [
+  "Klawiatura zakrywa szczelinę, a klej dookoła uszczelnia ją przed zachlapaniem. Na deszcz to za mało."
+ ],
+ "panel_radia": "przod"
+}

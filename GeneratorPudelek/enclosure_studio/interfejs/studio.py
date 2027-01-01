@@ -11,8 +11,9 @@ import FreeCAD as App
 import FreeCADGui as Gui
 
 from .. import NAZWA, sciezka
-from ..dokument import eksport, srodowisko, szablony, zapis
-from ..rdzen import biblioteka as bib, projekt as pr
+from ..dokument import eksport, obiekty, srodowisko, szablony, zapis
+from ..rdzen import biblioteka as bib, projekt as pr, radio_gotowe
+from ..rdzen.podpowiedzi import tekst as podp
 from . import okna
 from .biblioteka_panel import OknoWymiarow
 from .. import wyglad
@@ -22,6 +23,7 @@ from .okno_pierscieni import OknoPierscieni
 from .okno_pierwsza import OknoPierwszej
 from .okno_planszy import OknoPlanszy
 from .okno_poprawek import OknoPoprawek
+from .okno_radiostacji import OknoRadiostacji
 from .okno_uszczelki import OknoUszczelki
 from .panel_boczny import PanelBoczny
 from .panel_faktury import PasekPodgladu
@@ -29,6 +31,7 @@ from .powierzchnie import przekaz
 from .qt import Qt, QtCore, QtGui, QtWidgets
 from .sesja import Sesja
 from .styl import Styl
+from .widok_3d import PLANSZA, ZLOZONA, Widok3D
 from .widok_freecad import WIDOKI as POLECENIA_WIDOKU, KostkaWidokow, WidokFreeCAD
 from enclosure_studio.jezyk import T
 
@@ -103,9 +106,9 @@ class Studio(QtCore.QObject):
         self.styl = Styl()
         wyglad.zmiana().zmieniono.connect(self._po_zmianie_wygladu)
         wlacz_dymki(srodowisko.ustawienia().GetBool("Dymki", True))
-        self.sesja = Sesja(doc, projekt)
+        self.sesja, self.widok_3d = Sesja(doc, projekt), Widok3D()
         self._zapisany = copy.deepcopy(self.sesja.projekt)      # stan, którego utrata nic nie kosztuje
-        self._otwarte, self._schowane = False, False
+        self._otwarte, self._schowane, self._widok_przed_zapisem = False, False, ZLOZONA
         self._dodaj_plansze()
         self._dodaj_panel()
         self._otwarte = True
@@ -116,8 +119,17 @@ class Studio(QtCore.QObject):
         self.sesja.wskazano_zlacze.connect(self._wskazano_zlacze)
         self.zegar_kopii = QtCore.QTimer(self, singleShot=True, interval=CISZA_PRZED_ZACHOWANIEM, timeout=self._zachowaj)
         self.sesja.zmieniono.connect(self.zegar_kopii.start)
+        self.sesja.zmieniono.connect(self._przemaluj)
         self.sesja.zastosowano.connect(self._zastosowano)
         self.panel.sprawdz_wersje() or self._zaproponuj_odzyskanie()
+
+    def _przemaluj(self):
+        """Kolor to tylko wygląd, więc widać go w 3D od razu, bez przeliczania brył."""
+        paleta, poprzednia = self.sesja.projekt["parametry"]["barwy"], getattr(self, "_paleta", None)
+        self._paleta = paleta
+        dane = zapis.znajdz_projekt(App.ActiveDocument) if poprzednia not in (None, paleta) else None
+        if dane:
+            obiekty.przemaluj(zapis.czesci(dane) + zapis.faktury(dane), paleta)
 
     def _dodaj_plansze(self):
         """Karta powstaje przez FreeCAD, a nie wprost w Qt, bo tylko taka dostaje polecenia lupy, kostki i zapisu."""
@@ -174,6 +186,7 @@ class Studio(QtCore.QObject):
         if not self._otwarte:
             return
         self.kostka.wlacz()
+        self.panel.odswiez_widok()
         self.pokaz_dok(Gui.activeWorkbench().name() == SRODOWISKO)
         if not self.zadania:
             return
@@ -256,6 +269,8 @@ class Studio(QtCore.QObject):
 
     def _zamknieto(self):
         self._zachowaj()
+        if self.sesja.doc is not None and self.sesja.doc.Name in App.listDocuments():
+            self.widok_3d.pokaz(self.sesja.doc, self.sesja.calosc, ZLOZONA)
         self._otwarte = False
         self.kostka.odepnij()
         self.obszar.removeEventFilter(self)
@@ -277,6 +292,16 @@ class Studio(QtCore.QObject):
                 "przyciaganie": plansza.przyciaganie, "tryb": plansza.tryb}
 
     # ---- dokumenty
+
+    def slotStartSaveDocument(self, doc, _plik):
+        """Przezroczysta skorupa i schowane przewody to tylko widok, więc nie mogą trafić do pliku."""
+        if doc == self.sesja.doc:
+            self._widok_przed_zapisem = self.widok_3d.tryb
+            self.widok_3d.pokaz(doc, self.sesja.calosc, ZLOZONA)
+
+    def slotFinishSaveDocument(self, doc, _plik):
+        if doc == self.sesja.doc and self._widok_przed_zapisem != ZLOZONA:
+            self.widok_3d.pokaz(doc, self.sesja.calosc, self._widok_przed_zapisem)
 
     def slotDeletedDocument(self, doc):
         if doc == self.sesja.doc:
@@ -329,6 +354,7 @@ class Studio(QtCore.QObject):
 
     def _zastosowano(self):
         self._zapisano()
+        self.nalozenie_3d()
         # Nowy dokument sam wychodzi na wierzch, a użytkownik pracuje dalej na planszy.
         if not self._plansza_aktywna():
             self.obszar.setActiveSubWindow(self.podokno)
@@ -367,6 +393,21 @@ class Studio(QtCore.QObject):
         self._zacznij(okno.projekt)
         self.panel.ustaw_tryb("prosty")
         self.panel.komunikat("gotowe", T("Obudowa jest na planszy. Popraw, co chcesz, a potem naciśnij „Przelicz bryły”."))
+
+    def gotowe_radiostacje(self):
+        okno = OknoRadiostacji(self.sesja, self.styl, self.panel)
+        if okno.exec() and okno.wybrana:
+            self.wstaw_radiostacje(okno.wybrana, okno.wyposazenie, okno.scianki.currentData())
+
+    def wstaw_radiostacje(self, klucz, wyposazenie=True, scianki=radio_gotowe.JAK_W_ZESTAWIE):
+        """Z wyposażeniem powstaje nowy projekt, a bez niego bieżący dostaje tylko wielkość i wygląd."""
+        biblioteka, nazwa = self.sesja.biblioteka, radio_gotowe.GOTOWE[klucz].nazwa
+        if wyposazenie:
+            self._zacznij(radio_gotowe.nowa(klucz, biblioteka, self.sesja.nowy_projekt(), scianki))
+        else:
+            self.sesja.zmien(lambda p: radio_gotowe.zastosuj(p, klucz, biblioteka, False, scianki), uklada=True)
+        self.okno.pokaz_scianke("przod")
+        self.panel.komunikat("gotowe", T("Radiostacja „{0}” jest na planszy. Naciśnij „Przelicz bryły”, a potem „Widok 3D”.").format(nazwa))
 
     def nowy_podzespol(self):
         self.okno.biblioteka.nowy_ze_zdjecia()
@@ -448,8 +489,8 @@ class Studio(QtCore.QObject):
                 self.panel.zajety(False)
         if not self.zyje():
             return False
-        r = self.sesja.raport
-        self.panel.komunikat("blad" if r.bledy else "gotowe", T("Obudowa przeliczona, błędy: {0}.").format(len(r.bledy)) if r.bledy else T("Obudowa przeliczona."))
+        bledy = self.sesja.raport.bledy
+        self.panel.pokaz_bledy(bledy) if bledy else self.panel.komunikat("gotowe", T("Obudowa przeliczona."))
         return True
 
     def bryly_do_przekroju(self):
@@ -486,14 +527,47 @@ class Studio(QtCore.QObject):
             widok.viewIsometric()
             widok.fitAll()
 
-    def pokaz_3d(self):
+    def pokaz_3d(self, tryb=None):
+        """Karta 3D w wybranym trybie; bez niego w tym, w którym była ostatnio."""
         if self.sesja.niezastosowane and not self.zastosuj():
-            return
+            self.panel.odswiez_widok()
+            return False
         widok = self._okno_3d()
         if widok:
             self.obszar.setActiveSubWindow(widok)
             widok.showMaximized()
+        self.nalozenie_3d(tryb)
         self._ustaw_3d()
+        self.panel.odswiez_widok()
+        return widok is not None
+
+    def nalozenie_3d(self, tryb=None):
+        """Obudowa otwarta z pliku nie ma jeszcze brył w pamięci, ale do ułożenia widoku wystarczy jej plan."""
+        self.widok_3d.pokaz(self.sesja.doc, None if self.sesja.niezastosowane else self.sesja.calosc, tryb)
+
+    def wybierz_widok(self, tryb):
+        """Przełącznik w panelu: plansza albo jeden ze sposobów oglądania brył."""
+        if tryb == PLANSZA:
+            self.obszar.setActiveSubWindow(self.podokno)
+            self.panel.odswiez_widok()
+        else:
+            self.pokaz_3d(tryb)
+
+    def suwak_3d(self, ulamek):
+        if self.widok_3d.tryb in self.widok_3d.suwak:
+            self.widok_3d.suwak[self.widok_3d.tryb] = ulamek
+            self.nalozenie_3d()
+
+    @property
+    def biezacy_widok(self):
+        return PLANSZA if self._plansza_aktywna() or self._okno_3d() is None else self.widok_3d.tryb
+
+    def rysunek_zlozeniowy(self):
+        from .okno_rysunku import OknoRysunku      # rysunek jest potrzebny na końcu pracy, a edytor ma się otwierać szybko
+        if self.pokaz_3d(ZLOZONA):
+            QtWidgets.QApplication.processEvents()
+            OknoRysunku(self, Gui.getMainWindow()).exec()
+            self._ustaw_3d()
 
     def obok_siebie(self):
         """Plansza po lewej, widok 3D po prawej; bibliotekę chowamy, żeby plansza miała miejsce."""
@@ -520,7 +594,9 @@ class Studio(QtCore.QObject):
     def narzedzia(self):
         """Wszystko, co dawniej było ikonami na pasku: (nazwa, podpowiedź, akcja)."""
         return [
-            (T("Generator gałek…"), T("Gałki i pokrętła do enkoderów i potencjometrów: do strojenia, ze skalą, z korbką albo oponą TPU. Na dowolną oś, także bez obudowy."), self.galki),
+            (T("Gotowe radiostacje…"), podp("gotowe_radiostacje"), self.gotowe_radiostacje),
+            (T("Generator gałek…"), podp("generator_galek"), self.galki),
+            (T("Rysunek złożeniowy…"), podp("rysunek_zlozeniowy"), self.rysunek_zlozeniowy),
             (T("Komora bateryjna…"), T("1–3 ogniwa 18650, 26650 lub AA, korek i styki."), self.komora_bateryjna),
             (T("Uszczelka z wymiarów albo szkicu…"), T("Uszczelka TPU na dowolny wymiar: prostokątna, okrągła albo wzdłuż zaznaczonego szkicu."), self.uszczelka),
             (T("Uszczelka złącza na wymiar…"), T("Pierścień albo ramka z TPU do złącza panelowego: okrągła, prostokątna lub owalna."), self.pierscienie),
@@ -528,7 +604,7 @@ class Studio(QtCore.QObject):
             (T("Próbniki i próbki faktur…"), T("Małe wydruki do sprawdzenia luzów, otworów, zatrzasków, uszczelek i faktur, zanim wydrukujesz całą obudowę."), self.probniki),
             (T("Poprawki z wydruku…"), T("Coś wyszło za ciasno albo za luźno? Podaj zmierzony wymiar albo ocenę, a program poprawi właściwy luz i zapisze go w profilu drukarki."), self.poprawki),
             (T("Wydrukowane części"), T("Otwiera listę wydrukowanych części. Po zmianie projektu widać na niej, które trzeba wydrukować ponownie."), self.wydruki),
-            (T("Faktury powierzchni"), T("Otwiera zakładkę z siedmioma wzorami powierzchni."), lambda: self.panel.pokaz_strone("faktura")), None,
+            (T("Faktury powierzchni"), T("Otwiera zakładkę z wzorami powierzchni."), lambda: self.panel.pokaz_strone("faktura")), None,
             (T("Kopia do Wzorów Powierzchni"), T("Przekazuje do Wzorów Powierzchni kopię części zaznaczonej w drzewie modelu."), przekaz),
             (T("Niezależna kopia brył"), T("Dodaje do dokumentu kopię części bez związku z projektem, do dalszej obróbki w FreeCAD."), lambda: self.panel.kopia_bryl()), None,
             (T("Eksport…"), T("Zapisuje części do STEP, STL, 3MF i DXF."), self.eksportuj),
@@ -586,9 +662,9 @@ class Studio(QtCore.QObject):
             if not pytanie.exec():
                 return
             wymiary = pytanie.zmienione()
-        if x is None:
-            x, y = self.sesja.plan.wnetrze.srodek if self.sesja.plan else (0.0, 0.0)
-        self.sesja.dodaj(typ, round(x, 1), round(y, 1), wymiary)
+        if x is not None:
+            x, y = round(x, 1), round(y, 1)
+        self.sesja.dodaj(typ, x, y, wymiary)
         self.okno.biblioteka.uzyto(typ)
 
     def _wskazano_zlacze(self, *_):

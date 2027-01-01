@@ -9,6 +9,7 @@ from .qt import Qt, QtCore, QtGui, QtWidgets
 
 SWIATLO = tuple(v / math.sqrt(0.3 ** 2 + 0.5 ** 2 + 0.81 ** 2) for v in (-0.3, 0.5, 0.81))      # z lewej, z góry i od widza
 TLO, OTOCZENIE = 0.12, 0.38
+OBEJMA, W_CZOLE = 1.2, 3.0   # o tyle szersza część otacza gałkę; tak głęboko sięga najbardziej wklęsłe czoło
 
 
 class PodgladBryly(QtWidgets.QWidget):
@@ -20,16 +21,25 @@ class PodgladBryly(QtWidgets.QWidget):
         dymek(self, podp("podglad_bryly"))
 
     def pokaz(self, bryly):
-        """`bryly` to [(kształt, barwa)], najpierw główna; siatkę liczymy raz, obracanie tylko ją rzutuje."""
+        """`bryly` to [(kształt albo (punkty, trójkąty), barwa)], najpierw główna bryła; siatkę liczymy raz, obracanie tylko ją rzutuje."""
         self.trojkaty, glowna = [], bryly[0][0].BoundBox
         self.os = glowna.Center.x, glowna.Center.y
-        self.na_wierzchu = [s.BoundBox.ZMin > glowna.ZMax - 1.0 for s, _ in bryly]
-        for nr, (s, barwa) in enumerate(bryly):
-            punkty, scianki = s.tessellate(0.15)
-            punkty = [(q.x, q.y, q.z) for q in punkty]
+        siatki = [_siatka(s) for s, _ in bryly]
+        szczyty, r_galki = [max(q[2] for q in punkty) for punkty, _ in siatki], max(glowna.XLength, glowna.YLength) / 2
+        promienie = [max(math.hypot(q[0] - self.os[0], q[1] - self.os[1]) for q in punkty) for punkty, _ in siatki]
+        # Opona też sięga prawie do czoła, ale jest pierścieniem dookoła gałki, a korbka i znak zajmują najwyżej jej promień.
+        waskie = [max(max(q[i] for q in punkty) - min(q[i] for q in punkty) for i in (0, 1)) < 1.4 * r_galki for punkty, _ in siatki]
+        self.na_wierzchu = [nr > 0 and szczyt > glowna.ZMax - W_CZOLE and waska for nr, (szczyt, waska) in enumerate(zip(szczyty, waskie))]
+        # Świecący znak jest wpuszczony w czoło, więc widać tylko jego wierzch; korbka stoi nad czołem i widać ją całą.
+        w_czole = [na_wierzchu and szczyt < glowna.ZMax + 0.5 for na_wierzchu, szczyt in zip(self.na_wierzchu, szczyty)]
+        # Obejma otacza gałkę od dołu: jej tylna połowa jest za gałką, a przednia przed nią.
+        self.dookola = [r > r_galki + OBEJMA and szczyt < glowna.ZMax - W_CZOLE for szczyt, r in zip(szczyty, promienie)]
+        for nr, ((_, barwa), (punkty, scianki)) in enumerate(zip(bryly, siatki)):
             for a, b, c in scianki:
                 n = _normalna(punkty[a], punkty[b], punkty[c])
-                if n and (nr == 0 or self.na_wierzchu[nr] or _z_zewnatrz(punkty[a], n, glowna.Center)):
+                if w_czole[nr] and n and n[2] < 0.5:
+                    continue
+                if n and (nr == 0 or self.na_wierzchu[nr] or self.dookola[nr] or _z_zewnatrz(punkty[a], n, glowna.Center)):
                     self.trojkaty.append((punkty[a], punkty[b], punkty[c], n, QtGui.QColor(barwa), nr))
         self.update()
 
@@ -67,11 +77,12 @@ class PodgladBryly(QtWidgets.QWidget):
         warstwy = [0 if nr == 0 else 1 if ku[2] > 0 or not na_wierzchu else -1 for nr, na_wierzchu in enumerate(self.na_wierzchu)]
         for q1, q2, q3, n, barwa, nr in self.trojkaty:
             za_galka = warstwy[nr] and not self.na_wierzchu[nr] and (q1[0] - self.os[0]) * ku[0] + (q1[1] - self.os[1]) * ku[1] <= 0.0
-            if rzut(n, ku) <= 0.0 or za_galka:
+            if rzut(n, ku) <= 0.0 or za_galka and not self.dookola[nr]:
                 continue
+            warstwa = -1 if za_galka else warstwy[nr]
             jasnosc = OTOCZENIE + (1 - OTOCZENIE) * max(rzut(n, prawo) * SWIATLO[0] + rzut(n, gora) * SWIATLO[1] + rzut(n, ku) * SWIATLO[2], 0.0) + TLO
             punkty = [QtCore.QPointF(x0 + rzut([u - v for u, v in zip(q, srodek)], prawo) * skala, y0 - rzut([u - v for u, v in zip(q, srodek)], gora) * skala) for q in (q1, q2, q3)]
-            widoczne.append(((warstwy[nr], rzut(q1, ku) + rzut(q2, ku) + rzut(q3, ku)), punkty, _cien(barwa, jasnosc)))
+            widoczne.append(((warstwa, rzut(q1, ku) + rzut(q2, ku) + rzut(q3, ku)), punkty, _cien(barwa, jasnosc)))
         # Cienka linia tej samej barwy zakrywa szpary między trójkątami, które zostawia wygładzanie.
         p.setRenderHint(QtGui.QPainter.Antialiasing)
         for _, punkty, barwa in sorted(widoczne, key=lambda t: t[0]):
@@ -79,6 +90,13 @@ class PodgladBryly(QtWidgets.QWidget):
             p.setBrush(barwa)
             p.drawPolygon(QtGui.QPolygonF(punkty))
         p.end()
+
+
+def _siatka(s):
+    if isinstance(s, tuple):
+        return s
+    punkty, scianki = s.tessellate(0.15)
+    return [(q.x, q.y, q.z) for q in punkty], scianki
 
 
 def _normalna(a, b, c):

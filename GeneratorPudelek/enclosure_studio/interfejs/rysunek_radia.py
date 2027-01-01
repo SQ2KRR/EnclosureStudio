@@ -1,14 +1,18 @@
 """Rysunek całej radiostacji na planszy: z przodu i z tyłu gotowy panel, z pozostałych stron prześwietlenie."""
 
-from ..rdzen import pietra, radio
+from ..rdzen import kratka, pietra, radio
 from ..rdzen.ksztalty import DODAJ, NA_ZEWNATRZ, OTWOR, PODCIECIE
 from ..rdzen.radio_dodatki import SKORUPA
-from .qt import QtGui
+from ..rdzen.radio_uchwyty import PALAKI
+from .qt import Qt, QtCore, QtGui
+from enclosure_studio.jezyk import T
 
-NA_PANELU = ("galka", "opona", "korbka", "oprawa", "raczka")
+NA_PANELU = ("ramka_glosnika", "kolnierz_galki", "swiecace_luki", "opona", "galka", "swiecacy_znak", "korbka", "oprawa", "raczka")      # od najniższego, bo późniejsze zasłania wcześniejsze
 POD_SPODEM = ("nozki", "podpora")
-Z_BOKU = ("kablak", "palak", "pokretlo")
-BARWY_CZESCI = {"galka": "akcent", "korbka": "tekst_trzeci", "opona": "tekst_drugi", "nozki": "ok", "pokretlo": "akcent", "raczka": "linia", "palak": "linia", "kablak": "linia"}
+Z_BOKU = ("kablak", *PALAKI, "pokretlo", "rekojesc", "owijka")
+ZE_WZOREM = "gora", "lewo", "prawo"
+RAMKA_KRATKI = T("ramka kratki")
+BARWY_CZESCI = {"galka": "akcent", "korbka": "tekst_trzeci", "opona": "tekst_drugi", "kolnierz_galki": "linia", "ramka_glosnika": "linia", "swiecace_luki": "ok", "swiecacy_znak": "ok", "nozki": "ok", "pokretlo": "akcent", "raczka": "linia", **{k: "linia" for k in PALAKI}, "kablak": "linia", "rekojesc": "linia", "owijka": "tekst_drugi"}
 
 
 class RysunekRadia:
@@ -17,6 +21,8 @@ class RysunekRadia:
     def _rysuj_radio(self, p, plan):
         if self.nazwa_rzutu in pietra.KONCE:
             self._panel_z_zewnatrz(p, plan, self.nazwa_rzutu)
+        elif self.lico and self.nazwa_rzutu in ZE_WZOREM:
+            self._bok_z_zewnatrz(p, plan)
         else:
             self._przeswietlone_radio(p, plan)
         if self.warstwy["wymiary"]:
@@ -48,14 +54,56 @@ class RysunekRadia:
         p.setPen(QtGui.QPen(self.styl["tekst_drugi"], 1.2))
         p.setBrush(self.styl["scianka"])
         p.drawPath(lico)
+        self._na_licu(p, plan, nr)
         for poczatek in NA_PANELU if nr == "przod" else ():
             for k in (k for k in plan.ksztalty if k.czesc.startswith(poczatek) and k.dzialanie == DODAJ):
-                if poczatek == "oprawa":
+                if k.opis == RAMKA_KRATKI:
+                    self._ramka_kratki(p, k)
+                elif poczatek == "oprawa":
                     self._ramka_ekranu(p, plan, k)
                 else:
                     self._kontury(p, [k], BARWY_CZESCI.get(poczatek, "zaglebienie"))
         if przed_panelem:
             self._uchwyty(p, plan, Z_BOKU)
+
+    def _bok_z_zewnatrz(self, p, plan):
+        """Góra albo bok z wybranym wzorem; ten sam rachunek tworzy potem siatkę do druku."""
+        from . import podglad_faktury as pf      # wymaga numpy, a bez faktur plansza ma działać i tak
+        nazwa, barwa = pf.WIDOKI[self.nazwa_rzutu], self.styl.lico
+        self._podglad_faktur = self._podglad_faktur or pf.PodgladFaktur()
+        obraz, (x0, y0, x1, y1) = self._podglad_faktur.lico(plan, nazwa, barwa)
+        lico = max(self.rzut.glebokosc(n) for k in plan.ksztalty if k.wlasciciel == SKORUPA and k.czesc == "korpus" and k.dzialanie == DODAJ for n in k.bryla().naroza())
+        wystaje = [k for k in plan.ksztalty if k.dzialanie == DODAJ and (k.czesc in POD_SPODEM or k.czesc == "korpus" and k.opis in NA_ZEWNATRZ or k.opis == radio.PLYTA_PANELU)]
+        przed_licem = [k for k in wystaje if max(self.rzut.glebokosc(n) for n in k.bryla().naroza()) > lico + 0.05]
+        self._pelne(p, [k for k in wystaje if k not in przed_licem], barwa.darker(125))
+        self._pelne(p, [k for k in plan.ksztalty if k.wlasciciel == SKORUPA and k.czesc == "korpus" and k.dzialanie == DODAJ], barwa)
+        p.drawImage(QtCore.QRectF(self.na_ekran(x0, y1), self.na_ekran(x1, y0)), obraz)
+        p.setBrush(self.styl["zaglebienie"])
+        for punkty in self._podglad_faktur.otwory(nazwa):
+            p.drawPolygon(QtGui.QPolygonF([self.na_ekran(u, v) for u, v in punkty]))
+        self._pelne(p, przed_licem, barwa.darker(108))
+        self._uchwyty(p, plan, NA_PANELU)
+        self._uchwyty(p, plan, Z_BOKU, 120)
+
+    def _pelne(self, p, ksztalty, barwa):
+        p.setPen(QtGui.QPen(self.styl["tekst_trzeci"], 1))
+        p.setBrush(barwa)
+        for k in ksztalty:
+            p.drawPath(self._sciezka_ksztaltu(k))
+
+    def _na_licu(self, p, plan, nr):
+        """Czoło miernika i klawisze leżą na panelu, więc rysuje się je po nim, w ich własnych barwach."""
+        p.setPen(QtGui.QPen(self.styl["tekst_trzeci"], 1))
+        for i in plan.szafka.panele[nr].elementy:
+            for b in (b for b in plan.umieszczone[i].bryly if b.rola == "na_panelu"):
+                p.setBrush(QtGui.QColor(b.barwa))
+                p.drawPolygon(self._wielokat_bryly(b))
+
+    def _ramka_kratki(self, p, k):
+        """Setki oczek siatki zastępuje kreskowanie; z daleka i tak widać tylko fakturę."""
+        self._kontury(p, [k], "linia")
+        pole = self._sciezka_ksztaltu(k).boundingRect().adjusted(*(znak * kratka.RAMKA * self.skala for znak in (1, 1, -1, -1)))
+        p.fillRect(pole, QtGui.QBrush(self.styl["tekst_drugi"], Qt.CrossPattern))
 
     def _uchwyty(self, p, plan, poczatki, alfa=None):
         for poczatek in poczatki:

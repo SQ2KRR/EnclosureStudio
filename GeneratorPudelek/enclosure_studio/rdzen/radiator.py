@@ -29,6 +29,12 @@ def na_pokrywie(p):
     return p["radiator"] in ("pokrywa", "sciany_i_pokrywa") and p["rodzaj_pokrywy"] != "wsuwana"
 
 
+def ustap(p, sciany, pokrywa):
+    """Zdejmuje żebra ze ścianek albo z pokrywy, na które wchodzi wzór powierzchni."""
+    zostaja = na_scianach(p) and not sciany, na_pokrywie(p) and not pokrywa
+    p["radiator"] = {(True, True): "sciany_i_pokrywa", (True, False): "sciany", (False, True): "pokrywa"}.get(zostaja, BRAK)
+
+
 def pozycje(od, do, p):
     """Osie żeber rozłożone równo i symetrycznie między `od` i `do`."""
     podzialka, miejsce = p["radiator_gr"] + p["radiator_przerwa"], do - od - p["radiator_gr"]

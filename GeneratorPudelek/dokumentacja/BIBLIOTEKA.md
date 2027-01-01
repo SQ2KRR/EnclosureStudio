@@ -60,6 +60,7 @@ Współrzędne mogą być działaniami na wymiarach, np. `"pcb_dl - 0.4"`. Dozwo
 - `plytka` – laminat,
 - `twarde` – elementy, których nic nie może dotknąć,
 - `przelotowe` – część złącza wychodząca przez ściankę,
+- `na_panelu` – czoło, które leży na ściance od zewnątrz, np. ramka miernika albo klawiatura; program stawia je na licu ścianki każdej grubości,
 - `przewody` – obwiednia miękkich przewodów,
 - `rezerwa` – miejsce, które zajmie przy elemencie sama obudowa, np. tuleja gwintu.
 

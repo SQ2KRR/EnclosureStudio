@@ -2,6 +2,10 @@
 
 from dataclasses import dataclass, field
 
+import FreeCAD as App
+import numpy as np
+import Part
+
 from ..rdzen import konstrukcja, pietra, walidacja, wyprowadzenia
 from . import elementy, koszyk, obudowa, radio, rura, szafka, uszczelki
 from enclosure_studio.jezyk import T
@@ -11,13 +15,14 @@ NAZWY = {"korpus": T("Korpus"), "pokrywa": T("Pokrywa"), "uszczelka": T("Uszczel
          "nakretka_prawa": T("Nakrętka dekielka prawego"), "uszczelka_lewa": T("Uszczelka dekielka lewego TPU"), "uszczelka_prawa": T("Uszczelka dekielka prawego TPU"),
          "tyl_szafki": T("Tylna ścianka obudowy"), "pokrywa_szafki": T("Pokrywa"), "uchwyt_lewy": T("Uchwyt na ścianę 1"), "uchwyt_prawy": T("Uchwyt na ścianę 2"),
          "pokrywa_przod": T("Panel przedni"), "pokrywa_tyl": T("Panel tylny"), "uszczelka_przod": T("Uszczelka TPU panelu przedniego"), "uszczelka_tyl": T("Uszczelka TPU panelu tylnego"),
-         "nozki": T("Nóżki TPU"), "podpora": T("Składana podpórka"), "kablak": T("Kabłąk"), "palak": T("Pałąk z rękojeścią"), "uszczelka_raczek": T("Podkładki TPU pod rączki")}
-NUMEROWANE = {"raczka": T("Rączka {0}"), "pokretlo": T("Pokrętło śruby {0}")}
+         "nozki": T("Nóżki TPU"), "podpora": T("Składana podpórka"), "kablak": T("Kabłąk"), "palak": T("Pałąk z rękojeścią"), "chwyt_palaka": T("Rękojeść pałąka"), "rekojesc": T("Rączka na górze"), "owijka": T("Owijka rączki TPU"), "uszczelka_raczek": T("Podkładki TPU pod rączki")}
+NUMEROWANE = {"raczka": T("Rączka {0}"), "ramie_palaka": T("Ramię pałąka {0}"), "pokretlo": T("Pokrętło śruby {0}")}
 PREFIKSY = {"oprawa": T("Ramka szybki"), "polka": T("Półka"), "ramka": T("Ramka"), "listwa": T("Listwy dociskowe"), "zatyczka": T("Zatyczka TPU"), "klapka": T("Klapka przycisku TPU"), "galka": T("Gałka"), "swiatlowod": T("Światłowód"), "popychacz": T("Przycisk"), "pierscien": T("Pierścień"),
             "szybka": T("Szybka"), "uszczelka_szybki": T("Uszczelka szybki TPU"), "uszczelka_zlacza": T("Uszczelka złącza TPU"), "podkladka": T("Podkładka dławika TPU"),
-            "wkladka": T("Wkładka okienka"), "koszyk": T("Podstawa"), "obejma": T("Obejma"), "sanki": T("Sanki"), "dystans": T("Wkładka do szyn"), "tulejki": T("Tulejki"), "glosnik": T("Pierścień głośnika"), "uszczelka_glosnika": T("Uszczelka głośnika TPU"), "opona": T("Opona gałki TPU"), "korbka": T("Korbka gałki"), "wskaznik": T("Wskaźnik gałki")}
+            "wkladka": T("Wkładka okienka"), "koszyk": T("Podstawa"), "obejma": T("Obejma"), "sanki": T("Sanki"), "dystans": T("Wkładka do szyn"), "tulejki": T("Tulejki"), "glosnik": T("Pierścień głośnika"), "uszczelka_glosnika": T("Uszczelka głośnika TPU"), "opona": T("Opona gałki TPU"), "korbka": T("Korbka gałki"), "wskaznik": T("Wskaźnik gałki"),
+            "kolnierz_galki": T("Obejma pod gałką"), "ramka_glosnika": T("Oprawa kratki"), "swiecace_luki": T("Świecące łuki"), "swiecacy_znak": T("Świecący znak gałki")}
 SZUFLADOWE = {"szuflada": T("Szuflada {0}"), "uchwyt": T("Gałka szuflady {0}")}
-ELASTYCZNE = ("uszczelka", "narozniki", "zatyczka", "klapka", "podkladka", "nozki", "opona")
+ELASTYCZNE = ("uszczelka", "narozniki", "zatyczka", "klapka", "podkladka", "nozki", "opona", "owijka")
 DOPUSZCZALNE_PRZENIKANIE = 0.02   # mm³: szum numeryczny brył stykających się licem
 
 
@@ -30,19 +35,26 @@ class Zespol:
     kontrola: list = field(default_factory=list)    # (opis, objętość, czy dobrze)
 
 
+def rodzaj_czesci(prefiks):
+    """Najdłuższy znany początek klucza: „uszczelka_zlacza_usb” to uszczelka złącza, a „kolnierz_galki” to jedno słowo z podkreśleniem."""
+    return max((k for k in PREFIKSY if prefiks == k or prefiks.startswith(k + "_")), key=len, default=prefiks.partition("_")[0])
+
+
 def nazwa_czesci(klucz, projekt=None):
     if klucz == "korpus" and projekt:
         return {"rurowa": T("Rura"), "radiowa": T("Profil")}.get(projekt["parametry"]["ksztalt"], NAZWY[klucz])
     if klucz in NAZWY:
         return NAZWY[klucz]
     prefiks, _, ident = klucz.rpartition("_")
+    if prefiks == "raczka" and projekt and projekt["parametry"]["radio_raczki"] == "oslony":
+        return T("Osłona panelu {0}").format(ident)
     if prefiks in NUMEROWANE:
         return NUMEROWANE[prefiks].format(ident)
     if prefiks in SZUFLADOWE:
         wlasna = pietra.nazwa(projekt, ident) if projekt else ""
         return SZUFLADOWE[prefiks].format(ident) + (f" {wlasna}" if wlasna else "")
-    # Najdłuższy znany początek klucza, a za nim oznaczenie złącza: „uszczelka_zlacza_usb_com” to uszczelka złącza USB COM.
-    rodzaj = max((k for k in PREFIKSY if prefiks == k or prefiks.startswith(k + "_")), key=len, default=prefiks.partition("_")[0])
+    # Za rodzajem stoi oznaczenie złącza: „uszczelka_zlacza_usb_com” to uszczelka złącza USB COM.
+    rodzaj = rodzaj_czesci(prefiks)
     nazwa = f"{PREFIKSY.get(rodzaj, rodzaj)} {prefiks[len(rodzaj):].replace('_', ' ').strip().upper()}".strip()
     if projekt is None:
         return f"{nazwa} {ident}"
@@ -53,7 +65,7 @@ def nazwa_czesci(klucz, projekt=None):
 
 
 def material(klucz):
-    return "TPU" if klucz.startswith(ELASTYCZNE) else "przezroczysty" if klucz.startswith(("szybka", "swiatlowod", "wkladka")) else "sztywny"
+    return "TPU" if klucz.startswith(ELASTYCZNE) else "przezroczysty" if klucz.startswith(("szybka", "swiatlowod", "wkladka", "swiecac")) else "sztywny"
 
 
 def kroki(projekt, zespol):
@@ -134,6 +146,7 @@ def _kroki_radia(plan, zespol):
     _koszyki(plan, czesci)
     yield 0.82, T("kontrola zderzeń brył")
     zespol.kontrola = kontrola(plan, czesci)
+    yield from _faktury(plan, zespol, uwagi)
     yield 0.98, "raport"
     plan.uwagi += uwagi + _przenikania(zespol)
     zespol.raport = walidacja.sprawdz(plan)
@@ -157,6 +170,7 @@ def _przenikania(zespol):
 
 def _faktury(plan, zespol, uwagi):
     """Relief na siatkach części; bryły BREP pozostają gładkie i parametryczne."""
+    yield from _opony_ze_wzorem(plan, zespol, uwagi)
     if not plan.projekt.get("faktury"):
         return
     try:
@@ -164,8 +178,9 @@ def _faktury(plan, zespol, uwagi):
     except ImportError:
         uwagi.append(("ostrzezenie", "", T("faktury wymagają biblioteki numpy, której nie ma w tym FreeCAD; powierzchnie zostały gładkie")))
         return
-    for i, klucz in enumerate(("korpus", "pokrywa")):
-        generator = relief_siatka.kroki_czesci(klucz, zespol.czesci[klucz], plan, uwagi, konstrukcja.prostokat_napisu(plan))
+    napis = None if plan.szafka else konstrukcja.prostokat_napisu(plan)
+    for i, klucz in enumerate(k for k in ("korpus", "pokrywa") if k in zespol.czesci):
+        generator = relief_siatka.kroki_czesci(klucz, zespol.czesci[klucz], plan, uwagi, napis)
         siatka = None
         while True:
             try:
@@ -175,6 +190,18 @@ def _faktury(plan, zespol, uwagi):
                 break
         if siatka is not None:
             zespol.faktury[klucz] = siatka
+
+
+def _opony_ze_wzorem(plan, zespol, uwagi):
+    """Skóra albo plaster miodu na gumie gałki powstaje od razu jako siatka."""
+    if not any(k.rodzaj == "opona_galki" for k in plan.ksztalty):
+        return
+    yield 0.85, T("opony gałek")
+    try:
+        from . import galka
+        zespol.faktury.update(galka.siatki(plan.ksztalty))
+    except ImportError:
+        uwagi.append(("ostrzezenie", "", T("wzór na oponie gałki wymaga biblioteki numpy, której nie ma w tym FreeCAD; opona została gładka")))
 
 
 def _dodatkowe(plan, czesci, wybrane=lambda nazwa: True):
@@ -234,7 +261,7 @@ def kontrola(plan, czesci):
     for u in plan.umieszczone.values():
         model = [_Bryla(s) for s in elementy.model(u)[0]]
         for klucz, s in sztywne.items():
-            if klucz in (f"galka_{u.id}", f"swiatlowod_{u.id}", f"wskaznik_{u.id}"):
+            if klucz in (f"galka_{u.id}", f"swiatlowod_{u.id}", f"wskaznik_{u.id}", f"swiecacy_znak_{u.id}"):
                 continue      # gałka jest wciśnięta na oś, a światłowód sam jest tym elementem
             wynik.append(_para(nazwa_czesci(klucz, plan.projekt) + T(" i ") + u.e['nazwa'], s, model))
     return wynik
@@ -248,32 +275,59 @@ def _skrecone(plan, a, b):
     return bool({a, b} & nakrecane)
 
 
+NAJWIECEJ_DOKLADNYCH = 60      # przy tylu bliskich ścianach bryły i tak się przeplatają
+
+
 class _Bryla:
     """Kształt z zapamiętanymi granicami ścian: moletka ma ich tysiące, a pyta się o nie przy każdej parze."""
 
     def __init__(self, ksztalt):
-        self.ksztalt, self.granice = ksztalt, ksztalt.BoundBox
-        self.sciany = [(s.BoundBox, s.Surface if s.Surface.TypeId == "Part::GeomPlane" else None) for s in ksztalt.Faces]
+        self.ksztalt, self.granice, self.sciany = ksztalt, ksztalt.BoundBox, ksztalt.Faces
+        zakresy = [(b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax) for b in (s.BoundBox for s in self.sciany)]
+        self.od, self.do = np.array(zakresy).reshape(-1, 6)[:, :3], np.array(zakresy).reshape(-1, 6)[:, 3:]
+        self._pudlo = None
+
+    @property
+    def pudlo(self):
+        """Granice jako bryła, minimalnie powiększone, żeby styk też się liczył."""
+        if self._pudlo is None:
+            b = self.granice
+            self._pudlo = Part.makeBox(b.XLength + 0.02, b.YLength + 0.02, b.ZLength + 0.02, App.Vector(b.XMin - 0.01, b.YMin - 0.01, b.ZMin - 0.01))
+        return self._pudlo
 
     def siega(self, inna):
         """Fałsz tylko wtedy, gdy na pewno nie ma tu styku: żadna ściana nie wchodzi w granice drugiej bryły, a one leżą na zewnątrz."""
-        for granice, plaszczyzna in self.sciany:
-            # Skośny pałąk ma ścianę w kształcie U, której granice obejmują cały panel; rozstrzyga dopiero jej płaszczyzna.
-            if granice.intersect(inna.granice) and (not plaszczyzna or inna.granice.isCutPlane(plaszczyzna.Position, plaszczyzna.Axis)):
-                return True
-        return self._otacza(inna.granice.Center)
+        b = inna.granice
+        w_zasiegu = np.all((self.od <= (b.XMax, b.YMax, b.ZMax)) & (self.do >= (b.XMin, b.YMin, b.ZMin)), axis=1)
+        # Skośny pałąk ma ścianę w kształcie U, której granice obejmują cały panel; odrzuca ją dopiero jej płaszczyzna.
+        bliskie = [s for s in (self.sciany[i] for i in np.flatnonzero(w_zasiegu)) if not _plaska(s) or b.isCutPlane(s.Surface.Position, s.Surface.Axis)]
+        # Czoło profilu to ramka: jej płaszczyzna przecina wszystko na panelu, choć sama ściana biegnie tylko po brzegu. Dokładna odległość jest tańsza niż część wspólna brył.
+        if len(bliskie) > NAJWIECEJ_DOKLADNYCH or any(s.distToShape(inna.pudlo)[0] < 1e-3 for s in bliskie):
+            return True
+        return self._otacza(b.Center + App.Vector(*OBOK_SRODKA))
 
     def _otacza(self, punkt):
-        """Punkt we wnętrzu ma ściany po obu stronach na każdej osi; dopiero wtedy warto pytać jądro, które przy moletce liczy sekundę."""
-        for os in range(3):
-            na_osi = [z for z in (_zakresy(granice) for granice, _ in self.sciany) if all(z[i][0] <= punkt[i] <= z[i][1] for i in range(3) if i != os)]
-            if not (any(z[os][0] <= punkt[os] for z in na_osi) and any(z[os][1] >= punkt[os] for z in na_osi)):
-                return False
-        return self.ksztalt.isInside(punkt, 1e-6, True)
+        """Półprosta z punktu we wnętrzu przebija ściany nieparzystą liczbę razy. Pytamy o to tylko ściany na jej drodze; jądro przy moletce liczyłoby sekundę."""
+        p = np.array(punkt)
+        w_cieniu = (self.od <= p) & (self.do >= p)
+        drogi = [np.all(np.delete(w_cieniu, os, axis=1), axis=1) for os in range(3)]
+        if not all((d & (self.od[:, os] <= p[os])).any() and (d & (self.do[:, os] >= p[os])).any() for os, d in enumerate(drogi)):
+            return False
+        os = min(range(3), key=lambda i: drogi[i].sum())
+        na_drodze = [self.sciany[i] for i in np.flatnonzero(drogi[os] & (self.do[:, os] >= p[os]))]
+        if not all(_plaska(s) for s in na_drodze):
+            return self.ksztalt.isInside(punkt, 1e-6, True)
+        koniec = App.Vector(punkt)
+        koniec[os] = self.do[:, os].max() + 1.0
+        promien = Part.makeLine(punkt, koniec)
+        return sum(s.distToShape(promien)[0] < 1e-7 for s in na_drodze) % 2 == 1
 
 
-def _zakresy(granice):
-    return (granice.XMin, granice.XMax), (granice.YMin, granice.YMax), (granice.ZMin, granice.ZMax)
+OBOK_SRODKA = 0.0137, 0.0071, 0.0193      # środek bryły lubi leżeć na osi symetrii, a tam półprosta trafiałaby w krawędzie ścian
+
+
+def _plaska(s):
+    return s.Surface.TypeId == "Part::GeomPlane"
 
 
 def _para(opis, a, b):
