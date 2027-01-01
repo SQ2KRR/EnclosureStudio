@@ -8,7 +8,7 @@ z biblioteki, gdzie są jawnie oznaczone jako założenia do zmierzenia.
 import math
 
 from . import galka, kratka, obejma
-from .ksztalty import DODAJ, OTWOR, pryzmat, pudlo, walec
+from .ksztalty import CZESC_OSI, DODAJ, OS, OTWOR, pryzmat, pudlo, walec
 from enclosure_studio.jezyk import T
 
 MIN_PANEL = 1.2          # cieńszego materiału pod nakrętką nie zostawiamy
@@ -35,8 +35,10 @@ def otwory(p, z, wew, zew, czesc, uklad, profil):
         ksztalty.append(_blokada_obrotu(z, q, grubosc - (0.0 if q.get("od_srodka") else wneka), wew, czesc, uklad, uwagi))
     if q.get("kolnierz_sr"):
         ksztalty += _tulejka(z, q, wew, czesc, uklad)
+    lico = zew - (0.0 if q.get("od_srodka") else wneka)
+    if q.get("os_koniec") and "galka_sr" in q:
+        ksztalty.append(walec(CZESC_OSI, OS, 0, 0, q["os_sr"] / 2, lico + NAD_WNEKA, max(q["os_koniec"], lico + 2 * NAD_WNEKA), uklad, T("oś gałki"), z.element))
     if q.get("galka_sr"):
-        lico = zew - (0.0 if q.get("od_srodka") else wneka)
         ksztalty += _nowa_galka(z, q, lico, wew, zew, czesc, uklad, uwagi) if z.ustawienia.get("galka") else _galka(z, q, lico, uklad, uwagi)
     if q.get("swiatlowod_dl"):
         ksztalty += _swiatlowod(z, q, wew, zew, uklad)
@@ -153,13 +155,6 @@ def os_elementu(z, q, lico):
     """Oś i przeszkody pod gałką, od wewnętrznego lica ścianki."""
     komora = max(lico + q.get("nakretka_gr", 0.0), q.get("kolnierz_lozyska", 0.0)) + 0.5
     return galka.Os(q["os_sr"], q["os_plaska"], q["os_koniec"], bool(q.get("os_rowki")), q.get("nakretka_sr", 0.0), komora)
-
-
-def osadzenie_galki(z, grubosc):
-    """(spód gałki, oś) elementu w ściance o danej grubości; tego potrzebuje podgląd w oknie generatora."""
-    q = z.panel
-    lico = grubosc - (0.0 if q.get("od_srodka") else _glebokosc_wneki(z, q, grubosc, []))
-    return lico + NAD_WNEKA, os_elementu(z, q, lico)
 
 
 def _nowa_galka(z, q, lico, wew, zew, czesc, uklad, uwagi):

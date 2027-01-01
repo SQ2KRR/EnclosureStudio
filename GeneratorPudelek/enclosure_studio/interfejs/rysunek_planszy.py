@@ -16,6 +16,7 @@ from ..rdzen.ksztalty import DODAJ, GALKI, NA_ZEWNATRZ, OTWOR, odsun_wielokat
 from ..rdzen.przestrzen import iloczyn, otoczka
 from .kontrolki import ladna_podzialka, pl
 from .qt import Qt, QtCore, QtGui, QtWidgets
+from .rysunek_galek import RysunekGalek
 from .rysunek_radia import RysunekRadia
 from .rysunek_rury import WNETRZE, RysunekRury
 from .rysunek_szafki import RysunekSzafki
@@ -26,7 +27,7 @@ P, PF = QtCore.QPointF, QtGui.QPolygonF
 LINIAL = 24
 WARSTWY = {
     "przewody": (T("Przewody"), True), "serwis": (T("Wtyczki"), True), "strefy": (T("Strefy anten"), True),
-    "uszczelki": (T("Uszczelki złączy"), True), "mocowania": (T("Mocowania"), True), "wymiary": (T("Wymiary"), True), "pokrywa": (T("Pokrywa"), False),
+    "uszczelki": (T("Uszczelki złączy"), True), "mocowania": (T("Mocowania"), True), "wymiary": (T("Wymiary"), True), "galki": (T("Gałki"), True), "pokrywa": (T("Pokrywa"), False),
 }
 # W widoku z góry widać w nich dno, wkładkę albo pręt, a nie elektronikę; światła diod rysują się osobno.
 NIEPRZELOTOWE = (T("gniazdo szybki"), T("rowek uszczelki szybki"), T("otwór wkręta ramki"), T("komora światła"), T("gniazdo wkładki"), "okienko", T("otwór światłowodu"), T("gniazdo głowy"), T("zwężenie"), "znak")
@@ -34,7 +35,7 @@ OTWORY_SZUFLADY = (T("przepust na przewody"), T("wycięcie na palec"), T("otwór
 SWIATLO, GUMA = "#FFD24A", "#E08A3C"
 
 
-class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget):
+class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, RysunekGalek, QtWidgets.QWidget):
     """Wyświetla stan sesji; gesty i klawiaturę dodaje klasa Plansza."""
 
     def __init__(self, sesja, styl):
@@ -47,7 +48,7 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget
         self.gest, self.prowadnice, self.duch, self.mysz = None, [], None, None
         self.dopasuj_po_pokazaniu = True
         self.lico, self.przekroj = False, None      # podgląd faktur i przekrój brył
-        self._obrazy, self._podglad_faktur = {}, None
+        self._obrazy, self._podglad_faktur, self._widziane = {}, None, []
         self.setMinimumSize(320, 260)
 
     # ================================================================ układ ekranu
@@ -66,16 +67,37 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget
     def rzutuj(self, p):
         return self.na_ekran(*self.rzut.punkt(p))
 
-    def dopasuj(self):
+    def _naroza_obudowy(self):
         plan = self.sesja.plan_planszy
         x0, y0, x1, y1 = plan.obrys_z_uszami if plan else (-50, -40, 50, 40)
         z0, z1 = plan.zakres_z if plan else (0, 30)
-        naroza = [self.rzut.punkt((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+        return [] if self.bez_obudowy else [self.rzut.punkt((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+
+    def pilnuj_widoku(self):
+        """Obudowa, która urosła poza ekran, sama się na nim mieści; kto przybliżył szczegół, ten zostaje przy nim."""
+        naroza = self._naroza_obudowy()
+        if self.gest or naroza == self._widziane:
+            return
+        pole = QtCore.QRectF(self.rect()).adjusted(LINIAL, LINIAL, 0, -LINIAL)      # u góry leży linijka, a na dole wymiar
+        bylo_cale = all(pole.contains(self.na_ekran(*n)) for n in self._widziane)
+        self._widziane = naroza
+        if bylo_cale and not all(pole.contains(self.na_ekran(*n)) for n in naroza):
+            self.dopasuj()
+
+    def dopasuj(self):
+        self._widziane = self._naroza_obudowy()
+        naroza = list(self._widziane)
+        naroza += [self.rzut.punkt(n) for ksztalty in self.galki_luzem().values() for k in ksztalty if k.dzialanie == DODAJ for n in k.bryla().naroza()]
         us, vs = [n[0] for n in naroza], [n[1] for n in naroza]
         self.srodek = [(min(us) + max(us)) / 2, (min(vs) + max(vs)) / 2]
         szer, wys = max(max(us) - min(us), 20) + 44, max(max(vs) - min(vs), 20) + 34
         self.skala = max(0.5, min((self.width() - LINIAL) / szer, (self.height() - LINIAL) / wys, 30))
         self.update()
+
+    @property
+    def bez_obudowy(self):
+        """Projekt samej gałki: pudełko pojawi się dopiero z pierwszym podzespołem."""
+        return bool(self.sesja.projekt.get("bez_obudowy") and self.sesja.projekt["galki"])
 
     def dopasuj_do(self, bryly):
         """Przybliża wskazane bryły, zostawiając wokół nich połowę ich rozmiaru."""
@@ -115,11 +137,16 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget
             self._rysuj_izometrie(p, plan)
             return
         self._rysuj_siatke(p)
+        if self.bez_obudowy:
+            self._rysuj_galki_luzem(p)
+            self._rysuj_linialy(p)
+            return
         if self.przekroj and self.przekroj.zespol:
             self._rysuj_przekroj(p)
             return
         if plan.szafka:
             (self._rysuj_radio if plan.szafka.radio else self._rysuj_szafke)(p, plan)
+            self._rysuj_galki_luzem(p)
             self._rysuj_linialy(p)
             return
         self._rysuj_obudowe(p, plan)
@@ -129,10 +156,12 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget
             self._rysuj_rure_z_zewnatrz(p, plan)
         elif self.lico:
             self._rysuj_lico(p, plan)
+        self._rysuj_galki(p, plan)
         self._rysuj_dodatki(p, plan)
+        self._rysuj_galki_luzem(p)
         self._rysuj_linialy(p)
         if not plan.umieszczone:
-            self._tekst_srodkowy(p, T("Ta ścianka jest pusta. Przeciągnij na nią gniazdo, pokrętło albo ekran z biblioteki.") if self.sesja.pietro in pietra.PANELE and self.sesja.radiowa else T("Ta szuflada jest pusta. Przeciągnij do niej podzespół z biblioteki.") if self.sesja.pietrowa else T("Przeciągnij podzespół z biblioteki albo kliknij go dwukrotnie."))
+            self._tekst_w_obudowie(p, plan, T("Ta ścianka jest pusta. Przeciągnij na nią gniazdo, pokrętło albo ekran z biblioteki.") if self.sesja.pietro in pietra.PANELE and self.sesja.radiowa else T("Ta szuflada jest pusta. Przeciągnij do niej podzespół z biblioteki.") if self.sesja.pietrowa else T("Przeciągnij podzespół z biblioteki albo kliknij go dwukrotnie."))
 
     def _rysuj_przekroj(self, p):
         if not self.przekroj.gotowy(self.rzut):
@@ -213,6 +242,20 @@ class RysunekPlanszy(RysunekRury, RysunekSzafki, RysunekRadia, QtWidgets.QWidget
         p.setPen(self.styl["tekst_drugi"])
         p.setFont(self.styl.pismo(11))
         p.drawText(self.rect().adjusted(40, 40, -40, -40), int(Qt.AlignCenter | Qt.TextWordWrap), tekst)
+
+    def _tekst_w_obudowie(self, p, plan, tekst):
+        """Zaproszenie mieści się w pustym wnętrzu, a gdy jest na nie za ciasne, staje pod obudową."""
+        x0, y0, x1, y1 = plan.obrys_z_uszami
+        z0, z1 = plan.zakres_z
+        ramka = self._wielokat([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]).boundingRect()
+        grubosc = (plan.p["sciana"] + 2.0) * self.skala + 6
+        pole = ramka.adjusted(grubosc, grubosc, -grubosc, -grubosc)
+        p.setFont(self.styl.pismo(11))
+        potrzeba = p.boundingRect(pole, int(Qt.AlignCenter | Qt.TextWordWrap), tekst)
+        if pole.width() < 120 or not pole.adjusted(-1, -1, 1, 1).contains(potrzeba):
+            pole = QtCore.QRectF(LINIAL + 20, ramka.bottom() + 44, self.width() - LINIAL - 40, 60)
+        p.setPen(self.styl["tekst_drugi"])
+        p.drawText(pole, int(Qt.AlignCenter | Qt.TextWordWrap), tekst)
 
     def _rysuj_siatke(self, p):
         krok = ladna_podzialka(max(self.width(), 1) / self.skala, max(self.width(), 1) / 14)

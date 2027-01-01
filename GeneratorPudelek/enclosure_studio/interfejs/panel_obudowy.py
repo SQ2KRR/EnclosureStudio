@@ -13,6 +13,7 @@ from .okno_poprawek import OknoPoprawek
 from .panel_elementu import wiersz
 from .panel_radia import SekcjeRadia, UstawieniaRadia
 from .panel_rury import UstawieniaRury, sekcje_rury, wybor_ksztaltu
+from .panel_wielkosci import UstawieniaWielkosci
 from .panel_szafki import SekcjeSzafki, UstawieniaSzafki
 from .qt import QtWidgets
 from enclosure_studio.jezyk import T, znak
@@ -106,6 +107,8 @@ class PanelObudowy(StronaParametrow):
         t, self.otwory, self.pudelkowe = self.tresc, {}, []
         self.rura, self.szafka, self.radio = UstawieniaRury(self, True), UstawieniaSzafki(self, True), UstawieniaRadia(self, True)
         t.addWidget(Sekcja(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka, self.radio))
+        self.wielkosc = UstawieniaWielkosci(self)
+        t.addWidget(Sekcja(T("Wielkość obudowy")).dodaj(self.wielkosc))
         self.rurowe, self.szafkowe, self.radiowe = sekcje_rury(self), SekcjeSzafki(self), SekcjeRadia(self)
         for s in self.rurowe + self.szafkowe.sekcje + self.radiowe.sekcje:
             t.addWidget(s)
@@ -160,8 +163,8 @@ class PanelObudowy(StronaParametrow):
         t.addWidget(Sekcja(T("Gniazdo anteny"), False).dodaj(self.pole("luz_anteny"), etykieta(T("Gniazdo G 1/2 dodasz z biblioteki albo zamienisz na nie dławik: zakładka Element, „Przeznaczenie”."), "trzeci", True)))
         self.sekcja_uszu = Sekcja(T("Uszy do przykręcenia"), False)
         t.addWidget(self.sekcja_uszu.dodaj(self.wybor("uszy", USZY), self.wybor("szafka_mocowanie", szafka_korpus.MOCOWANIA, 2), self.pole("ucho_otwor")))
-        self.wymiary_narzucone = Sekcja(T("Wymiary narzucone"), False)
-        self._pudelkowa(self.wymiary_narzucone.dodaj(*(self.pole(n, suwak=False) for n in ("min_dx", "min_dy", "min_dz", "max_dx", "max_dy", "max_dz"))))
+        self.wymiary_narzucone = Sekcja(T("Największe dozwolone wymiary"), False)
+        self._pudelkowa(self.wymiary_narzucone.dodaj(*(self.pole(n, suwak=False) for n in ("max_dx", "max_dy", "max_dz"))))
         t.addWidget(self._drukarka())
         t.addStretch(1)
         self.odswiez()
@@ -257,6 +260,7 @@ class PanelObudowy(StronaParametrow):
         for s in (self.sekcja_wentylacji, self.sekcja_radiatora):
             s.setVisible(not rurowa)
         self.sekcja_napisu.setVisible(not szufladowa)
+        self.wielkosc.odswiez()
         self.rura.odswiez()
         self.szafka.odswiez()
         self.szafkowe.odswiez()

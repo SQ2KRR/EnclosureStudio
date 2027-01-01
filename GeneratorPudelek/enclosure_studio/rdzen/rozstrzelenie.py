@@ -24,12 +24,12 @@ W_ROWKU = 5.0
 def przesuniecia(plan, granice):
     """{klucz: (dx, dy, dz)} pełnego rozłożenia; `granice` to {klucz części albo elementu: (dół, góra)}."""
     wynik = {k: (0.0, 0.0, 0.0) for k in granice}
-    grupy = {}
+    grupy, luzem = {}, {f"galka_{i}" for i in plan.luzem}
     for kierunek, klucze in _razem(plan, granice):
         grupy.setdefault(kierunek, []).append(klucze)
     for kierunek, zestawy in grupy.items():
         od_srodka = plan.p["ksztalt"] == "radiowa" and kierunek not in (PRZOD, TYL)
-        for klucze, o_ile in _ustaw(kierunek, zestawy, granice, od_srodka):
+        for klucze, o_ile in _ustaw(kierunek, zestawy, granice, od_srodka, luzem):
             for k in klucze:
                 wynik[k] = tuple(o_ile * v for v in kierunek)
     return wynik
@@ -52,6 +52,9 @@ def _razem(plan, granice):
 def _miejsce(plan, klucz, granice):
     """(kierunek, nazwa zestawu); kierunek None zostawia część na miejscu, a zestaw None każe jej ruszać samej."""
     ident = klucz.rpartition("_")[2]
+    if ident in plan.luzem:
+        # Gałka luzem już stoi osobno; rusza tylko to, co się na nią zakłada.
+        return (_os_galki(plan, ident), None) if klucz.startswith(NA_KONCU) else (None, None)
     if ident in plan.umieszczone:
         return _miejsce_elementu(plan, ident)
     if klucz == "korpus":
@@ -70,6 +73,10 @@ def _miejsce(plan, klucz, granice):
     if ksztalt == "rurowa":
         return (LEWO if "lew" in klucz else PRAWO if "praw" in klucz or klucz.startswith("szuflada") else None), None
     return GORA if klucz in ("pokrywa", "uszczelka") else DOL if klucz == "narozniki" else None, None
+
+
+def _os_galki(plan, ident):
+    return tuple(round(v) for v in plan.luzem[ident][0].uklad.wektor((0, 0, 1)))
 
 
 def _miejsce_elementu(plan, ident):
@@ -97,7 +104,7 @@ def _w_bok(plan, klucz, granice):
     return LEWO if (od[0] + do[0]) / 2 < srodek else PRAWO
 
 
-def _ustaw(kierunek, zestawy, granice, od_srodka):
+def _ustaw(kierunek, zestawy, granice, od_srodka, nieruchome=()):
     """Od części najgłębiej schowanej: każda staje za tymi, które już stoją na jej drodze, a korpus jest pierwszą z nich.
 
     Głośnik w ściance profilu przykręca się od wewnątrz (`od_srodka`), więc tam kolejność liczy się od ścianki.
@@ -111,7 +118,7 @@ def _ustaw(kierunek, zestawy, granice, od_srodka):
             return 0, -poczatek, False
         return 1, poczatek - W_ROWKU * q[0][0].startswith(PRZED_PANELEM), q[0][0].startswith(NA_KONCU)
     pudla.sort(key=kolejnosc)
-    stoja, wynik = [(granice["korpus"], _zakres(kierunek, granice["korpus"])[1])] if "korpus" in granice else [], []
+    stoja, wynik = [(granice[k], _zakres(kierunek, granice[k])[1]) for k in granice if k == "korpus" or k in nieruchome], []
     for klucze, pudlo in pudla:
         od, do = _zakres(kierunek, pudlo)
         o_ile = max([2 * ODSTEP] + [koniec + ODSTEP - od for inne, koniec in stoja if _zachodza(kierunek, inne, pudlo)])

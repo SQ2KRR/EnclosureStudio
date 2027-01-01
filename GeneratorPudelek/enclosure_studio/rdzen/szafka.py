@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 
 from . import pietra, przewody, szafka_korpus, szuflada, wyprowadzenia
 from .konstrukcja import Plan, ustal_wnetrze, zbuduj as zbuduj_pudelko
-from .ksztalty import OTWOR
+from .ksztalty import DODAJ, OTWOR, PODCIECIE
 from .przestrzen import zderzenie
 from .umieszczenie import W_POKRYWIE, kopia_przesunieta
 from .wnetrze import BOCZNE, Wnetrze
@@ -153,7 +153,7 @@ class PlanSzafki(Plan):
     @property
     def _zakresy(self):
         """Granice szafki z czołami, uchwytami, uszami i żebrami, we współrzędnych złożenia."""
-        bryly = [k.bryla() for k in self.ksztalty if k.dzialanie != OTWOR]
+        bryly = [k.bryla() for k in self.ksztalty if k.dzialanie in (DODAJ, PODCIECIE) and k.wlasciciel not in self.luzem]
         return tuple(min(b.dol[i] for b in bryly) for i in range(3)), tuple(max(b.gora[i] for b in bryly) for i in range(3))
 
     @property

@@ -1,8 +1,10 @@
-# Generator Pudełek 8.0
+# Generator Pudełek 8.1
 
-**Nowość 8.0:** panel w układzie wspólnym dla wszystkich dodatków SQ2KRR i dokumentacja obudowy. Przełącznik **Prosty | Zaawansowany**, ponumerowane kroki, rysunki przy wyborze kształtu i profilu oraz pasek **Co robi to ustawienie?**. Przycisk **Dokumentacja…** pod **Przelicz bryły** składa opis obudowy: rysunek złożeniowy z numerami części, widok rozstrzelony, przekrój, wykaz części, kolejność montażu i zakupy, do PDF albo HTML. Rysunek na arkuszu z 7.0 zostaje pod przyciskiem **Rysunek…**.
+**Nowość 8.1:** gałka z generatora jest zawsze osobną częścią, a na oś enkodera albo potencjometru przeciągasz ją myszą na planszy lub na modelu. Obudowa sama rośnie i maleje razem z zawartością, a wymiar wpisany w milimetrach jest trzymany. Opis: [gałki](dokumentacja/RADIOSTACJA.md#generator-gałek), [wielkość](dokumentacja/RADIOSTACJA.md#wielkość-w-milimetrach).
 
-**Nowość 7.0:** 18 gotowych radiostacji z listy, gałki z gumą i bieżnikiem, widok wnętrza i rysunek złożeniowy do PDF. Opis jest w [instrukcji radiostacji](dokumentacja/RADIOSTACJA.md).
+**Od 8.0:** panel w układzie wspólnym dla wszystkich dodatków SQ2KRR i dokumentacja obudowy. Przełącznik **Prosty | Zaawansowany**, ponumerowane kroki, rysunki przy wyborze kształtu i profilu oraz pasek **Co robi to ustawienie?**. Przycisk **Dokumentacja…** pod **Przelicz bryły** składa opis obudowy: rysunek złożeniowy z numerami części, widok rozstrzelony, przekrój, wykaz części, kolejność montażu i zakupy, do PDF albo HTML. Rysunek na arkuszu z 7.0 zostaje pod przyciskiem **Rysunek…**.
+
+**Od 7.0:** 18 gotowych radiostacji z listy, gałki z gumą i bieżnikiem, widok wnętrza i rysunek złożeniowy do PDF. Opis jest w [instrukcji radiostacji](dokumentacja/RADIOSTACJA.md).
 
 **Od 6.0:** radiostacja do własnego TRX-a, pałąk i rączki do noszenia oraz generator gałek.
 
@@ -20,7 +22,7 @@ Dodatek do FreeCAD 1.1 i nowszych, który projektuje obudowy elektroniki do druk
 2. Wybierz środowisko **Generator Pudełek**. Edytor z pustą planszą otworzy się sam.
 3. Wybierz **Menu → Obudowa krok po kroku…** albo przeciągnij podzespoły z biblioteki na planszę. Własną płytkę dodasz ze zdjęcia przyciskiem **Nowy ze zdjęcia…**.
 4. W trybie **Prosty** wybierz profil, na przykład **Terenowa**: grube ścianki, żebra i uszczelka. Potem przejdź przez złącza, napis i fakturę.
-5. Przycisk **Zaproponuj układ…** rozmieści podzespoły sam.
+5. Przycisk **Zaproponuj układ…** rozmieści podzespoły sam. Potrzebujesz konkretnej wielkości? Wpisz milimetry w kroku **Wielkość obudowy**.
 6. Zmierz wymiary oznaczone jako szacunek i potwierdź je w trybie **Zaawansowany**, w zakładce **Element**.
 7. Naciśnij **Przelicz bryły**, wydrukuj próbniki, a potem całą obudowę. Przyciski **Wnętrze** i **Rozłożona** pokażą, jak się składa, a **Rysunek…** zapisze to w PDF.
 

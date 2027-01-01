@@ -151,7 +151,7 @@ def zastosuj(projekt, klucz, biblioteka, wyposazenie=True, scianki=JAK_W_ZESTAWI
     pr.zastosuj_profil(projekt, g.profil)
     p.update({k: v for k, v in pr.PARAMETRY.items() if k.startswith(("radio_", "radiator"))})
     p.update({**g.parametry, **dict(zip(("radio_szer", "radio_wys", "radio_gl"), g.wielkosc))})
-    projekt["faktury"] = {}
+    projekt["faktury"], projekt["trzymane"] = {}, {}
     if wyposazenie:
         _wyposaz(projekt, g, biblioteka)
     if pietra.radiowa(projekt):

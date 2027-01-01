@@ -162,7 +162,7 @@ def podprojekt(projekt, nr, **narzucone):
         swoje = [_bez_otworow(projekt, e) for e in swoje]
     identy = {e["id"] for e in swoje}
     przewody = [q for q in projekt["przewody"] if q["od"][0] in identy and q["do"][0] in identy]
-    return {**projekt, "parametry": p, "elementy": swoje, "przewody": przewody, "faktury": {}}
+    return {**projekt, "parametry": p, "elementy": swoje, "przewody": przewody, "faktury": {}, "galki": []}      # gałka luzem stoi obok całej obudowy, a nie w jednej szufladzie
 
 
 def _na_panelu(projekt, e):

@@ -315,8 +315,8 @@ def _sprawdzony(sciezka):
 def raport_tekstowy(projekt, gotowy, koncowy=False):
     plan, r = gotowy.plan, gotowy.raport
     dx, dy, dz = plan.gabaryty
-    wiersze = [f"{NAZWA} {WERSJA} — {projekt['nazwa']}", T("Eksport końcowy") if koncowy else T("EKSPORT PRÓBNY — nie jest wersją końcową"), "",
-               T("Gabaryty: {0:.1f} × {1:.1f} × {2:.1f} mm, objętość zewnętrzna {3:.0f} cm³").format(dx, dy, dz, plan.objetosc)]
+    gabaryty = [] if projekt.get("bez_obudowy") else [T("Gabaryty: {0:.1f} × {1:.1f} × {2:.1f} mm, objętość zewnętrzna {3:.0f} cm³").format(dx, dy, dz, plan.objetosc)]
+    wiersze = [f"{NAZWA} {WERSJA} — {projekt['nazwa']}", T("Eksport końcowy") if koncowy else T("EKSPORT PRÓBNY — nie jest wersją końcową"), "", *gabaryty]
     wiersze += _wiersze_czesci(projekt, gotowy) + _wiersze_faktur(gotowy) + _wiersze_wkretow(plan) + _wiersze_uszczelki(plan) + _wiersze_montazu(plan)
     znaki = {walidacja.BLAD: T("BŁĄD"), walidacja.OSTRZEZENIE: "UWAGA", walidacja.INFORMACJA: "INFO"}
     wiersze += ["", T("Kontrola:")] + [f"  [{znaki[u.poziom]}] {u.tresc}" for u in r.uwagi]

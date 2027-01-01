@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from itertools import combinations
 
 from . import biblioteka, dekielek, montaz, na_wprost, pietra, przewody, radiator, rura_boki, sterowanie, styk, uszczelka_zlacza, uzytecznosc, wyprowadzenia, zasilanie
-from .ksztalty import DODAJ, NA_ZEWNATRZ
+from .ksztalty import DODAJ, NA_ZEWNATRZ, OS
 from .przestrzen import NAZWY_SCIAN, iloczyn, obejmij, pudlo_swiata, suma, zderzenie
 from .wnetrze import BOCZNE, LISTWA_GR, LUZ_LISTWY, nad_soba, sciany_zderzenia
 from enclosure_studio.jezyk import T, znak
@@ -89,7 +89,7 @@ def sprawdz(plan):
     if plan.szafka:
         return _sprawdz_szafke(plan)
     uwagi = [Uwaga(poziom, ident, _z_nazwa(plan, ident, tresc)) for poziom, ident, tresc in plan.uwagi]
-    for kontrola in _KONTROLE_RURY if plan.rura else (_niepotwierdzone, _zakresy, _zderzenia_elementow, _przed_panelem, _przy_sciankach, _mocowania_z_elementami, _wkrety,
+    for kontrola in _KONTROLE_RURY if plan.rura else (_niepotwierdzone, _zakresy, _zderzenia_elementow, _galki_obok_siebie, _przed_panelem, _przy_sciankach, _mocowania_z_elementami, _wkrety,
                      _strefy_anten, _przewody, _montaz, _wkladanie, _kolejnosc, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _faktury, _radiator):
         uwagi += kontrola(plan)
     return Raport(uwagi)
@@ -166,6 +166,19 @@ def _zderzenia_elementow(plan):
             yield Uwaga(poziom, a.id, T("przewody: {0} ({1}) zachodzą na {2} ({3})").format(a.e['nazwa'], przewody_[0].nazwa, b.e['nazwa'], przewody_[1].nazwa), "przewody")
         elif _pierwsze_zderzenie(a.sztywne(), b.sztywne(), odstep):
             yield Uwaga(INFORMACJA, a.id, T("{0} i {1} są bliżej niż {2:g} mm").format(a.e['nazwa'], b.e['nazwa'], odstep))
+
+
+def _galki_obok_siebie(plan):
+    """Duża gałka zahacza o oś albo gałkę sąsiada, choć same korpusy za ścianką mają dość miejsca."""
+    osie = [(k, max([k.dane[2]] + [abs(g.granice_lokalne()[0][0]) for g in plan.ksztalty if g.wlasciciel == k.wlasciciel and g.dzialanie == DODAJ and g.czesc.startswith(("galka_", "opona_", "kolnierz_galki_"))])) for k in plan.ksztalty if k.dzialanie == OS]
+    for (a, ra), (b, rb) in combinations(osie, 2):
+        kierunek = a.uklad.wektor((0, 0, 1))
+        if iloczyn(kierunek, b.uklad.wektor((0, 0, 1))) < 0.99:
+            continue
+        brak = ra + rb - math.dist(a.uklad.przesuniecie, b.uklad.przesuniecie)
+        if brak > 0.05:
+            nazwy = [plan.umieszczone[k.wlasciciel].e["nazwa"] for k in (a, b)]
+            yield Uwaga(BLAD, a.wlasciciel, T("{0} i {1}: gałka jednego zahacza o drugi; rozsuń je o {2:.0f} mm albo weź mniejszą gałkę").format(*nazwy, math.ceil(brak + 1.0)), "zderzenie")
 
 
 def _przed_panelem(plan):
@@ -492,5 +505,5 @@ def _bez_faktur(plan):
         yield Uwaga(INFORMACJA, "", T("faktury działają na pudełku i na radiostacji, więc ta obudowa zostaje gładka; wybrane wzory wrócą po zmianie kształtu"), "faktura")
 
 
-_KONTROLE_RURY = (_niepotwierdzone, _zakresy, _zderzenia_elementow, _w_rurze, _mocowania_z_elementami, _wkrety, _strefy_anten, _przewody,
+_KONTROLE_RURY = (_niepotwierdzone, _zakresy, _zderzenia_elementow, _galki_obok_siebie, _w_rurze, _mocowania_z_elementami, _wkrety, _strefy_anten, _przewody,
                   _elementy_boku, _wtyczki, _uzytecznosc, _przez_dlawik, _zasilanie, _gabaryty, _bez_faktur)

@@ -1,11 +1,12 @@
 """Obsługa planszy: zaznaczanie, przeciąganie z przyciąganiem, klawiatura i upuszczanie z biblioteki."""
 
+import dataclasses
 import math
 
-from ..rdzen import przewody as prz
+from ..rdzen import galki, przewody as prz
 from ..rdzen import wyprowadzenia
 from ..rdzen.konstrukcja import prostokat_napisu
-from ..rdzen.przestrzen import suma
+from ..rdzen.przestrzen import Uklad, suma
 from .qt import Qt, QtCore, Signal
 from .rysunek_planszy import RysunekPlanszy
 from .widoki import izometria
@@ -14,6 +15,7 @@ from enclosure_studio.jezyk import T
 P = QtCore.QPointF
 MIME = "application/x-enclosure-podzespol"
 CZULOSC = 6.0      # piksele: przyciąganie i trafianie w punkty
+ZASIEG_OSI = 26.0  # piksele: z takiej odległości gałka wskakuje na oś
 
 
 def pozycja_myszy(z):
@@ -103,12 +105,63 @@ class Plansza(RysunekPlanszy):
             return
         if z.button() != Qt.LeftButton or not self.sesja.plan:
             return
+        if self._chwyc_galke(q):
+            return
         if self.sesja.plan_planszy.szafka:
             self._wejdz_na_pietro(q)
             return
         dodawanie = bool(z.modifiers() & (Qt.ControlModifier | Qt.ShiftModifier))
         self._zacznij_gest(q, dodawanie)
         self.update()
+
+    # ---- gałka luzem: jedzie pod kursorem, a blisko osi sama na nią wskakuje
+
+    def _chwyc_galke(self, q):
+        ident = self.galka_pod(q)
+        if ident is None:
+            return False
+        self.sesja.zaznacz([ident])
+        ksztalty = self.galki_luzem()[ident]
+        self.gest = {"rodzaj": "galka", "od": q, "galka": ident, "start": ksztalty, "ksztalty": ksztalty, "ruszony": False, "cel": None}
+        self.update()
+        return True
+
+    def _gest_galka(self, q, swobodnie):
+        d, gest = q - self.gest["od"], self.gest
+        if not gest["ruszony"] and math.hypot(d.x(), d.y()) < 3:
+            return
+        gest["ruszony"] = True
+        v = self.rzut.przesuniecie(d.x() / self.skala, -d.y() / self.skala)
+        g = 0.1 if swobodnie or not self.przyciaganie else self.siatka
+        v = tuple(round(a / g) * g for a in v)
+        uklad = gest["start"][0].uklad.przesuniety(v)
+        gest["cel"] = None if swobodnie else self._os_przy(gest["start"], uklad)
+        if gest["cel"]:
+            os_ = gest["cel"]
+            uklad = os_.uklad.zloz(Uklad(przesuniecie=(0.0, 0.0, min(os_.z0, os_.z1) - galki.SPOD)))
+            self.komunikat.emit(T("Puść, a gałka trafi na oś: {0}").format(self.sesja.element(os_.wlasciciel)["nazwa"]))
+        else:
+            self.komunikat.emit("")
+        gest["ksztalty"] = [dataclasses.replace(k, uklad=uklad) for k in gest["start"]]
+
+    def _os_przy(self, ksztalty, uklad):
+        """Oś, do której gałka jest dość blisko na ekranie; im większa gałka, tym łatwiej trafić."""
+        srodek = sum(min(k.z0, k.z1) + max(k.z0, k.z1) for k in ksztalty if k.rodzaj == "galka") / 2
+        q, r = self.rzutuj(uklad.punkt((0.0, 0.0, srodek))), max(k.dane[0].r for k in ksztalty if k.rodzaj == "galka") * self.skala
+        odleglosci = [(math.hypot((self.rzutuj(self.siedzenie(k)) - q).x(), (self.rzutuj(self.siedzenie(k)) - q).y()), n, k) for n, k in enumerate(self.osie_planszy())]
+        blisko = min(odleglosci, default=(math.inf, 0, None))
+        return blisko[2] if blisko[0] < min(max(ZASIEG_OSI, 0.6 * r), 3 * ZASIEG_OSI) else None
+
+    def _pusc_galke(self, gest):
+        if not gest["ruszony"]:
+            return
+        if gest["cel"]:
+            self.komunikat.emit(self.sesja.zaloz_galke(gest["galka"], gest["cel"].wlasciciel))
+            return
+        g = galki.znajdz(self.sesja.projekt, gest["galka"])
+        swiat = self.uklad_planszy.punkt(gest["ksztalty"][0].uklad.przesuniecie)
+        x, y = galki.miejsce_w_sciance(self.sesja.calosc, g, swiat)
+        self.sesja.zmien_galke(g["id"], x=round(x, 1), y=round(y, 1))
 
     def _wejdz_na_pietro(self, q):
         """Cała szafka służy do oglądania: kliknięcie otwiera szufladę, a zmiany robi się już w niej."""
@@ -163,6 +216,9 @@ class Plansza(RysunekPlanszy):
         self.update()
 
     def _kursor(self, q):
+        if self.sesja.plan_planszy and self.galka_pod(q):
+            self.setCursor(Qt.OpenHandCursor)
+            return
         if self.sesja.plan_planszy and self.sesja.plan_planszy.szafka:
             self.setCursor(Qt.PointingHandCursor if self.nazwa_rzutu != "izo" and self.pietro_pod(q) else Qt.ArrowCursor)
             return
@@ -294,6 +350,8 @@ class Plansza(RysunekPlanszy):
             return
         if gest["rodzaj"] == "ramka":
             self._zaznacz_ramka(gest)
+        elif gest["rodzaj"] == "galka":
+            self._pusc_galke(gest)
         elif gest["rodzaj"] in ("przesuwanie", "punkt"):
             self.sesja.zatwierdz()
         self.update()
@@ -369,6 +427,11 @@ class Plansza(RysunekPlanszy):
             super().keyPressEvent(z)
 
     def _przesun_strzalka(self, du, dv, krok):
+        g = self.sesja.zaznaczona_galka
+        if g:
+            x, y, _ = self.rzut.przesuniecie(du * krok, dv * krok)
+            self.sesja.zmien_galke(g["id"], x=round(g["x"] + x, 1), y=round(g["y"] + y, 1))
+            return
         starty = {e["id"]: (e["x"], e["y"], e["z"]) for e in self.sesja.zaznaczone_elementy}
         self.gest = {"starty": starty}
         ruchome, v = [i for i in starty if self._mozna_ruszyc(i)], self.rzut.przesuniecie(du * krok, dv * krok)

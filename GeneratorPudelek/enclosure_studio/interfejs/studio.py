@@ -12,7 +12,7 @@ import FreeCADGui as Gui
 
 from .. import NAZWA, sciezka
 from ..dokument import eksport, obiekty, srodowisko, szablony, zapis
-from ..rdzen import biblioteka as bib, projekt as pr, radio_gotowe
+from ..rdzen import biblioteka as bib, galki, projekt as pr, radio_gotowe
 from ..rdzen.podpowiedzi import tekst as podp
 from . import okna
 from .biblioteka_panel import OknoWymiarow
@@ -28,6 +28,7 @@ from .okno_uszczelki import OknoUszczelki
 from .panel_boczny import PanelBoczny
 from .panel_faktury import PasekPodgladu
 from .powierzchnie import przekaz
+from .przesuwanie_3d import PrzesuwanieGalek
 from .qt import Qt, QtCore, QtGui, QtWidgets
 from .sesja import Sesja
 from .styl import Styl
@@ -109,6 +110,7 @@ class Studio(QtCore.QObject):
         self.sesja, self.widok_3d = Sesja(doc, projekt), Widok3D()
         self._zapisany = copy.deepcopy(self.sesja.projekt)      # stan, którego utrata nic nie kosztuje
         self._otwarte, self._schowane, self._widok_przed_zapisem = False, False, ZLOZONA
+        self.przesuwanie, self._w_3d = PrzesuwanieGalek(self), False
         self._dodaj_plansze()
         self._dodaj_panel()
         self._otwarte = True
@@ -186,6 +188,7 @@ class Studio(QtCore.QObject):
         if not self._otwarte:
             return
         self.kostka.wlacz()
+        self.przesuwanie.podepnij(self._okno_3d())
         self.panel.odswiez_widok()
         self.pokaz_dok(Gui.activeWorkbench().name() == SRODOWISKO)
         if not self.zadania:
@@ -345,7 +348,7 @@ class Studio(QtCore.QObject):
 
     def _zachowaj(self):
         """Dopóki nie ma dokumentu, FreeCAD nie zapyta o zapis i nie zrobi kopii, więc robi ją edytor."""
-        if self.sesja.doc is None and self.sesja.projekt["elementy"] and self.sesja.projekt != self._zapisany:
+        if self.sesja.doc is None and (self.sesja.projekt["elementy"] or self.sesja.projekt["galki"]) and self.sesja.projekt != self._zapisany:
             srodowisko.zachowaj_niezapisany(pr.do_json(self.sesja.projekt))
 
     def _zapisano(self):
@@ -356,7 +359,7 @@ class Studio(QtCore.QObject):
         self._zapisano()
         self.nalozenie_3d()
         # Nowy dokument sam wychodzi na wierzch, a użytkownik pracuje dalej na planszy.
-        if not self._plansza_aktywna():
+        if not self._plansza_aktywna() and not self._w_3d:
             self.obszar.setActiveSubWindow(self.podokno)
 
     def _zaproponuj_odzyskanie(self):
@@ -536,10 +539,22 @@ class Studio(QtCore.QObject):
         if widok:
             self.obszar.setActiveSubWindow(widok)
             widok.showMaximized()
+            self.przesuwanie.podepnij(widok)
         self.nalozenie_3d(tryb)
         self._ustaw_3d()
         self.panel.odswiez_widok()
         return widok is not None
+
+    def odswiez_model(self, przed, co=None):
+        """Po przeciągnięciu gałki na modelu: samo przestawienie jest natychmiastowe, a założenie na oś przelicza bryły, bo zmienia się otwór gałki."""
+        self._w_3d = True
+        try:
+            gotowe = self.sesja.przesun_w_dokumencie(przed) or self.zastosuj()
+        finally:
+            self._w_3d = False
+        if gotowe and not self.sesja.raport.bledy:
+            self.panel.komunikat("gotowe", co or T("Gałka przestawiona. Zbliż ją do osi enkodera albo potencjometru, a sama na nią wskoczy."))
+        self.panel.odswiez_widok()
 
     def nalozenie_3d(self, tryb=None):
         """Obudowa otwarta z pliku nie ma jeszcze brył w pamięci, ale do ułożenia widoku wystarczy jej plan."""
@@ -647,7 +662,19 @@ class Studio(QtCore.QObject):
         OknoUszczelki(self.styl, Gui.getMainWindow()).exec()
 
     def galki(self):
-        OknoGalki(self.styl, Gui.getMainWindow()).exec()
+        """Gałka z generatora trafia na planszę: luzem obok obudowy albo od razu na wybraną oś."""
+        s = self.sesja
+        osie = {k.wlasciciel: (s.element(k.wlasciciel)["nazwa"], galki.osadzenie(s.calosc, k.wlasciciel)) for k in galki.osie(s.calosc)} if s.calosc else {}
+        okno = OknoGalki(self.styl, Gui.getMainWindow(), miejsca=osie, na=next((i for i in s.zaznaczenie if i in osie), None))
+        if okno.exec():
+            self.postaw_galke(okno.sr, okno.wys, okno.ust, okno.os_wybrana, okno.element)
+
+    def postaw_galke(self, sr, wys, ust, os_, element=None):
+        ident = self.sesja.dodaj_galke(sr, wys, ust, os_)
+        co = self.sesja.zaloz_galke(ident, element) if element else T("Gałka stoi na planszy. Przeciągnij ją na enkoder albo potencjometr, a sama trafi na oś.")
+        self.wybierz_widok(PLANSZA)
+        self.okno.plansza.dopasuj()
+        self.panel.komunikat("gotowe", co)
 
     def pierscienie(self):
         OknoPierscieni(self.styl, Gui.getMainWindow()).exec()

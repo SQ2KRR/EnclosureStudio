@@ -139,7 +139,7 @@ class SekcjeRadia:
         self.pret = _pasek(wiersz(T("Stal w rękojeści"), strona.lista("radio_palak_pret", radio_uchwyty.PRETY), "radio_palak_pret"))
         self.budowa = _pasek(wiersz(T("Druk pałąka"), strona.lista("radio_palak_budowa", radio_uchwyty.BUDOWY_PALAKA), "radio_palak_budowa"))
         self.sekcje = [
-            Sekcja(T("Wielkość radiostacji")).dodaj(*(strona.pole(n, suwak=False) for n in ("radio_szer", "radio_wys", "radio_gl")), strona.pole("radio_panel_przod"), strona.pole("radio_panel_tyl"), strona.pole("radio_zapas")),
+            Sekcja(T("Panele i miejsce za nimi")).dodaj(strona.pole("radio_panel_przod"), strona.pole("radio_panel_tyl"), strona.pole("radio_zapas")),
             Sekcja(T("Nóżki i podpórka")).dodaj(strona.pole("radio_podpora_kat"), strona.pole("radio_nozka_wys"), strona.pole("radio_nozka_sr")),
             Sekcja(T("Uchwyty do noszenia")).dodaj(
                 strona.pole("radio_masa"), strona.pole("radio_palak_sr"), strona.pole("radio_palak_gr"), strona.pole("radio_luz_zebow"),

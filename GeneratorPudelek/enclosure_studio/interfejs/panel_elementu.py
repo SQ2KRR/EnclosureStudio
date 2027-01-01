@@ -4,7 +4,7 @@ import os
 
 from ..dokument import eksport, srodowisko
 from ..rdzen import biblioteka as bib
-from ..rdzen import bieznik, galka, gniazdo_anteny, klapka, kratka, mocowania, na_wprost, obejma, pietra, projekt as pr, przewody, przycisk, sterowanie, uklad_pieter, uklad_radia, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
+from ..rdzen import bieznik, galka, galki, gniazdo_anteny, klapka, kratka, mocowania, na_wprost, obejma, pietra, projekt as pr, przewody, przycisk, uklad_pieter, uklad_radia, uszczelka_zlacza, uszczelki_otworow, zasilanie, zlacze_studio
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.rura_wnetrze import NIEDOSTEPNE
 from ..rdzen.przestrzen import NAZWY_POSTAW, NAZWY_SCIAN
@@ -12,12 +12,13 @@ from ..rdzen.wnetrze import BOCZNE
 from ..rdzen.wkrety import do_wyboru
 from ..rdzen.wyprowadzenia import tryby
 from .panel_diod import SekcjaDiod, wiersz
+from . import panel_galki
 from .kontrolki import Karta, Komunikat, Liczba, Lista, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, przewijana, wielka, wskaz
 from .panel_rury import na_osi, wiersze_montazu
 from .qt import QtCore, QtWidgets
 from enclosure_studio.jezyk import T, znak
 
-PROSTA_GALKA, WLASNA_GALKA, BEZ_GUMY = "prosta", "wlasna", "brak"
+PROSTA_GALKA, WLASNA_GALKA, BEZ_GALKI, BEZ_GUMY = "prosta", "wlasna", "bez", "brak"
 NIE_NA_PANELU = ("wsporniki", "ramka", "polka", "szyny", "zatrzaski", "pionowe")      # te wyrastają z korpusu, którego pod panelem radiostacji nie ma
 FILTR_ZLACZA = T("Złącze anteny (*.json)")
 MONTAZ = {"dno": T("na dnie"), "pokrywa": T("na pokrywie"), "x-": T("na lewej ściance"), "x+": T("na prawej ściance"),
@@ -146,7 +147,7 @@ class PanelElementu(QtWidgets.QWidget):
         definicje = self.sesja.projekt["definicje"]
         stan = [str({k: v for k, v in e.items() if k not in ("x", "y", "z", "kat")}) + str(definicje[e["typ"]]) for e in zaznaczone]
         szafka = (pietra.ile(self.sesja.projekt), str(self.sesja.projekt["pietra"])) if self.sesja.pietrowa else None
-        return (tuple(self.sesja.zaznaczenie), tuple(stan), len(self.sesja.projekt["elementy"]), str(self.sesja.projekt["przewody"]), szafka, self.sesja.projekt["parametry"]["ksztalt"])
+        return (tuple(self.sesja.zaznaczenie), tuple(stan), len(self.sesja.projekt["elementy"]), str(self.sesja.projekt["przewody"]), str(self.sesja.projekt["galki"]), self.sesja.projekt["bez_obudowy"], szafka, self.sesja.projekt["parametry"]["ksztalt"])
 
     def zbuduj(self):
         self.pokazany, self.pozycje, self.zlacza = self._klucz(), {}, {}
@@ -159,6 +160,8 @@ class PanelElementu(QtWidgets.QWidget):
             self._wiele(zaznaczone)
         elif przewod:
             self._przewod(przewod)
+        elif self.sesja.zaznaczona_galka:
+            self.tresc.addWidget(panel_galki.sekcja(self.sesja, self.styl, self.sesja.zaznaczona_galka))
         else:
             self._nic()
         self.tresc.addStretch(1)
@@ -171,6 +174,11 @@ class PanelElementu(QtWidgets.QWidget):
             k = Karta(pion(etykieta(e["nazwa"]), etykieta(self.sesja.projekt["definicje"][e["typ"]]["nazwa"], "trzeci", True), odstep=0))
             dymek(k, podp("zaznacz_na_planszy"))
             k.klik.connect(lambda i=e["id"]: self.sesja.zaznacz([i]))
+            self.tresc.addWidget(k)
+        for g in self.sesja.projekt["galki"]:
+            k = Karta(pion(etykieta(T("Gałka {0}").format(g["nazwa"])), etykieta(panel_galki.opis(g), "trzeci", True), odstep=0))
+            dymek(k, podp("zaznacz_na_planszy"))
+            k.klik.connect(lambda i=g["id"]: self.sesja.zaznacz([i]))
             self.tresc.addWidget(k)
         s = Sekcja(T("Przewody"))
         for p in self.sesja.projekt["przewody"]:
@@ -476,11 +484,15 @@ class PanelElementu(QtWidgets.QWidget):
         z = d["zlacza"][0]["id"]
         ust = e["zlacza"].get(z, {}).get("galka")
         w = self.sesja.plan.umieszczone[e["id"]].postac.w if self.sesja.plan and e["id"] in self.sesja.plan.umieszczone else {}
-        jaka = next((k for k in galka.GOTOWE if ust and galka.gotowa(k) == (w.get("galka_sr"), w.get("galka_wys"), galka.pelne(ust))), WLASNA_GALKA if ust else PROSTA_GALKA)
-        lista = Lista({PROSTA_GALKA: T("Prosta"), **{k: v[0] for k, v in galka.GOTOWE.items()}, **({WLASNA_GALKA: T("Własna")} if jaka == WLASNA_GALKA else {})}, jaka)
+        jaka = next((k for k in galka.GOTOWE if ust and galka.gotowa(k) == (w.get("galka_sr"), w.get("galka_wys"), galka.pelne(ust))), BEZ_GALKI if not w.get("galka_sr", 1.0) else WLASNA_GALKA if ust else PROSTA_GALKA)
+        lista = Lista({PROSTA_GALKA: T("Prosta"), BEZ_GALKI: T("Bez gałki"), **{k: v[0] for k, v in galka.GOTOWE.items()}, **({WLASNA_GALKA: T("Własna")} if jaka == WLASNA_GALKA else {})}, jaka)
         lista.wybrano.connect(lambda v: self._wybierz_galke(e, z, v))
-        self.tresc.addWidget(Sekcja(T("Gałka")).dodaj(wiersz(T("Wzór"), lista, "galka_gotowe"), *self._szybkie_zmiany_galki(e, galka.pelne(ust)),
-                                                      guzik(T("Zaprojektuj gałkę…"), lambda: self._projektuj_galke(e, z), podpowiedz=podp("zaprojektuj_galke"))))
+        s = Sekcja(T("Gałka")).dodaj(wiersz(T("Wzór"), lista, "galka_gotowe"))
+        if jaka != BEZ_GALKI:
+            s.dodaj(*self._szybkie_zmiany_galki(e, galka.pelne(ust)))
+        zdejmij = guzik(T("Zdejmij"), lambda: self.sesja.zdejmij_galke(e["id"]), podpowiedz=podp("zdejmij_galke"))
+        zdejmij.setEnabled(jaka != BEZ_GALKI and self.sesja.calosc is not None)
+        self.tresc.addWidget(s.dodaj(poziom(guzik(T("Zaprojektuj gałkę…"), lambda: self._projektuj_galke(e, z), podpowiedz=podp("zaprojektuj_galke")), zdejmij)))
 
     def _kratka(self, e, d):
         """Otwory przed głośnikiem albo wentylatorem i ozdobny pierścień wokół nich."""
@@ -516,7 +528,9 @@ class PanelElementu(QtWidgets.QWidget):
 
     def _wybierz_galke(self, e, z, wzor):
         if wzor == PROSTA_GALKA:
-            self.sesja.zmien(lambda _: e["zlacza"].get(z, {}).pop("galka", None))
+            self.sesja.zmien(lambda p: galki.prosta(p, e))
+        elif wzor == BEZ_GALKI:
+            self.sesja.zmien(lambda p: galki.zdejmij_z(p, e))
         elif wzor != WLASNA_GALKA:
             self.sesja.zmien(lambda p: uklad_radia.zaproponuj_galke(p, e, wzor))
 
@@ -527,8 +541,7 @@ class PanelElementu(QtWidgets.QWidget):
             return
         u = plan.umieszczone[e["id"]]
         zlacze = next(q for q in u.zlacza if q.ident == z)
-        grubosc = plan.p["pokrywa"] if zlacze.sciana == "pokrywa" else plan.p["sciana"]
-        okno = OknoGalki(self.styl, self, zlacze.ustawienia.get("galka"), u.postac.w["galka_sr"] or None, u.postac.w["galka_wys"], sterowanie.osadzenie_galki(zlacze, grubosc), e["nazwa"])
+        okno = OknoGalki(self.styl, self, zlacze.ustawienia.get("galka"), u.postac.w["galka_sr"] or None, u.postac.w["galka_wys"], galki.osadzenie(plan, e["id"]), e["nazwa"])
         if okno.exec():
             self.sesja.zmien(lambda _: uklad_radia.zaloz_galke(e, z, okno.sr, okno.wys, okno.ust))
 

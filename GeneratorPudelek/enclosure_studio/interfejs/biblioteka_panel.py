@@ -235,6 +235,8 @@ class PanelBiblioteki(QtWidgets.QWidget):
     def _sekcja(self, klucz, tytul, fraza):
         """Podczas szukania grupy z wynikami są otwarte, ale zapamiętane zwinięcie się nie zmienia."""
         s = Sekcja(tytul, bool(fraza) or klucz not in self.uklad.stan["zwiniete"])
+        s.naglowek.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)      # długa nazwa grupy rozpychała kolumnę i ucinała kafle
+        s.naglowek.setStyleSheet("min-width: 1px; width: 1px;")      # inaczej Qt bierze za najmniejszą szerokość cały napis
         s.uklad.setSpacing(4 if self.uklad.stan["widok"] == "lista" else 6)
         s.przelaczono.connect(lambda otwarta, k=klucz: self._zapamietaj_zwiniecie(k, otwarta))
         self.sekcje[klucz] = s

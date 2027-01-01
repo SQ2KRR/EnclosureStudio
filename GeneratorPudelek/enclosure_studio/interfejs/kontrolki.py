@@ -332,6 +332,7 @@ class Wybor(QtWidgets.QWidget):
             if ciasny:
                 g.setStyleSheet("padding: 5px;" + miejsce_na_pogrubienie(g))
             if rysunki and klucz in rysunki:
+                g.setStyleSheet("padding-left: 3px; padding-right: 3px;")      # „Радиостанция” pogrubiona ledwo mieści się obok rysunku
                 g.setIcon(QtGui.QIcon(rysunki[klucz]))
                 g.setIconSize(rysunki[klucz].size() / rysunki[klucz].devicePixelRatio())
             self.przyciski[klucz] = g

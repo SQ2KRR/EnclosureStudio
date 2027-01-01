@@ -138,11 +138,13 @@ def ustaw_ksztalt(projekt, ksztalt):
     p = projekt["parametry"]
     if p["ksztalt"] == ksztalt:
         return
-    if p["ksztalt"] in zlozone:
-        zlozone[p["ksztalt"]].wyjdz(projekt)
+    poprzedni = p["ksztalt"]
+    if poprzedni in zlozone:
+        zlozone[poprzedni].wyjdz(projekt)
     p["ksztalt"] = ksztalt
     if ksztalt in zlozone:
         zlozone[ksztalt].wejdz(projekt)
+        _zwin_rzad(projekt, poprzedni)
         return
     if ksztalt == "rurowa":
         uloz(projekt)
@@ -150,6 +152,16 @@ def ustaw_ksztalt(projekt, ksztalt):
     for e in projekt["elementy"]:
         if e["montaz"] == "spod":
             e["montaz"] = "dno"
+
+
+def _zwin_rzad(projekt, poprzedni):
+    """W rurze i w rozsuniętych szufladach wszystko stoi w jednym długim rzędzie; przeniesione tak dalej dałoby obudowę na metr."""
+    from . import uklad_pieter, uklad_radia      # te układy korzystają z tego modułu
+    p = projekt["parametry"]
+    if p["ksztalt"] == "szufladowa" and poprzedni == "rurowa":
+        uklad_pieter.rozloz(projekt)
+    if p["ksztalt"] == "radiowa" and (p["radio_samouklad"] or poprzedni in ("rurowa", "szufladowa")):
+        uklad_radia.uloz(projekt)
 
 
 def uszczelnij(projekt, tak):

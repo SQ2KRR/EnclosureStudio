@@ -8,7 +8,7 @@ import math
 from dataclasses import dataclass, field
 
 from . import dioda, dlawik, gniazdo_anteny, klapka, krawedzie, mocowania, na_wprost, oprawa, pancerz, pismo, przycisk, radiator, styk, uszczelka, uszczelka_zlacza, uszczelki_otworow, wkrety, wnetrze, wyprowadzenia
-from .ksztalty import DODAJ, OTWOR, otoczka, pryzmat, pudlo, walec
+from .ksztalty import CZESC_OSI, DODAJ, OTWOR, otoczka, pryzmat, pudlo, walec
 from .przestrzen import NAZWY_SCIAN, SCIANY, SWIAT, Uklad, pudlo_swiata, zderzenie
 from .umieszczenie import umiesc_wszystkie
 from .wnetrze import BOCZNE
@@ -45,6 +45,8 @@ class Plan:
     ocena_uszczelki: object = None
     napis_rury: object = None
     wkrety_szuflady: list = field(default_factory=list)      # wkręty łączące szufladę z dekielkiem
+    luzem: dict = field(default_factory=dict)       # gałka bez osi → jej kształty; należą do projektu, ale nie do obudowy
+    na_obudowie: set = field(default_factory=set)   # te z nich, które stoją na obudowie, a nie obok niej
 
     rura = None                                     # wymiary obudowy rurowej; None w prostokątnej
     szafka = None                                   # wymiary szafki z szufladami; None w pozostałych obudowach
@@ -121,10 +123,10 @@ class Plan:
         return (x1 - x0) * (y1 - y0) * self.wysokosc / 1000.0
 
     def czesci(self):
-        """Nazwy części do wydruku poza korpusem, pokrywą i uszczelką."""
+        """Nazwy części do wydruku poza korpusem, pokrywą, uszczelką i gałkami luzem."""
         wynik = []
         for k in self.ksztalty:
-            if k.czesc not in ("korpus", "pokrywa") and k.czesc not in wynik:
+            if k.wlasciciel not in self.luzem and k.czesc not in ("korpus", "pokrywa", CZESC_OSI) and k.czesc not in wynik:
                 wynik.append(k.czesc)
         return wynik
 
@@ -134,6 +136,14 @@ class Plan:
 
 def zbuduj(projekt):
     """Liczy plan; błędy pojedynczych elementów trafiają do uwag, nie przerywają pracy."""
+    plan = _zbuduj_obudowe(projekt)
+    if projekt.get("galki"):
+        from . import galki      # tutaj, bo gałka staje dopiero obok gotowej obudowy
+        galki.dodaj_do_planu(plan)
+    return plan
+
+
+def _zbuduj_obudowe(projekt):
     if projekt["parametry"]["ksztalt"] == "rurowa":
         from . import rura      # tutaj, bo plan rury rozszerza klasę z tego modułu
         return rura.zbuduj(projekt)

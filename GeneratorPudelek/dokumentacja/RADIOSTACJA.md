@@ -48,9 +48,17 @@ Przyciski na dole panelu zmieniają tylko widok, a nie obudowę.
 2. Nad planszą wybierasz ściankę: **Przód, Tył, Góra, Spód, Lewy bok, Prawy bok**, numer szuflady albo **Całość**.
 3. Dopóki zaznaczone jest **Układaj wszystko sam po każdej zmianie**, program po każdym dodaniu elementu i zmianie wielkości rozkłada panele na nowo. Gdy pierwszy raz przesuniesz coś ręcznie, przestaje.
 4. Element przeniesiesz na inną ściankę w zakładce **Element**, w polu **Ścianka albo szuflada**. Zero planszy to środek ścianki.
-5. **Rozłóż wszystko od nowa** układa całość, a **Ułóż tylko tę ściankę** jedną stronę. Zablokowane elementy zostają na miejscu.
+5. **Rozłóż wszystko od nowa** układa całość, a **Ułóż tylko tę ściankę** jedną stronę. Elementy zostają na swoich ściankach, a zablokowane także na swoim miejscu.
 6. Zmierz suwmiarką wymiary oznaczone jako założenie, zwłaszcza otwory gniazd i osie.
 7. Naciśnij **Przelicz bryły**, a potem **Eksport…**.
+
+## Wielkość w milimetrach
+
+Radiostacja sama rośnie, gdy coś dodasz, i maleje, gdy coś usuniesz. Większy głośnik z przodu zostaje z przodu, a miejsce robi mu obudowa.
+
+Potrzebujesz konkretnego wymiaru? W sekcji **Wielkość obudowy** wpisz milimetry. To prawdziwy wymiar z zewnątrz, bez gałek, nóżek i rączek. Program trzyma się go także po zmianach zawartości, dopóki nie odznaczysz **Trzymaj**. Gdy w tym wymiarze coś się nie mieści, obudowa jest większa, a pod polami zobaczysz, ile ma teraz.
+
+Tak samo działa to w pudełku, rurze i obudowie z szufladami.
 
 ## Co wybierasz
 
@@ -103,7 +111,15 @@ Pałąk obraca się na bokach co 15°. Na dole podpiera przód, u góry jest rę
 
 ## Generator gałek
 
-Naciśnij **Gałki i pokrętła** w panelu albo ikonę gałki na pasku FreeCAD. Generator działa też bez obudowy. Gałkę na planszy zmienisz, gdy ją klikniesz i otworzysz zakładkę **Element**: gumę, jej grubość, obejmę i światło wybierasz tam od razu, a resztę po naciśnięciu **Zaprojektuj gałkę…**.
+Naciśnij **Gałki i pokrętła** w panelu albo ikonę gałki na pasku FreeCAD. Wybierz wzór i powiedz, gdzie ma stanąć: luzem obok obudowy albo od razu na osi elementu z listy. Generator działa też bez obudowy; w pustym projekcie powstaje wtedy sama gałka.
+
+Gałka jest zawsze osobną częścią do druku. Złap ją myszą na planszy albo w widoku 3D:
+
+- **Na oś:** osie enkoderów, potencjometrów i przełączników mają znacznik. Blisko niego gałka sama na nią wskoczy, a otwór dopasuje się do osi.
+- **Z osi na oś albo obok:** w widoku 3D przeciągnij gałkę, która już siedzi. Na planszy kliknij element i naciśnij **Zdejmij**.
+- **Poprzednia gałka:** jeśli na tej osi siedziała już zaprojektowana, stanie luzem obok. Nic nie ginie.
+
+Gałkę zmienisz w zakładce **Element**: gumę, jej grubość, obejmę i światło wybierasz tam od razu, a resztę po naciśnięciu **Zaprojektuj gałkę…**.
 
 ![22 wzory gałek](obrazy/galki.webp)
 

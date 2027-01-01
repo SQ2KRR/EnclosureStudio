@@ -30,6 +30,11 @@ def _czesci(dane):
 
 
 def _ustawienia(projekt, plan):
+    galki = [(zs.nazwa_czesci(f"galka_{g['id']}", projekt), f"Ø{wspolna._liczba(g['sr'])} × {wspolna._liczba(g['wys'])} mm") for g in projekt.get("galki", ())]
+    return galki if projekt.get("bez_obudowy") else _obudowa(projekt, plan) + galki
+
+
+def _obudowa(projekt, plan):
     dx, dy, dz = plan.gabaryty
     p = projekt["parametry"]
     wynik = [(T("Gabaryty zewnętrzne"), "{0} × {1} × {2} mm".format(*(wspolna._liczba(x) for x in (dx, dy, dz)))),

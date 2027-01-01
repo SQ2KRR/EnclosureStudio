@@ -8,6 +8,7 @@ import Part
 
 from ..rdzen import konstrukcja, pietra, walidacja, wyprowadzenia
 from . import elementy, koszyk, obudowa, radio, rura, szafka, uszczelki
+from .prymitywy import polozenie, utrwal_polozenie
 from enclosure_studio.jezyk import T
 
 NAZWY = {"korpus": T("Korpus"), "pokrywa": T("Pokrywa"), "uszczelka": T("Uszczelka TPU"), "narozniki": T("Narożniki TPU"),
@@ -58,8 +59,8 @@ def nazwa_czesci(klucz, projekt=None):
     nazwa = f"{PREFIKSY.get(rodzaj, rodzaj)} {prefiks[len(rodzaj):].replace('_', ' ').strip().upper()}".strip()
     if projekt is None:
         return f"{nazwa} {ident}"
-    element = next((e for e in projekt["elementy"] if e["id"] == ident), None)
-    if element and len(projekt["definicje"][element["typ"]].get("zlacza", [])) == 1:
+    element = next((e for e in (*projekt["elementy"], *projekt.get("galki", ())) if e["id"] == ident), None)
+    if element and "typ" in element and len(projekt["definicje"][element["typ"]].get("zlacza", [])) == 1:
         nazwa = PREFIKSY.get(rodzaj, rodzaj)      # przy jedynym złączu jego oznaczenie nic nie wnosi
     return f"{nazwa} – {element['nazwa'] if element else ident}"
 
@@ -71,6 +72,9 @@ def material(klucz):
 def kroki(projekt, zespol):
     """Generator: po każdej części oddaje (ułamek, opis), więc interfejs może odświeżyć pasek i przerwać."""
     plan = zespol.plan = konstrukcja.zbuduj(projekt)
+    if plan.luzem and projekt.get("bez_obudowy"):
+        yield from _kroki_samych_galek(plan, zespol)
+        return
     if plan.rura or plan.szafka:
         yield from (_kroki_rury if plan.rura else _kroki_radia if plan.szafka.radio else _kroki_szafki)(plan, zespol)
         return
@@ -81,6 +85,7 @@ def kroki(projekt, zespol):
     czesci["pokrywa"] = obudowa.pokrywa(plan, uwagi)
     yield 0.65, T("części dodatkowe")
     _dodatkowe(plan, czesci)
+    czesci.update(galki_luzem(plan))
     yield 0.78, T("kontrola zderzeń brył")
     zespol.kontrola = kontrola(plan, czesci)
     yield from _faktury(plan, zespol, uwagi)
@@ -88,6 +93,41 @@ def kroki(projekt, zespol):
     plan.uwagi += uwagi + _przenikania(zespol)
     zespol.raport = walidacja.sprawdz(plan)
     yield 1.0, "gotowe"
+
+
+def _kroki_samych_galek(plan, zespol):
+    """Ktoś chciał samą gałkę, więc nie dostaje do niej pustego pudełka."""
+    uwagi = []
+    yield 0.10, T("opony gałek")
+    zespol.czesci.update(galki_luzem(plan))
+    yield from _opony_ze_wzorem(plan, zespol, uwagi)
+    plan.uwagi += uwagi
+    zespol.raport = walidacja.Raport([walidacja.Uwaga(*u) for u in plan.uwagi if u[2].startswith(tuple(g["nazwa"] for g in plan.projekt["galki"])) or u in uwagi])
+    yield 1.0, "gotowe"
+
+
+def galki_luzem(plan):
+    """Części gałek, które nie siedzą na żadnej osi; zawsze osobne, nigdy zrośnięte z obudową ani ze sobą."""
+    if not plan.luzem:
+        return {}
+    from . import galka
+    return galka.czesci([k for ksztalty in plan.luzem.values() for k in ksztalty])
+
+
+def przestaw_galki(zespol, plan):
+    """Ten sam zespół z gałkami luzem w miejscach z nowego planu."""
+    czesci, siatki = dict(zespol.czesci), dict(zespol.faktury)
+    for ident, ksztalty in plan.luzem.items():
+        ruch = polozenie(ksztalty[0].uklad).multiply(polozenie(zespol.plan.luzem[ident][0].uklad).inverse())
+        for klucz in {k.czesc for k in ksztalty}:
+            s = czesci[klucz].copy()
+            s.Placement = ruch.multiply(s.Placement)
+            czesci[klucz] = utrwal_polozenie(s)
+            if klucz in siatki:
+                w = siatki[klucz]
+                punkty = np.array([list(ruch.multVec(App.Vector(*map(float, q)))) for q in w.punkty])
+                siatki[klucz] = type(w)(punkty, w.trojkaty, w.sciany, w.opisy)
+    return Zespol(plan, czesci, zespol.raport, siatki, zespol.kontrola)
 
 
 def _kroki_rury(plan, zespol):
@@ -98,8 +138,10 @@ def _kroki_rury(plan, zespol):
         yield 0.35 + 0.35 * i / len(nazwy), nazwa_czesci(nazwa, plan.projekt).lower()
         czesci[nazwa] = rura.czesc(plan, nazwa)
     _koszyki(plan, czesci)
+    czesci.update(galki_luzem(plan))
     yield 0.75, T("kontrola zderzeń brył")
     zespol.kontrola = kontrola(plan, rura.bez_zwojow(plan, czesci))
+    yield from _opony_ze_wzorem(plan, zespol, uwagi)
     yield 0.98, "raport"
     plan.uwagi += uwagi + _przenikania(zespol)
     zespol.raport = walidacja.sprawdz(plan)
@@ -120,10 +162,13 @@ def _kroki_szafki(plan, zespol):
     if "tyl_szafki" in plan.czesci():
         czesci["tyl_szafki"] = szafka.czesc(plan, "tyl_szafki")
     _koszyki(plan, czesci)
+    czesci.update(galki_luzem(plan))
     yield 0.82, T("kontrola zderzeń brył")
     zespol.kontrola = kontrola(plan, czesci)
+    uwagi = []
+    yield from _opony_ze_wzorem(plan, zespol, uwagi)
     yield 0.98, "raport"
-    plan.uwagi += _przenikania(zespol)
+    plan.uwagi += uwagi + _przenikania(zespol)
     zespol.raport = walidacja.sprawdz(plan)
     yield 1.0, "gotowe"
 
@@ -144,6 +189,7 @@ def _kroki_radia(plan, zespol):
     for nazwa in radio.osobne(plan):
         czesci[nazwa] = szafka.czesc(plan, nazwa)
     _koszyki(plan, czesci)
+    czesci.update(galki_luzem(plan))
     yield 0.82, T("kontrola zderzeń brył")
     zespol.kontrola = kontrola(plan, czesci)
     yield from _faktury(plan, zespol, uwagi)
@@ -236,6 +282,9 @@ def tylko_tpu(projekt):
     Nakładek na naroża tu nie ma, bo są odlewem gotowego korpusu.
     """
     z = Zespol(konstrukcja.zbuduj(projekt))
+    z.czesci.update({n: s for n, s in galki_luzem(z.plan).items() if material(n) == "TPU"})
+    if z.plan.luzem and projekt.get("bez_obudowy"):
+        return z
     if z.plan.rura:
         z.czesci.update({n: rura.czesc(z.plan, n) for n in z.plan.czesci() if material(n) == "TPU"})
         return z

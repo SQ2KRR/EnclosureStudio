@@ -1,4 +1,6 @@
-# Zakres i ograniczenia wersji 8.0
+# Zakres i ograniczenia wersji 8.1
+
+**8.1:** przeciąganie gałek i trzymanie wymiarów sprawdzono w FreeCAD 1.1.3 na Linuksie, w oknie na wirtualnym ekranie, z myszą sterowaną przez program. Gałka luzem stoi czołem w tę samą stronę co gałki na obudowie i nie da się jej obrócić. Gałkę, która siedzi na osi, przeciągniesz tylko w widoku 3D; na planszy służy do tego przycisk **Zdejmij**. Przeciąganie nie działa w widoku **Rozłożona**, bo osie nie są tam na swoich miejscach.
 
 **8.0:** obudowy, radiostacje i gałki są takie same jak w 7.0. Nowy panel i dokumentację sprawdzono w FreeCAD 26.3 na Linuksie, w oknie na wirtualnym ekranie; nie sprawdzono ich w FreeCAD 1.1.3, w Windows ani we Flatpaku. Rysunki w dokumentacji pochodzą z modelu CAD i nie są zdjęciami. Widok rozstrzelony w dokumentacji rozsuwa części wzdłuż jednej osi i jest prostszy niż widok **Rozłożona** z panelu.
 

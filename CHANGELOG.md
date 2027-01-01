@@ -1,5 +1,22 @@
 # Historia zmian
 
+## 8.1 — 1.01.2027
+
+- **Gałka jest zawsze osobną częścią.** Dotąd gałka z generatora trafiała do dokumentu poza projektem: nie było jej na planszy, a w modelu stała w narożniku i przenikała obudowę. Teraz stoi obok obudowy i jest na planszy, w modelu, w wykazie części, w dokumentacji i w eksporcie.
+- **Przeciąganie na oś.** Złap gałkę myszą na planszy albo w widoku 3D. Blisko osi enkodera, potencjometru albo przełącznika sama na nią wskoczy, a otwór dopasuje się do osi. Tak samo zdejmiesz ją z osi i przełożysz na inną. Gałka z generatora, która siedziała tam wcześniej, staje luzem obok.
+- **Sama gałka bez pudełka.** W pustym projekcie powstaje tylko gałka. Obudowa dochodzi z pierwszym podzespołem albo przyciskiem **Dodaj obudowę**.
+- **Głośnik z przodu zostaje z przodu.** **Rozłóż wszystko od nowa** nie przenosi już elementów na inne ścianki. Gdy większy głośnik się nie mieści, powiększa się obudowa.
+- **Obudowa sama rośnie i maleje z zawartością**, także w gotowych radiostacjach. Po usunięciu elementu robi się mniejsza.
+- **Wielkość w milimetrach.** W sekcji **Wielkość obudowy** wpisujesz prawdziwy wymiar z zewnątrz, a program się go trzyma, dopóki nie odznaczysz **Trzymaj**. Gdy zawartość się nie mieści, obudowa jest większa i program o tym mówi. Działa w pudełku, rurze, szufladach i radiostacji.
+- Wąska radiostacja układa się w jednej kolumnie, zamiast rosnąć w wysoką wieżę.
+- Zmiana kształtu z rury na szuflady albo radiostację układa elementy od nowa. Wcześniej zostawały w jednym rzędzie i wychodziła obudowa na metr.
+- Kontrola zgłasza błąd, gdy gałka jednego elementu zahacza o sąsiedni.
+- Plansza sama pokazuje całą obudowę, gdy ta urośnie poza ekran.
+- Poprawki wyglądu: kafle biblioteki miały ucięty prawy brzeg, a po rosyjsku ucinało nazwę radiostacji przy wyborze kształtu.
+- Gałka wstawiona w 8.0 i starszych została w dokumencie FreeCAD jako zwykłe bryły. Usuń ją z drzewa i postaw na planszy jeszcze raz.
+- Projekty z 8.0 otwierają się bez zmian. Projekt z 8.1 otworzy się w 8.0, ale bez gałek luzem i bez trzymanych wymiarów.
+- Niczego nie wydrukowano; sprawdzono tylko w programie.
+
 ## 8.0 — 1.01.2027
 
 Numer 8.0, bo zmienia się obsługa panelu i dochodzi dokumentacja obudowy. Obudowy, radiostacje, gałki i format projektu są takie same jak w 7.0.

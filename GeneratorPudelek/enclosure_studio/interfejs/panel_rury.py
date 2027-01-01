@@ -41,7 +41,7 @@ class UstawieniaRury(QtWidgets.QWidget):
         uklad = pion(etykieta(T("Co jest w środku"), "drugi"), strona.wybor("rura_wnetrze", rura_wnetrze.RODZAJE, 1), self.opis, self.tylko_szuflada,
                      wiersz(T("Lewy dekielek"), strona.lista("dekielek_lewy", dekielek.RODZAJE), "dekielek_lewy"),
                      wiersz(T("Prawy dekielek"), strona.lista("dekielek_prawy", dekielek.RODZAJE), "dekielek_prawy"),
-                     strona.pole("rura_sr", suwak=False), strona.pole("rura_dl", suwak=False), odstep=6)
+                     odstep=6)
         if not pelne:
             uklad.addLayout(wiersz(T("Na ścianę"), strona.lista("uszy", UCHWYTY_RURY), "uszy"))
         uklad.addWidget(guzik(T("Ułóż płytki w rzędzie"), strona.sesja.uloz_w_rurze, podpowiedz=podp("uloz_w_rurze")))

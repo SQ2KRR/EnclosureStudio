@@ -179,7 +179,7 @@ class BladProjektu(ValueError):
 def nowy(nazwa=T("Nowa obudowa")):
     return {"format": FORMAT, "schemat": SCHEMAT, "nazwa": nazwa, "profil": "standardowa",
             "parametry": {**PARAMETRY, **STARTOWE}, "elementy": [], "przewody": [], "definicje": {}, "wkrety": {},
-            "pietra": {}, "faktury": {}, "wydruki": {}, "nastepny_numer": 1}
+            "pietra": {}, "faktury": {}, "wydruki": {}, "trzymane": {}, "galki": [], "bez_obudowy": False, "nastepny_numer": 1}
 
 
 def zastosuj_profil(projekt, profil, uszczelnienie=False, wzmocnienie=False):
@@ -202,7 +202,7 @@ def zastosuj_profil(projekt, profil, uszczelnienie=False, wzmocnienie=False):
 
 
 # Ustawienia dostępne wprost w trybie prostym: ich zmiana nie jest „zmianą w zaawansowanym”.
-W_TRYBIE_PROSTYM = ("radiator", "napis", "napis_x", "napis_y", "napis_auto", "napis_czcionka", "napis_wys", "napis_gleb", "uszczelnienie", "barwa_pokrywy")
+W_TRYBIE_PROSTYM = ("min_dx", "min_dy", "min_dz", "radiator", "napis", "napis_x", "napis_y", "napis_auto", "napis_czcionka", "napis_wys", "napis_gleb", "uszczelnienie", "barwa_pokrywy")
 
 
 # Kształt i wymiary rury wybiera się wprost w obu trybach, a profile opisują tylko pudełko.

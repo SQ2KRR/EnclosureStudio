@@ -52,6 +52,7 @@ def zastosuj(doc, projekt, gotowy=None):
         _sprawdz_przeliczenie(dane)
         for o in nowe:
             _ubierz(o)
+        _nazwij(dane, projekt)
         for o in podglady(dane):
             obiekty.pokoloruj_element(o)
         if obiekty.wybrana_paleta(dane) != paleta:
@@ -106,7 +107,6 @@ def _uzgodnij_czesci(dane, gotowy):
             if grupa:
                 grupa.addObject(o)
             nowe.append(o)
-        o.Label = zs.nazwa_czesci(klucz, gotowy.plan.projekt)
     return nowe
 
 
@@ -125,29 +125,39 @@ def _uzgodnij_faktury(dane, gotowy):
             grupa = _grupa(dane)
             if grupa:
                 grupa.addObject(o)
-        o.Label = zs.nazwa_czesci(klucz, gotowy.plan.projekt) + T(" z fakturą")
     for o in czesci(dane):
         z_faktura = o.Klucz in gotowy.faktury
         if z_faktura or o.Klucz in istniejace:
             o.Visibility = not z_faktura
 
 
+def _nazwy_podgladow(projekt):
+    return {**{e["id"]: e["nazwa"] for e in projekt["elementy"]}, **{p["id"]: T("Przewód: {0}").format(p["nazwa"]) for p in projekt["przewody"]}}
+
+
+def _nazwij(dane, projekt):
+    """Na samym końcu: ubieranie obiektu w FreeCAD 1.1 zapamiętuje jego etykietę drugi raz i następna taka sama część dostałaby dopisek „001”."""
+    podpisy = _nazwy_podgladow(projekt)
+    for o in czesci(dane) + faktury(dane) + podglady(dane):
+        nazwa = podpisy.get(o.Klucz) or zs.nazwa_czesci(o.Klucz, projekt) + (T(" z fakturą") if isinstance(o.Proxy, obiekty.FakturaCzesci) else "")
+        if o.Label != nazwa and not (o.Label.startswith(nazwa) and o.Label[len(nazwa):].isdigit()):      # trzy takie same potencjometry FreeCAD numeruje sam
+            o.Label = nazwa
+
+
 def _uzgodnij_podglady(dane, projekt):
     doc, istniejace = dane.Document, {o.Klucz: o for o in podglady(dane)}
-    potrzebne = {e["id"]: e["nazwa"] for e in projekt["elementy"]}
-    potrzebne.update({p["id"]: T("Przewód: {0}").format(p['nazwa']) for p in projekt["przewody"]})
+    potrzebne = _nazwy_podgladow(projekt)
     for klucz, o in istniejace.items():
         if klucz not in potrzebne:
             doc.removeObject(o.Name)
     grupa, nowe = _grupa_podgladu(dane), []
-    for klucz, nazwa in potrzebne.items():
+    for klucz in potrzebne:
         o = istniejace.get(klucz)
         if o is None:
             o = doc.addObject("Part::FeaturePython", "Podglad_" + klucz)
             obiekty.PodgladElementu(o, dane, klucz)
             grupa.addObject(o)
             nowe.append(o)
-        o.Label = nazwa
     return nowe
 
 
@@ -166,10 +176,10 @@ def _grupa_podgladu(dane):
 def _sprawdz_przeliczenie(dane):
     for o in czesci(dane):
         if "Invalid" in o.State or o.Shape.isNull() or not o.Shape.isValid():
-            raise RuntimeError(T("nie udało się przeliczyć części: {0}").format(o.Label))
+            raise RuntimeError(T("nie udało się przeliczyć części: {0}").format(zs.nazwa_czesci(o.Klucz)))
     for o in faktury(dane):
         if "Invalid" in o.State or not o.Mesh.CountFacets:
-            raise RuntimeError(T("nie udało się przeliczyć faktury: {0}").format(o.Label))
+            raise RuntimeError(T("nie udało się przeliczyć faktury: {0}").format(zs.nazwa_czesci(o.Klucz)))
 
 
 def _ubierz(o):

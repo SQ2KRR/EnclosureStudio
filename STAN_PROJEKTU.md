@@ -1,4 +1,16 @@
-# Stan projektu — Generator Pudełek 8.0
+# Stan projektu — Generator Pudełek 8.1
+
+## 8.1 — 1.01.2027
+
+Gałka z generatora jest częścią projektu, a wielkość obudowy idzie za zawartością albo za liczbą wpisaną w milimetrach.
+
+**Gałki.** W pudełku, rurze, szufladach i radiostacji gałkę przesunięto w obliczeniach po całej okolicy obudowy i nigdzie w nią nie weszła. Dla każdego kształtu i dla samej gałki zbudowano bryły i wyeksportowano 3MF: części są osobne, a siatki zamknięte. W oknie FreeCAD 1.1.3 na wirtualnym ekranie sprawdzono, po polsku, angielsku i rosyjsku, przeciąganie na oś na planszy i na modelu, przekładanie, zdejmowanie i cofanie.
+
+**Wielkość.** Na wszystkich 18 gotowych radiostacjach sprawdzono: dodanie głośnika 77 mm z przodu, ponowne rozłożenie, usunięcie głośnika i połowy elementów oraz szerokość trzymaną na 260 mm. Głośnik za każdym razem został z przodu, a kontrola nie zgłosiła błędów.
+
+**Bez zmian.** Porównawcze zestawy pudełek, rur i obudów z szufladami mają te same objętości części co w 8.0, a 18 gotowych radiostacji ten sam układ i wymiary. Testy: 112, z czego 8 w oknie FreeCAD.
+
+Nie sprawdzono: wydruku, FreeCAD 26.3, prawdziwej myszy i karty graficznej Stefana, Windows ani Flatpaka.
 
 ## 8.0 — 1.01.2027
 

@@ -69,6 +69,11 @@ def kolejnosc(plan):
 
 def kroki(plan):
     """Czytelna instrukcja montażu; demontaż to te same kroki od końca."""
+    galki = [Krok(T("Złóż gałkę: {0}").format(g["nazwa"]), _przy_galce(plan, g["id"]).strip()) for g in plan.projekt.get("galki", ())]
+    return galki if plan.projekt.get("bez_obudowy") else _kroki_obudowy(plan) + galki
+
+
+def _kroki_obudowy(plan):
     if plan.rura:
         return _kroki_rury(plan)
     if plan.szafka:
@@ -296,6 +301,8 @@ def _kroki_szybek(plan):
 
 
 def _uzyte_wkrety(plan):
+    if plan.projekt.get("bez_obudowy"):
+        return []
     uzyte = [w.polaczenie.wkret for m in plan.mocowania.values() for w in m.wkrety]
     uzyte += plan.wkrety_szuflady
     uzyte += [d.polaczenie.wkret for d in plan.rura.dekielki.values() for _ in d.wkrety] if plan.rura else []

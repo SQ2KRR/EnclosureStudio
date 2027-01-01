@@ -181,8 +181,7 @@ class SekcjeSzafki:
                 strona.wybor("szafka_prowadzenie", szafka.PROWADZENIA, 1), strona.pole("szafka_listwa"), strona.pole("szafka_polka"),
                 strona.pole("szafka_luz_bok"), strona.pole("szafka_luz_pion"), strona.pole("szafka_zatrzask")),
             Sekcja(T("Korpus obudowy")).dodaj(
-                etykieta(T("Szuflady otwierają się na"), "drugi"), strona.wybor("szafka_przod", szafka.PRZODY), strona.pole("szafka_sciana"), strona.pole("szafka_promien"),
-                strona.pole("szafka_szer", suwak=False), strona.pole("szafka_gl", suwak=False)),
+                etykieta(T("Szuflady otwierają się na"), "drugi"), strona.wybor("szafka_przod", szafka.PRZODY), strona.pole("szafka_sciana"), strona.pole("szafka_promien")),
             Sekcja(T("Przód obudowy")).dodaj(strona.wybor("szafka_czola", szafka.CZOLA, 1), self.wiersz_wkretu, strona.pole("szafka_szczelina"), strona.pole("szafka_czolo_r"), strona.pole("szafka_czolo_faza")),
             Sekcja(T("Tył obudowy i wyjście przewodów")).dodaj(
                 strona.wybor("szafka_tyl", szafka_korpus.TYLY, 2), strona.pole("szafka_tyl_gr"), self.szyb, wiersz(T("Wyjście"), self.wyjscie[0], "szafka_wyjscie"), self.wyjscie[1]),

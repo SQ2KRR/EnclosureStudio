@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 8.0
+# Generator Pudełek (Enclosure Generator) 8.1
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 8.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 8.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 8.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-8.0.zip)
+### [⬇ Download version 8.1](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-8.1.zip)
 
 <table>
 <tr>
@@ -29,8 +29,9 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 
 - Boxes, tubes with end caps, and enclosures with drawers inside: up to 10 floors of boards behind one lid
 - A radio enclosure for your own TRX. The list has 18 ready-made ones: sealed with patterned walls, finned, or with a front speaker and fans
-- A knob generator for encoders and potentiometers: 22 designs, TPU rubber with 14 treads, scales and lighting
+- A knob generator for encoders and potentiometers: 22 designs, TPU rubber with 14 treads, scales and lighting. Drag a knob onto a shaft with the mouse, on the layout or on the model
 - A library of 217 components: Arduino, ESP32, STM32, Raspberry Pi, displays, sensors, relays, buttons and LEDs, plus your own boards
+- The enclosure grows and shrinks with its contents, or keeps a size you type in millimetres
 - Inside view, exploded view and an assembly drawing in PDF
 - Mounts, connectors, TPU seals, lettering, surface patterns and heat-sink style fins
 - Compartments for 18650, 26650 and AA/NiMH cells
@@ -59,7 +60,7 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 ## Before you use it
 
 - The RTK receiver prototype works, but its sealing has not been tested and it has no confirmed IP rating.
-- Most library dimensions come from datasheets or photos, or are typical values. Measure your board before printing. Version 7.0 has not been test-printed. Load-test the carrying bail of the radio before you carry the radio by it.
+- Most library dimensions come from datasheets or photos, or are typical values. Measure your board before printing. Version 8.1 has not been test-printed. Load-test the carrying bail of the radio before you carry the radio by it.
 
 ## Documentation
 

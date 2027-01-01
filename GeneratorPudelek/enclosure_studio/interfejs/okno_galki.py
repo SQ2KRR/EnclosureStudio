@@ -2,12 +2,9 @@
 
 import os
 
-import FreeCAD as App
-import FreeCADGui as Gui
-
 from ..bryly import galka as bryly_galki, zespol
-from ..dokument import eksport, galka_obiekt, srodowisko
-from ..rdzen import bieznik, galka, obejma
+from ..dokument import eksport, srodowisko
+from ..rdzen import bieznik, galka, galki, obejma
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.przestrzen import SWIAT
 from ..rdzen.walidacja import do_pokazania
@@ -20,6 +17,7 @@ from enclosure_studio.jezyk import T
 
 BARWY = {"galka": "#8A929C", "opona": "#3A3F46", "korbka": "#C9CDD2", "wskaznik": "#F08A24", "kolnierz_galki": "#5B636E", "swiecace_luki": "#59ADFA", "swiecacy_znak": "#59ADFA"}
 TROJKATY_PODGLADU = 9000     # podgląd rysuje się w Pythonie, a przy tylu trójkątach gałka jeszcze płynnie się obraca
+LUZEM = "luzem"
 IDENT = "g"                  # koniec nazw części gałki, która nie należy do żadnego elementu
 ZAKRES_SR, ZAKRES_WYS = (10.0, 120.0), (8.0, 60.0)
 OSIE_DL = 6.0, 40.0
@@ -28,10 +26,14 @@ CALKOWITE = ("boki", "obejma_luki")
 
 
 class OknoGalki(QtWidgets.QDialog):
-    """`osadzenie` to (spód gałki, oś) elementu z planszy; bez niego oś wybiera się z listy, a gałkę zapisuje do pliku."""
+    """`osadzenie` to (spód gałki, oś) elementu z planszy; bez niego oś wybiera się z listy, a gałka staje luzem na planszy.
 
-    def __init__(self, styl, rodzic, ust=None, sr=None, wys=None, osadzenie=None, nazwa=""):
+    `miejsca` to {element: (nazwa, osadzenie)} osi, na które można ją założyć od razu, a `os_luzem` wymiary osi poprawianej gałki.
+    """
+
+    def __init__(self, styl, rodzic, ust=None, sr=None, wys=None, osadzenie=None, nazwa="", miejsca=None, na=None, os_luzem=None):
         super().__init__(rodzic)
+        self.miejsca, self.element, self.os_luzem, self.stala = miejsca or {}, None, os_luzem, osadzenie is not None
         self.styl, self.osadzenie, self.nazwa, self.czesci, self.ksztalty, self.szkice = styl, osadzenie, nazwa, {}, [], {}
         gotowe = galka.gotowa("strojenie")
         self.ust, self.sr, self.wys = galka.pelne(ust) if ust else gotowe[2], sr or gotowe[0], wys or gotowe[1]
@@ -50,6 +52,9 @@ class OknoGalki(QtWidgets.QDialog):
         srodek.setStretch(0, 1)
         self.setLayout(pion(srodek, self._przyciski(), odstep=10, margines=14))
         self.layout().setStretch(0, 1)
+        if na in self.miejsca:
+            self.gdzie.ustaw(na)
+            self._wybrano_miejsce(na)
         self._odswiez()
         self._przelicz()
 
@@ -65,8 +70,8 @@ class OknoGalki(QtWidgets.QDialog):
         t.addWidget(Sekcja(T("Wielkość")).dodaj(self.pole_sr, self.pole_wys))
         t.addWidget(self.sekcja_opony)
         t.addWidget(self._obejma())
-        if self.osadzenie is None:
-            t.addWidget(self._os())
+        self.sekcja_osi = self._os()
+        t.addWidget(self.sekcja_osi)
         self.wszystko = dymek(QtWidgets.QCheckBox(T("Wszystkie ustawienia")), podp("galka_wszystko"))
         self.wszystko.toggled.connect(lambda _: self._odswiez())
         t.addWidget(self.wszystko)
@@ -90,8 +95,10 @@ class OknoGalki(QtWidgets.QDialog):
         """Oś do gałki bez elementu z biblioteki: gotowy rozmiar albo własne wymiary."""
         self.rodzaj_osi = Lista(galka.OSIE, "d6", podp("galka_os"), T("Oś gałki"))
         self.rodzaj_osi.wybrano.connect(self._wybrano_os)
-        zakresy = {"os_sr": (T("Średnica osi"), 2.0, 12.0, 6.0), "os_plaska": (T("Grubość w miejscu ścięcia"), 1.5, 12.0, 4.5), "os_dl": (T("Oś nad panelem"), *OSIE_DL, 15.0),
-                   "komora_sr": (T("Nakrętka pod gałką: średnica"), 0.0, 40.0, 11.6), "komora_wys": (T("Nakrętka pod gałką: wysokość"), 0.0, 10.0, 2.5)}
+        o = {**galki.OS_DOMYSLNA, **(self.os_luzem or {})}
+        self.rodzaj_osi.ustaw(next((k for k, v in galka.WYMIARY_OSI.items() if v == (o["sr"], o["plaska"]) and (k == "rowki6") == bool(self.ust["rowki"])), "wlasna"))
+        zakresy = {"os_sr": (T("Średnica osi"), 2.0, 12.0, o["sr"]), "os_plaska": (T("Grubość w miejscu ścięcia"), 1.5, 12.0, o["plaska"]), "os_dl": (T("Oś nad panelem"), *OSIE_DL, o["dl"]),
+                   "komora_sr": (T("Nakrętka pod gałką: średnica"), 0.0, 40.0, o["komora_sr"]), "komora_wys": (T("Nakrętka pod gałką: wysokość"), 0.0, 10.0, o["komora_wys"])}
         self.pola_osi = {}
         for k, (opis, od, do, wartosc) in zakresy.items():
             w = self.pola_osi[k] = PoleParametru(self.styl, opis, "mm", od, do, wartosc, podp(f"galka_{k}"), suwak=False)
@@ -125,10 +132,14 @@ class OknoGalki(QtWidgets.QDialog):
         return w
 
     def _przyciski(self):
-        if self.osadzenie is not None:
-            return poziom(None, guzik(T("Anuluj"), self.reject, podpowiedz=podp("anuluj")), guzik(T("Załóż na oś"), self.accept, "glowny", podp("galka_zaloz")))
         self.zapis = guzik(T("Zapisz do druku…"), self._zapisz, podpowiedz=podp("galka_zapisz"))
-        return poziom(None, guzik(T("Zamknij"), self.reject, podpowiedz=podp("zamknij_okno")), self.zapis, guzik(T("Utwórz w dokumencie"), self._utworz, "glowny", podp("galka_utworz")))
+        if self.stala or self.os_luzem:
+            return poziom(None, guzik(T("Anuluj"), self.reject, podpowiedz=podp("anuluj")), self.zapis, guzik(T("Załóż na oś") if self.stala else T("Zmień gałkę"), self.accept, "glowny", podp("galka_zaloz" if self.stala else "galka_zmien")))
+        self.gdzie = Lista({LUZEM: T("Luzem, obok obudowy"), **{i: q[0] for i, q in self.miejsca.items()}}, LUZEM, podp("galka_gdzie"), T("Gdzie postawić gałkę"))
+        self.gdzie.wybrano.connect(self._wybrano_miejsce)
+        self.gdzie.setMinimumContentsLength(20)      # w oknie jest miejsce na całą nazwę, inaczej niż w wąskim panelu
+        self.postaw = guzik(T("Postaw na planszy"), self.accept, "glowny", podp("galka_utworz"))
+        return poziom(etykieta(T("Gdzie"), "drugi"), self.gdzie, None, guzik(T("Zamknij"), self.reject, podpowiedz=podp("zamknij_okno")), self.zapis, self.postaw)
 
     def _obejma(self):
         """Pierścień na panelu wokół gałki, z własnym zestawem wymiarów."""
@@ -169,6 +180,19 @@ class OknoGalki(QtWidgets.QDialog):
         self._odswiez()
         self.zegar.start()
 
+    def _wybrano_miejsce(self, klucz):
+        """Na osi elementu z planszy wymiary osi zna już biblioteka."""
+        self.element = None if klucz == LUZEM else klucz
+        self.osadzenie = self.miejsca[klucz][1] if self.element else None
+        self.postaw.setText(T("Załóż na oś") if self.element else T("Postaw na planszy"))
+        self._odswiez()
+        self.zegar.start()
+
+    @property
+    def os_wybrana(self):
+        v = {k: w.pole.value() for k, w in self.pola_osi.items()}
+        return {"sr": v["os_sr"], "plaska": v["os_plaska"], "dl": v["os_dl"], "komora_sr": v["komora_sr"], "komora_wys": v["komora_wys"]}
+
     def _zmien(self, nazwa, wartosc):
         self.ust[nazwa] = wartosc
         self._odswiez()
@@ -207,6 +231,7 @@ class OknoGalki(QtWidgets.QDialog):
             self.pola[n].setVisible(widac)
         for n, widac in (("obejma_szer", u["obejma"] != "brak"), ("obejma_wys", u["obejma"] != "brak"), ("obejma_luki", u["obejma"] == "swiatlo"), ("obejma_luk", u["obejma"] == "swiatlo"), ("swiatlo_sr", u["swiatlo"] != "brak")):
             self.pola[n].setVisible(widac)
+        self.sekcja_osi.setVisible(self.osadzenie is None)
         self.wiersz_skali.setVisible(u["obejma"] == "skala")
         self.obejma.ustaw(u["obejma"])
         self.bieznik.setVisible(z_opona)
@@ -222,8 +247,7 @@ class OknoGalki(QtWidgets.QDialog):
     def _miejsce(self):
         if self.osadzenie is not None:
             return self.osadzenie
-        v = {k: w.pole.value() for k, w in self.pola_osi.items()}
-        return 0.6, galka.Os(v["os_sr"], min(v["os_plaska"], v["os_sr"]), v["os_dl"], False, v["komora_sr"], v["komora_wys"] + 0.5 if v["komora_sr"] > v["os_sr"] else 0.0)
+        return galki.SPOD, galki.os_wlasna(self.os_wybrana)
 
     def _przelicz(self):
         dol, os_ = self._miejsce()
@@ -241,8 +265,7 @@ class OknoGalki(QtWidgets.QDialog):
         self.wynik.addWidget(etykieta(self._opis(g), "drugi", True))
         for poziom_, tresc in uwagi:
             self.wynik.addWidget(Komunikat(self.styl, poziom_, do_pokazania(tresc)))
-        if self.osadzenie is None:
-            self.zapis.setEnabled(bool(self.czesci))
+        self.zapis.setEnabled(bool(self.czesci))
 
     def _szkic(self, klucz, bryla):
         """Opona ze wzorem ze ścianki jest siatką; w podglądzie rzadszą niż w pliku."""
@@ -276,14 +299,3 @@ class OknoGalki(QtWidgets.QDialog):
             return []
         self.wynik.addWidget(Komunikat(self.styl, "gotowe", T("Zapisano: {0}").format("\n".join(os.path.basename(f) for f in pliki))))
         return pliki
-
-    def _utworz(self):
-        if not self.czesci:
-            return
-        try:
-            galka_obiekt.utworz(App.ActiveDocument or App.newDocument(T("Gałka")), self.czesci, T("Gałka {0}x{1}").format(pl(self.sr), pl(self.wys)), bryly_galki.siatki(self.ksztalty))
-        except (RuntimeError, ValueError) as blad:
-            self.wynik.addWidget(Komunikat(self.styl, "blad", str(blad)))
-            return
-        Gui.SendMsgToActiveView("ViewFit")
-        self.accept()

@@ -238,12 +238,16 @@ class OknoPlanszy(QtWidgets.QWidget):
     def _odswiez(self):
         s = self.studio.sesja
         self._odswiez_pietra()
+        self.plansza.pilnuj_widoku()
         if self.wlacz_przekroj.isChecked():
             self.zegar_przekroju.start()
         self.cofnij.setEnabled(s.historia.mozna_cofnac)
         self.ponow.setEnabled(s.historia.mozna_ponowic)
         if not s.plan:
             self.stan.setText(T("Brakuje wymiarów"))
+            return
+        if self.plansza.bez_obudowy:
+            self.stan.setText("   ".join(f"Ø{pl(g['sr'])} × {pl(g['wys'])} mm" for g in s.projekt["galki"][:3]))
             return
         dx, dy, dz = s.calosc.gabaryty
         self.stan.setText(f"{pl(dx)} × {pl(dy)} × {pl(dz)} mm   {pl(s.calosc.objetosc, 0)} cm³")

@@ -26,6 +26,8 @@ LUZNO_W_RZEDZIE, NAJLUZNIEJ_PIONOWO, NAJLUZNIEJ_POZIOMO = 12.0, 16.0, 45.0
 PRZY_BRZEGU = 5.0           # luz między elementami a brzegiem panelu, po obu stronach razem
 DOCISK = 3.6                 # o tyle słupki docisków wystają poza płytkę
 SZEROKIE = ("antena", "dlawik")
+WIEZA = 1.5      # wyższy niż tyle razy swoja szerokość panel lepiej ułożyć w jednej kolumnie
+UDZIALY_SZEROKOSCI = 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3      # próby zwężenia paneli, na których elementy stają w kilku rzędach
 
 
 # ------------------------------------------------------------------ gdzie co stoi
@@ -260,14 +262,43 @@ class _Przod:
         dol = [self.pod_soba([_Blok.element(self.projekt, e) for e in self.glosniki]), self.pod_soba([self.rzedy([] if z_boku else self.przyciski, obok_galki), self.rzedy(self.male, obok_galki), self.rzedy(self.gniazda, obok_galki)]), duze]
         return self.pod_soba([self.obok(gora), self.obok(dol)])
 
+    def w_kolumnie(self, szer):
+        """Bardzo wąski panel: wszystko pod sobą, a drobne elementy w rzędach na całą szerokość, żeby nie wyszła wieża."""
+        glosniki, ekrany = [_Blok.element(self.projekt, e) for e in self.glosniki], self.blok(self.ekrany)
+        szer = max(ekrany.szer, szer - PRZY_BRZEGU)
+        return self.pod_soba([*glosniki, ekrany, self.rzedy(self.przyciski, szer), self.blok(self.duze), self.rzedy(self.male, szer), self.rzedy(self.gniazda, szer)])
+
 
 def _przod(projekt, elementy, miejsce=None):
     """`miejsce` to (szerokość, wysokość) panelu, na którym odstępy mają się wyrównać; bez niego blok jest najmniejszy, jaki się da."""
     ciasny, luzny = _Przod(projekt, elementy, None), _Przod(projekt, elementy, miejsce)
     wybrana = ciasny.wybrana
-    if wybrana and ciasny.ekrany and ciasny.duze and wybrana < ciasny.obok_siebie().szer + PRZY_BRZEGU > ciasny.jedno_nad_drugim(wybrana).szer + PRZY_BRZEGU:
-        return luzny.jedno_nad_drugim(wybrana)
-    return luzny.obok_siebie()
+    if not (wybrana and ciasny.ekrany and ciasny.duze and wybrana < ciasny.obok_siebie().szer + PRZY_BRZEGU):
+        return luzny.obok_siebie()
+    pietrami, kolumna = ciasny.jedno_nad_drugim(wybrana), ciasny.w_kolumnie(wybrana)
+    if pietrami.wys > WIEZA * pietrami.szer and kolumna.wys < pietrami.wys and kolumna.szer <= max(pietrami.szer, wybrana):
+        return luzny.w_kolumnie(wybrana)
+    return luzny.jedno_nad_drugim(wybrana) if pietrami.szer < ciasny.obok_siebie().szer else luzny.obok_siebie()
+
+
+def zgrabna_szerokosc(projekt):
+    """Szerokość radiostacji, przy której oba panele zajmują najmniej miejsca: ani długa listwa, ani wieża."""
+    p = projekt["parametry"]
+    przod, tyl = ([e for e in pietra.elementy(projekt, nr) if not e["blokady"].get("pozycja")] for nr in pietra.KONCE)
+    brzegi = 1000.0 - radio.wybrana_szerokosc_panelu({**projekt, "parametry": {**p, "radio_szer": 1000.0}}, "przod") + PRZY_BRZEGU
+
+    def bloki(szer):
+        z_przodu = _przod({**projekt, "parametry": {**p, "radio_szer": szer + brzegi + 0.5 if szer else 0.0}}, przod) if przod else _Blok()
+        return z_przodu, _Blok.rzedy(projekt, tyl, szer or 1e3, MIEDZY_ZLACZAMI)
+
+    def ocena(szer):
+        para = bloki(szer)
+        szer, wys = max(szer, *(b.szer for b in para)), max(b.wys for b in para)
+        return szer * wys * max(1.2 * wys / max(szer, 1.0), 1.0)
+
+    najszerzej, najwezej = max(b.szer for b in bloki(0.0)), max((_wymiar(projekt, e)[0] for e in przod + tyl), default=0.0)
+    proby = [najszerzej] + [s for s in (najszerzej * k for k in UDZIALY_SZEROKOSCI) if s > najwezej]
+    return min(proby, key=ocena) + brzegi if najszerzej else 0.0
 
 
 def _rowny_odstep(dlugosci, miejsce, najmniej, najwiecej):
@@ -299,12 +330,15 @@ def rozloz_panel(projekt, nr, miejsce=None):
 
 
 def rozloz(projekt):
-    """Rozdziela elementy między ścianki i szuflady, a potem układa każdą z nich."""
+    """Rozdziela elementy między ścianki i szuflady, a potem układa każdą z nich.
+
+    Element, który już stoi na ściance, na niej zostaje: głośnik postawiony z przodu ma być z przodu, a miejsce ma mu zrobić obudowa.
+    """
     plytki = []
     for e in projekt["elementy"]:
         if e["blokady"].get("pozycja") and "pietro" in e:
             continue
-        nr = gdzie(projekt["definicje"][e["typ"]])
+        nr = e["pietro"] if e.get("pietro") in pietra.PANELE else gdzie(projekt["definicje"][e["typ"]])
         if nr in pietra.PANELE:
             przenies(projekt, e, nr)
         else:
@@ -380,12 +414,27 @@ def dostaw(projekt, e, nr, cel=(0.0, 0.0)):
         uklad_pieter.dostaw(projekt, e)
         return
     inne = [_prostokat(projekt, q) for q in pietra.elementy(projekt, nr) if q is not e]
+    wolne = radio.miejsce_na_panelach({**projekt, "elementy": [q for q in projekt["elementy"] if q is not e]})[nr]
     e["x"] = e["y"] = 0.0
     x0, y0, x1, y1 = _prostokat(projekt, e)
     szer, wys = x1 - x0 + ODSTEP, y1 - y0 + ODSTEP
-    dx, dy = max([60.0, szer / 2, abs(cel[0]) + szer / 2] + [abs(v) for q in inne for v in (q[0], q[2])]), max([20.0, wys / 2, abs(cel[1]) + wys / 2] + [abs(v) for q in inne for v in (q[1], q[3])])
-    miejsce = pietra.wolne_miejsce((-dx, -dy, dx, dy), szer, wys, inne, cel, 2.0) or (max((q[2] for q in inne), default=0.0) + szer / 2, 0.0)
-    e["x"], e["y"] = round(miejsce[0] - (x0 + x1) / 2, 1), round(miejsce[1] - (y0 + y1) / 2, 1)
+    dx, dy = max([wolne[0] / 2, szer / 2, abs(cel[0]) + szer / 2] + [abs(v) for q in inne for v in (q[0], q[2])]), max([wolne[1] / 2, wys / 2, abs(cel[1]) + wys / 2] + [abs(v) for q in inne for v in (q[1], q[3])])
+    miejsce = pietra.wolne_miejsce((-dx, -dy, dx, dy), szer, wys, inne, cel, 2.0)
+    x, y = miejsce or (max((q[2] for q in inne), default=0.0) + szer / 2, 0.0)
+    e["x"], e["y"] = round(x - (x0 + x1) / 2, 1), round(y - (y0 + y1) / 2, 1)
+    if miejsce is None and not projekt["parametry"]["radio_samouklad"]:
+        wysrodkuj_panel(projekt, nr)      # gdy układa program, i tak zaraz rozstawi wszystko od nowa
+
+
+def wysrodkuj_panel(projekt, nr):
+    """Zero panelu leży na jego środku, więc element dostawiony z jednej strony poszerzyłby go też z drugiej, gdzie nic nie stoi."""
+    swoje = pietra.elementy(projekt, nr)
+    if not swoje or any(e["blokady"].get("pozycja") for e in swoje):
+        return
+    pola = [_prostokat(projekt, e) for e in swoje]
+    dx, dy = ((min(q[i] for q in pola) + max(q[i + 2] for q in pola)) / 2 for i in range(2))
+    for e in swoje:
+        e["x"], e["y"] = round(e["x"] - dx, 1), round(e["y"] - dy, 1)
 
 
 def postaw(projekt, e, x, y):

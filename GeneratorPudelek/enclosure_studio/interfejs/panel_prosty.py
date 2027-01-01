@@ -8,7 +8,7 @@ from ..rdzen.pismo import CZCIONKI
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.umieszczenie import W_POKRYWIE
 from ..rdzen.wnetrze import BOCZNE
-from . import miniatury
+from . import miniatury, panel_galki
 from .kontrolki import Karta, Komunikat, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, wielka, wskaz
 from .panel_elementu import wiersz, wiersze_uszczelki, wybor_miejsca, wybor_scianki, wybor_wyprowadzenia
 from .panel_faktury import BOKI, GaleriaWzorow
@@ -16,6 +16,7 @@ from .panel_obudowy import StronaParametrow
 from .panel_radia import UstawieniaRadia
 from .panel_rury import UstawieniaRury, wybor_ksztaltu
 from .panel_szafki import UstawieniaSzafki
+from .panel_wielkosci import UstawieniaWielkosci
 from .qt import Qt, QtCore, QtWidgets, Signal
 from enclosure_studio.jezyk import T
 
@@ -41,6 +42,8 @@ class PanelProsty(StronaParametrow):
         t.addLayout(self.zmiany)
         self.rura, self.szafka, self.radio = UstawieniaRury(self, False), UstawieniaSzafki(self, False), UstawieniaRadia(self, False)
         t.addWidget(self._krok(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka, self.radio))
+        self.wielkosc = UstawieniaWielkosci(self)
+        t.addWidget(self._krok(T("Wielkość obudowy")).dodaj(self.wielkosc))
         self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, podpowiedz=podp("profil"), rysunki=miniatury.profili())
         self.profil.wybrano.connect(lambda _: self._profil())
         self.wzmocnij = dymek(QtWidgets.QCheckBox(T("Wzmocnij")), podp("wzmocnij"))
@@ -119,6 +122,7 @@ class PanelProsty(StronaParametrow):
     def odswiez(self):
         super().odswiez()
         projekt, rurowa, szufladowa = self.sesja.projekt, self.sesja.rurowa, self.sesja.szufladowa
+        self.wielkosc.odswiez()
         self.rura.odswiez()
         self.szafka.odswiez()
         self.radio.odswiez()
@@ -186,11 +190,13 @@ class PanelProsty(StronaParametrow):
         """Przebudowa tylko wtedy, gdy zmieniło się coś poza położeniem: przeciąganie ma być płynne."""
         plan, projekt = self.sesja.calosc, self.sesja.projekt
         sciany = {(z.element, z.ident): z.sciana for z in plan.zlacza()} if plan else {}
-        stan = (tuple(self.sesja.zaznaczenie), [(e["id"], e["typ"], e["nazwa"], str(e["zlacza"]), str(e["blokady"]), e.get("pietro")) for e in projekt["elementy"]], sciany, self._numery_pieter())
+        stan = (tuple(self.sesja.zaznaczenie), [(e["id"], e["typ"], e["nazwa"], str(e["zlacza"]), str(e["blokady"]), e.get("pietro")) for e in projekt["elementy"]], sciany, self._numery_pieter(), [{k: v for k, v in g.items() if k not in ("x", "y")} for g in projekt["galki"]], projekt["bez_obudowy"])
         if stan == self._pokazane:
             return
         self._pokazane, self.zlacza = stan, {}
         oproznij(self.elementy)
+        for g in projekt["galki"]:
+            self.elementy.addWidget(panel_galki.sekcja(self.sesja, self.styl, g, False))
         if not projekt["elementy"]:
             self.elementy.addWidget(dymek(etykieta(T("Przeciągnij podzespół z biblioteki na planszę albo kliknij go dwukrotnie."), "drugi", True), podp("dodaj_plytke")))
             self.elementy.addWidget(guzik(T("Obudowa krok po kroku…"), self.krok_po_kroku.emit, "glowny", podp("krok_po_kroku")))

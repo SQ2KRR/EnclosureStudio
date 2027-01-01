@@ -12,9 +12,10 @@ import FreeCAD as App
 from ..bryly import odcisk, zespol as zs
 from ..dokument import eksport, srodowisko, zapis
 from ..rdzen import biblioteka as bib
-from ..rdzen import konstrukcja, kreator, na_wprost, pietra, projekt as pr, trasowanie, uklad_auto, uklad_pieter, uklad_radia, uklad_rury, umieszczenie, walidacja, wydruki
+from ..rdzen import galki, konstrukcja, kreator, na_wprost, pietra, projekt as pr, trasowanie, uklad_auto, uklad_pieter, uklad_radia, uklad_rury, umieszczenie, walidacja, wielkosc, wydruki
 from ..rdzen.przestrzen import obejmij
 from .qt import QtCore, Signal
+from enclosure_studio.jezyk import T
 
 
 TYP_ANTENY = "gniazdo_anteny_g12"
@@ -35,7 +36,7 @@ class Sesja(QtCore.QObject):
         self._uzupelnij_wkrety()
         self.historia = pr.Historia(self.projekt)
         self.zastosowany = copy.deepcopy(self.projekt) if zapis.znajdz_projekt(doc) else None
-        self.zespol = self.zespol_podgladu = self._odciski = None
+        self.zespol = self.zespol_podgladu = self._odciski = self._plan_przed = None
         self.zaznaczenie = []
         self.pietro, self.cala_szafka = self._pierwsze_pietro(self.projekt), False      # co widać na planszy; to widok, a nie część projektu
         self.przelicz()
@@ -54,7 +55,7 @@ class Sesja(QtCore.QObject):
     @property
     def pusta(self):
         """Nic tu jeszcze nie zaprojektowano, więc edytor można bez straty przełączyć na inny dokument."""
-        return not self.projekt["elementy"] and self.zastosowany is None and not self.historia.mozna_cofnac
+        return not self.projekt["elementy"] and not self.projekt["galki"] and self.zastosowany is None and not self.historia.mozna_cofnac
 
     @property
     def rurowa(self):
@@ -80,7 +81,7 @@ class Sesja(QtCore.QObject):
     def ustaw_ksztalt(self, ksztalt):
         self.zaznaczenie = []
         self.pietro, self.cala_szafka = ("przod" if ksztalt == "radiowa" else 1), False
-        self.zmien(lambda p: uklad_rury.ustaw_ksztalt(p, ksztalt))
+        self.zmien(lambda p: (p.update(bez_obudowy=False), uklad_rury.ustaw_ksztalt(p, ksztalt), self._odstaw_galki(p)))
         self.zaznaczono.emit()
 
     # ---- piętra szafki
@@ -195,13 +196,19 @@ class Sesja(QtCore.QObject):
     def zmien(self, funkcja, ostatecznie=True, uklada=False):
         """Wykonuje zmianę na projekcie; zmiana przejściowa (przeciąganie) nie trafia do historii. `uklada` mówi, że funkcja sama rozstawiła elementy."""
         funkcja(self.projekt)
-        if ostatecznie and not uklada:
-            uklad_radia.po_zmianie(self.historia.ostatni, self.projekt)
+        if ostatecznie:
+            wielkosc.po_zmianie(self.historia.ostatni, self.projekt, uklada)
         self.przelicz()
         if ostatecznie:
+            self._odsun_galki()
             self._popraw_przewody()
             self.historia.zapisz(self.projekt)
         self.zmieniono.emit()
+
+    def _odsun_galki(self):
+        if self.projekt["galki"] and self.calosc and galki.odsun((self.historia.ostatni, self._plan_przed), self.projekt, self.calosc):
+            self.przelicz()
+        self._plan_przed = self.calosc
 
     def _popraw_przewody(self):
         """Trasy automatyczne idą za elementami; ręcznie ułożonych nie ruszamy."""
@@ -209,10 +216,15 @@ class Sesja(QtCore.QObject):
             trasowanie.popraw(self.plan)
             self.raport = walidacja.sprawdz(self.calosc)
 
+    def trzymaj_wymiar(self, nazwa, mm):
+        """Wymiar z zewnątrz wpisany przez użytkownika; None oddaje go programowi."""
+        self.zmien(lambda p: wielkosc.trzymaj(p, nazwa, mm))
+
     def zatwierdz(self):
         """Kończy zmianę przejściową jednym wpisem w historii."""
-        uklad_radia.po_zmianie(self.historia.ostatni, self.projekt)
+        wielkosc.po_zmianie(self.historia.ostatni, self.projekt)
         self.przelicz()
+        self._odsun_galki()
         self._popraw_przewody()
         if self.historia.zapisz(self.projekt):
             self.zmieniono.emit()
@@ -235,7 +247,7 @@ class Sesja(QtCore.QObject):
             self.doc, self.zastosowany, self.zespol = None, None, None
 
     def _po_podmianie(self):
-        istniejace = {e["id"] for e in self.projekt["elementy"]} | {p["id"] for p in self.projekt["przewody"]}
+        istniejace = {q["id"] for lista in ("elementy", "przewody", "galki") for q in self.projekt[lista]}
         self.zaznaczenie = [i for i in self.zaznaczenie if i in istniejace]
         if self.radiowa != (self.pietro in pietra.PANELE):
             self.pietro = self._pierwsze_pietro(self.projekt)      # wczytany projekt może mieć inny kształt niż poprzedni
@@ -289,6 +301,7 @@ class Sesja(QtCore.QObject):
         nowy = {}
 
         def zmiana(p):
+            p["bez_obudowy"] = False
             e = pr.dodaj_element(p, definicja, *self._start(x, y))
             e["wymiary"].update(wymiary or {})
             nowy.update(id=e["id"])
@@ -318,6 +331,7 @@ class Sesja(QtCore.QObject):
 
         def zmiana(p):
             pr.usun_elementy(p, identy)
+            galki.usun(p, identy)
             p["przewody"] = [q for q in p["przewody"] if q["id"] not in identy]
         self.zmien(zmiana)
         self.zaznaczono.emit()
@@ -420,6 +434,75 @@ class Sesja(QtCore.QObject):
         if kat is None:
             return False
         self.zmien(lambda _: e.update(kat=kat))
+        return True
+
+    # ---- gałki
+
+    @property
+    def zaznaczona_galka(self):
+        return galki.znajdz(self.projekt, self.zaznaczenie[0]) if len(self.zaznaczenie) == 1 else None
+
+    def dodaj_galke(self, sr, wys, ust, os_):
+        """Gałka z generatora staje na planszy obok obudowy. W pustym projekcie jest sama, bo nikt nie prosił o pudełko."""
+        if self.radiowa and (self.pietro not in pietra.PANELE or self.cala_szafka):
+            self.pokaz_pietro("przod")
+        sama, nowa, scianka = self.pusta, {}, self.pietro if self.radiowa else None
+
+        def zmiana(p):
+            p["bez_obudowy"] = p.get("bez_obudowy", False) or sama
+            g = galki.nowa(p, sr, wys, ust, os_, scianka=scianka)
+            galki.usun(p, [g["id"]])
+            g["x"], g["y"] = galki.wolne_miejsce(konstrukcja.zbuduj(p), galki.promien(g), scianka)
+            p["galki"].append(g)
+            nowa.update(g)
+        self.zmien(zmiana)
+        self.zaznacz([nowa["id"]])
+        return nowa["id"]
+
+    def _odstaw_galki(self, projekt):
+        """Inny kształt obudowy ma inne położenie i wielkość, więc gałki luzem stają obok niej od nowa."""
+        stare, projekt["galki"] = projekt["galki"], []
+        for g in stare:
+            g["scianka"] = "przod" if pietra.radiowa(projekt) else None
+            g["x"], g["y"] = galki.wolne_miejsce(konstrukcja.zbuduj(projekt), galki.promien(g), g["scianka"])
+            projekt["galki"].append(g)
+
+    def zmien_galke(self, ident, **zmiany):
+        self.zmien(lambda p: galki.znajdz(p, ident).update(zmiany))
+
+    def zaloz_galke(self, ident, element):
+        """Gałka luzem siada na osi enkodera albo potencjometru i od tej chwili należy do niego; zwraca, co się stało."""
+        self.zmien(lambda p: galki.zaloz(p, ident, element))
+        self.zaznacz([element])
+        nazwa = self.element(element)["nazwa"]
+        if galki.znajdz(self.projekt, ident):
+            return T("Gałka na osi: {0}. Poprzednia stoi obok.").format(nazwa)
+        return T("Gałka siedzi na osi: {0}.").format(nazwa)
+
+    def przeloz_galke(self, z_elementu, na_element):
+        self.zmien(lambda p: galki.przeloz(p, z_elementu, na_element))
+        self.zaznacz([na_element])
+        return T("Gałka siedzi na osi: {0}.").format(self.element(na_element)["nazwa"])
+
+    def zdejmij_galke(self, element, x=None, y=None):
+        nowa = {}
+        self.zmien(lambda p: nowa.update(galki.zdejmij(p, element, self.calosc, x, y) or {}))
+        if nowa:
+            self.zaznacz([nowa["id"]])
+        return T("Gałka zdjęta z osi, stoi luzem.")
+
+    def przesun_w_dokumencie(self, przed):
+        """Gałkę luzem wystarczy przestawić. Reszta brył jest ta sama, więc nie liczymy ich od nowa; fałsz, gdy zmieniło się coś więcej."""
+        bez = lambda p: {k: v for k, v in p.items() if k not in ("galki", "nastepny_numer")}
+        if self.zespol is None or self.zastosowany is None or bez(self.zastosowany) != bez(self.projekt) or galki.identy(self.zastosowany) != galki.identy(self.projekt):
+            return False
+        if przed != self.zastosowany["galki"] or any({**a, "x": 0, "y": 0} != {**b, "x": 0, "y": 0} for a, b in zip(przed, self.projekt["galki"])):
+            return False
+        projekt, zespol = copy.deepcopy(self.projekt), zs.przestaw_galki(self.zespol, self.calosc)
+        zapis.zastosuj(self.doc, projekt, zespol)
+        self.zastosowany, self.zespol = projekt, zespol
+        self.zastosowano.emit()
+        self.zmieniono.emit()
         return True
 
     # ---- wymiary

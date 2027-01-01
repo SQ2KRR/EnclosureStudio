@@ -12,6 +12,7 @@ from .przestrzen import SWIAT, Bryla, Uklad
 from enclosure_studio.jezyk import T
 
 DODAJ, PODCIECIE, OTWOR = "dodaj", "podciecie", "otwor"
+OS, CZESC_OSI = "os", "os_galki"      # znacznik miejsca na gałkę: sam nie jest bryłą, ale przenosi się razem ze ścianką tak jak one
 # Kształty stojące na zewnątrz obudowy: nie zajmują wnętrza, a faktura omija je gładkim pasem.
 NA_ZEWNATRZ = (T("ucho śruby"), T("ucho montażowe"), T("żebro"), T("żebro radiatora"), T("osłona złącza"), T("kołnierz złącza"), T("kołnierz dławika"), T("pole anteny"), T("cokół pola anteny"), T("ramka okna"),
                T("czoło szuflady"), T("uchwyt szuflady"), T("skrzydło szuflady"), T("tłoczenie"))
