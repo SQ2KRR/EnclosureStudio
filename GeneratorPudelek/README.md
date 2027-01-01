@@ -1,4 +1,6 @@
-# Generator Pudełek 7.0
+# Generator Pudełek 8.0
+
+**Nowość 8.0:** panel w układzie wspólnym dla wszystkich dodatków SQ2KRR i dokumentacja obudowy. Przełącznik **Prosty | Zaawansowany**, ponumerowane kroki, rysunki przy wyborze kształtu i profilu oraz pasek **Co robi to ustawienie?**. Przycisk **Dokumentacja…** pod **Przelicz bryły** składa opis obudowy: rysunek złożeniowy z numerami części, widok rozstrzelony, przekrój, wykaz części, kolejność montażu i zakupy, do PDF albo HTML. Rysunek na arkuszu z 7.0 zostaje pod przyciskiem **Rysunek…**.
 
 **Nowość 7.0:** 18 gotowych radiostacji z listy, gałki z gumą i bieżnikiem, widok wnętrza i rysunek złożeniowy do PDF. Opis jest w [instrukcji radiostacji](dokumentacja/RADIOSTACJA.md).
 

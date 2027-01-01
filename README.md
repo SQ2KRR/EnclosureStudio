@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Enclosure Generator) 7.0
+# Generator Pudełek (Enclosure Generator) 8.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 7.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 8.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 7.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-7.0.zip)
+### [⬇ Pobierz wersję 8.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-8.0.zip)
 
 <table>
 <tr>
@@ -35,6 +35,7 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 - Mocowania, złącza, uszczelki TPU, napisy, wzory powierzchni i żebra jak w radiatorze
 - Komory na ogniwa 18650, 26650 i AA/NiMH
 - Współpraca z Generatorem Anten
+- Tryb prosty i zaawansowany, opis każdego ustawienia oraz dokumentacja modelu: rysunek złożeniowy z numerami części, widok rozstrzelony i przekrój, do PDF albo HTML
 
 ## Instalacja
 

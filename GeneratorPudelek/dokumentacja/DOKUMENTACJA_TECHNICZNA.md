@@ -108,6 +108,16 @@ Każda ścianka radiostacji jest pokrywą osobnego, płaskiego pudełka (`szafka
 
 Moletka składa się z płaskich trójkątów, bo jądro przecina je szybciej niż kawałki powierzchni krzywych. `zespol.kontrola` porównuje najpierw granice i płaszczyzny ścian, a jądra pyta dopiero o pary, które mogą się stykać.
 
+### Moduły dodane w 8.0
+
+| Moduł | Zadanie |
+|---|---|
+| `panel_wspolny.py`, `dokumentacja_wspolna.py` | Kopie wspólnych modułów z `SQ2KRR/standard`: przełącznik trybu, nagłówki kroków, pasek opisu ustawienia i okno dokumentacji. Nie poprawia się ich ręcznie |
+| `interfejs/miniatury.py` | Rysunki przy wyborze kształtu i profilu; przekroje profili są liczone z tych samych liczb co bryły |
+| `interfejs/dokumentacja_obudowy.py` | Składa dokument z części zapisanych w dokumencie FreeCAD, planu montażu i raportu kontroli |
+
+Przycisk **Dokumentacja…** otwiera wspólne okno, a rysunek na arkuszu z 7.0 (`okno_rysunku.py`) jest w nim dodatkowym przyciskiem i zostaje pod **Rysunek…** w panelu.
+
 ### Moduły dodane w 7.0
 
 | Moduł | Zadanie |

@@ -620,6 +620,16 @@ class Studio(QtCore.QObject):
             return
         okna.OknoEksportu(self.sesja, self.styl, self.panel).exec()
 
+    def dokumentacja(self):
+        """Dokument we wspólnym układzie dodatków: z brył, które są w dokumencie, więc najpierw przeliczamy niezastosowane zmiany."""
+        if (self.sesja.niezastosowane or self.sesja.zespol is None) and not self.zastosuj():
+            return
+        from enclosure_studio import dokumentacja_wspolna
+        from .dokumentacja_obudowy import dokument
+        # Rysunek na arkuszu z 7.0 zostaje osobnym dokumentem do warsztatu; stąd też da się go otworzyć, żeby nie szukać dwóch miejsc.
+        arkusz = (T("Rysunek złożeniowy na arkuszu (PDF)…"), podp("rysunek_zlozeniowy"), self.rysunek_zlozeniowy)
+        dokumentacja_wspolna.pokaz(dokument(self.sesja), self.panel, (arkusz,))
+
     def probniki(self):
         zespol = self.sesja.zespol if not self.sesja.niezastosowane else None
         okna.OknoProbnikow(self.sesja.projekt, zespol, self.styl, self.panel).exec()

@@ -377,6 +377,8 @@ PANEL = {
     "menu": T("Otwieranie i zapis projektu, gotowe obudowy, narzędzia i instrukcja."),
     "narzedzia": T("Próbniki, próbki faktur, uszczelki na wymiar i kopia do Wzorów Powierzchni. Działają obok projektu i go nie zmieniają."),
     "szukaj_ustawienia": T("Wpisz słowo, na przykład „luz” albo „napis”. Kliknięcie wyniku otwiera właściwą zakładkę i podświetla pole."),
+    "dokumentacja": T("Rysunek złożeniowy z numerami części, widok rozstrzelony, wnętrze w przekroju, wykaz części z materiałami, kolejność montażu, "
+                      "wkręty i uwagi kontroli w jednym dokumencie. Zapis do PDF albo HTML. Niezastosowane zmiany najpierw się przeliczą."),
     "tryb_panelu": T("Prosty prowadzi od profilu do eksportu. Zaawansowany pokazuje wszystkie ustawienia. Projekt jest ten sam, więc możesz przełączać w każdej chwili."),
     "zakladka_element": T("Położenie, mocowanie, złącza i wymiary zaznaczonego podzespołu."), "zakladka_obudowa": T("Profil, ścianki, pokrywa, napis, wzmocnienia i ustawienia drukarki."),
     "zakladka_faktura": T("Wzory na ściankach pudełka i radiostacji, z podglądem na planszy."), "zakladka_uklad": T("Program sam rozmieszcza podzespoły i proponuje kilka układów."),

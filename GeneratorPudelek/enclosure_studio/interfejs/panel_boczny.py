@@ -17,9 +17,9 @@ from .qt import Qt, QtCore, QtGui, QtWidgets
 from .styl import ikona_studia
 from .wyszukiwarka import Wyszukiwarka, spis
 from enclosure_studio.jezyk import T
+from enclosure_studio.panel_wspolny import OpisOpcji, PrzelacznikTrybu
 from enclosure_studio.wyglad import Naglowek
 
-TRYBY_PANELU = {"prosty": T("Prosty"), "zaawansowany": T("Zaawansowany")}
 CO_ILE_SPRAWDZAC_WERSJE = 20000      # ms; instalacja nowej wersji trwa dłużej
 
 
@@ -69,7 +69,7 @@ class PanelBoczny(QtWidgets.QWidget):
     def ustaw_tryb(self, tryb):
         self.tryb = tryb
         srodowisko.zapisz_tryb_panelu(tryb)
-        self.wybor_trybu.ustaw(tryb)
+        self.wybor_trybu.setChecked(tryb == "zaawansowany")
         self.zakladki.setVisible(tryb == "zaawansowany")
         self.widoczne.setCurrentWidget(self.strony if tryb == "zaawansowany" else self.prosty)
         self.studio.podglad_faktur.ustaw(tryb == "zaawansowany" and self.biezaca == "faktura")
@@ -118,8 +118,9 @@ class PanelBoczny(QtWidgets.QWidget):
         self.nazwa.editingFinished.connect(self._zmien_nazwe)
         self.wyszukiwarka = Wyszukiwarka(self._spis_ustawien)
         self.wyszukiwarka.wybrano.connect(self.pokaz_znalezione)
-        self.wybor_trybu = Wybor(TRYBY_PANELU, self.tryb, podpowiedz=podp("tryb_panelu"))
-        self.wybor_trybu.wybrano.connect(self.ustaw_tryb)
+        # Przełącznik wspólny dla dodatków SQ2KRR; oba przyciski mają ten sam opis, bo mówi on o różnicy między trybami.
+        self.wybor_trybu = PrzelacznikTrybu(self.tryb == "zaawansowany", podp("tryb_panelu"), podp("tryb_panelu"))
+        self.wybor_trybu.toggled.connect(lambda zaawansowany: self.ustaw_tryb("zaawansowany" if zaawansowany else "prosty"))
         self.ogloszenia = pion(odstep=6)
         p = QtWidgets.QWidget()
         p.setLayout(pion(self.nazwa, self.ogloszenia, self._skroty(), self.wybor_trybu, self.wyszukiwarka, odstep=8))
@@ -262,8 +263,10 @@ class PanelBoczny(QtWidgets.QWidget):
         self.przywroc = guzik(T("Anuluj zmiany"), self.studio.sesja.przywroc_zastosowany, podpowiedz=podp("anuluj_zmiany"))
         self.eksport = guzik(T("Eksport…"), self.studio.eksportuj, podpowiedz=podp("eksport"))
         self.przelicz = guzik(T("Przelicz bryły"), self._glowny, "glowny", podp("przelicz"))
+        self.dokumentacja = guzik(T("Dokumentacja…"), self.studio.dokumentacja, podpowiedz=podp("dokumentacja"))
         p = QtWidgets.QWidget()
-        p.setLayout(pion(self.wiadomosc, self.pasek, poziom(self.przywroc, self.eksport, self.przelicz), odstep=8))
+        # Jak w pozostałych dodatkach: opis opcji, stan, główny przycisk na całą szerokość, spokojne pod nim.
+        p.setLayout(pion(OpisOpcji(self), self.wiadomosc, self.pasek, self.przelicz, poziom(self.przywroc, self.eksport, self.dokumentacja), odstep=8))
         return p
 
     def _odswiez(self):
@@ -293,7 +296,7 @@ class PanelBoczny(QtWidgets.QWidget):
         """Na czas obliczeń edycja jest wyłączona, a główny przycisk służy do przerwania."""
         self.liczy, self.przerwane = tak, False
         self.pasek.setVisible(tak)
-        for w in (self.eksport, self.przywroc, self.strony, self.prosty, self.nazwa, self.studio.okno):
+        for w in (self.eksport, self.dokumentacja, self.przywroc, self.strony, self.prosty, self.nazwa, self.studio.okno):
             w.setEnabled(not tak)
         self.przelicz.setEnabled(True)
         if tak:

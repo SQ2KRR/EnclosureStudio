@@ -1,4 +1,12 @@
-# Stan projektu — Generator Pudełek 7.0
+# Stan projektu — Generator Pudełek 8.0
+
+## 8.0 — 1.01.2027
+
+Obudowy, radiostacje, gałki i format projektu są takie same jak w 7.0. Zmienił się panel boczny i doszła dokumentacja obudowy we wspólnym układzie dodatków SQ2KRR.
+
+Zmiany przygotowano na 6.0 i przeniesiono na 7.0; kolizja była jedna, w imporcie `panel_prosty.py`. W FreeCAD 26.3 na Linuksie, w oknie na wirtualnym ekranie, przeszedł `testy/test_panel_i_dokumentacja.py`: przełącznik trybu, numeracja kroków, opisy wszystkich kontrolek w obu trybach, rysunki kształtów i profili, kolejność przycisków oraz dokument dla szablonu „ESP32 z akumulatorem 18650” z zapisem do PDF. Pozostałe testy z 7.0 powtórzono bez okna.
+
+Nie sprawdzono: FreeCAD 1.1.3, Windows, Flatpak. Dokumentacji nie zbudowano dla gotowych radiostacji XL i XXL. Niczego nie wydrukowano.
 
 ## 7.0 — 1.01.2027
 

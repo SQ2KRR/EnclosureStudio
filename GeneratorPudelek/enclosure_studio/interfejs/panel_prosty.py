@@ -8,6 +8,7 @@ from ..rdzen.pismo import CZCIONKI
 from ..rdzen.podpowiedzi import tekst as podp
 from ..rdzen.umieszczenie import W_POKRYWIE
 from ..rdzen.wnetrze import BOCZNE
+from . import miniatury
 from .kontrolki import Karta, Komunikat, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, poziom, wielka, wskaz
 from .panel_elementu import wiersz, wiersze_uszczelki, wybor_miejsca, wybor_scianki, wybor_wyprowadzenia
 from .panel_faktury import BOKI, GaleriaWzorow
@@ -40,7 +41,7 @@ class PanelProsty(StronaParametrow):
         t.addLayout(self.zmiany)
         self.rura, self.szafka, self.radio = UstawieniaRury(self, False), UstawieniaSzafki(self, False), UstawieniaRadia(self, False)
         t.addWidget(self._krok(T("Kształt obudowy")).dodaj(wybor_ksztaltu(self), self.rura, self.szafka, self.radio))
-        self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, podpowiedz=podp("profil"))
+        self.profil = Wybor({k: v[0] for k, v in pr.PROFILE.items()}, sesja.projekt["profil"], 2, podpowiedz=podp("profil"), rysunki=miniatury.profili())
         self.profil.wybrano.connect(lambda _: self._profil())
         self.wzmocnij = dymek(QtWidgets.QCheckBox(T("Wzmocnij")), podp("wzmocnij"))
         self.wzmocnij.clicked.connect(lambda _: self._profil())
@@ -83,8 +84,8 @@ class PanelProsty(StronaParametrow):
         return s
 
     def _ponumeruj(self):
-        for numer, (s, tytul) in enumerate(((s, t) for s, t in self.kroki if not s.isHidden()), 1):
-            s.tytul = f"{numer}  {tytul}"
+        for numer, (s, _) in enumerate(((s, t) for s, t in self.kroki if not s.isHidden()), 1):
+            s.numer = numer
             s.pokaz(s.otwarta)
 
     # ---- zmiany

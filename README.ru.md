@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/GeneratorPudelek.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Generator Pudełek"></p>
 
-# Generator Pudełek (Генератор корпусов) 7.0
+# Generator Pudełek (Генератор корпусов) 8.0
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 7.0 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 8.0 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 7.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-7.0.zip)
+### [⬇ Скачать версию 8.0](https://github.com/SQ2KRR/GeneratorPudelek/raw/main/wydania/GeneratorPudelek-8.0.zip)
 
 <table>
 <tr>
@@ -35,6 +35,7 @@
 - Крепления, разъёмы, уплотнения из TPU, надписи, рельефы и рёбра как у радиатора
 - Отсеки для элементов 18650, 26650 и AA/NiMH
 - Работает вместе с Generator Anten
+- Простой и расширенный режим, описание каждого параметра и документация модели: сборочный чертёж с номерами деталей, разнесённый вид и разрез, в PDF или HTML
 
 ## Установка
 

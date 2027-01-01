@@ -2,6 +2,7 @@
 
 from ..rdzen import dekielek, rura_wnetrze, uklad_rury
 from ..rdzen.podpowiedzi import tekst as podp
+from . import miniatury
 from .kontrolki import Komunikat, Sekcja, Wybor, dymek, etykieta, guzik, oproznij, pion, pl
 from .panel_diod import wiersz
 from .qt import QtWidgets
@@ -19,7 +20,8 @@ OPIS_WNETRZA = {
 
 def wybor_ksztaltu(strona):
     """Duże przyciski na samej górze; `strona` to PanelProsty albo PanelObudowy."""
-    w = Wybor(KSZTALTY, strona.p["ksztalt"], 2, podpowiedz=podp("ksztalt"), opis=T("Kształt obudowy: pudełko, rura, szuflady w środku albo radiostacja"))
+    w = Wybor(KSZTALTY, strona.p["ksztalt"], 2, podpowiedz=podp("ksztalt"), opis=T("Kształt obudowy: pudełko, rura, szuflady w środku albo radiostacja"),
+              rysunki=miniatury.ksztaltow())
     w.wybrano.connect(strona.sesja.ustaw_ksztalt)
     strona.wybory["ksztalt"] = w
     return w

@@ -1,5 +1,16 @@
 # Historia zmian
 
+## 8.0 — 1.01.2027
+
+Numer 8.0, bo zmienia się obsługa panelu i dochodzi dokumentacja obudowy. Obudowy, radiostacje, gałki i format projektu są takie same jak w 7.0.
+
+- **Panel jak w pozostałych dodatkach.** Przełącznik **Prosty | Zaawansowany** wygląda i działa tak samo jak wszędzie, a kroki trybu prostego mają numery. Żadna opcja nie zniknęła.
+- **Wybór z rysunkami.** Kształt obudowy (pudełko, rura, szuflady, radiostacja) i profil mają przy nazwie rysunek. Przekrój profilu jest liczony z tych samych liczb co bryła.
+- **Co robi to ustawienie?** Pasek nad przyciskami opisuje pole, na którym stoi mysz albo kursor. Działa także przy wyłączonych dymkach i daje się zwinąć.
+- **Dokumentacja…** Nowy przycisk pod **Przelicz bryły** składa opis obudowy: rysunek złożeniowy z numerami części, widok rozstrzelony, wnętrze w przekroju, wykaz części z materiałami, kolejność montażu, wkręty do kupienia i uwagi kontroli. Zapiszesz ją w PDF albo w jednym pliku HTML. **Rysunek…** z 7.0, czyli arkusz A3 albo A4 z rzutami i wymiarami, zostaje i otwiera się także z okna dokumentacji.
+- **Przelicz bryły** stoi pierwszy i ma całą szerokość panelu, a **Anuluj zmiany**, **Eksport…** i **Dokumentacja…** są pod nim.
+- Sprawdzono w FreeCAD 26.3 pod Linuksem, w oknie na wirtualnym ekranie. Nie sprawdzono w Windows, we Flatpaku ani w starszych wersjach FreeCAD. Niczego nie wydrukowano.
+
 ## 7.0 — 1.01.2027
 
 - **Gotowe radiostacje z listy.** 18 zestawów z obrazkami, od przenośnej po XXL, razem z wyposażeniem. Cztery mają nowe style: nowoczesna, retro, wojskowa i biurkowa. Po wybraniu zmienisz w nich wszystko, a ścianki wybierasz osobno: gładkie, z żebrami albo ze wzorem.

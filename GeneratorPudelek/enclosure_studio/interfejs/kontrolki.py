@@ -7,6 +7,7 @@ import re
 from .qt import Qt, QtCore, QtGui, QtWidgets, Signal
 from .styl import STANY, ZNAKI
 from enclosure_studio.jezyk import T, jezyk, znak
+from enclosure_studio.panel_wspolny import oznacz_krok
 
 
 def wielka(tekst):
@@ -314,7 +315,8 @@ class Wybor(QtWidgets.QWidget):
 
     wybrano = Signal(str)
 
-    def __init__(self, opcje, biezaca=None, kolumny=0, ciasny=False, podpowiedz="", opis=""):
+    def __init__(self, opcje, biezaca=None, kolumny=0, ciasny=False, podpowiedz="", opis="", rysunki=None):
+        """rysunki: {klucz: QPixmap} – obrazek przed nazwą opcji, tam gdzie wybór łatwiej rozpoznać wzrokiem niż przeczytać."""
         super().__init__()
         self.przyciski = {}
         nazwij(self, opis)
@@ -329,6 +331,9 @@ class Wybor(QtWidgets.QWidget):
             g.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
             if ciasny:
                 g.setStyleSheet("padding: 5px;" + miejsce_na_pogrubienie(g))
+            if rysunki and klucz in rysunki:
+                g.setIcon(QtGui.QIcon(rysunki[klucz]))
+                g.setIconSize(rysunki[klucz].size() / rysunki[klucz].devicePixelRatio())
             self.przyciski[klucz] = g
             siatka.addWidget(g, i // kolumny, i % kolumny)
         self.ustaw(biezaca)
@@ -379,8 +384,8 @@ class Sekcja(QtWidgets.QWidget):
 
     def __init__(self, tytul, otwarta=True, podpowiedz=T("Zwija i rozwija tę część, żeby na ekranie zostało tylko to, czego teraz używasz.")):
         super().__init__()
-        self.tytul = tytul
-        self.naglowek = guzik("", self.przelacz, "sekcja", podpowiedz)
+        self.tytul, self.numer = tytul, 0      # numer nadaje tryb prosty; nagłówek rysuje moduł wspólny dodatków SQ2KRR
+        self.naglowek = guzik("", self.przelacz, podpowiedz=podpowiedz)
         self.srodek = QtWidgets.QWidget()
         self.uklad = pion(odstep=8)
         self.uklad.setContentsMargins(0, 6, 0, 10)
@@ -391,7 +396,7 @@ class Sekcja(QtWidgets.QWidget):
     def pokaz(self, otwarta):
         self.otwarta = otwarta
         self.srodek.setVisible(otwarta)
-        self.naglowek.setText(("▾  " if otwarta else "▸  ") + self.tytul)
+        oznacz_krok(self.naglowek, self.tytul, self.numer, otwarta)
 
     def przelacz(self):
         self.pokaz(not self.otwarta)
