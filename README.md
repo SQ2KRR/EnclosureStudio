@@ -23,6 +23,10 @@ Wybierasz podzespoły, a dodatek buduje obudowę z mocowaniami, otworami i uszcz
 </tr>
 </table>
 
+<p align="center"><img src="grafiki/plaskie_z_akumulatorem.webp" width="100%" alt="Płaska obudowa z akumulatorem DeWalt albo Parkside w tylnym narożu, równo ze ściankami. Od lewej: Płaska (Parkside PAP 20 B3), Płaska terenowa (Parkside PAP 204 A1) i Płaski zasilacz (DeWalt DCB182). To modele z programu, jeszcze niewydrukowane"><br><sub>Płaska obudowa z akumulatorem DeWalt albo Parkside w tylnym narożu, równo ze ściankami. Od lewej: Płaska (Parkside PAP 20 B3), Płaska terenowa (Parkside PAP 204 A1) i Płaski zasilacz (DeWalt DCB182). To modele z programu, jeszcze niewydrukowane</sub></p>
+
+<p align="center"><img src="grafiki/plaska_rozstrzelona.webp" width="100%" alt="Widok rozstrzelony: u góry wersja na Parkside, na dole na DeWalt. 1 – akumulator, 2 – komora akumulatora, 3 – kaseta ze stykami, 4 – profil, 5 – skrzynka tylna, 6 – radiator, 7 – panel tylny, 8 – szuflady na płytki, 9 – panel przedni, 10 – pałąk. Zielone ramki i pierścienie to uszczelki TPU. Modele z programu"><br><sub>Widok rozstrzelony: u góry wersja na Parkside, na dole na DeWalt. 1 – akumulator, 2 – komora akumulatora, 3 – kaseta ze stykami, 4 – profil, 5 – skrzynka tylna, 6 – radiator, 7 – panel tylny, 8 – szuflady na płytki, 9 – panel przedni, 10 – pałąk. Zielone ramki i pierścienie to uszczelki TPU. Modele z programu</sub></p>
+
 <p align="center"><img src="grafiki/radiostacje.webp" width="100%" alt="Gotowe radiostacje z listy. To modele z programu, jeszcze niewydrukowane"><br><sub>Gotowe radiostacje z listy. To modele z programu, jeszcze niewydrukowane</sub></p>
 
 ## Możliwości

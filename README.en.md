@@ -23,6 +23,10 @@ Choose your components and the add-on builds an enclosure with mounts, openings 
 </tr>
 </table>
 
+<p align="center"><img src="grafiki/plaskie_z_akumulatorem.webp" width="100%" alt="Flat enclosure with a DeWalt or Parkside battery in the rear corner, flush with the walls. From the left: flat radio (Parkside PAP 20 B3), flat field radio (Parkside PAP 204 A1) and flat power supply (DeWalt DCB182). These are models from the program, not printed yet"><br><sub>Flat enclosure with a DeWalt or Parkside battery in the rear corner, flush with the walls. From the left: flat radio (Parkside PAP 20 B3), flat field radio (Parkside PAP 204 A1) and flat power supply (DeWalt DCB182). These are models from the program, not printed yet</sub></p>
+
+<p align="center"><img src="grafiki/plaska_rozstrzelona.webp" width="100%" alt="Exploded view: Parkside version at the top, DeWalt version at the bottom. 1 – battery, 2 – battery bay, 3 – contact cassette, 4 – profile, 5 – rear housing, 6 – heatsink, 7 – rear panel, 8 – board drawers, 9 – front panel, 10 – carrying bail. The green frames and rings are TPU gaskets. Models from the program"><br><sub>Exploded view: Parkside version at the top, DeWalt version at the bottom. 1 – battery, 2 – battery bay, 3 – contact cassette, 4 – profile, 5 – rear housing, 6 – heatsink, 7 – rear panel, 8 – board drawers, 9 – front panel, 10 – carrying bail. The green frames and rings are TPU gaskets. Models from the program</sub></p>
+
 <p align="center"><img src="grafiki/radiostacje.webp" width="100%" alt="Ready-made radios from the list. These are models from the program, not printed yet"><br><sub>Ready-made radios from the list. These are models from the program, not printed yet</sub></p>
 
 ## Features
